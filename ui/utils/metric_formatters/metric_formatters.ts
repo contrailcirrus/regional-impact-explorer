@@ -17,7 +17,7 @@ export interface YoYIndicator {
  */
 export function computeValueYoY(
   current: number | null | undefined,
-  previous: number | null | undefined,
+  previous: number | null | undefined
 ): YoYIndicator | undefined {
   if (
     typeof current !== 'number' ||
@@ -79,10 +79,7 @@ export function extractIcaoFromFirId(firId: string): string {
 /**
  * Reads a dynamically keyed property from a record object.
  */
-export function getRecordField(
-  record: Readonly<Record<string, unknown>>,
-  key: string,
-): unknown {
+export function getRecordField(record: Readonly<Record<string, unknown>>, key: string): unknown {
   return record[key];
 }
 
@@ -92,12 +89,10 @@ export function getRecordField(
  */
 export function getNumericRecordField(
   record: Readonly<Record<string, unknown>>,
-  key: string,
+  key: string
 ): number | undefined {
   const value = getRecordField(record, key);
-  return typeof value === 'number' && Number.isFinite(value)
-    ? value
-    : undefined;
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 }
 
 /**
@@ -116,8 +111,7 @@ export const UNIT_RATIO_OF_NATIONAL_GHG = 'ratio_of_national_ghg';
 /**
  * Machine-readable unit identifier for ratio vs. global average GHG per capita.
  */
-export const UNIT_RATIO_OF_WORLD_AVG_GHG_PER_CAPITA =
-  'ratio_of_world_avg_ghg_per_capita';
+export const UNIT_RATIO_OF_WORLD_AVG_GHG_PER_CAPITA = 'ratio_of_world_avg_ghg_per_capita';
 /** @visibleForTesting */
 export const UNIT_MEGATONNES_CO2E = 'megatonnes_co2e';
 /**
@@ -150,9 +144,7 @@ function formatNumber(value: number, fractionDigits: number): string {
     return formatter.format(0);
   }
   const normalized =
-    Object.is(value, -0) || Math.abs(value) < 0.5 * Math.pow(10, -safeDigits)
-      ? 0
-      : value;
+    Object.is(value, -0) || Math.abs(value) < 0.5 * Math.pow(10, -safeDigits) ? 0 : value;
   return formatter.format(normalized);
 }
 
@@ -162,10 +154,7 @@ function formatNumber(value: number, fractionDigits: number): string {
  * Nullish or non-finite inputs coerce to `'0.0 t CO₂e'`. Callers that need to
  * distinguish missing data from zero should use `formatTonnesOrNotAvailable`.
  */
-export function formatTonnesCo2e(
-  tonnes: number | null | undefined,
-  unitSuffix = 'CO₂e',
-): string {
+export function formatTonnesCo2e(tonnes: number | null | undefined, unitSuffix = 'CO₂e'): string {
   if (tonnes == null || !Number.isFinite(tonnes)) {
     return `0.0 t ${unitSuffix}`.trim();
   }
@@ -194,7 +183,7 @@ export function formatTonnesCo2e(
 export function formatPercentage(
   percentageOrValue: number | null | undefined,
   isFraction = false,
-  decimals = 1,
+  decimals = 1
 ): string {
   if (percentageOrValue == null || !Number.isFinite(percentageOrValue)) {
     return `${formatNumber(0, decimals)}%`;
@@ -229,21 +218,15 @@ export function formatMwPerSqM(val: number | null | undefined): string {
 }
 
 /** Like `formatTonnesCo2e`, but renders a missing value as N/A instead of 0. */
-export function formatTonnesOrNotAvailable(
-  val: number | null | undefined,
-): string {
+export function formatTonnesOrNotAvailable(val: number | null | undefined): string {
   return val == null ? NOT_AVAILABLE_LABEL : formatTonnesCo2e(val);
 }
 
 /**
  * Renders a published ratio (e.g. share of national GHG) as `x.xx%`, or N/A.
  */
-export function formatRatioPercentOrNotAvailable(
-  ratio: number | undefined,
-): string {
-  return ratio === undefined
-    ? NOT_AVAILABLE_LABEL
-    : `${(ratio * 100).toFixed(2)}%`;
+export function formatRatioPercentOrNotAvailable(ratio: number | undefined): string {
+  return ratio === undefined ? NOT_AVAILABLE_LABEL : `${(ratio * 100).toFixed(2)}%`;
 }
 
 /**
@@ -254,7 +237,7 @@ export function formatRatioPercentOrNotAvailable(
  */
 export function formatMetricValue(
   value: number | null | undefined,
-  unit: string | null | undefined,
+  unit: string | null | undefined
 ): string {
   switch (unit) {
     case UNIT_MILLIWATTS_PER_SQ_M:
@@ -267,9 +250,7 @@ export function formatMetricValue(
         ? ''
         : `${formatNumber(Math.round(value), 0)} km²`;
     case UNIT_MEGATONNES_CO2E:
-      return formatTonnesCo2e(
-        value == null || !Number.isFinite(value) ? value : value * 1e6,
-      );
+      return formatTonnesCo2e(value == null || !Number.isFinite(value) ? value : value * 1e6);
     case UNIT_TONNES_CO2E:
     case UNIT_TONNES_CO2E_PER_CAPITA:
     default:
@@ -285,7 +266,7 @@ export function formatMetricValue(
  */
 export function formatSecondaryValue(
   value: number | null | undefined,
-  unit: string | null | undefined,
+  unit: string | null | undefined
 ): string | undefined {
   if (value == null || !Number.isFinite(value)) {
     return undefined;
@@ -296,9 +277,7 @@ export function formatSecondaryValue(
     case UNIT_MEGATONNES_CO2E:
       return `${formatNumber(value, 1)} Mt national GHG`;
     case UNIT_SQUARE_KILOMETRES:
-      return value < 0
-        ? undefined
-        : `Area: ${formatNumber(Math.round(value), 0)} km²`;
+      return value < 0 ? undefined : `Area: ${formatNumber(Math.round(value), 0)} km²`;
     default:
       return formatMetricValue(value, unit);
   }
@@ -338,9 +317,7 @@ export declare interface RankedEntityRecord {
  * covers. The CO2e ranks are published per GWP horizon; taking the max over
  * all of them tolerates a dataset that lacks one horizon.
  */
-function ranksForTotals(
-  record: RankedEntityRecord,
-): ReadonlyArray<number | null | undefined> {
+function ranksForTotals(record: RankedEntityRecord): ReadonlyArray<number | null | undefined> {
   return [
     record.mean_rf_mw_per_sq_m_rank,
     record.co2e_gwp20_tonnes_rank,
@@ -358,9 +335,7 @@ function ranksForTotals(
  *
  * @visibleForTesting
  */
-export function countRankedEntities(
-  records: readonly RankedEntityRecord[],
-): number {
+export function countRankedEntities(records: readonly RankedEntityRecord[]): number {
   let total = records.length;
   for (const record of records) {
     for (const rank of ranksForTotals(record)) {
@@ -379,11 +354,7 @@ export function countRankedEntities(
  *
  * @visibleForTesting
  */
-export function formatRankLabel(
-  rank: number,
-  total: number | null,
-  noun: string,
-): string {
+export function formatRankLabel(rank: number, total: number | null, noun: string): string {
   return total === null ? `#${rank}` : `#${rank} / ${total} ${noun}`;
 }
 
@@ -402,8 +373,8 @@ export function parseNonNegativeInteger(text: string): number | null {
  * Extracts 1-based rank and total entity count from a formatted rank string.
  */
 export function extractRankInfo(
-  text: string,
-): {readonly rankNum: number; readonly totalCount: number} | null {
+  text: string
+): { readonly rankNum: number; readonly totalCount: number } | null {
   if (!text) return null;
   const match = text.match(/#?(\d+)\s*\/\s*(\d+)/);
   if (!match) return null;
@@ -411,7 +382,7 @@ export function extractRankInfo(
   const rankNum = parseNonNegativeInteger(rawRank);
   const totalCount = parseNonNegativeInteger(rawTotal);
   if (rankNum === null || totalCount === null) return null;
-  return {rankNum, totalCount};
+  return { rankNum, totalCount };
 }
 
 /** Full month names (`'January'`..`'December'`) for timeline and UI labels. */

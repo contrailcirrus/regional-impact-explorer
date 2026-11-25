@@ -20,7 +20,7 @@ import {
   NOT_AVAILABLE_LABEL,
   YoYIndicator,
 } from '../metric_formatters';
-import {apiUrl} from '../../api/url';
+import { apiUrl } from '../../api/url';
 
 /**
  * Options for `fetchBackendJson`.
@@ -43,9 +43,9 @@ interface FetchBackendJsonOptions<T> {
  */
 async function fetchBackendJson<T>(
   path: string,
-  options: FetchBackendJsonOptions<T>,
+  options: FetchBackendJsonOptions<T>
 ): Promise<T | null> {
-  const {parse, description, signal} = options;
+  const { parse, description, signal } = options;
   if (signal?.aborted) return null;
   // No cookies are needed, so the default credentials mode ('same-origin')
   // applies whether the API is same-origin or not.
@@ -56,9 +56,7 @@ async function fetchBackendJson<T>(
   try {
     const response = await fetch(apiUrl(path), init);
     if (!response.ok) {
-      console.warn(
-        `Failed to fetch ${description} from ${path}: HTTP ${response.status}`,
-      );
+      console.warn(`Failed to fetch ${description} from ${path}: HTTP ${response.status}`);
       return null;
     }
     body = await response.json();
@@ -77,9 +75,7 @@ async function fetchBackendJson<T>(
 }
 
 /** Adapts a type guard to the `parse` contract of `fetchBackendJson`. */
-function parseWith<T>(
-  isExpected: (body: unknown) => body is T,
-): (body: unknown) => T | null {
+function parseWith<T>(isExpected: (body: unknown) => body is T): (body: unknown) => T | null {
   return (body) => (isExpected(body) ? body : null);
 }
 
@@ -87,12 +83,7 @@ function parseWith<T>(
  * Returns true when `year` is a four-digit integer calendar year (`1000..9999`).
  */
 export function isValidYear(year: unknown): year is number {
-  return (
-    typeof year === 'number' &&
-    Number.isInteger(year) &&
-    year >= 1000 &&
-    year <= 9999
-  );
+  return typeof year === 'number' && Number.isInteger(year) && year >= 1000 && year <= 9999;
 }
 
 /**
@@ -126,9 +117,7 @@ export function getYearListStatus(): YearListStatus {
  * initial selection of the year dropdown; every request names its year
  * explicitly.
  */
-export function getLatestYear(
-  years: readonly number[] = AVAILABLE_YEARS,
-): number | null {
+export function getLatestYear(years: readonly number[] = AVAILABLE_YEARS): number | null {
   return years.length > 0 ? Math.max(...years) : null;
 }
 
@@ -155,14 +144,9 @@ export function previousAvailableYear(year: number): number | null {
  * backend request is year-scoped and the backend has no default year, so an
  * invalid or missing year is a caller bug rather than something to paper over.
  */
-export function requireYear(
-  year: number | null | undefined,
-  context: string,
-): number {
+export function requireYear(year: number | null | undefined, context: string): number {
   if (!isValidYear(year)) {
-    throw new Error(
-      `${context}: a year is required (choose one returned by /years).`,
-    );
+    throw new Error(`${context}: a year is required (choose one returned by /years).`);
   }
   return year;
 }
@@ -208,10 +192,7 @@ export interface FirRecord {
   readonly firId: string;
   readonly firName: string;
   readonly firIcao: string;
-  readonly type:
-    | typeof FIR_TYPE_DOMESTIC
-    | typeof FIR_TYPE_INTERNATIONAL
-    | string;
+  readonly type: typeof FIR_TYPE_DOMESTIC | typeof FIR_TYPE_INTERNATIONAL | string;
   readonly countries?: readonly FirManagingCountry[];
   readonly co2eTonnes: number;
   readonly meanRfMwPerSqM?: number;
@@ -369,9 +350,7 @@ const FIR_DATA_BY_YEAR_MAP = new Map<number, readonly RawFirRecord[]>();
  * never loaded or has been evicted.
  * @visibleForTesting
  */
-export function getFirDataForTesting(
-  year: number,
-): readonly RawFirRecord[] | undefined {
+export function getFirDataForTesting(year: number): readonly RawFirRecord[] | undefined {
   return FIR_DATA_BY_YEAR_MAP.get(year);
 }
 
@@ -383,7 +362,7 @@ export function getFirDataForTesting(
  */
 export function setFirDataWithoutInvalidationForTesting(
   year: number,
-  records: readonly RawFirRecord[],
+  records: readonly RawFirRecord[]
 ): void {
   FIR_DATA_BY_YEAR_MAP.set(year, records);
 }
@@ -393,10 +372,7 @@ export function setFirDataWithoutInvalidationForTesting(
  * indexes, and notifies cache subscribers.
  * @visibleForTesting
  */
-export function setFirDataForTesting(
-  year: number,
-  records: readonly RawFirRecord[],
-): void {
+export function setFirDataForTesting(year: number, records: readonly RawFirRecord[]): void {
   touchCachedYear(year);
   FIR_DATA_BY_YEAR_MAP.set(year, records);
   FIR_ROWS_BY_YEAR_AND_ISO.clear();
@@ -482,10 +458,7 @@ export function getCachedYearsForTesting(): readonly number[] {
  * Reads an entry from an LRU-bounded `Map`, promoting the key to
  * most-recently-used position on a cache hit.
  */
-export function getBoundedCacheEntry<K, V>(
-  cache: Map<K, V>,
-  key: K,
-): V | undefined {
+export function getBoundedCacheEntry<K, V>(cache: Map<K, V>, key: K): V | undefined {
   const existing = cache.get(key);
   if (existing !== undefined) {
     cache.delete(key);
@@ -503,7 +476,7 @@ export function setBoundedCacheEntry<K, V>(
   cache: Map<K, V>,
   key: K,
   value: V,
-  maxEntries: number = MAX_RESPONSE_CACHE_ENTRIES,
+  maxEntries: number = MAX_RESPONSE_CACHE_ENTRIES
 ): void {
   if (cache.has(key)) {
     cache.delete(key);
@@ -551,9 +524,7 @@ export function subscribeToCountryCache(listener: () => void): () => void {
  * Retrieves a cached country record by composite key.
  * @visibleForTesting
  */
-export function getCountryDataFromCache(
-  key: string,
-): RawCountryRecord | undefined {
+export function getCountryDataFromCache(key: string): RawCountryRecord | undefined {
   return PER_COUNTRY_DATA_MAP.get(key);
 }
 
@@ -561,10 +532,7 @@ export function getCountryDataFromCache(
  * Inserts or updates a cached country record by composite key.
  * @visibleForTesting
  */
-export function setCountryDataInCache(
-  key: string,
-  item: RawCountryRecord,
-): void {
+export function setCountryDataInCache(key: string, item: RawCountryRecord): void {
   PER_COUNTRY_DATA_MAP.set(key, item);
   FIR_RECORDS_MEMO_CACHE.clear();
   notifyCountryCacheListeners();
@@ -596,9 +564,7 @@ export interface CountryOption {
  */
 function co2eRankOf(option: CountryOption, gwp: GwpHorizon): number | null {
   const rank = option.co2eRanks?.[gwp];
-  return typeof rank === 'number' && Number.isFinite(rank) && rank > 0
-    ? rank
-    : null;
+  return typeof rank === 'number' && Number.isFinite(rank) && rank > 0 ? rank : null;
 }
 
 /**
@@ -609,7 +575,7 @@ function co2eRankOf(option: CountryOption, gwp: GwpHorizon): number | null {
  */
 export function topCountryByCo2eRank(
   countries: readonly CountryOption[],
-  gwp: GwpHorizon = 'GWP50',
+  gwp: GwpHorizon = 'GWP50'
 ): CountryOption | null {
   let best: CountryOption | null = null;
   let bestRank = Number.POSITIVE_INFINITY;
@@ -653,7 +619,7 @@ interface SetCountryListStatusOptions {
  */
 function setCountryListStatus(
   status: CountryListStatus,
-  options: SetCountryListStatusOptions = {},
+  options: SetCountryListStatusOptions = {}
 ): boolean {
   const notify = options.notify ?? true;
   if (COUNTRY_LIST_STATUS !== status) {
@@ -681,10 +647,7 @@ export function isValidCountryIso2(iso2?: string | null): iso2 is string {
  * for sentinel-coded territories (such as `iso_a2 = "-99"`), or `''` when
  * neither is present.
  */
-export function resolveCountryIdentifier(
-  iso2?: string | null,
-  name?: string | null,
-): string {
+export function resolveCountryIdentifier(iso2?: string | null, name?: string | null): string {
   if (isValidCountryIso2(iso2)) {
     return iso2.trim().toUpperCase();
   }
@@ -714,9 +677,7 @@ export function isCountrySelectionMatch({
   if (!cleanSelected) return false;
   const cleanName = (name ?? '').trim().toLowerCase();
   if (cleanName !== '' && cleanName === cleanSelected) return true;
-  return (
-    isValidCountryIso2(isoA2) && isoA2.trim().toLowerCase() === cleanSelected
-  );
+  return isValidCountryIso2(isoA2) && isoA2.trim().toLowerCase() === cleanSelected;
 }
 
 /**
@@ -787,9 +748,7 @@ export function getAllCountries(): readonly CountryOption[] {
  * directly.
  * @visibleForTesting
  */
-export function setAllCountriesForTesting(
-  countries: readonly CountryOption[],
-): void {
+export function setAllCountriesForTesting(countries: readonly CountryOption[]): void {
   ALL_COUNTRIES_SORTED = [...countries];
   rebuildCountryLookupMaps();
   FIR_RECORDS_MEMO_CACHE.clear();
@@ -812,7 +771,7 @@ export function guessUserCountry(
       : navigator.language
         ? [navigator.language]
         : []
-    : [],
+    : []
 ): string | null {
   for (const tag of languages) {
     // BCP 47: language[-script][-region]...; a region is 2 letters (ISO 3166-1)
@@ -851,9 +810,7 @@ export interface GeoFeatureLike {
  * Extracts the trimmed `properties.name` string from a GeoJSON feature, or null
  * if absent.
  */
-function getFeatureName(
-  feat: GeoFeatureLike | null | undefined,
-): string | null {
+function getFeatureName(feat: GeoFeatureLike | null | undefined): string | null {
   const name = feat?.properties?.name;
   return typeof name === 'string' && name.trim() ? name.trim() : null;
 }
@@ -862,7 +819,7 @@ function getFeatureName(
  * Returns the feature's ISO alpha-2 code, or null for sentinel/missing codes.
  */
 export function resolveCountryIsoFromFeature(
-  feat: GeoFeatureLike | null | undefined,
+  feat: GeoFeatureLike | null | undefined
 ): string | null {
   const iso = feat?.properties?.iso_a2;
   if (typeof iso === 'string' && /^[A-Za-z]{2}$/.test(iso.trim())) {
@@ -876,7 +833,7 @@ export function resolveCountryIsoFromFeature(
  * when loaded, otherwise the feature's own `name`.
  */
 export function resolveCountryNameFromFeature(
-  feat: GeoFeatureLike | null | undefined,
+  feat: GeoFeatureLike | null | undefined
 ): string | null {
   if (!feat) return null;
   const sentinelName = getSentinelFeatureName(feat);
@@ -896,9 +853,7 @@ export function resolveCountryNameFromFeature(
  * (Kosovo, N. Cyprus, Somaliland). The backend keys those entities by name, so
  * the name is the only identifier that selects the right one.
  */
-function getSentinelFeatureName(
-  feat: GeoFeatureLike | null | undefined,
-): string | null {
+function getSentinelFeatureName(feat: GeoFeatureLike | null | undefined): string | null {
   const iso = feat?.properties?.iso_a2;
   if (typeof iso !== 'string' || !iso.trim().startsWith('-')) return null;
   return getFeatureName(feat);
@@ -909,7 +864,7 @@ function getSentinelFeatureName(
  * filter: its ISO alpha-2 code, or its name for sentinel-coded territories.
  */
 export function resolveCountrySelectionFromFeature(
-  feat: GeoFeatureLike | null | undefined,
+  feat: GeoFeatureLike | null | undefined
 ): string | null {
   return getSentinelFeatureName(feat) ?? resolveCountryIsoFromFeature(feat);
 }
@@ -920,7 +875,7 @@ export function resolveCountrySelectionFromFeature(
  */
 export function findCountryFeaturesForSelection<T extends GeoFeatureLike>(
   features: readonly T[],
-  selection: string,
+  selection: string
 ): T[] {
   const trimmed = (selection || '').trim();
   if (!trimmed) return [];
@@ -928,7 +883,7 @@ export function findCountryFeaturesForSelection<T extends GeoFeatureLike>(
 
   // Sentinel territories first: they have no ISO code to match on.
   const sentinelMatches = features.filter(
-    (feat) => getSentinelFeatureName(feat)?.toUpperCase() === upper,
+    (feat) => getSentinelFeatureName(feat)?.toUpperCase() === upper
   );
   if (sentinelMatches.length > 0) return sentinelMatches;
 
@@ -950,24 +905,19 @@ export function findCountryFeaturesForSelection<T extends GeoFeatureLike>(
  * `year`, returning `null` when not yet loaded.
  * @visibleForTesting
  */
-export function getCountryRecord(
-  isoOrName: string,
-  year: number,
-): RawCountryRecord | null {
+export function getCountryRecord(isoOrName: string, year: number): RawCountryRecord | null {
   if (!isoOrName || !isValidYear(year)) return null;
 
   const resolvedIso = getIso2FromCountry(isoOrName);
   const baseCandidates =
-    resolvedIso && resolvedIso !== isoOrName
-      ? [isoOrName, resolvedIso]
-      : [isoOrName];
+    resolvedIso && resolvedIso !== isoOrName ? [isoOrName, resolvedIso] : [isoOrName];
 
   const keysToTry: string[] = [];
   for (const candidate of baseCandidates) {
     keysToTry.push(
       `${candidate}_${year}`,
       `${candidate.toUpperCase()}_${year}`,
-      `${candidate.toLowerCase()}_${year}`,
+      `${candidate.toLowerCase()}_${year}`
     );
   }
   for (const k of keysToTry) {
@@ -998,7 +948,7 @@ export interface CountryFirBoundaryInfo {
  */
 export function getCountryFirBoundaryInfo(
   countryNameOrIso: string,
-  year: number,
+  year: number
 ): CountryFirBoundaryInfo | undefined {
   const rec = getCountryRecord(countryNameOrIso, year);
   if (!rec) return undefined;
@@ -1022,8 +972,7 @@ export function getCountryNameFromIso2(iso2: string, year?: number): string {
   const cleanIsoUpper = cleanIso.toUpperCase();
   const rec =
     year !== undefined
-      ? (getCountryRecord(cleanIsoUpper, year) ??
-        getCountryRecord(cleanIso, year))
+      ? (getCountryRecord(cleanIsoUpper, year) ?? getCountryRecord(cleanIso, year))
       : null;
   if (rec?.name) {
     return rec.name;
@@ -1044,15 +993,12 @@ export function getIso2FromCountry(nameOrIso: string, year?: number): string {
   const target = nameOrIso.trim();
   const upper = target.toUpperCase();
   const rec =
-    year !== undefined
-      ? (getCountryRecord(upper, year) ?? getCountryRecord(target, year))
-      : null;
+    year !== undefined ? (getCountryRecord(upper, year) ?? getCountryRecord(target, year)) : null;
   if (rec?.iso_a2 && /^[A-Za-z]{2}$/.test(rec.iso_a2)) {
     return rec.iso_a2.toUpperCase();
   }
   const matchOpt =
-    ALL_COUNTRIES_BY_UPPER_ISO2.get(upper) ??
-    ALL_COUNTRIES_BY_LOWER_NAME.get(target.toLowerCase());
+    ALL_COUNTRIES_BY_UPPER_ISO2.get(upper) ?? ALL_COUNTRIES_BY_LOWER_NAME.get(target.toLowerCase());
   if (matchOpt && /^[A-Za-z]{2}$/.test(matchOpt.isoA2)) {
     return matchOpt.isoA2.toUpperCase();
   }
@@ -1063,9 +1009,7 @@ export function getIso2FromCountry(nameOrIso: string, year?: number): string {
  * Normalizes raw managing-country wire entries (`iso_a2` / `isoA2`) into
  * `FirManagingCountry` objects, skipping non-object or empty entries.
  */
-function normalizeManagingCountries(
-  countries: unknown,
-): readonly FirManagingCountry[] {
+function normalizeManagingCountries(countries: unknown): readonly FirManagingCountry[] {
   if (!Array.isArray(countries) || countries.length === 0) return [];
   const normalized: FirManagingCountry[] = [];
   for (const entry of countries) {
@@ -1078,7 +1022,7 @@ function normalizeManagingCountries(
           ? entry['iso_a2']
           : '';
     if (!name && !isoA2) continue;
-    normalized.push({name, isoA2});
+    normalized.push({ name, isoA2 });
   }
   return normalized;
 }
@@ -1090,18 +1034,13 @@ function normalizeManagingCountries(
 function resolveManagingCountryDisplayName(
   isoA2: string,
   existingName: string,
-  year?: number,
+  year?: number
 ): FirManagingCountry {
   const trimmedExisting = existingName.trim();
-  if (
-    trimmedExisting &&
-    trimmedExisting.toUpperCase() !== isoA2.trim().toUpperCase()
-  ) {
-    return {isoA2, name: existingName};
+  if (trimmedExisting && trimmedExisting.toUpperCase() !== isoA2.trim().toUpperCase()) {
+    return { isoA2, name: existingName };
   }
-  const resolvedName = isValidCountryIso2(isoA2)
-    ? getCountryNameFromIso2(isoA2, year)
-    : '';
+  const resolvedName = isValidCountryIso2(isoA2) ? getCountryNameFromIso2(isoA2, year) : '';
   return {
     isoA2,
     name: resolvedName || existingName || isoA2,
@@ -1122,7 +1061,7 @@ function getFirIndexForYear(year: number): {
   let byIso = FIR_ROWS_BY_YEAR_AND_ISO.get(year);
   let byKey = FIR_ROW_BY_YEAR_AND_KEY.get(year);
   if (byIso && byKey) {
-    return {byIso, byKey};
+    return { byIso, byKey };
   }
   byIso = new Map<string, RawFirRecord[]>();
   byKey = new Map<string, RawFirRecord>();
@@ -1144,7 +1083,7 @@ function getFirIndexForYear(year: number): {
     FIR_ROWS_BY_YEAR_AND_ISO.set(year, byIso);
     FIR_ROW_BY_YEAR_AND_KEY.set(year, byKey);
   }
-  return {byIso, byKey};
+  return { byIso, byKey };
 }
 
 /**
@@ -1154,7 +1093,7 @@ function getFirIndexForYear(year: number): {
 export function getFirRecordsForCountry(
   countryNameOrIso: string,
   year: number,
-  gwp?: 'GWP20' | 'GWP50' | 'GWP100' | string,
+  gwp?: 'GWP20' | 'GWP50' | 'GWP100' | string
 ): FirRecord[] {
   const isoStr = getIso2FromCountry(countryNameOrIso);
   const gwpStr = (gwp || 'GWP50').toLowerCase();
@@ -1162,11 +1101,8 @@ export function getFirRecordsForCountry(
 
   const hasCurrentFirs = Boolean(FIR_DATA_BY_YEAR_MAP.get(year)?.length);
   const prevYear = previousAvailableYear(year);
-  const hasPrevFirs =
-    prevYear !== null && Boolean(FIR_DATA_BY_YEAR_MAP.get(prevYear)?.length);
-  const memoKey =
-    `${isoStr || countryNameOrIso}_${year}_` +
-    `${gwpStr}_${hasPrevFirs ? '1' : '0'}`;
+  const hasPrevFirs = prevYear !== null && Boolean(FIR_DATA_BY_YEAR_MAP.get(prevYear)?.length);
+  const memoKey = `${isoStr || countryNameOrIso}_${year}_` + `${gwpStr}_${hasPrevFirs ? '1' : '0'}`;
   if (hasCurrentFirs) {
     if (prevYear !== null && hasPrevFirs) {
       touchCachedYear(prevYear);
@@ -1179,13 +1115,9 @@ export function getFirRecordsForCountry(
   }
 
   const prevDataByFirKey: Map<string, RawFirRecord> | undefined =
-    prevYear !== null && hasPrevFirs
-      ? getFirIndexForYear(prevYear).byKey
-      : undefined;
+    prevYear !== null && hasPrevFirs ? getFirIndexForYear(prevYear).byKey : undefined;
 
-  const candidateRows = isoStr
-    ? (getFirIndexForYear(year).byIso.get(isoStr) ?? [])
-    : [];
+  const candidateRows = isoStr ? (getFirIndexForYear(year).byIso.get(isoStr) ?? []) : [];
   const matchedFirs: FirRecord[] = [];
   const seenKey = new Set<string>();
 
@@ -1233,17 +1165,13 @@ export function getFirRecordsForCountry(
   matchedFirs.sort((a, b) => b.co2eTonnes - a.co2eTonnes);
   const totalMatchedPositiveTonnes = matchedFirs.reduce(
     (sum, f) => sum + Math.max(0, f.co2eTonnes),
-    0,
+    0
   );
   const result =
     totalMatchedPositiveTonnes > 0
       ? matchedFirs.map((f) => {
           const fTonnes = Math.max(0, f.co2eTonnes);
-          const formattedPercent = formatPercentage(
-            fTonnes / totalMatchedPositiveTonnes,
-            true,
-            0,
-          );
+          const formattedPercent = formatPercentage(fTonnes / totalMatchedPositiveTonnes, true, 0);
           return {
             ...f,
             percentOfFirTotal: formattedPercent,
@@ -1262,16 +1190,15 @@ export function getFirRecordsForCountry(
  */
 export function getManagingCountriesForFir(
   fir: FirRecord | RawFirRecord | null | undefined,
-  year?: number,
+  year?: number
 ): readonly FirManagingCountry[] {
   if (!fir) return [];
   if (fir.countries && fir.countries.length > 0) {
     return normalizeManagingCountries(fir.countries).map((c) =>
-      resolveManagingCountryDisplayName(c.isoA2, c.name, year),
+      resolveManagingCountryDisplayName(c.isoA2, c.name, year)
     );
   }
-  const isoList: unknown =
-    'fir_to_country_iso2s' in fir ? fir['fir_to_country_iso2s'] : undefined;
+  const isoList: unknown = 'fir_to_country_iso2s' in fir ? fir['fir_to_country_iso2s'] : undefined;
   if (!Array.isArray(isoList)) return [];
   return isoList
     .filter((cIso): cIso is string => typeof cIso === 'string')
@@ -1311,9 +1238,7 @@ export interface BuildHeroScopeOptions {
  * `"fir_total_"`).
  * @visibleForTesting
  */
-export function buildHeroScopeMetrics(
-  options: BuildHeroScopeOptions,
-): HeroScopeMetrics {
+export function buildHeroScopeMetrics(options: BuildHeroScopeOptions): HeroScopeMetrics {
   const {
     item,
     prevItem,
@@ -1334,9 +1259,7 @@ export function buildHeroScopeMetrics(
 
   const rawAbsRank =
     getNumericRecordField(item, `${tonnesKey}_rank`) ??
-    (fallbackRankField
-      ? getNumericRecordField(item, fallbackRankField)
-      : undefined);
+    (fallbackRankField ? getNumericRecordField(item, fallbackRankField) : undefined);
   const hasTonnesMetric = allowFallbackRankWithoutTonnes
     ? rawTonnes !== undefined ||
       (getRecordField(item, tonnesKey) !== null &&
@@ -1344,50 +1267,34 @@ export function buildHeroScopeMetrics(
         getRecordField(item, fallbackRankField) != null)
     : getRecordField(item, tonnesKey) !== null;
   const absoluteRankNum =
-    hasTonnesMetric && rawAbsRank !== undefined && rawAbsRank > 0
-      ? rawAbsRank
-      : undefined;
+    hasTonnesMetric && rawAbsRank !== undefined && rawAbsRank > 0 ? rawAbsRank : undefined;
 
-  const perCapita = getNumericRecordField(
-    item,
-    `${prefix}co2e_${gwpStr}_tonnes_per_capita`,
-  );
+  const perCapita = getNumericRecordField(item, `${prefix}co2e_${gwpStr}_tonnes_per_capita`);
   const rawPerCapitaRank = getNumericRecordField(
     item,
-    `${prefix}co2e_${gwpStr}_tonnes_per_capita_rank`,
+    `${prefix}co2e_${gwpStr}_tonnes_per_capita_rank`
   );
   const perCapitaRankNum =
-    perCapita !== undefined &&
-    rawPerCapitaRank !== undefined &&
-    rawPerCapitaRank > 0
+    perCapita !== undefined && rawPerCapitaRank !== undefined && rawPerCapitaRank > 0
       ? rawPerCapitaRank
       : undefined;
   const perCapitaVsWorldAvg = getNumericRecordField(
     item,
-    `${prefix}co2e_${gwpStr}_per_capita_vs_world_avg`,
+    `${prefix}co2e_${gwpStr}_per_capita_vs_world_avg`
   );
 
-  const nationalGhgVal = getNumericRecordField(
-    item,
-    `${prefix}co2e_${gwpStr}_vs_national_ghg`,
-  );
+  const nationalGhgVal = getNumericRecordField(item, `${prefix}co2e_${gwpStr}_vs_national_ghg`);
   const rawNationalGhgRank = getNumericRecordField(
     item,
-    `${prefix}co2e_${gwpStr}_vs_national_ghg_rank`,
+    `${prefix}co2e_${gwpStr}_vs_national_ghg_rank`
   );
   const nationalGhgRankNum =
-    nationalGhgVal !== undefined &&
-    rawNationalGhgRank !== undefined &&
-    rawNationalGhgRank > 0
+    nationalGhgVal !== undefined && rawNationalGhgRank !== undefined && rawNationalGhgRank > 0
       ? rawNationalGhgRank
       : undefined;
 
-  const prevTonnes = prevItem
-    ? getNumericRecordField(prevItem, tonnesKey)
-    : undefined;
-  const absoluteYoY = prevItem
-    ? computeValueYoY(tonnesForFormat, prevTonnes)
-    : undefined;
+  const prevTonnes = prevItem ? getNumericRecordField(prevItem, tonnesKey) : undefined;
+  const absoluteYoY = prevItem ? computeValueYoY(tonnesForFormat, prevTonnes) : undefined;
 
   return {
     absoluteValue: defaultZeroTonnes
@@ -1430,7 +1337,7 @@ export function buildHeroScopeMetrics(
 function getLoadingCountryData(
   countryNameOrIso: string,
   year: number,
-  gwp: 'GWP20' | 'GWP50' | 'GWP100' = 'GWP50',
+  gwp: 'GWP20' | 'GWP50' | 'GWP100' = 'GWP50'
 ): CountryData {
   return {
     isLoading: true,
@@ -1438,7 +1345,7 @@ function getLoadingCountryData(
     name: '',
     aboveCountryHero: LOADING_HERO_SCOPE,
     outgoingHero: LOADING_HERO_SCOPE,
-    firTotalHero: {...LOADING_HERO_SCOPE, absoluteRank: NOT_AVAILABLE_LABEL},
+    firTotalHero: { ...LOADING_HERO_SCOPE, absoluteRank: NOT_AVAILABLE_LABEL },
     impactDensityRank: NOT_AVAILABLE_LABEL,
     impactDensity: NOT_AVAILABLE_LABEL,
     overflightFraction: NOT_AVAILABLE_LABEL,
@@ -1462,7 +1369,7 @@ function getLoadingCountryData(
 export function getCountryMetrics(
   countryNameOrIso: string,
   year: number,
-  gwp: 'GWP20' | 'GWP50' | 'GWP100' = 'GWP50',
+  gwp: 'GWP20' | 'GWP50' | 'GWP100' = 'GWP50'
 ): CountryData {
   const item = getCountryRecord(countryNameOrIso, year);
   if (!item) {
@@ -1470,10 +1377,7 @@ export function getCountryMetrics(
   }
 
   const gwpStr = gwp.toLowerCase();
-  const rawDensityRankCandidate = getNumericRecordField(
-    item,
-    'mean_rf_mw_per_sq_m_rank',
-  );
+  const rawDensityRankCandidate = getNumericRecordField(item, 'mean_rf_mw_per_sq_m_rank');
   // Strict `!== null` is intentional: an explicit JSON `null` from the backend
   // marks an unranked metric (e.g. missing area), whereas `undefined` occurs
   // when a partial record provides `mean_rf_mw_per_sq_m_rank` without raw RF
@@ -1488,11 +1392,8 @@ export function getCountryMetrics(
   const countryMeanRf = item.mean_rf_mw_per_sq_m ?? undefined;
   const rawInCountryImpact = item.in_country_impact;
   const overflightFraction =
-    typeof rawInCountryImpact === 'number' &&
-    Number.isFinite(rawInCountryImpact)
-      ? formatPercentage(
-          Math.min(100, Math.max(0, (1 - rawInCountryImpact) * 100)),
-        )
+    typeof rawInCountryImpact === 'number' && Number.isFinite(rawInCountryImpact)
+      ? formatPercentage(Math.min(100, Math.max(0, (1 - rawInCountryImpact) * 100)))
       : NOT_AVAILABLE_LABEL;
   const ghgMt = item.ghg_mtco2e ?? 0;
   const nationalGhgTotal = formatTonnesCo2e(ghgMt * 1_000_000);
@@ -1508,8 +1409,7 @@ export function getCountryMetrics(
   const totalCountries = getTotalCountryCount(year);
   const matchedFirs = getFirRecordsForCountry(countryNameOrIso, year, gwp);
   const prevYear = previousAvailableYear(year);
-  const prevItem =
-    prevYear !== null ? getCountryRecord(countryNameOrIso, prevYear) : null;
+  const prevItem = prevYear !== null ? getCountryRecord(countryNameOrIso, prevYear) : null;
 
   const sharedScopeOpts = {
     item,
@@ -1538,18 +1438,11 @@ export function getCountryMetrics(
     defaultNotAvailableRank: true,
   });
 
-  const firDomTonnes =
-    getNumericRecordField(item, `fir_dom_co2e_${gwpStr}_tonnes`) ?? 0;
-  const firIntTonnes =
-    getNumericRecordField(item, `fir_int_co2e_${gwpStr}_tonnes`) ?? 0;
-  const rawFirDensityRank = getNumericRecordField(
-    item,
-    'fir_total_mean_rf_mw_per_sq_m_rank',
-  );
+  const firDomTonnes = getNumericRecordField(item, `fir_dom_co2e_${gwpStr}_tonnes`) ?? 0;
+  const firIntTonnes = getNumericRecordField(item, `fir_int_co2e_${gwpStr}_tonnes`) ?? 0;
+  const rawFirDensityRank = getNumericRecordField(item, 'fir_total_mean_rf_mw_per_sq_m_rank');
   const firDensityRankNum =
-    firTotalMeanRf !== undefined &&
-    rawFirDensityRank !== undefined &&
-    rawFirDensityRank > 0
+    firTotalMeanRf !== undefined && rawFirDensityRank !== undefined && rawFirDensityRank > 0
       ? rawFirDensityRank
       : undefined;
 
@@ -1627,9 +1520,7 @@ function setYearList(status: YearListStatus, years: readonly number[]): void {
  * unless an earlier response already made it `ready`, in which case the loaded
  * years are kept.
  */
-export async function fetchAvailableYearsFromBackend(): Promise<
-  readonly number[]
-> {
+export async function fetchAvailableYearsFromBackend(): Promise<readonly number[]> {
   if (inFlightAvailableYearsRequest) {
     return inFlightAvailableYearsRequest;
   }
@@ -1644,10 +1535,7 @@ export async function fetchAvailableYearsFromBackend(): Promise<
       return AVAILABLE_YEARS;
     }
     // A failed refresh must not hide years that already loaded.
-    setYearList(
-      YEAR_LIST_STATUS === 'ready' ? 'ready' : 'error',
-      AVAILABLE_YEARS,
-    );
+    setYearList(YEAR_LIST_STATUS === 'ready' ? 'ready' : 'error', AVAILABLE_YEARS);
     return AVAILABLE_YEARS;
   })();
 
@@ -1666,7 +1554,7 @@ export async function fetchAvailableYearsFromBackend(): Promise<
  */
 function parseNonEmptyRecordList<T>(
   body: unknown,
-  isValidItem: (value: unknown) => value is T,
+  isValidItem: (value: unknown) => value is T
 ): T[] | null {
   if (!Array.isArray(body)) return null;
   const records = body.filter(isValidItem);
@@ -1704,10 +1592,7 @@ interface CountriesRequestResult {
  * In-flight `/countries/{year}` requests keyed by year only, so every caller
  * for a year shares one request whether or not it updates the picker list.
  */
-const IN_FLIGHT_COUNTRIES_REQUESTS = new Map<
-  number,
-  Promise<CountriesRequestResult>
->();
+const IN_FLIGHT_COUNTRIES_REQUESTS = new Map<number, Promise<CountriesRequestResult>>();
 /**
  * Year whose country list should populate the shared picker state. Only a
  * response for this year may write it, so a slow response for a year the user
@@ -1721,18 +1606,13 @@ let latestCountriesYear: number | null = null;
  * Requests `/countries/{year}` and fills the per-year record caches. Does not
  * touch the shared picker list; see `fetchSingleYearCountries`.
  */
-async function requestYearCountries(
-  year: number,
-): Promise<CountriesRequestResult> {
-  const typedData = await fetchBackendJson(
-    `/countries/${encodeURIComponent(year)}`,
-    {
-      parse: (body) => parseNonEmptyRecordList(body, isRawCountryRecord),
-      description: 'countries',
-    },
-  );
+async function requestYearCountries(year: number): Promise<CountriesRequestResult> {
+  const typedData = await fetchBackendJson(`/countries/${encodeURIComponent(year)}`, {
+    parse: (body) => parseNonEmptyRecordList(body, isRawCountryRecord),
+    description: 'countries',
+  });
   if (typedData === null) {
-    return {options: [], loaded: false};
+    return { options: [], loaded: false };
   }
   touchCachedYear(year);
   TOTAL_COUNTRIES_BY_YEAR.set(year, countRankedEntities(typedData));
@@ -1752,7 +1632,7 @@ async function requestYearCountries(
   const countryOptions: CountryOption[] = typedData
     .filter((item: RawCountryRecord) => Boolean(item.name && item.iso_a2))
     .sort((a: RawCountryRecord, b: RawCountryRecord) =>
-      String(a.name || '').localeCompare(String(b.name || '')),
+      String(a.name || '').localeCompare(String(b.name || ''))
     )
     .map((item: RawCountryRecord) => ({
       name: item.name || '',
@@ -1764,7 +1644,7 @@ async function requestYearCountries(
       },
     }));
   FIR_RECORDS_MEMO_CACHE.clear();
-  return {options: countryOptions, loaded: true};
+  return { options: countryOptions, loaded: true };
 }
 
 /**
@@ -1775,7 +1655,7 @@ async function requestYearCountries(
  */
 async function fetchSingleYearCountries(
   year: number,
-  options: FetchCountriesOptions = {},
+  options: FetchCountriesOptions = {}
 ): Promise<CountriesFetchOutcome> {
   const updateSortedGlobals = options.updateSortedGlobals ?? true;
   const notifyListeners = options.notifyListeners ?? true;
@@ -1798,13 +1678,13 @@ async function fetchSingleYearCountries(
       } else if (ALL_COUNTRIES_SORTED.length === 0) {
         // Keep an earlier year's list if there is one; only report an error
         // when the picker would otherwise have nothing to show.
-        didUpdateCache = setCountryListStatus('error', {notify: false});
+        didUpdateCache = setCountryListStatus('error', { notify: false });
       }
     }
     if (notifyListeners && didUpdateCache) {
       notifyCountryCacheListeners();
     }
-    return {options: result.options, didUpdateCache};
+    return { options: result.options, didUpdateCache };
   } finally {
     // Compare by identity: if `clearCountryDataCache` ran while this request
     // was in flight, the entry may now be a newer request for the same year.
@@ -1816,10 +1696,7 @@ async function fetchSingleYearCountries(
 
 /** Type guard verifying that `val` is a raw FIR record object. */
 function isRawFirRecord(val: unknown): val is RawFirRecord {
-  return (
-    isRecordObject(val) &&
-    ('fir_id' in val || 'fir_icao' in val || 'firname' in val)
-  );
+  return isRecordObject(val) && ('fir_id' in val || 'fir_icao' in val || 'firname' in val);
 }
 
 /**
@@ -1844,14 +1721,14 @@ const IN_FLIGHT_FIRS_REQUESTS = new Map<number, Promise<FirsFetchOutcome>>();
  */
 async function fetchFirsFromBackendInternal(
   yearParam: number,
-  options: FetchFirsOptions = {},
+  options: FetchFirsOptions = {}
 ): Promise<FirsFetchOutcome> {
   const year = requireYear(yearParam, 'fetchFirsFromBackend');
   const notifyListeners = options.notifyListeners ?? true;
   const existing = FIR_DATA_BY_YEAR_MAP.get(year);
   if (existing && existing.length > 0) {
     touchCachedYear(year);
-    return {firs: existing, didUpdateCache: false, notified: false};
+    return { firs: existing, didUpdateCache: false, notified: false };
   }
   const inFlight = IN_FLIGHT_FIRS_REQUESTS.get(year);
   if (inFlight) {
@@ -1864,22 +1741,19 @@ async function fetchFirsFromBackendInternal(
   }
 
   const requestPromise = (async (): Promise<FirsFetchOutcome> => {
-    const typedFirs = await fetchBackendJson(
-      `/firs/${encodeURIComponent(year)}`,
-      {
-        parse: (body) => parseNonEmptyRecordList(body, isRawFirRecord),
-        description: 'FIRs',
-      },
-    );
+    const typedFirs = await fetchBackendJson(`/firs/${encodeURIComponent(year)}`, {
+      parse: (body) => parseNonEmptyRecordList(body, isRawFirRecord),
+      description: 'FIRs',
+    });
     if (typedFirs !== null) {
       touchCachedYear(year);
       FIR_DATA_BY_YEAR_MAP.set(year, typedFirs);
       FIR_ROWS_BY_YEAR_AND_ISO.delete(year);
       FIR_ROW_BY_YEAR_AND_KEY.delete(year);
       FIR_RECORDS_MEMO_CACHE.clear();
-      return {firs: typedFirs, didUpdateCache: true, notified: false};
+      return { firs: typedFirs, didUpdateCache: true, notified: false };
     }
-    return {firs: [], didUpdateCache: false, notified: false};
+    return { firs: [], didUpdateCache: false, notified: false };
   })();
 
   IN_FLIGHT_FIRS_REQUESTS.set(year, requestPromise);
@@ -1902,7 +1776,7 @@ async function fetchFirsFromBackendInternal(
  */
 export async function fetchFirsFromBackend(
   yearParam: number,
-  options: FetchFirsOptions = {},
+  options: FetchFirsOptions = {}
 ): Promise<readonly RawFirRecord[]> {
   const outcome = await fetchFirsFromBackendInternal(yearParam, options);
   return outcome.firs;
@@ -1914,24 +1788,23 @@ export async function fetchFirsFromBackend(
  * a single callback invocation once the batch completes.
  */
 export async function fetchCountriesFromBackend(
-  yearParam: number,
+  yearParam: number
 ): Promise<readonly CountryOption[]> {
   const year = requireYear(yearParam, 'fetchCountriesFromBackend');
   const prevYear = previousAvailableYear(year);
   if (prevYear !== null) {
-    const [currentCountries, prevCountries, currentFirs, prevFirs] =
-      await Promise.all([
-        fetchSingleYearCountries(year, {
-          updateSortedGlobals: true,
-          notifyListeners: false,
-        }),
-        fetchSingleYearCountries(prevYear, {
-          updateSortedGlobals: false,
-          notifyListeners: false,
-        }),
-        fetchFirsFromBackendInternal(year, {notifyListeners: false}),
-        fetchFirsFromBackendInternal(prevYear, {notifyListeners: false}),
-      ]);
+    const [currentCountries, prevCountries, currentFirs, prevFirs] = await Promise.all([
+      fetchSingleYearCountries(year, {
+        updateSortedGlobals: true,
+        notifyListeners: false,
+      }),
+      fetchSingleYearCountries(prevYear, {
+        updateSortedGlobals: false,
+        notifyListeners: false,
+      }),
+      fetchFirsFromBackendInternal(year, { notifyListeners: false }),
+      fetchFirsFromBackendInternal(prevYear, { notifyListeners: false }),
+    ]);
     if (
       currentCountries.didUpdateCache ||
       prevCountries.didUpdateCache ||
@@ -1949,12 +1822,9 @@ export async function fetchCountriesFromBackend(
       updateSortedGlobals: true,
       notifyListeners: false,
     }),
-    fetchFirsFromBackendInternal(year, {notifyListeners: false}),
+    fetchFirsFromBackendInternal(year, { notifyListeners: false }),
   ]);
-  if (
-    currentCountries.didUpdateCache ||
-    (currentFirs.didUpdateCache && !currentFirs.notified)
-  ) {
+  if (currentCountries.didUpdateCache || (currentFirs.didUpdateCache && !currentFirs.notified)) {
     currentFirs.notified = true;
     notifyCountryCacheListeners();
   }
@@ -1990,12 +1860,10 @@ export function clearTotalCountryCounts(): void {
  * never touches the picker's sorted list, so calling it from the metrics panel
  * cannot supersede the country picker's own request.
  */
-export async function fetchCountryTotalFromBackend(
-  yearParam: number,
-): Promise<number | null> {
+export async function fetchCountryTotalFromBackend(yearParam: number): Promise<number | null> {
   const year = requireYear(yearParam, 'fetchCountryTotalFromBackend');
   if (!TOTAL_COUNTRIES_BY_YEAR.has(year)) {
-    await fetchSingleYearCountries(year, {updateSortedGlobals: false});
+    await fetchSingleYearCountries(year, { updateSortedGlobals: false });
   }
   return getTotalCountryCount(year);
 }
@@ -2026,7 +1894,7 @@ export function getTotalFirCount(year: number): number | null {
  */
 export async function fetchCountryRecordFromBackend(
   rawIsoOrName: string,
-  yearParam: number,
+  yearParam: number
 ): Promise<RawCountryRecord | null> {
   const year = requireYear(yearParam, 'fetchCountryRecordFromBackend');
 
@@ -2066,7 +1934,7 @@ export async function fetchCountryRecordFromBackend(
 
   const item = await fetchBackendJson(
     `/country/${encodeURIComponent(year)}/${encodeURIComponent(target)}`,
-    {parse: parseWith(isRawCountryRecord), description: 'country record'},
+    { parse: parseWith(isRawCountryRecord), description: 'country record' }
   );
   if (item === null) return null;
 
@@ -2140,9 +2008,7 @@ export interface FetchRankingsOptions {
 }
 
 /** Type guard verifying that `value` is a non-null object record. */
-export function isRecordObject(
-  value: unknown,
-): value is Readonly<Record<string, unknown>> {
+export function isRecordObject(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === 'object' && value !== null;
 }
 
@@ -2191,9 +2057,7 @@ function normalizeRankingItem(raw: unknown): RankingItem | null {
     ? normalizeManagingCountries(raw['countries'])
     : undefined;
   const value =
-    typeof raw['value'] === 'number' || raw['value'] === null
-      ? raw['value']
-      : undefined;
+    typeof raw['value'] === 'number' || raw['value'] === null ? raw['value'] : undefined;
   const secondaryValue =
     typeof raw['secondaryValue'] === 'number'
       ? raw['secondaryValue']
@@ -2205,14 +2069,14 @@ function normalizeRankingItem(raw: unknown): RankingItem | null {
     rank,
     name,
     isoA2,
-    ...(firId !== undefined ? {firId} : {}),
-    ...(firIcao !== undefined ? {firIcao} : {}),
-    ...(firName !== undefined ? {firName} : {}),
-    ...(type !== undefined ? {type} : {}),
-    ...(countryName !== undefined ? {countryName} : {}),
-    ...(countries !== undefined ? {countries} : {}),
-    ...(value !== undefined ? {value} : {}),
-    ...(secondaryValue !== undefined ? {secondaryValue} : {}),
+    ...(firId !== undefined ? { firId } : {}),
+    ...(firIcao !== undefined ? { firIcao } : {}),
+    ...(firName !== undefined ? { firName } : {}),
+    ...(type !== undefined ? { type } : {}),
+    ...(countryName !== undefined ? { countryName } : {}),
+    ...(countries !== undefined ? { countries } : {}),
+    ...(value !== undefined ? { value } : {}),
+    ...(secondaryValue !== undefined ? { secondaryValue } : {}),
   };
 }
 
@@ -2254,9 +2118,9 @@ function normalizeRankingsData(value: unknown): RankingsData | null {
     title: typeof value['title'] === 'string' ? value['title'] : '',
     year: value['year'],
     gwp: typeof value['gwp'] === 'string' ? value['gwp'] : '',
-    ...(unit !== undefined ? {unit} : {}),
-    ...(secondaryUnit !== undefined ? {secondaryUnit} : {}),
-    ...(isFirRanking !== undefined ? {isFirRanking} : {}),
+    ...(unit !== undefined ? { unit } : {}),
+    ...(secondaryUnit !== undefined ? { secondaryUnit } : {}),
+    ...(isFirRanking !== undefined ? { isFirRanking } : {}),
     items,
   };
 }
@@ -2265,7 +2129,7 @@ function normalizeRankingsData(value: unknown): RankingsData | null {
  * Fetches ranked country or FIR rows for `options.metric` and `options.year`.
  */
 export async function fetchRankingsFromBackend(
-  options: FetchRankingsOptions,
+  options: FetchRankingsOptions
 ): Promise<RankingsData | null> {
   const metric = options.metric;
   const year = requireYear(options.year, 'fetchRankingsFromBackend');
@@ -2292,7 +2156,7 @@ export async function fetchRankingsFromBackend(
   const data = await fetchBackendJson(
     `/rankings/${encodeURIComponent(year)}/${encodeURIComponent(metric)}` +
       `?${searchParams.toString()}`,
-    {parse: normalizeRankingsData, description: 'rankings', signal},
+    { parse: normalizeRankingsData, description: 'rankings', signal }
   );
   if (data === null || signal?.aborted) return null;
   setBoundedCacheEntry(RANKINGS_RESPONSE_CACHE, cacheKey, data);
@@ -2363,28 +2227,19 @@ function normalizeTimeSeriesData(value: unknown): TimeSeriesData | null {
         : '';
   const unit = readNullableStringField(value, 'unit');
   const isoA2 = readNullableStringField(value, 'isoA2', 'iso_a2');
-  const countryName = readNullableStringField(
-    value,
-    'countryName',
-    'country_name',
-  );
+  const countryName = readNullableStringField(value, 'countryName', 'country_name');
   const firId = readNullableStringField(value, 'firId', 'fir_id');
   const firIcao = readNullableStringField(value, 'firIcao', 'fir_icao');
-  const firName = readNullableStringField(
-    value,
-    'firName',
-    'firname',
-    'fir_name',
-  );
+  const firName = readNullableStringField(value, 'firName', 'firname', 'fir_name');
   return {
     metric: value['metric'],
     metricTitle,
-    ...(unit !== undefined ? {unit} : {}),
-    ...(isoA2 !== undefined ? {isoA2} : {}),
-    ...(countryName !== undefined ? {countryName} : {}),
-    ...(firId !== undefined ? {firId} : {}),
-    ...(firIcao !== undefined ? {firIcao} : {}),
-    ...(firName !== undefined ? {firName} : {}),
+    ...(unit !== undefined ? { unit } : {}),
+    ...(isoA2 !== undefined ? { isoA2 } : {}),
+    ...(countryName !== undefined ? { countryName } : {}),
+    ...(firId !== undefined ? { firId } : {}),
+    ...(firIcao !== undefined ? { firIcao } : {}),
+    ...(firName !== undefined ? { firName } : {}),
     gwp: typeof value['gwp'] === 'string' ? value['gwp'] : '',
     points,
   };
@@ -2401,9 +2256,9 @@ export declare interface FetchTimeSeriesOptions {
 /** Fetches historical annual values for `metric` across available years. */
 export async function fetchTimeSeriesFromBackend(
   metric: string,
-  options: FetchTimeSeriesOptions = {},
+  options: FetchTimeSeriesOptions = {}
 ): Promise<TimeSeriesData | null> {
-  const {iso, firId, gwp = 'GWP50', signal} = options;
+  const { iso, firId, gwp = 'GWP50', signal } = options;
   if (signal?.aborted) {
     return null;
   }
@@ -2423,7 +2278,7 @@ export async function fetchTimeSeriesFromBackend(
   // client-side copy of the dataset.
   const data = await fetchBackendJson(
     `/series/${encodeURIComponent(metric)}?${params.toString()}`,
-    {parse: normalizeTimeSeriesData, description: 'time series', signal},
+    { parse: normalizeTimeSeriesData, description: 'time series', signal }
   );
   if (data === null || signal?.aborted) return null;
   setBoundedCacheEntry(TIMESERIES_RESPONSE_CACHE, cacheKey, data);

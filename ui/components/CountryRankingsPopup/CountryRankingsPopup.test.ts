@@ -1,11 +1,8 @@
-import {
-  installBrowserGlobalStubs,
-  restoreBrowserGlobals,
-} from '../../tests/test_browser_globals';
+import { installBrowserGlobalStubs, restoreBrowserGlobals } from '../../tests/test_browser_globals';
 
 // Load browser global stubs above before importing modules under test.
 import 'jasmine';
-import {RankingItem} from '../../utils/country_metadata';
+import { RankingItem } from '../../utils/country_metadata';
 import {
   calculateTargetScroll,
   countRankedItems,
@@ -15,11 +12,11 @@ import {
   isRankingItemSelected,
   resolveRankingTotalCount,
 } from './CountryRankingsPopup';
-import {getRankBadgeColors} from '../MetricsPanelWidgets/MetricsPanelWidgets';
+import { getRankBadgeColors } from '../MetricsPanelWidgets/MetricsPanelWidgets';
 
 describe('CountryRankingsPopup Logic Unit Tests', () => {
   beforeAll(() => {
-    installBrowserGlobalStubs({react: true, materialUi: true});
+    installBrowserGlobalStubs({ react: true, materialUi: true });
   });
 
   afterAll(() => {
@@ -27,8 +24,8 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
   });
 
   const sampleItems: RankingItem[] = [
-    {rank: 1, name: 'Switzerland', isoA2: 'CH', value: 50.2},
-    {rank: 2, name: 'Germany', isoA2: 'DE', value: 45.1},
+    { rank: 1, name: 'Switzerland', isoA2: 'CH', value: 50.2 },
+    { rank: 2, name: 'Germany', isoA2: 'DE', value: 45.1 },
     {
       rank: 3,
       name: 'United States',
@@ -36,7 +33,7 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
       value: 40.0,
       secondaryValue: 1.2,
     },
-    {rank: 170, name: 'Tuvalu', isoA2: 'TV', value: 0.1},
+    { rank: 170, name: 'Tuvalu', isoA2: 'TV', value: 0.1 },
   ];
 
   describe('Search Filtering Logic', () => {
@@ -83,32 +80,23 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
           isoA2: undefined as unknown as string,
           value: 10,
         },
-        {rank: 2, name: 'ValidCountry', isoA2: 'VC', value: 5},
+        { rank: 2, name: 'ValidCountry', isoA2: 'VC', value: 5 },
       ];
-      expect(filterRankingItems(malformedItems, 'valid')).toEqual([
-        malformedItems[1],
-      ]);
+      expect(filterRankingItems(malformedItems, 'valid')).toEqual([malformedItems[1]]);
     });
   });
 
   describe('Unranked items (no value, e.g. per-area metric without area)', () => {
     const itemsWithUnranked: RankingItem[] = [
       ...sampleItems,
-      {rank: null, name: 'Singapore', isoA2: 'SG', value: null},
-      {rank: null, name: 'Nullland', isoA2: 'NL', value: null},
+      { rank: null, name: 'Singapore', isoA2: 'SG', value: null },
+      { rank: null, name: 'Nullland', isoA2: 'NL', value: null },
     ];
 
     it('does not match a search for "null"-like text or any rank number', () => {
-      expect(filterRankingItems(itemsWithUnranked, 'null')).toEqual([
-        itemsWithUnranked[5],
-      ]);
-      expect(filterRankingItems(itemsWithUnranked, '1')).toEqual([
-        sampleItems[0],
-        sampleItems[3],
-      ]);
-      expect(filterRankingItems(itemsWithUnranked, 'singapore')).toEqual([
-        itemsWithUnranked[4],
-      ]);
+      expect(filterRankingItems(itemsWithUnranked, 'null')).toEqual([itemsWithUnranked[5]]);
+      expect(filterRankingItems(itemsWithUnranked, '1')).toEqual([sampleItems[0], sampleItems[3]]);
+      expect(filterRankingItems(itemsWithUnranked, 'singapore')).toEqual([itemsWithUnranked[4]]);
     });
 
     it('excludes unranked items from the rank denominator', () => {
@@ -141,7 +129,7 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
         isoA2: 'DE',
         type: 'domestic',
         countryName: 'Germany',
-        countries: [{name: 'Germany', isoA2: 'DE'}],
+        countries: [{ name: 'Germany', isoA2: 'DE' }],
         value: 12.5,
       },
       {
@@ -154,10 +142,10 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
         type: 'domestic',
         countryName: 'Switzerland',
         countries: [
-          {name: 'Switzerland', isoA2: 'CH'},
-          {name: 'France', isoA2: 'FR'},
-          {name: 'Germany', isoA2: 'DE'},
-          {name: 'Italy', isoA2: 'IT'},
+          { name: 'Switzerland', isoA2: 'CH' },
+          { name: 'France', isoA2: 'FR' },
+          { name: 'Germany', isoA2: 'DE' },
+          { name: 'Italy', isoA2: 'IT' },
         ],
         value: 10.1,
       },
@@ -244,32 +232,24 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
     });
 
     it('names the entity count in the subtitle only when it is known', () => {
-      expect(formatRankingSubtitle(180, 'countries')).toBe(
-        'Full global ranking of 180 countries',
-      );
+      expect(formatRankingSubtitle(180, 'countries')).toBe('Full global ranking of 180 countries');
       expect(formatRankingSubtitle(12, 'global FIRs')).toBe(
-        'Full global ranking of 12 global FIRs',
+        'Full global ranking of 12 global FIRs'
       );
-      expect(formatRankingSubtitle(null, 'countries')).toBe(
-        'Full global ranking of countries',
-      );
+      expect(formatRankingSubtitle(null, 'countries')).toBe('Full global ranking of countries');
     });
 
     it('resolves the ranked total count excluding unranked items for both header subtitle and row badges', () => {
       const itemsWithUnranked: RankingItem[] = [
-        {rank: 1, name: 'Switzerland', isoA2: 'CH', value: 50.2},
-        {rank: 2, name: 'Germany', isoA2: 'DE', value: 45.1},
-        {rank: null, name: 'Unranked Entity', isoA2: 'XX', value: null},
+        { rank: 1, name: 'Switzerland', isoA2: 'CH', value: 50.2 },
+        { rank: 2, name: 'Germany', isoA2: 'DE', value: 45.1 },
+        { rank: null, name: 'Unranked Entity', isoA2: 'XX', value: null },
       ];
 
-      const totalRanked = resolveRankingTotalCount(
-        itemsWithUnranked,
-        false,
-        2024,
-      );
+      const totalRanked = resolveRankingTotalCount(itemsWithUnranked, false, 2024);
       expect(totalRanked).toBe(2);
       expect(formatRankingSubtitle(totalRanked, 'countries')).toBe(
-        'Full global ranking of 2 countries',
+        'Full global ranking of 2 countries'
       );
       expect(resolveRankingTotalCount(null, false, 2099)).toBeNull();
       expect(resolveRankingTotalCount(undefined, true, 2099)).toBeNull();
@@ -301,7 +281,7 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
           isFirRanking: true,
           selectedCountry: 'US',
           selectedFirId: 'KZAK_OAKLAND_OCEANIC_WEST',
-        }),
+        })
       ).toBeTrue();
 
       expect(
@@ -310,7 +290,7 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
           isFirRanking: true,
           selectedCountry: 'US',
           selectedFirId: 'KZAK_OAKLAND_OCEANIC_WEST',
-        }),
+        })
       ).toBeFalse();
     });
 
@@ -333,7 +313,7 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
           item: kosovo,
           isFirRanking: false,
           selectedCountry: 'Kosovo',
-        }),
+        })
       ).toBeTrue();
 
       expect(
@@ -341,7 +321,7 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
           item: somaliland,
           isFirRanking: false,
           selectedCountry: 'Kosovo',
-        }),
+        })
       ).toBeFalse();
 
       expect(
@@ -349,7 +329,7 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
           item: somaliland,
           isFirRanking: false,
           selectedCountry: '-99',
-        }),
+        })
       ).toBeFalse();
     });
 
@@ -362,7 +342,7 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
         firName: 'Mogadishu FIR',
         isoA2: '-99',
         countryName: 'Somaliland',
-        countries: [{isoA2: '-99', name: 'Somaliland'}],
+        countries: [{ isoA2: '-99', name: 'Somaliland' }],
         value: 1000,
       };
       expect(
@@ -370,21 +350,21 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
           item: somalilandFir,
           isFirRanking: true,
           selectedCountry: '-99',
-        }),
+        })
       ).toBeFalse();
       expect(
         isRankingItemSelected({
           item: somalilandFir,
           isFirRanking: true,
           selectedCountry: 'Kosovo',
-        }),
+        })
       ).toBeFalse();
       expect(
         isRankingItemSelected({
           item: somalilandFir,
           isFirRanking: true,
           selectedCountry: 'Somaliland',
-        }),
+        })
       ).toBeTrue();
     });
   });
@@ -398,7 +378,7 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
           itemTop: 900,
           itemHeight: 48,
           containerHeight: 400,
-        }),
+        })
       ).toBe(724);
     });
 
@@ -410,7 +390,7 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
           itemTop: 50,
           itemHeight: 48,
           containerHeight: 400,
-        }),
+        })
       ).toBe(0);
     });
 
@@ -431,7 +411,7 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
           isFirRanking: true,
           selectedCountry: 'United States',
           selectedFirId: null,
-        }),
+        })
       ).toBeTrue();
     });
   });

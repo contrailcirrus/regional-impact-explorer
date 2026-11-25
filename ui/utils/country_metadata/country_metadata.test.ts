@@ -81,14 +81,10 @@ describe('CountryMetadata Unit Tests', () => {
   });
 
   describe('topCountryByCo2eRank', () => {
-    const ranked = (
-      name: string,
-      isoA2: string,
-      gwp50: number | null,
-    ): CountryOption => ({
+    const ranked = (name: string, isoA2: string, gwp50: number | null): CountryOption => ({
       name,
       isoA2,
-      co2eRanks: {GWP20: null, GWP50: gwp50, GWP100: gwp50 === null ? null : 1},
+      co2eRanks: { GWP20: null, GWP50: gwp50, GWP100: gwp50 === null ? null : 1 },
     });
 
     it('picks the country with the lowest over-country CO2e rank', () => {
@@ -105,7 +101,7 @@ describe('CountryMetadata Unit Tests', () => {
         ranked('France', 'FR', 2),
         {
           ...ranked('Spain', 'ES', 1),
-          co2eRanks: {GWP20: 1, GWP50: 5, GWP100: 9},
+          co2eRanks: { GWP20: 1, GWP50: 5, GWP100: 9 },
         },
       ];
       expect(topCountryByCo2eRank(countries, 'GWP20')?.isoA2).toBe('ES');
@@ -118,7 +114,7 @@ describe('CountryMetadata Unit Tests', () => {
         ranked('Belgium', 'BE', 0),
         ranked('Chile', 'CL', Number.NaN),
         ranked('Denmark', 'DK', Number.NEGATIVE_INFINITY),
-        {name: 'Estonia', isoA2: 'EE'},
+        { name: 'Estonia', isoA2: 'EE' },
         ranked('Finland', 'FI', 7),
       ];
       expect(topCountryByCo2eRank(countries, 'GWP50')?.isoA2).toBe('FI');
@@ -135,9 +131,7 @@ describe('CountryMetadata Unit Tests', () => {
 
     it('returns null for an empty list or when no country is ranked', () => {
       expect(topCountryByCo2eRank([], 'GWP50')).toBeNull();
-      expect(
-        topCountryByCo2eRank([ranked('Austria', 'AT', null)], 'GWP50'),
-      ).toBeNull();
+      expect(topCountryByCo2eRank([ranked('Austria', 'AT', null)], 'GWP50')).toBeNull();
     });
   });
 
@@ -147,11 +141,11 @@ describe('CountryMetadata Unit Tests', () => {
       const initialRef = getAllCountries();
       expect(getCountryListStatus()).toBe('loading');
       expect(initialRef.length).toBe(0);
-      setAllCountriesForTesting([{name: 'Switzerland', isoA2: 'CH'}]);
+      setAllCountriesForTesting([{ name: 'Switzerland', isoA2: 'CH' }]);
       const populatedRef = getAllCountries();
       expect(getCountryListStatus()).toBe('ready');
       expect(populatedRef).not.toBe(initialRef);
-      expect(populatedRef).toEqual([{name: 'Switzerland', isoA2: 'CH'}]);
+      expect(populatedRef).toEqual([{ name: 'Switzerland', isoA2: 'CH' }]);
       clearCountryDataCache();
       const clearedRef = getAllCountries();
       expect(getCountryListStatus()).toBe('loading');
@@ -169,9 +163,7 @@ describe('CountryMetadata Unit Tests', () => {
 
     it('fetches the same-origin API without forcing credentials', async () => {
       clearCountryDataCache();
-      const fetchSpy = spyOn(globalThis, 'fetch').and.rejectWith(
-        new Error('offline'),
-      );
+      const fetchSpy = spyOn(globalThis, 'fetch').and.rejectWith(new Error('offline'));
       await fetchCountriesFromBackend(2025);
       const init = fetchSpy.calls.mostRecent().args[1];
       expect(init?.credentials).toBeUndefined();
@@ -186,20 +178,18 @@ describe('CountryMetadata Unit Tests', () => {
           json: async () => body,
         }) as unknown as Response;
       const resolvers = new Map<string, (r: Response) => void>();
-      const fetchSpy = spyOn(globalThis, 'fetch').and.callFake(
-        (input: RequestInfo | URL) => {
-          const url = String(input);
-          if (!url.startsWith('/countries')) {
-            return Promise.resolve({
-              ok: false,
-              status: 404,
-            } as unknown as Response);
-          }
-          return new Promise<Response>((resolve) => {
-            resolvers.set(url, resolve);
-          });
-        },
-      );
+      const fetchSpy = spyOn(globalThis, 'fetch').and.callFake((input: RequestInfo | URL) => {
+        const url = String(input);
+        if (!url.startsWith('/countries')) {
+          return Promise.resolve({
+            ok: false,
+            status: 404,
+          } as unknown as Response);
+        }
+        return new Promise<Response>((resolve) => {
+          resolvers.set(url, resolve);
+        });
+      });
 
       // 2025 -> 2024 -> back to 2025 before the first 2025 response arrives.
       const first2025 = fetchCountriesFromBackend(2025);
@@ -212,17 +202,13 @@ describe('CountryMetadata Unit Tests', () => {
       // The repeat reuses the in-flight request.
       expect(countryUrls).toEqual(['/countries/2025', '/countries/2024']);
 
-      resolvers.get('/countries/2025')!(
-        okJson([{name: 'France', 'iso_a2': 'FR'}]),
-      );
+      resolvers.get('/countries/2025')!(okJson([{ name: 'France', iso_a2: 'FR' }]));
       await Promise.all([first2025, repeat2025]);
       expect(getAllCountries().map((c) => c.isoA2)).toEqual(['FR']);
       expect(getCountryListStatus()).toBe('ready');
 
       // The stale 2024 response must not overwrite the 2025 list.
-      resolvers.get('/countries/2024')!(
-        okJson([{name: 'Germany', 'iso_a2': 'DE'}]),
-      );
+      resolvers.get('/countries/2024')!(okJson([{ name: 'Germany', iso_a2: 'DE' }]));
       expect((await only2024).map((c) => c.isoA2)).toEqual(['DE']);
       expect(getAllCountries().map((c) => c.isoA2)).toEqual(['FR']);
     });
@@ -231,19 +217,17 @@ describe('CountryMetadata Unit Tests', () => {
       clearCountryDataCache();
       clearTotalCountryCounts();
       let resolve2025: ((r: Response) => void) | undefined;
-      const fetchSpy = spyOn(globalThis, 'fetch').and.callFake(
-        (input: RequestInfo | URL) => {
-          if (String(input) !== '/countries/2025') {
-            return Promise.resolve({
-              ok: false,
-              status: 404,
-            } as unknown as Response);
-          }
-          return new Promise<Response>((resolve) => {
-            resolve2025 = resolve;
-          });
-        },
-      );
+      const fetchSpy = spyOn(globalThis, 'fetch').and.callFake((input: RequestInfo | URL) => {
+        if (String(input) !== '/countries/2025') {
+          return Promise.resolve({
+            ok: false,
+            status: 404,
+          } as unknown as Response);
+        }
+        return new Promise<Response>((resolve) => {
+          resolve2025 = resolve;
+        });
+      });
 
       // The metrics panel asks for the total before the picker loads the list.
       const total = fetchCountryTotalFromBackend(2025);
@@ -251,7 +235,7 @@ describe('CountryMetadata Unit Tests', () => {
       resolve2025!({
         ok: true,
         status: 200,
-        json: async () => [{name: 'France', 'iso_a2': 'FR'}],
+        json: async () => [{ name: 'France', iso_a2: 'FR' }],
       } as unknown as Response);
       await Promise.all([total, picker]);
 
@@ -267,29 +251,25 @@ describe('CountryMetadata Unit Tests', () => {
       clearCountryDataCache();
       clearTotalCountryCounts();
       const resolvers: Array<(r: Response) => void> = [];
-      const fetchSpy = spyOn(globalThis, 'fetch').and.callFake(
-        (input: RequestInfo | URL) => {
-          if (String(input) !== '/countries/2025') {
-            return Promise.resolve({
-              ok: false,
-              status: 404,
-            } as unknown as Response);
-          }
-          return new Promise<Response>((resolve) => {
-            resolvers.push(resolve);
-          });
-        },
-      );
+      const fetchSpy = spyOn(globalThis, 'fetch').and.callFake((input: RequestInfo | URL) => {
+        if (String(input) !== '/countries/2025') {
+          return Promise.resolve({
+            ok: false,
+            status: 404,
+          } as unknown as Response);
+        }
+        return new Promise<Response>((resolve) => {
+          resolvers.push(resolve);
+        });
+      });
       const franceResponse = () =>
         ({
           ok: true,
           status: 200,
-          json: async () => [{name: 'France', 'iso_a2': 'FR'}],
+          json: async () => [{ name: 'France', iso_a2: 'FR' }],
         }) as unknown as Response;
       const countryCallCount = () =>
-        fetchSpy.calls
-          .allArgs()
-          .filter((args) => String(args[0]) === '/countries/2025').length;
+        fetchSpy.calls.allArgs().filter((args) => String(args[0]) === '/countries/2025').length;
 
       const stale = fetchCountriesFromBackend(2025);
       clearCountryDataCache();
@@ -346,24 +326,14 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('resolves country ISO from properties.iso_a2', () => {
-      expect(resolveCountryIsoFromFeature({properties: {'iso_a2': 'FR'}})).toBe(
-        'FR',
-      );
-      expect(
-        resolveCountryIsoFromFeature({properties: {'iso_a2': ' it '}}),
-      ).toBe('IT');
+      expect(resolveCountryIsoFromFeature({ properties: { iso_a2: 'FR' } })).toBe('FR');
+      expect(resolveCountryIsoFromFeature({ properties: { iso_a2: ' it ' } })).toBe('IT');
     });
 
     it('returns null for sentinel or missing codes, with no name lookup', () => {
-      expect(
-        resolveCountryIsoFromFeature({properties: {'iso_a2': '-99'}}),
-      ).toBeNull();
-      expect(
-        resolveCountryIsoFromFeature({properties: {name: 'France'}}),
-      ).toBeNull();
-      expect(
-        resolveCountryIsoFromFeature({'id': 756} as unknown as GeoFeatureLike),
-      ).toBeNull();
+      expect(resolveCountryIsoFromFeature({ properties: { iso_a2: '-99' } })).toBeNull();
+      expect(resolveCountryIsoFromFeature({ properties: { name: 'France' } })).toBeNull();
+      expect(resolveCountryIsoFromFeature({ id: 756 } as unknown as GeoFeatureLike)).toBeNull();
     });
   });
 
@@ -374,30 +344,28 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('prefers the backend name for the feature ISO code', () => {
-      setAllCountriesForTesting([{name: 'Czechia', isoA2: 'CZ'}]);
+      setAllCountriesForTesting([{ name: 'Czechia', isoA2: 'CZ' }]);
       expect(
         resolveCountryNameFromFeature({
-          properties: {'iso_a2': 'CZ', name: 'Czech Rep.'},
-        }),
+          properties: { iso_a2: 'CZ', name: 'Czech Rep.' },
+        })
       ).toBe('Czechia');
     });
 
     it('falls back to the feature name, then the ISO code', () => {
       expect(
         resolveCountryNameFromFeature({
-          properties: {'iso_a2': 'FR', name: 'France'},
-        }),
+          properties: { iso_a2: 'FR', name: 'France' },
+        })
       ).toBe('France');
-      expect(
-        resolveCountryNameFromFeature({properties: {'iso_a2': 'FR'}}),
-      ).toBe('FR');
+      expect(resolveCountryNameFromFeature({ properties: { iso_a2: 'FR' } })).toBe('FR');
     });
 
     it('uses the feature name for sentinel-coded territories', () => {
       expect(
         resolveCountryNameFromFeature({
-          properties: {'iso_a2': '-99', name: 'Kosovo'},
-        }),
+          properties: { iso_a2: '-99', name: 'Kosovo' },
+        })
       ).toBe('Kosovo');
     });
   });
@@ -416,35 +384,35 @@ describe('CountryMetadata Unit Tests', () => {
           isoA2: '-99',
           name: 'Somaliland',
           selectedCountry: 'Somaliland',
-        }),
+        })
       ).toBeTrue();
       expect(
         isCountrySelectionMatch({
           isoA2: '-99',
           name: 'N. Cyprus',
           selectedCountry: 'Somaliland',
-        }),
+        })
       ).toBeFalse();
       expect(
         isCountrySelectionMatch({
           isoA2: '-99',
           name: 'Somaliland',
           selectedCountry: '-99',
-        }),
+        })
       ).toBeFalse();
       expect(
         isCountrySelectionMatch({
           isoA2: 'CH',
           name: 'Switzerland',
           selectedCountry: 'CH',
-        }),
+        })
       ).toBeTrue();
       expect(
         isCountrySelectionMatch({
           isoA2: 'CH',
           name: 'Switzerland',
           selectedCountry: 'Switzerland',
-        }),
+        })
       ).toBeTrue();
     });
   });
@@ -453,18 +421,18 @@ describe('CountryMetadata Unit Tests', () => {
     beforeEach(() => {
       setCountryDataInCache('CH_2025', {
         name: 'Switzerland',
-        'iso_a2': 'CH',
-        'year': 2025,
+        iso_a2: 'CH',
+        year: 2025,
       });
       setCountryDataInCache('DE_2024', {
         name: 'Germany',
-        'iso_a2': 'DE',
-        'year': 2024,
+        iso_a2: 'DE',
+        year: 2024,
       });
       setCountryDataInCache('FR_2025', {
         name: 'France',
-        'iso_a2': 'FR',
-        'year': 2025,
+        iso_a2: 'FR',
+        year: 2025,
       });
     });
 
@@ -475,23 +443,23 @@ describe('CountryMetadata Unit Tests', () => {
     it('finds records by key with case insensitivity', () => {
       expect(getCountryRecord('CH', 2025)).toEqual({
         name: 'Switzerland',
-        'iso_a2': 'CH',
-        'year': 2025,
+        iso_a2: 'CH',
+        year: 2025,
       });
       expect(getCountryRecord('ch', 2025)).toEqual({
         name: 'Switzerland',
-        'iso_a2': 'CH',
-        'year': 2025,
+        iso_a2: 'CH',
+        year: 2025,
       });
       expect(getCountryRecord('DE', 2024)).toEqual({
         name: 'Germany',
-        'iso_a2': 'DE',
-        'year': 2024,
+        iso_a2: 'DE',
+        year: 2024,
       });
       expect(getCountryRecord('FR', 2025)).toEqual({
         name: 'France',
-        'iso_a2': 'FR',
-        'year': 2025,
+        iso_a2: 'FR',
+        year: 2025,
       });
     });
 
@@ -513,36 +481,36 @@ describe('CountryMetadata Unit Tests', () => {
     it('computes metrics and formatters accurately for an existing record', () => {
       const mockRecord2025: RawCountryRecord = {
         name: 'Switzerland',
-        'iso_a2': 'CH',
-        'mean_rf_mw_per_sq_m_rank': 5,
-        'co2e_gwp50_tonnes_rank': 12,
-        'mean_rf_mw_per_sq_m': 45.67,
-        'co2e_gwp50_tonnes': 1500000,
-        'in_country_impact': 0.25,
-        'co2e_gwp50_vs_national_ghg': 0.035,
-        'ghg_mtco2e': 45.0,
-        'co2e_gwp50_tonnes_per_capita': 0.17,
+        iso_a2: 'CH',
+        mean_rf_mw_per_sq_m_rank: 5,
+        co2e_gwp50_tonnes_rank: 12,
+        mean_rf_mw_per_sq_m: 45.67,
+        co2e_gwp50_tonnes: 1500000,
+        in_country_impact: 0.25,
+        co2e_gwp50_vs_national_ghg: 0.035,
+        ghg_mtco2e: 45.0,
+        co2e_gwp50_tonnes_per_capita: 0.17,
         population: 8700000,
-        'total_flight_impact': 1000,
-        'outgoing_flight_impact': 400,
-        'outgoing_flight_impact_rank': 8,
-        'outgoing_flight_co2e_gwp50_tonnes': 600000,
-        'outgoing_flight_co2e_gwp50_tonnes_per_capita': 0.068,
-        'outgoing_flight_co2e_gwp50_vs_national_ghg': 0.013,
-        'segment_count': 25000,
-        'fir_total_co2e_gwp50_tonnes': 2000000,
-        'fir_total_co2e_gwp50_tonnes_rank': 10,
-        'fir_total_fir_id': ['LSAS_SWITZERLAND'],
-        'fir_total_firname': ['SWITZERLAND'],
-        'fir_total_fir_icao': ['LSAS'],
-        'fir_total_mean_rf_mw_per_sq_m': 52.3,
-        'fir_total_co2e_gwp50_tonnes_per_capita': 0.23,
-        'fir_total_co2e_gwp50_vs_national_ghg': 0.044,
-        'fir_dom_co2e_gwp50_tonnes': 1800000,
-        'fir_int_co2e_gwp50_tonnes': 200000,
-        'co2e_gwp50_per_capita_vs_world_avg': 0.0283,
-        'outgoing_flight_co2e_gwp50_per_capita_vs_world_avg': 0.0113,
-        'fir_total_co2e_gwp50_per_capita_vs_world_avg': 0.0383,
+        total_flight_impact: 1000,
+        outgoing_flight_impact: 400,
+        outgoing_flight_impact_rank: 8,
+        outgoing_flight_co2e_gwp50_tonnes: 600000,
+        outgoing_flight_co2e_gwp50_tonnes_per_capita: 0.068,
+        outgoing_flight_co2e_gwp50_vs_national_ghg: 0.013,
+        segment_count: 25000,
+        fir_total_co2e_gwp50_tonnes: 2000000,
+        fir_total_co2e_gwp50_tonnes_rank: 10,
+        fir_total_fir_id: ['LSAS_SWITZERLAND'],
+        fir_total_firname: ['SWITZERLAND'],
+        fir_total_fir_icao: ['LSAS'],
+        fir_total_mean_rf_mw_per_sq_m: 52.3,
+        fir_total_co2e_gwp50_tonnes_per_capita: 0.23,
+        fir_total_co2e_gwp50_vs_national_ghg: 0.044,
+        fir_dom_co2e_gwp50_tonnes: 1800000,
+        fir_int_co2e_gwp50_tonnes: 200000,
+        co2e_gwp50_per_capita_vs_world_avg: 0.0283,
+        outgoing_flight_co2e_gwp50_per_capita_vs_world_avg: 0.0113,
+        fir_total_co2e_gwp50_per_capita_vs_world_avg: 0.0383,
       };
 
       setCountryDataInCache('CH_2025', mockRecord2025);
@@ -558,7 +526,7 @@ describe('CountryMetadata Unit Tests', () => {
           overflightFraction: '75.0%',
           firDensity: '52.3 mW/m²',
           hasInternationalFir: true,
-        }),
+        })
       );
       expect(metrics.aboveCountryHero).toEqual(
         jasmine.objectContaining({
@@ -567,19 +535,19 @@ describe('CountryMetadata Unit Tests', () => {
           nationalGhgComparison: '3.50%',
           perCapitaValue: '0.17 t CO₂e',
           populationFormatted: '8.7M population',
-        }),
+        })
       );
       expect(metrics.outgoingHero).toEqual(
         jasmine.objectContaining({
           absoluteValue: '600.0 Kt CO₂e',
           absoluteRank: '#8',
-        }),
+        })
       );
       expect(metrics.firTotalHero).toEqual(
         jasmine.objectContaining({
           absoluteValue: '2.0 Mt CO₂e',
           absoluteRank: '#10',
-        }),
+        })
       );
     });
 
@@ -587,21 +555,17 @@ describe('CountryMetadata Unit Tests', () => {
       setAvailableYearsForTesting([2025]);
       setCountryDataInCache('DE_2025', {
         name: 'Germany',
-        'iso_a2': 'DE',
-        'co2e_gwp50_tonnes': 3000000,
+        iso_a2: 'DE',
+        co2e_gwp50_tonnes: 3000000,
       });
       setCountryDataInCache('DE_2024', {
         name: 'Germany',
-        'iso_a2': 'DE',
-        'co2e_gwp50_tonnes': 2500000,
+        iso_a2: 'DE',
+        co2e_gwp50_tonnes: 2500000,
       });
-      expect(
-        getCountryMetrics('DE', 2025, 'GWP50').aboveCountryHero.absoluteYoY,
-      ).toBeUndefined();
+      expect(getCountryMetrics('DE', 2025, 'GWP50').aboveCountryHero.absoluteYoY).toBeUndefined();
       setAvailableYearsForTesting([2024, 2025]);
-      expect(
-        getCountryMetrics('DE', 2025, 'GWP50').aboveCountryHero.absoluteYoY,
-      ).toBeDefined();
+      expect(getCountryMetrics('DE', 2025, 'GWP50').aboveCountryHero.absoluteYoY).toBeDefined();
     });
 
     it('calculates YoY comparisons when previous year record is present', () => {
@@ -609,30 +573,30 @@ describe('CountryMetadata Unit Tests', () => {
       setAvailableYearsForTesting([2024, 2025]);
       const mock2025 = {
         name: 'Germany',
-        'iso_a2': 'DE',
-        'mean_rf_mw_per_sq_m_rank': 4,
-        'mean_rf_mw_per_sq_m': 60.0,
-        'co2e_gwp50_tonnes': 3000000,
-        'co2e_gwp50_tonnes_per_capita': 0.036,
-        'outgoing_flight_co2e_gwp50_tonnes': 1200000,
-        'outgoing_flight_impact_rank': 5,
-        'fir_total_co2e_gwp50_tonnes': 3500000,
-        'fir_total_co2e_gwp50_tonnes_rank': 3,
-        'fir_total_mean_rf_mw_per_sq_m': 58.0,
+        iso_a2: 'DE',
+        mean_rf_mw_per_sq_m_rank: 4,
+        mean_rf_mw_per_sq_m: 60.0,
+        co2e_gwp50_tonnes: 3000000,
+        co2e_gwp50_tonnes_per_capita: 0.036,
+        outgoing_flight_co2e_gwp50_tonnes: 1200000,
+        outgoing_flight_impact_rank: 5,
+        fir_total_co2e_gwp50_tonnes: 3500000,
+        fir_total_co2e_gwp50_tonnes_rank: 3,
+        fir_total_mean_rf_mw_per_sq_m: 58.0,
       };
 
       const mock2024 = {
         name: 'Germany',
-        'iso_a2': 'DE',
-        'mean_rf_mw_per_sq_m_rank': 6,
-        'mean_rf_mw_per_sq_m': 50.0,
-        'co2e_gwp50_tonnes': 2500000,
-        'co2e_gwp50_tonnes_per_capita': 0.03,
-        'outgoing_flight_co2e_gwp50_tonnes': 1000000,
-        'outgoing_flight_impact_rank': 7,
-        'fir_total_co2e_gwp50_tonnes': 3000000,
-        'fir_total_co2e_gwp50_tonnes_rank': 4,
-        'fir_total_mean_rf_mw_per_sq_m': 50.0,
+        iso_a2: 'DE',
+        mean_rf_mw_per_sq_m_rank: 6,
+        mean_rf_mw_per_sq_m: 50.0,
+        co2e_gwp50_tonnes: 2500000,
+        co2e_gwp50_tonnes_per_capita: 0.03,
+        outgoing_flight_co2e_gwp50_tonnes: 1000000,
+        outgoing_flight_impact_rank: 7,
+        fir_total_co2e_gwp50_tonnes: 3000000,
+        fir_total_co2e_gwp50_tonnes_rank: 4,
+        fir_total_mean_rf_mw_per_sq_m: 50.0,
       };
 
       setCountryDataInCache('DE_2025', mock2025);
@@ -659,15 +623,15 @@ describe('CountryMetadata Unit Tests', () => {
   describe('buildHeroScopeMetrics', () => {
     it('formats values, ranks, and YoY for a scope prefix and respects fallback options', () => {
       const item: RawCountryRecord = {
-        'fir_total_rank': 7,
-        'fir_total_co2e_gwp50_tonnes_per_capita': 0.25,
-        'fir_total_co2e_gwp50_tonnes_per_capita_rank': 11,
-        'fir_total_co2e_gwp50_per_capita_vs_world_avg': 0.04,
-        'fir_total_co2e_gwp50_vs_national_ghg': 0.05,
-        'fir_total_co2e_gwp50_vs_national_ghg_rank': 6,
+        fir_total_rank: 7,
+        fir_total_co2e_gwp50_tonnes_per_capita: 0.25,
+        fir_total_co2e_gwp50_tonnes_per_capita_rank: 11,
+        fir_total_co2e_gwp50_per_capita_vs_world_avg: 0.04,
+        fir_total_co2e_gwp50_vs_national_ghg: 0.05,
+        fir_total_co2e_gwp50_vs_national_ghg_rank: 6,
       };
       const prevItem: RawCountryRecord = {
-        'fir_total_co2e_gwp50_tonnes': 100,
+        fir_total_co2e_gwp50_tonnes: 100,
       };
       const firScope = buildHeroScopeMetrics({
         item,
@@ -710,25 +674,25 @@ describe('CountryMetadata Unit Tests', () => {
     it('returns null instead of ranking the locally cached records', async () => {
       spyOn(globalThis, 'fetch').and.rejectWith(new Error('Network offline'));
       setAllCountriesForTesting([
-        {name: 'Austria', isoA2: 'AT'},
-        {name: 'Belgium', isoA2: 'BE'},
+        { name: 'Austria', isoA2: 'AT' },
+        { name: 'Belgium', isoA2: 'BE' },
       ]);
 
       setCountryDataInCache('AT_2025', {
         name: 'Austria',
-        'iso_a2': 'AT',
-        'mean_rf_mw_per_sq_m': 35.0,
-        'mean_rf_mw_per_sq_m_rank': 2,
-        'co2e_gwp50_tonnes': 500000,
-        'co2e_gwp50_tonnes_rank': 4,
+        iso_a2: 'AT',
+        mean_rf_mw_per_sq_m: 35.0,
+        mean_rf_mw_per_sq_m_rank: 2,
+        co2e_gwp50_tonnes: 500000,
+        co2e_gwp50_tonnes_rank: 4,
       });
       setCountryDataInCache('BE_2025', {
         name: 'Belgium',
-        'iso_a2': 'BE',
-        'mean_rf_mw_per_sq_m': 55.0,
-        'mean_rf_mw_per_sq_m_rank': 1,
-        'co2e_gwp50_tonnes': 800000,
-        'co2e_gwp50_tonnes_rank': 2,
+        iso_a2: 'BE',
+        mean_rf_mw_per_sq_m: 55.0,
+        mean_rf_mw_per_sq_m_rank: 1,
+        co2e_gwp50_tonnes: 800000,
+        co2e_gwp50_tonnes_rank: 2,
       });
 
       const rankings = await fetchRankingsFromBackend({
@@ -753,8 +717,7 @@ describe('CountryMetadata Unit Tests', () => {
 
       expect(rankings).toBeNull();
       expect(warnSpy).toHaveBeenCalledWith(
-        'Failed to fetch rankings from ' +
-          '/rankings/2025/unknown_metric?gwp=gwp50: HTTP 404',
+        'Failed to fetch rankings from ' + '/rankings/2025/unknown_metric?gwp=gwp50: HTTP 404'
       );
     });
 
@@ -762,7 +725,7 @@ describe('CountryMetadata Unit Tests', () => {
       spyOn(globalThis, 'fetch').and.resolveTo({
         ok: true,
         status: 200,
-        json: async () => ({unexpected: true}),
+        json: async () => ({ unexpected: true }),
       } as unknown as Response);
       const warnSpy = spyOn(console, 'warn');
 
@@ -773,7 +736,7 @@ describe('CountryMetadata Unit Tests', () => {
 
       expect(rankings).toBeNull();
       expect(warnSpy).toHaveBeenCalledWith(
-        'Malformed rankings response from /rankings/2025/co2e_tonnes?gwp=gwp50',
+        'Malformed rankings response from /rankings/2025/co2e_tonnes?gwp=gwp50'
       );
     });
 
@@ -798,7 +761,7 @@ describe('CountryMetadata Unit Tests', () => {
 
   describe('Explicit years', () => {
     const okJson = (body: unknown) =>
-      ({ok: true, status: 200, json: async () => body}) as unknown as Response;
+      ({ ok: true, status: 200, json: async () => body }) as unknown as Response;
 
     describe('year list state', () => {
       it('starts empty and loading, with no latest year', () => {
@@ -831,39 +794,35 @@ describe('CountryMetadata Unit Tests', () => {
 
     describe('parseYearsResponse', () => {
       it('sorts and de-duplicates years', () => {
-        expect(parseYearsResponse({years: [2031, 2030, 2031]})).toEqual([
-          2030, 2031,
-        ]);
+        expect(parseYearsResponse({ years: [2031, 2030, 2031] })).toEqual([2030, 2031]);
       });
 
       it('accepts an empty list', () => {
-        expect(parseYearsResponse({years: []})).toEqual([]);
+        expect(parseYearsResponse({ years: [] })).toEqual([]);
       });
 
       it('rejects non-object bodies or non-array years fields', () => {
         expect(parseYearsResponse(null)).toBeNull();
         expect(parseYearsResponse('x')).toBeNull();
         expect(parseYearsResponse({})).toBeNull();
-        expect(parseYearsResponse({years: 'x'})).toBeNull();
+        expect(parseYearsResponse({ years: 'x' })).toBeNull();
       });
 
       it('rejects years arrays with non-integer or out-of-range entries', () => {
-        expect(parseYearsResponse({years: ['2030']})).toBeNull();
-        expect(parseYearsResponse({years: [999]})).toBeNull();
-        expect(parseYearsResponse({years: [2030.5]})).toBeNull();
-        expect(parseYearsResponse({years: [2030, null]})).toBeNull();
+        expect(parseYearsResponse({ years: ['2030'] })).toBeNull();
+        expect(parseYearsResponse({ years: [999] })).toBeNull();
+        expect(parseYearsResponse({ years: [2030.5] })).toBeNull();
+        expect(parseYearsResponse({ years: [2030, null] })).toBeNull();
       });
 
       it('ignores extra fields such as a legacy default_year', () => {
-        expect(
-          parseYearsResponse({years: [2030], 'default_year': 1999}),
-        ).toEqual([2030]);
+        expect(parseYearsResponse({ years: [2030], default_year: 1999 })).toEqual([2030]);
       });
     });
 
     describe('fetchAvailableYearsFromBackend', () => {
       it('treats an empty list as ready with no years', async () => {
-        spyOn(globalThis, 'fetch').and.resolveTo(okJson({years: []}));
+        spyOn(globalThis, 'fetch').and.resolveTo(okJson({ years: [] }));
         expect(await fetchAvailableYearsFromBackend()).toEqual([]);
         expect(getYearListStatus()).toBe('ready');
         expect(getLatestYear()).toBeNull();
@@ -885,7 +844,7 @@ describe('CountryMetadata Unit Tests', () => {
       });
 
       it('marks the list as errored on a malformed body', async () => {
-        spyOn(globalThis, 'fetch').and.resolveTo(okJson({years: ['2030']}));
+        spyOn(globalThis, 'fetch').and.resolveTo(okJson({ years: ['2030'] }));
         await fetchAvailableYearsFromBackend();
         expect(getYearListStatus()).toBe('error');
         expect(getAvailableYears()).toEqual([]);
@@ -896,14 +855,14 @@ describe('CountryMetadata Unit Tests', () => {
         fetchSpy.and.rejectWith(new Error('offline'));
         await fetchAvailableYearsFromBackend();
         expect(getYearListStatus()).toBe('error');
-        fetchSpy.and.resolveTo(okJson({years: [2030]}));
+        fetchSpy.and.resolveTo(okJson({ years: [2030] }));
         expect(await fetchAvailableYearsFromBackend()).toEqual([2030]);
         expect(getYearListStatus()).toBe('ready');
       });
 
       it('keeps loaded years when a later refresh fails', async () => {
         const fetchSpy = spyOn(globalThis, 'fetch');
-        fetchSpy.and.resolveTo(okJson({years: [2030, 2031]}));
+        fetchSpy.and.resolveTo(okJson({ years: [2030, 2031] }));
         await fetchAvailableYearsFromBackend();
         fetchSpy.and.rejectWith(new Error('offline'));
         expect(await fetchAvailableYearsFromBackend()).toEqual([2030, 2031]);
@@ -911,9 +870,7 @@ describe('CountryMetadata Unit Tests', () => {
       });
 
       it('shares one request between concurrent callers', async () => {
-        const fetchSpy = spyOn(globalThis, 'fetch').and.resolveTo(
-          okJson({years: [2030]}),
-        );
+        const fetchSpy = spyOn(globalThis, 'fetch').and.resolveTo(okJson({ years: [2030] }));
         const [a, b] = await Promise.all([
           fetchAvailableYearsFromBackend(),
           fetchAvailableYearsFromBackend(),
@@ -924,7 +881,7 @@ describe('CountryMetadata Unit Tests', () => {
       });
 
       it('does not notify listeners when nothing changed', async () => {
-        spyOn(globalThis, 'fetch').and.resolveTo(okJson({years: [2030]}));
+        spyOn(globalThis, 'fetch').and.resolveTo(okJson({ years: [2030] }));
         await fetchAvailableYearsFromBackend();
         let notified = 0;
         const unsubscribe = subscribeToCountryCache(() => {
@@ -963,18 +920,14 @@ describe('CountryMetadata Unit Tests', () => {
       });
 
       it('throws on an invalid or missing year', () => {
-        expect(() => requireYear(0, 'myCaller')).toThrowError(
-          /myCaller: a year is required/,
-        );
+        expect(() => requireYear(0, 'myCaller')).toThrowError(/myCaller: a year is required/);
         expect(() => requireYear(Number.NaN, 'myCaller')).toThrowError(
-          /myCaller: a year is required/,
+          /myCaller: a year is required/
         );
         expect(() => requireYear(undefined, 'myCaller')).toThrowError(
-          /myCaller: a year is required/,
+          /myCaller: a year is required/
         );
-        expect(() => requireYear(null, 'myCaller')).toThrowError(
-          /myCaller: a year is required/,
-        );
+        expect(() => requireYear(null, 'myCaller')).toThrowError(/myCaller: a year is required/);
       });
     });
 
@@ -982,35 +935,31 @@ describe('CountryMetadata Unit Tests', () => {
       it('fetchCountriesFromBackend rejects an invalid year without calling the backend', async () => {
         const fetchSpy = spyOn(globalThis, 'fetch');
         await expectAsync(fetchCountriesFromBackend(0)).toBeRejectedWithError(
-          /fetchCountriesFromBackend: a year is required/,
+          /fetchCountriesFromBackend: a year is required/
         );
         expect(fetchSpy).not.toHaveBeenCalled();
       });
 
       it('fetchFirsFromBackend rejects an invalid year without calling the backend', async () => {
         const fetchSpy = spyOn(globalThis, 'fetch');
-        await expectAsync(
-          fetchFirsFromBackend(Number.NaN),
-        ).toBeRejectedWithError(/fetchFirsFromBackend: a year is required/);
+        await expectAsync(fetchFirsFromBackend(Number.NaN)).toBeRejectedWithError(
+          /fetchFirsFromBackend: a year is required/
+        );
         expect(fetchSpy).not.toHaveBeenCalled();
       });
 
       it('fetchCountryTotalFromBackend rejects an invalid year without calling the backend', async () => {
         const fetchSpy = spyOn(globalThis, 'fetch');
-        await expectAsync(
-          fetchCountryTotalFromBackend(0),
-        ).toBeRejectedWithError(
-          /fetchCountryTotalFromBackend: a year is required/,
+        await expectAsync(fetchCountryTotalFromBackend(0)).toBeRejectedWithError(
+          /fetchCountryTotalFromBackend: a year is required/
         );
         expect(fetchSpy).not.toHaveBeenCalled();
       });
 
       it('fetchCountryRecordFromBackend rejects an invalid year without calling the backend', async () => {
         const fetchSpy = spyOn(globalThis, 'fetch');
-        await expectAsync(
-          fetchCountryRecordFromBackend('CH', 0),
-        ).toBeRejectedWithError(
-          /fetchCountryRecordFromBackend: a year is required/,
+        await expectAsync(fetchCountryRecordFromBackend('CH', 0)).toBeRejectedWithError(
+          /fetchCountryRecordFromBackend: a year is required/
         );
         expect(fetchSpy).not.toHaveBeenCalled();
       });
@@ -1018,7 +967,7 @@ describe('CountryMetadata Unit Tests', () => {
       it('fetchRankingsFromBackend rejects an invalid year without calling the backend', async () => {
         const fetchSpy = spyOn(globalThis, 'fetch');
         await expectAsync(
-          fetchRankingsFromBackend({metric: 'co2e_gwp_tonnes', year: 0}),
+          fetchRankingsFromBackend({ metric: 'co2e_gwp_tonnes', year: 0 })
         ).toBeRejectedWithError(/fetchRankingsFromBackend: a year is required/);
         expect(fetchSpy).not.toHaveBeenCalled();
       });
@@ -1064,7 +1013,7 @@ describe('CountryMetadata Unit Tests', () => {
 
     describe('synchronous getters without a year', () => {
       it('find no record instead of assuming a year', () => {
-        setCountryDataInCache('CH_2025', {name: 'Switzerland', 'iso_a2': 'CH'});
+        setCountryDataInCache('CH_2025', { name: 'Switzerland', iso_a2: 'CH' });
         expect(getCountryRecord('CH', 0)).toBeNull();
         expect(getCountryRecord('CH', Number.NaN)).toBeNull();
         expect(getCountryRecord('CH', 2025)).not.toBeNull();
@@ -1081,7 +1030,7 @@ describe('CountryMetadata Unit Tests', () => {
       it('fetches the available years from /years', async () => {
         spyOn(globalThis, 'fetch').and.resolveTo({
           ok: true,
-          json: async () => ({years: [2022, 2023, 2024, 2025]}),
+          json: async () => ({ years: [2022, 2023, 2024, 2025] }),
         } as unknown as Response);
 
         const years = await fetchAvailableYearsFromBackend();
@@ -1095,8 +1044,8 @@ describe('CountryMetadata Unit Tests', () => {
     describe('fetchCountriesFromBackend', () => {
       it('handles successful backend response and populates country cache', async () => {
         const mockRows = [
-          {name: 'France', 'iso_a2': 'FR', 'co2e_gwp50_tonnes_rank': 1},
-          {name: 'Spain', 'iso_a2': 'ES', 'co2e_gwp50_tonnes_rank': 2},
+          { name: 'France', iso_a2: 'FR', co2e_gwp50_tonnes_rank: 1 },
+          { name: 'Spain', iso_a2: 'ES', co2e_gwp50_tonnes_rank: 2 },
         ];
         spyOn(globalThis, 'fetch').and.resolveTo({
           ok: true,
@@ -1121,8 +1070,8 @@ describe('CountryMetadata Unit Tests', () => {
       it('caches and returns country record', async () => {
         const mockRecord = {
           name: 'Italy',
-          'iso_a2': 'IT',
-          'mean_rf_mw_per_sq_m': 22.0,
+          iso_a2: 'IT',
+          mean_rf_mw_per_sq_m: 22.0,
         };
         spyOn(globalThis, 'fetch').and.resolveTo({
           ok: true,
@@ -1150,10 +1099,10 @@ describe('CountryMetadata Unit Tests', () => {
         const mockRankings = {
           metric: 'mean_rf_mw_per_sq_m',
           title: 'Mean RF',
-          'year': 2025,
+          year: 2025,
           gwp: 'gwp50',
           unit: UNIT_MILLIWATTS_PER_SQ_M,
-          items: [{rank: 1, name: 'Switzerland', 'iso_a2': 'CH', value: 50.0}],
+          items: [{ rank: 1, name: 'Switzerland', iso_a2: 'CH', value: 50.0 }],
         };
         spyOn(globalThis, 'fetch').and.resolveTo({
           ok: true,
@@ -1171,7 +1120,7 @@ describe('CountryMetadata Unit Tests', () => {
           year: 2025,
           gwp: 'gwp50',
           unit: UNIT_MILLIWATTS_PER_SQ_M,
-          items: [{rank: 1, name: 'Switzerland', isoA2: 'CH', value: 50.0}],
+          items: [{ rank: 1, name: 'Switzerland', isoA2: 'CH', value: 50.0 }],
         });
       });
 
@@ -1184,9 +1133,7 @@ describe('CountryMetadata Unit Tests', () => {
             title: 'Mean RF',
             year: '2025',
             gwp: 'gwp50',
-            items: [
-              {rank: 1, name: 'Switzerland', 'iso_a2': 'CH', value: 50.0},
-            ],
+            items: [{ rank: 1, name: 'Switzerland', iso_a2: 'CH', value: 50.0 }],
           }),
         } as unknown as Response);
         spyOn(console, 'warn');
@@ -1195,7 +1142,7 @@ describe('CountryMetadata Unit Tests', () => {
           await fetchRankingsFromBackend({
             metric: 'mean_rf_mw_per_sq_m',
             year: 2025,
-          }),
+          })
         ).toBeNull();
         expect(fetchSpy).toHaveBeenCalledTimes(1);
       });
@@ -1206,24 +1153,24 @@ describe('CountryMetadata Unit Tests', () => {
     beforeEach(() => {
       const gwpRecord: RawCountryRecord = {
         name: 'Sweden',
-        'iso_a2': 'SE',
-        'co2e_gwp20_tonnes': 3000000,
-        'co2e_gwp20_tonnes_per_capita': 0.3,
-        'co2e_gwp20_vs_national_ghg': 0.06,
-        'outgoing_flight_co2e_gwp20_tonnes': 1500000,
-        'outgoing_flight_co2e_gwp20_tonnes_per_capita': 0.15,
-        'outgoing_flight_co2e_gwp20_vs_national_ghg': 0.03,
-        'fir_total_co2e_gwp20_tonnes': 3500000,
-        'co2e_gwp100_tonnes': 1000000,
-        'co2e_gwp100_tonnes_per_capita': 0.1,
-        'co2e_gwp100_vs_national_ghg': 0.02,
-        'outgoing_flight_co2e_gwp100_tonnes': 500000,
-        'outgoing_flight_co2e_gwp100_tonnes_per_capita': 0.05,
-        'outgoing_flight_co2e_gwp100_vs_national_ghg': 0.01,
-        'fir_total_co2e_gwp100_tonnes': 1200000,
-        'mean_rf_mw_per_sq_m': 30.0,
+        iso_a2: 'SE',
+        co2e_gwp20_tonnes: 3000000,
+        co2e_gwp20_tonnes_per_capita: 0.3,
+        co2e_gwp20_vs_national_ghg: 0.06,
+        outgoing_flight_co2e_gwp20_tonnes: 1500000,
+        outgoing_flight_co2e_gwp20_tonnes_per_capita: 0.15,
+        outgoing_flight_co2e_gwp20_vs_national_ghg: 0.03,
+        fir_total_co2e_gwp20_tonnes: 3500000,
+        co2e_gwp100_tonnes: 1000000,
+        co2e_gwp100_tonnes_per_capita: 0.1,
+        co2e_gwp100_vs_national_ghg: 0.02,
+        outgoing_flight_co2e_gwp100_tonnes: 500000,
+        outgoing_flight_co2e_gwp100_tonnes_per_capita: 0.05,
+        outgoing_flight_co2e_gwp100_vs_national_ghg: 0.01,
+        fir_total_co2e_gwp100_tonnes: 1200000,
+        mean_rf_mw_per_sq_m: 30.0,
         population: 10000000,
-        'ghg_mtco2e': 50.0,
+        ghg_mtco2e: 50.0,
       };
       setCountryDataInCache('SE_2025', gwpRecord);
     });
@@ -1250,10 +1197,10 @@ describe('CountryMetadata Unit Tests', () => {
   describe('getCountryNameFromIso2', () => {
     beforeEach(() => {
       setAllCountriesForTesting([
-        {name: 'Switzerland', isoA2: 'CH'},
-        {name: 'Germany', isoA2: 'DE'},
-        {name: 'France', isoA2: 'FR'},
-        {name: 'United States', isoA2: 'US'},
+        { name: 'Switzerland', isoA2: 'CH' },
+        { name: 'Germany', isoA2: 'DE' },
+        { name: 'France', isoA2: 'FR' },
+        { name: 'United States', isoA2: 'US' },
       ]);
     });
 
@@ -1284,7 +1231,7 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('populates name in getCountryMetrics', () => {
-      setCountryDataInCache('SE_2025', {name: 'Sweden', 'iso_a2': 'SE'});
+      setCountryDataInCache('SE_2025', { name: 'Sweden', iso_a2: 'SE' });
       const metrics = getCountryMetrics('SE', 2025, 'GWP50');
       expect(metrics.name).toBe('Sweden');
     });
@@ -1294,21 +1241,21 @@ describe('CountryMetadata Unit Tests', () => {
     beforeEach(() => {
       const rec2025 = {
         name: 'Switzerland',
-        'iso_a2': 'CH',
-        'co2e_gwp50_tonnes': 1_400_000,
-        'mean_rf_mw_per_sq_m': 1200.0,
-        'outgoing_flight_co2e_gwp50_tonnes': 3_300_000,
-        'fir_total_co2e_gwp50_tonnes': 1_300_000,
-        'mean_rf_mw_per_sq_m_rank': 24,
+        iso_a2: 'CH',
+        co2e_gwp50_tonnes: 1_400_000,
+        mean_rf_mw_per_sq_m: 1200.0,
+        outgoing_flight_co2e_gwp50_tonnes: 3_300_000,
+        fir_total_co2e_gwp50_tonnes: 1_300_000,
+        mean_rf_mw_per_sq_m_rank: 24,
       };
       const rec2024 = {
         name: 'Switzerland',
-        'iso_a2': 'CH',
-        'co2e_gwp50_tonnes': 1_600_000,
-        'mean_rf_mw_per_sq_m': 1350.0,
-        'outgoing_flight_co2e_gwp50_tonnes': 3_500_000,
-        'fir_total_co2e_gwp50_tonnes': 1_450_000,
-        'mean_rf_mw_per_sq_m_rank': 22,
+        iso_a2: 'CH',
+        co2e_gwp50_tonnes: 1_600_000,
+        mean_rf_mw_per_sq_m: 1350.0,
+        outgoing_flight_co2e_gwp50_tonnes: 3_500_000,
+        fir_total_co2e_gwp50_tonnes: 1_450_000,
+        mean_rf_mw_per_sq_m_rank: 22,
       };
       setCountryDataInCache('CH_2025', rec2025);
       setCountryDataInCache('CH_2024', rec2024);
@@ -1339,8 +1286,7 @@ describe('CountryMetadata Unit Tests', () => {
   });
 
   describe('Entity totals derived from /countries/{year} and /firs/{year}', () => {
-    const okJson = (body: unknown) =>
-      ({ok: true, json: async () => body}) as unknown as Response;
+    const okJson = (body: unknown) => ({ ok: true, json: async () => body }) as unknown as Response;
 
     it('has no country total until /countries/{year} has loaded', () => {
       expect(getTotalCountryCount(2025)).toBeNull();
@@ -1349,10 +1295,10 @@ describe('CountryMetadata Unit Tests', () => {
     it('derives the country total from the loaded /countries/{year} list', async () => {
       spyOn(globalThis, 'fetch').and.resolveTo(
         okJson([
-          {name: 'France', 'iso_a2': 'FR', 'co2e_gwp50_tonnes_rank': 1},
+          { name: 'France', iso_a2: 'FR', co2e_gwp50_tonnes_rank: 1 },
           // A rank beyond the row count means some ranked rows are absent.
-          {name: 'Spain', 'iso_a2': 'ES', 'co2e_gwp50_tonnes_rank': 7},
-        ]),
+          { name: 'Spain', iso_a2: 'ES', co2e_gwp50_tonnes_rank: 7 },
+        ])
       );
       await fetchCountriesFromBackend(2025);
       expect(getTotalCountryCount(2025)).toBe(7);
@@ -1361,13 +1307,13 @@ describe('CountryMetadata Unit Tests', () => {
 
     it('keeps the country total per year', async () => {
       const fetchSpy = spyOn(globalThis, 'fetch');
-      fetchSpy.and.resolveTo(okJson([{name: 'France', 'iso_a2': 'FR'}]));
+      fetchSpy.and.resolveTo(okJson([{ name: 'France', iso_a2: 'FR' }]));
       await fetchCountryTotalFromBackend(2024);
       fetchSpy.and.resolveTo(
         okJson([
-          {name: 'France', 'iso_a2': 'FR'},
-          {name: 'Spain', 'iso_a2': 'ES'},
-        ]),
+          { name: 'France', iso_a2: 'FR' },
+          { name: 'Spain', iso_a2: 'ES' },
+        ])
       );
       await fetchCountryTotalFromBackend(2025);
       expect(getTotalCountryCount(2024)).toBe(1);
@@ -1376,9 +1322,7 @@ describe('CountryMetadata Unit Tests', () => {
 
     it('fetchCountryTotalFromBackend requests /countries/{year} once per year', async () => {
       const fetchSpy = spyOn(globalThis, 'fetch').and.resolveTo(
-        okJson([
-          {name: 'France', 'iso_a2': 'FR', 'mean_rf_mw_per_sq_m_rank': 3},
-        ]),
+        okJson([{ name: 'France', iso_a2: 'FR', mean_rf_mw_per_sq_m_rank: 3 }])
       );
       expect(await fetchCountryTotalFromBackend(2025)).toBe(3);
       expect(await fetchCountryTotalFromBackend(2025)).toBe(3);
@@ -1387,9 +1331,7 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('fetchCountryTotalFromBackend does not change the country picker list', async () => {
-      spyOn(globalThis, 'fetch').and.resolveTo(
-        okJson([{name: 'France', 'iso_a2': 'FR'}]),
-      );
+      spyOn(globalThis, 'fetch').and.resolveTo(okJson([{ name: 'France', iso_a2: 'FR' }]));
       await fetchCountryTotalFromBackend(2025);
       expect(getAllCountries()).toEqual([]);
       expect(getCountryListStatus()).toBe('loading');
@@ -1400,11 +1342,11 @@ describe('CountryMetadata Unit Tests', () => {
       const fetchSpy = spyOn(globalThis, 'fetch').and.returnValue(
         new Promise<Response>((resolve) => {
           resolveFetch = resolve;
-        }),
+        })
       );
       const picker = fetchCountriesFromBackend(2025);
       const total = fetchCountryTotalFromBackend(2025);
-      resolveFetch(okJson([{name: 'France', 'iso_a2': 'FR'}]));
+      resolveFetch(okJson([{ name: 'France', iso_a2: 'FR' }]));
       await picker;
       expect(await total).toBe(1);
       const countryUrls = fetchSpy.calls
@@ -1426,9 +1368,9 @@ describe('CountryMetadata Unit Tests', () => {
       expect(getTotalFirCount(2025)).toBeNull();
       spyOn(globalThis, 'fetch').and.resolveTo(
         okJson([
-          {'fir_id': 'AAAA_ONE', 'co2e_gwp50_tonnes_rank': 1},
-          {'fir_id': 'BBBB_TWO', 'mean_rf_mw_per_sq_m_rank': 5},
-        ]),
+          { fir_id: 'AAAA_ONE', co2e_gwp50_tonnes_rank: 1 },
+          { fir_id: 'BBBB_TWO', mean_rf_mw_per_sq_m_rank: 5 },
+        ])
       );
       await fetchFirsFromBackend(2025);
       expect(getTotalFirCount(2025)).toBe(5);
@@ -1436,9 +1378,9 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('recomputes the FIR total when the FIR list is replaced', () => {
-      setFirDataForTesting(2025, [{'fir_id': 'A'}, {'fir_id': 'B'}]);
+      setFirDataForTesting(2025, [{ fir_id: 'A' }, { fir_id: 'B' }]);
       expect(getTotalFirCount(2025)).toBe(2);
-      setFirDataForTesting(2025, [{'fir_id': 'A'}]);
+      setFirDataForTesting(2025, [{ fir_id: 'A' }]);
       expect(getTotalFirCount(2025)).toBe(1);
       clearCountryDataCache();
       expect(getTotalFirCount(2025)).toBeNull();
@@ -1455,12 +1397,12 @@ describe('CountryMetadata Unit Tests', () => {
         okJson([
           {
             name: 'Switzerland',
-            'iso_a2': 'CH',
-            'mean_rf_mw_per_sq_m_rank': 5,
-            'co2e_gwp50_tonnes_rank': 12,
+            iso_a2: 'CH',
+            mean_rf_mw_per_sq_m_rank: 5,
+            co2e_gwp50_tonnes_rank: 12,
           },
-          {name: 'France', 'iso_a2': 'FR', 'mean_rf_mw_per_sq_m_rank': 180},
-        ]),
+          { name: 'France', iso_a2: 'FR', mean_rf_mw_per_sq_m_rank: 180 },
+        ])
       );
       await fetchCountriesFromBackend(2025);
       const metrics = getCountryMetrics('CH', 2025, 'GWP50');
@@ -1482,7 +1424,7 @@ describe('CountryMetadata Unit Tests', () => {
 
     it('never requests the removed meta endpoints', async () => {
       const fetchSpy = spyOn(globalThis, 'fetch').and.resolveTo(
-        okJson([{name: 'France', 'iso_a2': 'FR', 'fir_id': 'A'}]),
+        okJson([{ name: 'France', iso_a2: 'FR', fir_id: 'A' }])
       );
       setAvailableYearsForTesting([2024, 2025]);
       await fetchCountriesFromBackend(2025);
@@ -1496,7 +1438,7 @@ describe('CountryMetadata Unit Tests', () => {
 
   describe('year-scoped cache eviction', () => {
     const jsonResponse = (body: unknown) =>
-      ({ok: true, status: 200, json: async () => body}) as unknown as Response;
+      ({ ok: true, status: 200, json: async () => body }) as unknown as Response;
 
     beforeEach(() => {
       clearCountryDataCache();
@@ -1504,38 +1446,34 @@ describe('CountryMetadata Unit Tests', () => {
 
     it('evicts the least recently used year beyond MAX_CACHED_YEARS', () => {
       expect(MAX_CACHED_YEARS).toBe(6);
-      setFirDataForTesting(2015, [{'fir_id': 'FIR_2015'}]);
-      setFirDataForTesting(2016, [{'fir_id': 'FIR_2016'}]);
-      setFirDataForTesting(2017, [{'fir_id': 'FIR_2017'}]);
-      setFirDataForTesting(2018, [{'fir_id': 'FIR_2018'}]);
-      setFirDataForTesting(2019, [{'fir_id': 'FIR_2019'}]);
-      setFirDataForTesting(2020, [{'fir_id': 'FIR_2020'}]);
-      setFirDataForTesting(2021, [{'fir_id': 'FIR_2021'}]);
+      setFirDataForTesting(2015, [{ fir_id: 'FIR_2015' }]);
+      setFirDataForTesting(2016, [{ fir_id: 'FIR_2016' }]);
+      setFirDataForTesting(2017, [{ fir_id: 'FIR_2017' }]);
+      setFirDataForTesting(2018, [{ fir_id: 'FIR_2018' }]);
+      setFirDataForTesting(2019, [{ fir_id: 'FIR_2019' }]);
+      setFirDataForTesting(2020, [{ fir_id: 'FIR_2020' }]);
+      setFirDataForTesting(2021, [{ fir_id: 'FIR_2021' }]);
 
-      expect(getCachedYearsForTesting()).toEqual([
-        2016, 2017, 2018, 2019, 2020, 2021,
-      ]);
+      expect(getCachedYearsForTesting()).toEqual([2016, 2017, 2018, 2019, 2020, 2021]);
       expect(getFirDataForTesting(2015)).toBeUndefined();
       expect(getTotalFirCount(2015)).toBeNull();
-      expect(getFirDataForTesting(2016)).toEqual([{'fir_id': 'FIR_2016'}]);
+      expect(getFirDataForTesting(2016)).toEqual([{ fir_id: 'FIR_2016' }]);
     });
 
     it('keeps a year that was served from cache before the limit was hit', async () => {
-      setFirDataForTesting(2015, [{'fir_id': 'STILL_ON_SCREEN'}]);
-      setFirDataForTesting(2016, [{'fir_id': 'EVICTED'}]);
+      setFirDataForTesting(2015, [{ fir_id: 'STILL_ON_SCREEN' }]);
+      setFirDataForTesting(2016, [{ fir_id: 'EVICTED' }]);
       const fetchSpy = spyOn(globalThis, 'fetch');
 
       await fetchFirsFromBackend(2015);
-      setFirDataForTesting(2017, [{'fir_id': 'FIR_2017'}]);
-      setFirDataForTesting(2018, [{'fir_id': 'FIR_2018'}]);
-      setFirDataForTesting(2019, [{'fir_id': 'FIR_2019'}]);
-      setFirDataForTesting(2020, [{'fir_id': 'FIR_2020'}]);
-      setFirDataForTesting(2021, [{'fir_id': 'FIR_2021'}]);
+      setFirDataForTesting(2017, [{ fir_id: 'FIR_2017' }]);
+      setFirDataForTesting(2018, [{ fir_id: 'FIR_2018' }]);
+      setFirDataForTesting(2019, [{ fir_id: 'FIR_2019' }]);
+      setFirDataForTesting(2020, [{ fir_id: 'FIR_2020' }]);
+      setFirDataForTesting(2021, [{ fir_id: 'FIR_2021' }]);
 
       expect(fetchSpy).not.toHaveBeenCalled();
-      expect(getFirDataForTesting(2015)).toEqual([
-        {'fir_id': 'STILL_ON_SCREEN'},
-      ]);
+      expect(getFirDataForTesting(2015)).toEqual([{ fir_id: 'STILL_ON_SCREEN' }]);
       expect(getFirDataForTesting(2016)).toBeUndefined();
     });
 
@@ -1543,12 +1481,12 @@ describe('CountryMetadata Unit Tests', () => {
       spyOn(globalThis, 'fetch').and.callFake(async (input) =>
         jsonResponse([
           {
-            'iso_a2': 'CH',
-            'name': 'Switzerland',
-            'mean_rf_mw_per_sq_m_rank': 1,
-            'year': Number(String(input).split('/').pop()),
+            iso_a2: 'CH',
+            name: 'Switzerland',
+            mean_rf_mw_per_sq_m_rank: 1,
+            year: Number(String(input).split('/').pop()),
           },
-        ]),
+        ])
       );
 
       await fetchCountriesFromBackend(2015);
@@ -1566,7 +1504,7 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('forgets the LRU order when the cache is cleared', () => {
-      setFirDataForTesting(2024, [{'fir_id': 'A'}]);
+      setFirDataForTesting(2024, [{ fir_id: 'A' }]);
 
       clearCountryDataCache();
 
@@ -1578,16 +1516,16 @@ describe('CountryMetadata Unit Tests', () => {
     it('resolves FIR records for requested GWP horizon without falling back to GWP50', () => {
       setFirDataForTesting(2025, [
         {
-          'fir_id': 'LSAS_SWITZERLAND',
-          'fir_icao': 'LSAS',
+          fir_id: 'LSAS_SWITZERLAND',
+          fir_icao: 'LSAS',
           firname: 'SWITZERLAND',
           type: 'domestic',
-          'fir_to_country_iso2s': ['CH'],
-          'area_sq_km': 41285,
-          'mean_rf_mw_per_sq_m': 1200.0,
-          'co2e_gwp20_tonnes': 2_800_000,
-          'co2e_gwp50_tonnes': 1_400_000,
-          'co2e_gwp100_tonnes': 810_000,
+          fir_to_country_iso2s: ['CH'],
+          area_sq_km: 41285,
+          mean_rf_mw_per_sq_m: 1200.0,
+          co2e_gwp20_tonnes: 2_800_000,
+          co2e_gwp50_tonnes: 1_400_000,
+          co2e_gwp100_tonnes: 810_000,
         },
       ]);
       const records20 = getFirRecordsForCountry('CH', 2025, 'GWP20');
@@ -1619,19 +1557,19 @@ describe('CountryMetadata Unit Tests', () => {
     it('getCountryMetrics strictly resolves requested GWP and does not fall back to GWP50 when fields are absent', () => {
       const mockMissingGwp20: RawCountryRecord = {
         name: 'Testland',
-        'iso_a2': 'TL',
-        'mean_rf_mw_per_sq_m_rank': 1,
-        'co2e_gwp50_tonnes_rank': 1,
+        iso_a2: 'TL',
+        mean_rf_mw_per_sq_m_rank: 1,
+        co2e_gwp50_tonnes_rank: 1,
         // A legacy energy-forcing rank must not stand in for a missing CO2e
         // rank.
-        'prop_sum_ef_mj_rank': 1,
-        'mean_rf_mw_per_sq_m': 10.0,
+        prop_sum_ef_mj_rank: 1,
+        mean_rf_mw_per_sq_m: 10.0,
         // Only GWP50 provided
-        'co2e_gwp50_tonnes': 500000,
-        'co2e_gwp50_vs_national_ghg': 0.05,
-        'co2e_gwp50_tonnes_per_capita': 0.1,
-        'fir_total_co2e_gwp50_tonnes': 500000,
-        'fir_total_co2e_gwp50_tonnes_rank': 1,
+        co2e_gwp50_tonnes: 500000,
+        co2e_gwp50_vs_national_ghg: 0.05,
+        co2e_gwp50_tonnes_per_capita: 0.1,
+        fir_total_co2e_gwp50_tonnes: 500000,
+        fir_total_co2e_gwp50_tonnes_rank: 1,
         // GWP20 and GWP100 explicitly absent
       };
 
@@ -1665,24 +1603,24 @@ describe('CountryMetadata Unit Tests', () => {
     it('getCountryMetrics correctly reflects distinct GWP20, GWP50, and GWP100 values when present', () => {
       const mockMultiGwp: RawCountryRecord = {
         name: 'GwpCountry',
-        'iso_a2': 'GC',
-        'mean_rf_mw_per_sq_m_rank': 2,
-        'co2e_gwp20_tonnes_rank': 3,
-        'co2e_gwp50_tonnes_rank': 3,
-        'co2e_gwp100_tonnes_rank': 3,
-        'mean_rf_mw_per_sq_m': 20.0,
-        'co2e_gwp20_tonnes': 2100000,
-        'co2e_gwp50_tonnes': 1000000,
-        'co2e_gwp100_tonnes': 580000,
-        'co2e_gwp20_vs_national_ghg': 0.21,
-        'co2e_gwp50_vs_national_ghg': 0.1,
-        'co2e_gwp100_vs_national_ghg': 0.058,
-        'co2e_gwp20_tonnes_per_capita': 0.42,
-        'co2e_gwp50_tonnes_per_capita': 0.2,
-        'co2e_gwp100_tonnes_per_capita': 0.116,
-        'fir_total_co2e_gwp20_tonnes': 2500000,
-        'fir_total_co2e_gwp50_tonnes': 1200000,
-        'fir_total_co2e_gwp100_tonnes': 700000,
+        iso_a2: 'GC',
+        mean_rf_mw_per_sq_m_rank: 2,
+        co2e_gwp20_tonnes_rank: 3,
+        co2e_gwp50_tonnes_rank: 3,
+        co2e_gwp100_tonnes_rank: 3,
+        mean_rf_mw_per_sq_m: 20.0,
+        co2e_gwp20_tonnes: 2100000,
+        co2e_gwp50_tonnes: 1000000,
+        co2e_gwp100_tonnes: 580000,
+        co2e_gwp20_vs_national_ghg: 0.21,
+        co2e_gwp50_vs_national_ghg: 0.1,
+        co2e_gwp100_vs_national_ghg: 0.058,
+        co2e_gwp20_tonnes_per_capita: 0.42,
+        co2e_gwp50_tonnes_per_capita: 0.2,
+        co2e_gwp100_tonnes_per_capita: 0.116,
+        fir_total_co2e_gwp20_tonnes: 2500000,
+        fir_total_co2e_gwp50_tonnes: 1200000,
+        fir_total_co2e_gwp100_tonnes: 700000,
       };
 
       setCountryDataInCache('GwpCountry_2025', mockMultiGwp);
@@ -1750,34 +1688,30 @@ describe('CountryMetadata Unit Tests', () => {
     it('clamps overflightFraction to [0, 100] when in_country_impact is negative or > 1', () => {
       setCountryDataInCache('CH_2025', {
         name: 'Switzerland',
-        'iso_a2': 'CH',
-        'in_country_impact': -0.2,
+        iso_a2: 'CH',
+        in_country_impact: -0.2,
       });
       expect(getCountryMetrics('CH', 2025).overflightFraction).toBe('100.0%');
 
       setCountryDataInCache('CH_2025', {
         name: 'Switzerland',
-        'iso_a2': 'CH',
-        'in_country_impact': 1.5,
+        iso_a2: 'CH',
+        in_country_impact: 1.5,
       });
       expect(getCountryMetrics('CH', 2025).overflightFraction).toBe('0.0%');
 
       setCountryDataInCache('CH_2025', {
         name: 'Switzerland',
-        'iso_a2': 'CH',
-        'in_country_impact': null,
+        iso_a2: 'CH',
+        in_country_impact: null,
       });
-      expect(getCountryMetrics('CH', 2025).overflightFraction).toBe(
-        NOT_AVAILABLE_LABEL,
-      );
+      expect(getCountryMetrics('CH', 2025).overflightFraction).toBe(NOT_AVAILABLE_LABEL);
 
       setCountryDataInCache('CH_2025', {
         name: 'Switzerland',
-        'iso_a2': 'CH',
+        iso_a2: 'CH',
       });
-      expect(getCountryMetrics('CH', 2025).overflightFraction).toBe(
-        NOT_AVAILABLE_LABEL,
-      );
+      expect(getCountryMetrics('CH', 2025).overflightFraction).toBe(NOT_AVAILABLE_LABEL);
     });
 
     it('notifies subscribers via subscribeToCountryCache when cache updates', () => {
@@ -1785,15 +1719,15 @@ describe('CountryMetadata Unit Tests', () => {
       const unsubscribe = subscribeToCountryCache(() => {
         notifications++;
       });
-      setCountryDataInCache('CH_2025', {name: 'Switzerland', 'iso_a2': 'CH'});
+      setCountryDataInCache('CH_2025', { name: 'Switzerland', iso_a2: 'CH' });
       expect(notifications).toBe(1);
       unsubscribe();
-      setCountryDataInCache('DE_2025', {name: 'Germany', 'iso_a2': 'DE'});
+      setCountryDataInCache('DE_2025', { name: 'Germany', iso_a2: 'DE' });
       expect(notifications).toBe(1);
     });
 
     it('empties the country list and returns to loading on clearCountryDataCache', () => {
-      setAllCountriesForTesting([{name: 'Switzerland', isoA2: 'CH'}]);
+      setAllCountriesForTesting([{ name: 'Switzerland', isoA2: 'CH' }]);
       clearCountryDataCache();
       expect(getAllCountries().length).toBe(0);
       expect(getCountryListStatus()).toBe('loading');
@@ -1803,10 +1737,10 @@ describe('CountryMetadata Unit Tests', () => {
       spyOn(globalThis, 'fetch').and.rejectWith(new Error('Offline'));
       setCountryDataInCache('CH_2025', {
         name: 'Switzerland',
-        'iso_a2': 'CH',
-        'co2e_gwp50_tonnes': 4_200,
-        'co2e_gwp50_tonnes_rank': 15,
-        'mean_rf_mw_per_sq_m': 1150.5,
+        iso_a2: 'CH',
+        co2e_gwp50_tonnes: 4_200,
+        co2e_gwp50_tonnes_rank: 15,
+        mean_rf_mw_per_sq_m: 1150.5,
       });
 
       // Locally cached country records must not be reassembled into ranking or
@@ -1827,25 +1761,25 @@ describe('CountryMetadata Unit Tests', () => {
     it('populates numeric rank fields in getCountryMetrics', () => {
       setCountryDataInCache('CH_2025', {
         name: 'Switzerland',
-        'iso_a2': 'CH',
-        'co2e_gwp50_tonnes': 2_000_000,
-        'co2e_gwp50_tonnes_rank': 12,
-        'co2e_gwp50_tonnes_per_capita': 0.22,
-        'co2e_gwp50_tonnes_per_capita_rank': 18,
-        'co2e_gwp50_vs_national_ghg': 0.045,
-        'co2e_gwp50_vs_national_ghg_rank': 9,
-        'outgoing_flight_co2e_gwp50_tonnes': 1_500_000,
-        'outgoing_flight_co2e_gwp50_tonnes_rank': 14,
-        'outgoing_flight_co2e_gwp50_tonnes_per_capita': 0.17,
-        'outgoing_flight_co2e_gwp50_tonnes_per_capita_rank': 21,
-        'outgoing_flight_co2e_gwp50_vs_national_ghg': 0.034,
-        'outgoing_flight_co2e_gwp50_vs_national_ghg_rank': 11,
-        'fir_total_co2e_gwp50_tonnes': 2_200_000,
-        'fir_total_co2e_gwp50_tonnes_rank': 10,
-        'fir_total_co2e_gwp50_tonnes_per_capita': 0.25,
-        'fir_total_co2e_gwp50_tonnes_per_capita_rank': 16,
-        'fir_total_co2e_gwp50_vs_national_ghg': 0.05,
-        'fir_total_co2e_gwp50_vs_national_ghg_rank': 8,
+        iso_a2: 'CH',
+        co2e_gwp50_tonnes: 2_000_000,
+        co2e_gwp50_tonnes_rank: 12,
+        co2e_gwp50_tonnes_per_capita: 0.22,
+        co2e_gwp50_tonnes_per_capita_rank: 18,
+        co2e_gwp50_vs_national_ghg: 0.045,
+        co2e_gwp50_vs_national_ghg_rank: 9,
+        outgoing_flight_co2e_gwp50_tonnes: 1_500_000,
+        outgoing_flight_co2e_gwp50_tonnes_rank: 14,
+        outgoing_flight_co2e_gwp50_tonnes_per_capita: 0.17,
+        outgoing_flight_co2e_gwp50_tonnes_per_capita_rank: 21,
+        outgoing_flight_co2e_gwp50_vs_national_ghg: 0.034,
+        outgoing_flight_co2e_gwp50_vs_national_ghg_rank: 11,
+        fir_total_co2e_gwp50_tonnes: 2_200_000,
+        fir_total_co2e_gwp50_tonnes_rank: 10,
+        fir_total_co2e_gwp50_tonnes_per_capita: 0.25,
+        fir_total_co2e_gwp50_tonnes_per_capita_rank: 16,
+        fir_total_co2e_gwp50_vs_national_ghg: 0.05,
+        fir_total_co2e_gwp50_vs_national_ghg_rank: 8,
       });
       const metrics = getCountryMetrics('CH', 2025, 'GWP50');
       expect(metrics.aboveCountryHero.absoluteRankNum).toBe(12);
@@ -1857,9 +1791,7 @@ describe('CountryMetadata Unit Tests', () => {
       expect(metrics.firTotalHero.absoluteRankNum).toBe(10);
       expect(metrics.firTotalHero.perCapitaRankNum).toBe(16);
       expect(metrics.firTotalHero.nationalGhgRankNum).toBe(8);
-      expect(
-        (metrics as unknown as Record<string, unknown>)['totalCountries'],
-      ).toBeUndefined();
+      expect((metrics as unknown as Record<string, unknown>)['totalCountries']).toBeUndefined();
     });
 
     it('fetchFirsFromBackend loads and indexes FIR records from /firs/{year}', async () => {
@@ -1867,19 +1799,19 @@ describe('CountryMetadata Unit Tests', () => {
         ok: true,
         json: async () => [
           {
-            'fir_id': 'LSAS_SWITZERLAND',
-            'fir_icao': 'LSAS',
+            fir_id: 'LSAS_SWITZERLAND',
+            fir_icao: 'LSAS',
             firname: 'SWITZERLAND',
             type: 'domestic',
-            'fir_to_country_iso2s': ['CH'],
-            'area_sq_km': 41285,
-            'mean_rf_mw_per_sq_m': 1250.0,
-            'co2e_gwp50_tonnes': 1_500_000,
-            'co2e_gwp50_tonnes_rank': 4,
-            'co2e_gwp100_tonnes': 860_000,
-            'co2e_gwp100_tonnes_rank': 5,
+            fir_to_country_iso2s: ['CH'],
+            area_sq_km: 41285,
+            mean_rf_mw_per_sq_m: 1250.0,
+            co2e_gwp50_tonnes: 1_500_000,
+            co2e_gwp50_tonnes_rank: 4,
+            co2e_gwp100_tonnes: 860_000,
+            co2e_gwp100_tonnes_rank: 5,
             // Legacy EF rank: must be ignored in favour of the CO2e rank.
-            'prop_sum_ef_mj_rank': 99,
+            prop_sum_ef_mj_rank: 99,
           },
         ],
       } as unknown as Response);
@@ -1910,36 +1842,28 @@ describe('CountryMetadata Unit Tests', () => {
           ok: true,
           json: async () => ({
             metric: 'fir_total_co2e_gwp_tonnes',
-            'metric_title': 'Total CO₂e (All FIRs)',
+            metric_title: 'Total CO₂e (All FIRs)',
             unit: UNIT_TONNES_CO2E,
-            'entity_name': 'Switzerland',
-            'iso_a2': 'CH',
-            'fir_icao': null,
-            points: [{'year': 2025, value: 99_000_000}],
+            entity_name: 'Switzerland',
+            iso_a2: 'CH',
+            fir_icao: null,
+            points: [{ year: 2025, value: 99_000_000 }],
           }),
         } as unknown as Response;
       });
 
-      const failedSeries = await fetchTimeSeriesFromBackend(
-        'fir_total_co2e_gwp_tonnes',
-        {
-          iso: 'CH',
-        },
-      );
+      const failedSeries = await fetchTimeSeriesFromBackend('fir_total_co2e_gwp_tonnes', {
+        iso: 'CH',
+      });
       expect(failedSeries).toBeNull();
 
       // The failed attempt must not be cached, so the next call retries the
       // backend.
       shouldFail = false;
-      const recoveredSeries = await fetchTimeSeriesFromBackend(
-        'fir_total_co2e_gwp_tonnes',
-        {
-          iso: 'CH',
-        },
-      );
-      expect(recoveredSeries?.points.find((p) => p.year === 2025)?.value).toBe(
-        99_000_000,
-      );
+      const recoveredSeries = await fetchTimeSeriesFromBackend('fir_total_co2e_gwp_tonnes', {
+        iso: 'CH',
+      });
+      expect(recoveredSeries?.points.find((p) => p.year === 2025)?.value).toBe(99_000_000);
     });
 
     it('matches FIR YoY records strictly by fir_id and bounds Map entries via setBoundedCacheEntry', () => {
@@ -1947,39 +1871,39 @@ describe('CountryMetadata Unit Tests', () => {
       setAvailableYearsForTesting([2024, 2025]);
       setFirDataForTesting(2024, [
         {
-          'fir_id': 'KZAK_OAKLAND_OCEANIC_WEST',
-          'fir_icao': 'KZAK',
+          fir_id: 'KZAK_OAKLAND_OCEANIC_WEST',
+          fir_icao: 'KZAK',
           firname: 'OAKLAND OCEANIC WEST',
           type: 'international',
-          'fir_to_country_iso2s': ['US'],
-          'area_sq_km': 1000000,
-          'mean_rf_mw_per_sq_m': 100.0,
-          'co2e_gwp50_tonnes': 1_000_000,
-          'co2e_gwp50_tonnes_rank': 5,
+          fir_to_country_iso2s: ['US'],
+          area_sq_km: 1000000,
+          mean_rf_mw_per_sq_m: 100.0,
+          co2e_gwp50_tonnes: 1_000_000,
+          co2e_gwp50_tonnes_rank: 5,
         },
         {
-          'fir_id': 'KZAK_OAKLAND_OCEANIC_EAST',
-          'fir_icao': 'KZAK',
+          fir_id: 'KZAK_OAKLAND_OCEANIC_EAST',
+          fir_icao: 'KZAK',
           firname: 'OAKLAND OCEANIC EAST',
           type: 'international',
-          'fir_to_country_iso2s': ['US'],
-          'area_sq_km': 2000000,
-          'mean_rf_mw_per_sq_m': 200.0,
-          'co2e_gwp50_tonnes': 2_000_000,
-          'co2e_gwp50_tonnes_rank': 2,
+          fir_to_country_iso2s: ['US'],
+          area_sq_km: 2000000,
+          mean_rf_mw_per_sq_m: 200.0,
+          co2e_gwp50_tonnes: 2_000_000,
+          co2e_gwp50_tonnes_rank: 2,
         },
       ]);
       setFirDataForTesting(2025, [
         {
-          'fir_id': 'KZAK_OAKLAND_OCEANIC_WEST',
-          'fir_icao': 'KZAK',
+          fir_id: 'KZAK_OAKLAND_OCEANIC_WEST',
+          fir_icao: 'KZAK',
           firname: 'OAKLAND OCEANIC WEST',
           type: 'international',
-          'fir_to_country_iso2s': ['US'],
-          'area_sq_km': 1000000,
-          'mean_rf_mw_per_sq_m': 150.0,
-          'co2e_gwp50_tonnes': 1_200_000,
-          'co2e_gwp50_tonnes_rank': 4,
+          fir_to_country_iso2s: ['US'],
+          area_sq_km: 1000000,
+          mean_rf_mw_per_sq_m: 150.0,
+          co2e_gwp50_tonnes: 1_200_000,
+          co2e_gwp50_tonnes_rank: 4,
         },
       ]);
 
@@ -2001,7 +1925,7 @@ describe('CountryMetadata Unit Tests', () => {
     it('fetches available years from /years and notifies cache listeners', async () => {
       spyOn(globalThis, 'fetch').and.resolveTo({
         ok: true,
-        json: async () => ({years: [2024, 2025]}),
+        json: async () => ({ years: [2024, 2025] }),
       } as unknown as Response);
       let notified = 0;
       const unsubscribe = subscribeToCountryCache(() => {
@@ -2023,31 +1947,30 @@ describe('CountryMetadata Unit Tests', () => {
     it('suppresses legacy positive ranks in getCountryMetrics when underlying metric values are null', () => {
       const legacyNullRecord: RawCountryRecord = {
         name: 'Kosovo',
-        'iso_a2': '-99',
+        iso_a2: '-99',
         population: null as unknown as number,
-        'ghg_mtco2e': null as unknown as number,
-        'mean_rf_mw_per_sq_m': 12.0,
-        'mean_rf_mw_per_sq_m_rank': 8,
-        'co2e_gwp50_tonnes': 100_000,
-        'co2e_gwp50_tonnes_rank': 9,
-        'co2e_gwp50_tonnes_per_capita': null as unknown as number,
-        'co2e_gwp50_tonnes_per_capita_rank': 10,
-        'co2e_gwp50_vs_national_ghg': null as unknown as number,
-        'co2e_gwp50_vs_national_ghg_rank': 10,
-        'outgoing_flight_co2e_gwp50_tonnes': 0,
-        'outgoing_flight_co2e_gwp50_tonnes_rank': 10,
-        'outgoing_flight_co2e_gwp50_tonnes_per_capita':
-          null as unknown as number,
-        'outgoing_flight_co2e_gwp50_tonnes_per_capita_rank': 10,
-        'outgoing_flight_co2e_gwp50_vs_national_ghg': null as unknown as number,
-        'outgoing_flight_co2e_gwp50_vs_national_ghg_rank': 10,
-        'fir_total_mean_rf_mw_per_sq_m': null as unknown as number,
-        'fir_total_mean_rf_mw_per_sq_m_rank': 10,
-        'fir_total_impact_density_sq_km': 0,
-        'fir_total_co2e_gwp50_tonnes_per_capita': null as unknown as number,
-        'fir_total_co2e_gwp50_tonnes_per_capita_rank': 10,
-        'fir_total_co2e_gwp50_vs_national_ghg': null as unknown as number,
-        'fir_total_co2e_gwp50_vs_national_ghg_rank': 10,
+        ghg_mtco2e: null as unknown as number,
+        mean_rf_mw_per_sq_m: 12.0,
+        mean_rf_mw_per_sq_m_rank: 8,
+        co2e_gwp50_tonnes: 100_000,
+        co2e_gwp50_tonnes_rank: 9,
+        co2e_gwp50_tonnes_per_capita: null as unknown as number,
+        co2e_gwp50_tonnes_per_capita_rank: 10,
+        co2e_gwp50_vs_national_ghg: null as unknown as number,
+        co2e_gwp50_vs_national_ghg_rank: 10,
+        outgoing_flight_co2e_gwp50_tonnes: 0,
+        outgoing_flight_co2e_gwp50_tonnes_rank: 10,
+        outgoing_flight_co2e_gwp50_tonnes_per_capita: null as unknown as number,
+        outgoing_flight_co2e_gwp50_tonnes_per_capita_rank: 10,
+        outgoing_flight_co2e_gwp50_vs_national_ghg: null as unknown as number,
+        outgoing_flight_co2e_gwp50_vs_national_ghg_rank: 10,
+        fir_total_mean_rf_mw_per_sq_m: null as unknown as number,
+        fir_total_mean_rf_mw_per_sq_m_rank: 10,
+        fir_total_impact_density_sq_km: 0,
+        fir_total_co2e_gwp50_tonnes_per_capita: null as unknown as number,
+        fir_total_co2e_gwp50_tonnes_per_capita_rank: 10,
+        fir_total_co2e_gwp50_vs_national_ghg: null as unknown as number,
+        fir_total_co2e_gwp50_vs_national_ghg_rank: 10,
       };
       setCountryDataInCache('Kosovo_2025', legacyNullRecord);
 
@@ -2081,34 +2004,34 @@ describe('CountryMetadata Unit Tests', () => {
       // the area is 0, e.g. a country missing from the boundary file.
       setCountryDataInCache('SG_2025', {
         name: 'Singapore',
-        'iso_a2': 'SG',
-        'area_sq_km': 0,
-        'mean_rf_mw_per_sq_m': null,
-        'impact_density_sq_km': null,
-        'mean_rf_mw_per_sq_m_rank': null as unknown as number,
-        'co2e_gwp50_tonnes': 1_000,
-        'co2e_gwp50_tonnes_rank': 3,
-        'co2e_gwp50_tonnes_sq_km': null,
-        'fir_total_mean_rf_mw_per_sq_m': 4.5,
-        'fir_total_impact_density_sq_km': 1.0,
-        'fir_dom_mean_rf_mw_per_sq_m': 4.5,
-        'fir_dom_impact_density_sq_km': 1.0,
-        'fir_int_mean_rf_mw_per_sq_m': null,
-        'fir_int_impact_density_sq_km': null,
+        iso_a2: 'SG',
+        area_sq_km: 0,
+        mean_rf_mw_per_sq_m: null,
+        impact_density_sq_km: null,
+        mean_rf_mw_per_sq_m_rank: null as unknown as number,
+        co2e_gwp50_tonnes: 1_000,
+        co2e_gwp50_tonnes_rank: 3,
+        co2e_gwp50_tonnes_sq_km: null,
+        fir_total_mean_rf_mw_per_sq_m: 4.5,
+        fir_total_impact_density_sq_km: 1.0,
+        fir_dom_mean_rf_mw_per_sq_m: 4.5,
+        fir_dom_impact_density_sq_km: 1.0,
+        fir_int_mean_rf_mw_per_sq_m: null,
+        fir_int_impact_density_sq_km: null,
       });
       setFirDataForTesting(2025, [
         {
-          'fir_id': 'NOAREA',
-          'fir_icao': 'NOAR',
+          fir_id: 'NOAREA',
+          fir_icao: 'NOAR',
           firname: 'NO AREA',
-          'fir_to_country_iso2s': ['SG'],
+          fir_to_country_iso2s: ['SG'],
           type: 'international',
-          'area_sq_km': 0,
-          'co2e_gwp50_tonnes': 500,
-          'co2e_gwp50_tonnes_rank': 1,
-          'mean_rf_mw_per_sq_m': null,
-          'impact_density_sq_km': null,
-          'mean_rf_mw_per_sq_m_rank': null as unknown as number,
+          area_sq_km: 0,
+          co2e_gwp50_tonnes: 500,
+          co2e_gwp50_tonnes_rank: 1,
+          mean_rf_mw_per_sq_m: null,
+          impact_density_sq_km: null,
+          mean_rf_mw_per_sq_m_rank: null as unknown as number,
         },
       ]);
 
@@ -2131,20 +2054,20 @@ describe('CountryMetadata Unit Tests', () => {
       // area: the pipeline emits null ratios rather than a guessed value.
       setCountryDataInCache('ZZ_2025', {
         name: 'Nowhere',
-        'iso_a2': 'ZZ',
+        iso_a2: 'ZZ',
         population: 0,
-        'ghg_mtco2e': 0,
-        'total_flight_impact': 10,
-        'outgoing_flight_impact': 5,
-        'co2e_gwp50_tonnes': 1_000,
-        'co2e_gwp50_tonnes_per_capita': null,
-        'co2e_gwp50_vs_national_ghg': null,
-        'outgoing_flight_co2e_gwp50_tonnes': 400,
-        'outgoing_flight_co2e_gwp50_tonnes_per_capita': null,
-        'outgoing_flight_co2e_gwp50_vs_national_ghg': null,
-        'fir_total_co2e_gwp50_tonnes': 2_000,
-        'fir_total_co2e_gwp50_tonnes_per_capita': null,
-        'fir_total_co2e_gwp50_vs_national_ghg': null,
+        ghg_mtco2e: 0,
+        total_flight_impact: 10,
+        outgoing_flight_impact: 5,
+        co2e_gwp50_tonnes: 1_000,
+        co2e_gwp50_tonnes_per_capita: null,
+        co2e_gwp50_vs_national_ghg: null,
+        outgoing_flight_co2e_gwp50_tonnes: 400,
+        outgoing_flight_co2e_gwp50_tonnes_per_capita: null,
+        outgoing_flight_co2e_gwp50_vs_national_ghg: null,
+        fir_total_co2e_gwp50_tonnes: 2_000,
+        fir_total_co2e_gwp50_tonnes_per_capita: null,
+        fir_total_co2e_gwp50_vs_national_ghg: null,
       });
 
       const metrics = getCountryMetrics('ZZ', 2025, 'GWP50');
@@ -2164,15 +2087,15 @@ describe('CountryMetadata Unit Tests', () => {
       // a null country-level ratio, even though a client could compute one.
       setCountryDataInCache('MC_2025', {
         name: 'Monaco',
-        'iso_a2': 'MC',
+        iso_a2: 'MC',
         population: 38_000,
-        'ghg_mtco2e': 0.1,
-        'co2e_gwp50_tonnes': 0,
-        'co2e_gwp50_tonnes_per_capita': null,
-        'co2e_gwp50_vs_national_ghg': null,
-        'outgoing_flight_co2e_gwp50_tonnes': 1_000,
-        'outgoing_flight_co2e_gwp50_tonnes_per_capita': 1_000 / 38_000,
-        'outgoing_flight_co2e_gwp50_vs_national_ghg': 0.01,
+        ghg_mtco2e: 0.1,
+        co2e_gwp50_tonnes: 0,
+        co2e_gwp50_tonnes_per_capita: null,
+        co2e_gwp50_vs_national_ghg: null,
+        outgoing_flight_co2e_gwp50_tonnes: 1_000,
+        outgoing_flight_co2e_gwp50_tonnes_per_capita: 1_000 / 38_000,
+        outgoing_flight_co2e_gwp50_vs_national_ghg: 0.01,
       });
 
       const metrics = getCountryMetrics('MC', 2025, 'GWP50');
@@ -2185,38 +2108,37 @@ describe('CountryMetadata Unit Tests', () => {
     it('reads the FIR per-capita value published for the selected GWP', () => {
       setCountryDataInCache('NL_2025', {
         name: 'Netherlands',
-        'iso_a2': 'NL',
+        iso_a2: 'NL',
         population: 10_000_000,
-        'fir_total_co2e_gwp20_tonnes': 4_000_000,
-        'fir_total_co2e_gwp50_tonnes': 2_000_000,
+        fir_total_co2e_gwp20_tonnes: 4_000_000,
+        fir_total_co2e_gwp50_tonnes: 2_000_000,
         // Deliberately not tonnes / population, to prove it is read as-is.
-        'fir_total_co2e_gwp20_tonnes_per_capita': 0.5,
-        'fir_total_co2e_gwp50_tonnes_per_capita': 0.25,
-        'fir_total_co2e_gwp50_vs_national_ghg': 0.04,
+        fir_total_co2e_gwp20_tonnes_per_capita: 0.5,
+        fir_total_co2e_gwp50_tonnes_per_capita: 0.25,
+        fir_total_co2e_gwp50_vs_national_ghg: 0.04,
       });
 
-      expect(
-        getCountryMetrics('NL', 2025, 'GWP50').firTotalHero.perCapitaValue,
-      ).toBe('0.25 t CO₂e');
-      expect(
-        getCountryMetrics('NL', 2025, 'GWP20').firTotalHero.perCapitaValue,
-      ).toBe('0.50 t CO₂e');
-      expect(
-        getCountryMetrics('NL', 2025, 'GWP50').firTotalHero
-          .nationalGhgComparison,
-      ).toBe('4.00%');
+      expect(getCountryMetrics('NL', 2025, 'GWP50').firTotalHero.perCapitaValue).toBe(
+        '0.25 t CO₂e'
+      );
+      expect(getCountryMetrics('NL', 2025, 'GWP20').firTotalHero.perCapitaValue).toBe(
+        '0.50 t CO₂e'
+      );
+      expect(getCountryMetrics('NL', 2025, 'GWP50').firTotalHero.nationalGhgComparison).toBe(
+        '4.00%'
+      );
     });
 
     it('does not derive outgoing CO2e or mean RF from other fields', () => {
       setCountryDataInCache('XX_2025', {
         name: 'Derivedland',
-        'iso_a2': 'XX',
-        'co2e_gwp50_tonnes': 1_000_000,
-        'total_flight_impact': 10,
-        'outgoing_flight_impact': 5,
+        iso_a2: 'XX',
+        co2e_gwp50_tonnes: 1_000_000,
+        total_flight_impact: 10,
+        outgoing_flight_impact: 5,
         // Energy density alone is not converted into mean RF.
-        'mean_rf_mw_per_sq_m': null,
-        'impact_density_sq_km': 31_536,
+        mean_rf_mw_per_sq_m: null,
+        impact_density_sq_km: 31_536,
       });
 
       const metrics = getCountryMetrics('XX', 2025, 'GWP50');
@@ -2227,13 +2149,13 @@ describe('CountryMetadata Unit Tests', () => {
 
   describe('Natural Earth world-map features', () => {
     const feature = (name: string, isoA2: string): GeoFeatureLike => ({
-      'type': 'Feature',
-      'properties': {
-        'name': name,
-        'iso_a2': isoA2,
-        'iso_a3': isoA2 === '-99' ? '-99' : `${isoA2}X`,
+      type: 'Feature',
+      properties: {
+        name: name,
+        iso_a2: isoA2,
+        iso_a3: isoA2 === '-99' ? '-99' : `${isoA2}X`,
       },
-      'geometry': null,
+      geometry: null,
     });
     const kosovo = feature('Kosovo', '-99');
     const northCyprus = feature('N. Cyprus', '-99');
@@ -2251,21 +2173,11 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('finds the features for ISO codes, names, and sentinel names', () => {
-      expect(findCountryFeaturesForSelection(features, 'de')).toEqual([
-        germany,
-      ]);
-      expect(findCountryFeaturesForSelection(features, 'Germany')).toEqual([
-        germany,
-      ]);
-      expect(findCountryFeaturesForSelection(features, 'Kosovo')).toEqual([
-        kosovo,
-      ]);
-      expect(findCountryFeaturesForSelection(features, 'N. Cyprus')).toEqual([
-        northCyprus,
-      ]);
-      expect(findCountryFeaturesForSelection(features, 'MK')).toEqual([
-        northMacedonia,
-      ]);
+      expect(findCountryFeaturesForSelection(features, 'de')).toEqual([germany]);
+      expect(findCountryFeaturesForSelection(features, 'Germany')).toEqual([germany]);
+      expect(findCountryFeaturesForSelection(features, 'Kosovo')).toEqual([kosovo]);
+      expect(findCountryFeaturesForSelection(features, 'N. Cyprus')).toEqual([northCyprus]);
+      expect(findCountryFeaturesForSelection(features, 'MK')).toEqual([northMacedonia]);
       expect(findCountryFeaturesForSelection(features, 'CY')).toEqual([cyprus]);
       expect(findCountryFeaturesForSelection(features, '')).toEqual([]);
     });
@@ -2279,9 +2191,7 @@ describe('CountryMetadata Unit Tests', () => {
 
       expect(resolveCountryIdentifier('ch', 'Switzerland')).toBe('CH');
       expect(resolveCountryIdentifier('-99', 'Kosovo')).toBe('Kosovo');
-      expect(resolveCountryIdentifier('-99', 'Northern Cyprus')).toBe(
-        'Northern Cyprus',
-      );
+      expect(resolveCountryIdentifier('-99', 'Northern Cyprus')).toBe('Northern Cyprus');
       expect(resolveCountryIdentifier('', 'Somaliland')).toBe('Somaliland');
     });
 
@@ -2292,15 +2202,15 @@ describe('CountryMetadata Unit Tests', () => {
         json: async () => [
           {
             name: 'Kosovo',
-            'iso_a2': '-99',
-            'mean_rf_mw_per_sq_m_rank': 90,
-            'co2e_gwp50_tonnes': 10_000,
+            iso_a2: '-99',
+            mean_rf_mw_per_sq_m_rank: 90,
+            co2e_gwp50_tonnes: 10_000,
           },
           {
             name: 'Somaliland',
-            'iso_a2': '-99',
-            'mean_rf_mw_per_sq_m_rank': 130,
-            'co2e_gwp50_tonnes': 2_000,
+            iso_a2: '-99',
+            mean_rf_mw_per_sq_m_rank: 130,
+            co2e_gwp50_tonnes: 2_000,
           },
         ],
       } as unknown as Response);
@@ -2327,8 +2237,8 @@ describe('CountryMetadata Unit Tests', () => {
 
     it('piggybacks on in-flight /countries/{year} batch request instead of firing a duplicate /country request', async () => {
       setAllCountriesForTesting([
-        {name: 'France', isoA2: 'FR'},
-        {name: 'Kosovo', isoA2: '-99'},
+        { name: 'France', isoA2: 'FR' },
+        { name: 'Kosovo', isoA2: '-99' },
       ]);
       expect(getIso2FromCountry('France')).toBe('FR');
       expect(getIso2FromCountry('Kosovo')).toBe('');
@@ -2341,13 +2251,13 @@ describe('CountryMetadata Unit Tests', () => {
           json: async () => [
             {
               name: 'France',
-              'iso_a2': 'FR',
-              'co2e_gwp50_tonnes': 500_000,
+              iso_a2: 'FR',
+              co2e_gwp50_tonnes: 500_000,
             },
             {
               name: 'Kosovo',
-              'iso_a2': '-99',
-              'co2e_gwp50_tonnes': 10_000,
+              iso_a2: '-99',
+              co2e_gwp50_tonnes: 10_000,
             },
           ],
         } as unknown as Response;
@@ -2384,7 +2294,7 @@ describe('CountryMetadata Unit Tests', () => {
       const beforePrevYear = getFirRecordsForCountry('CH', 2025, 'GWP50');
       expect(beforePrevYear.length).toBe(1);
       expect(beforePrevYear[0].absoluteYoY).toBeUndefined();
-      expect(beforePrevYear[0].countries).toEqual([{isoA2: 'CH', name: 'CH'}]);
+      expect(beforePrevYear[0].countries).toEqual([{ isoA2: 'CH', name: 'CH' }]);
 
       // Populating FIR rows for 2024 without calling
       // setFirDataForTesting tests that memoKey itself distinguishes
@@ -2410,11 +2320,9 @@ describe('CountryMetadata Unit Tests', () => {
         color: '#d93025',
       });
 
-      setAllCountriesForTesting([{name: 'Switzerland', isoA2: 'CH'}]);
+      setAllCountriesForTesting([{ name: 'Switzerland', isoA2: 'CH' }]);
       const afterCountriesLoaded = getFirRecordsForCountry('CH', 2025, 'GWP50');
-      expect(afterCountriesLoaded[0].countries).toEqual([
-        {isoA2: 'CH', name: 'Switzerland'},
-      ]);
+      expect(afterCountriesLoaded[0].countries).toEqual([{ isoA2: 'CH', name: 'Switzerland' }]);
 
       // Also verify that a country with 0 FIRs in a loaded year returns the
       // memoized empty array reference on repeat calls.
@@ -2426,53 +2334,51 @@ describe('CountryMetadata Unit Tests', () => {
 
     it('coalesces subscribeToCountryCache notifications across current and previous year country and FIR batch loads in fetchCountriesFromBackend', async () => {
       setAvailableYearsForTesting([2024, 2025]);
-      spyOn(globalThis, 'fetch').and.callFake(
-        async (input: RequestInfo | URL) => {
-          const url = String(input);
-          if (url.endsWith('/countries/2025')) {
-            return {
-              ok: true,
-              status: 200,
-              json: async () => [
-                {
-                  name: 'Switzerland',
-                  'iso_a2': 'CH',
-                  'mean_rf_mw_per_sq_m_rank': 1,
-                },
-              ],
-            } as unknown as Response;
-          }
-          if (url.endsWith('/countries/2024')) {
-            return {
-              ok: true,
-              status: 200,
-              json: async () => [
-                {
-                  name: 'Switzerland',
-                  'iso_a2': 'CH',
-                  'mean_rf_mw_per_sq_m_rank': 2,
-                },
-              ],
-            } as unknown as Response;
-          }
-          if (url.endsWith('/firs/2025') || url.endsWith('/firs/2024')) {
-            return {
-              ok: true,
-              status: 200,
-              json: async () => [
-                {
-                  'fir_id': 'LSAS_SWITZERLAND',
-                  'fir_icao': 'LSAS',
-                  firname: 'SWITZERLAND FIR',
-                  type: 'domestic',
-                  'fir_to_country_iso2s': ['CH'],
-                },
-              ],
-            } as unknown as Response;
-          }
-          return {ok: false, status: 404} as unknown as Response;
-        },
-      );
+      spyOn(globalThis, 'fetch').and.callFake(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith('/countries/2025')) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => [
+              {
+                name: 'Switzerland',
+                iso_a2: 'CH',
+                mean_rf_mw_per_sq_m_rank: 1,
+              },
+            ],
+          } as unknown as Response;
+        }
+        if (url.endsWith('/countries/2024')) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => [
+              {
+                name: 'Switzerland',
+                iso_a2: 'CH',
+                mean_rf_mw_per_sq_m_rank: 2,
+              },
+            ],
+          } as unknown as Response;
+        }
+        if (url.endsWith('/firs/2025') || url.endsWith('/firs/2024')) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => [
+              {
+                fir_id: 'LSAS_SWITZERLAND',
+                fir_icao: 'LSAS',
+                firname: 'SWITZERLAND FIR',
+                type: 'domestic',
+                fir_to_country_iso2s: ['CH'],
+              },
+            ],
+          } as unknown as Response;
+        }
+        return { ok: false, status: 404 } as unknown as Response;
+      });
 
       const listener = jasmine.createSpy<() => void>('cacheListener');
       const unsubscribe = subscribeToCountryCache(listener);
@@ -2488,17 +2394,17 @@ describe('CountryMetadata Unit Tests', () => {
   });
   describe('Countries without controlled FIRs', () => {
     beforeEach(() => {
-      setAllCountriesForTesting([{name: 'Switzerland', isoA2: 'CH'}]);
+      setAllCountriesForTesting([{ name: 'Switzerland', isoA2: 'CH' }]);
       setFirDataForTesting(2025, [
         {
-          'fir_id': 'LSAS_SWITZERLAND',
-          'fir_icao': 'LSAS',
+          fir_id: 'LSAS_SWITZERLAND',
+          fir_icao: 'LSAS',
           firname: 'SWITZERLAND',
           type: 'domestic',
-          'fir_to_country_iso2s': ['CH'],
-          'area_sq_km': 41285,
-          'mean_rf_mw_per_sq_m': 1200.0,
-          'co2e_gwp50_tonnes': 1_400_000,
+          fir_to_country_iso2s: ['CH'],
+          area_sq_km: 41285,
+          mean_rf_mw_per_sq_m: 1200.0,
+          co2e_gwp50_tonnes: 1_400_000,
         },
       ]);
     });
@@ -2527,11 +2433,11 @@ describe('CountryMetadata Unit Tests', () => {
   describe('getManagingCountriesForFir', () => {
     beforeEach(() => {
       setAllCountriesForTesting([
-        {name: 'Belgium', isoA2: 'BE'},
-        {name: 'Germany', isoA2: 'DE'},
-        {name: 'Luxembourg', isoA2: 'LU'},
-        {name: 'Netherlands', isoA2: 'NL'},
-        {name: 'Switzerland', isoA2: 'CH'},
+        { name: 'Belgium', isoA2: 'BE' },
+        { name: 'Germany', isoA2: 'DE' },
+        { name: 'Luxembourg', isoA2: 'LU' },
+        { name: 'Netherlands', isoA2: 'NL' },
+        { name: 'Switzerland', isoA2: 'CH' },
       ]);
     });
 
@@ -2541,23 +2447,23 @@ describe('CountryMetadata Unit Tests', () => {
         firName: 'SWITZERLAND',
         firIcao: 'LSAS',
         type: 'domestic',
-        countries: [{isoA2: 'CH', name: 'Switzerland'}],
+        countries: [{ isoA2: 'CH', name: 'Switzerland' }],
         co2eTonnes: 100,
         meanRfMwPerSqM: 50,
         areaSqKm: 1000,
         percentOfFirTotal: '100%',
       };
       const countries = getManagingCountriesForFir(mockFir);
-      expect(countries).toEqual([{isoA2: 'CH', name: 'Switzerland'}]);
+      expect(countries).toEqual([{ isoA2: 'CH', name: 'Switzerland' }]);
     });
 
     it('resolves countries from the fir_to_country_iso2s list when countries array is missing', () => {
       const mockFir = {
-        'fir_id': 'EDYY_MAASTRICHT_UAC',
+        fir_id: 'EDYY_MAASTRICHT_UAC',
         firname: 'MAASTRICHT UAC',
-        'fir_icao': 'EDYY',
+        fir_icao: 'EDYY',
         type: 'international',
-        'fir_to_country_iso2s': ['BE', 'DE', 'LU', 'NL'],
+        fir_to_country_iso2s: ['BE', 'DE', 'LU', 'NL'],
       };
       const countries = getManagingCountriesForFir(mockFir);
       expect(countries.map((c) => c.isoA2)).toEqual(['BE', 'DE', 'LU', 'NL']);
@@ -2578,7 +2484,7 @@ describe('CountryMetadata Unit Tests', () => {
       clearCountryDataCache();
       setCountryDataInCache('CH_2025', {
         name: 'Switzerland (2025)',
-        'iso_a2': 'CH',
+        iso_a2: 'CH',
       });
       const mockFir = {
         firId: 'LSAS_SWITZERLAND',
@@ -2586,8 +2492,8 @@ describe('CountryMetadata Unit Tests', () => {
         firIcao: 'LSAS',
         type: 'domestic',
         countries: [
-          {isoA2: 'CH', name: 'CH'},
-          {isoA2: 'FR', name: 'Custom France Label'},
+          { isoA2: 'CH', name: 'CH' },
+          { isoA2: 'FR', name: 'Custom France Label' },
         ],
         co2eTonnes: 100,
         meanRfMwPerSqM: 50,
@@ -2595,34 +2501,34 @@ describe('CountryMetadata Unit Tests', () => {
         percentOfFirTotal: '100%',
       };
       expect(getManagingCountriesForFir(mockFir, 2025)).toEqual([
-        {isoA2: 'CH', name: 'Switzerland (2025)'},
-        {isoA2: 'FR', name: 'Custom France Label'},
+        { isoA2: 'CH', name: 'Switzerland (2025)' },
+        { isoA2: 'FR', name: 'Custom France Label' },
       ]);
     });
 
     it('refreshes CACHED_YEARS_LRU order on synchronous getCountryRecord and getFirRecordsForCountry reads', () => {
       clearCountryDataCache();
       setAvailableYearsForTesting([2023, 2024, 2025]);
-      setFirDataForTesting(2023, [{'fir_id': 'FIR_2023'}]);
+      setFirDataForTesting(2023, [{ fir_id: 'FIR_2023' }]);
       setFirDataForTesting(2024, [
         {
-          'fir_id': 'LSAS_SWITZERLAND',
-          'fir_icao': 'LSAS',
+          fir_id: 'LSAS_SWITZERLAND',
+          fir_icao: 'LSAS',
           firname: 'SWITZERLAND',
-          'fir_to_country_iso2s': ['CH'],
-          'co2e_gwp50_tonnes': 90,
+          fir_to_country_iso2s: ['CH'],
+          co2e_gwp50_tonnes: 90,
         },
       ]);
       setFirDataForTesting(2025, [
         {
-          'fir_id': 'LSAS_SWITZERLAND',
-          'fir_icao': 'LSAS',
+          fir_id: 'LSAS_SWITZERLAND',
+          fir_icao: 'LSAS',
           firname: 'SWITZERLAND',
-          'fir_to_country_iso2s': ['CH'],
-          'co2e_gwp50_tonnes': 100,
+          fir_to_country_iso2s: ['CH'],
+          co2e_gwp50_tonnes: 100,
         },
       ]);
-      setCountryDataInCache('CH_2023', {name: 'Switzerland', 'iso_a2': 'CH'});
+      setCountryDataInCache('CH_2023', { name: 'Switzerland', iso_a2: 'CH' });
       expect(getCachedYearsForTesting()).toEqual([2023, 2024, 2025]);
 
       // Synchronous read of 2023 moves 2023 to the most-recently-used end.

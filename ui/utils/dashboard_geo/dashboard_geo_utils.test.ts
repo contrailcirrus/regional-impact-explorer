@@ -1,7 +1,4 @@
-import {
-  installBrowserGlobalStubs,
-  restoreBrowserGlobals,
-} from '../../tests/test_browser_globals';
+import { installBrowserGlobalStubs, restoreBrowserGlobals } from '../../tests/test_browser_globals';
 
 // Load browser global stubs above before importing modules under test.
 import 'jasmine';
@@ -64,7 +61,7 @@ import {
 
 describe('dashboard_geo_utils', () => {
   beforeAll(() => {
-    installBrowserGlobalStubs({react: true, materialUi: true});
+    installBrowserGlobalStubs({ react: true, materialUi: true });
   });
 
   afterAll(() => {
@@ -73,21 +70,23 @@ describe('dashboard_geo_utils', () => {
 
   describe('normalizeRasterMetadata & parseGridMetaHeader', () => {
     it('validates well-formed RasterMetadata objects', () => {
-      expect(normalizeRasterMetadata({width: 1200, height: 600})).toEqual({
+      expect(normalizeRasterMetadata({ width: 1200, height: 600 })).toEqual({
         width: 1200,
         height: 600,
       });
-      expect(
-        normalizeRasterMetadata({width: 1200, height: 600, dtype: 'float16'}),
-      ).toEqual({width: 1200, height: 600, dtype: 'float16'});
+      expect(normalizeRasterMetadata({ width: 1200, height: 600, dtype: 'float16' })).toEqual({
+        width: 1200,
+        height: 600,
+        dtype: 'float16',
+      });
     });
 
     it('rejects malformed RasterMetadata inputs', () => {
       expect(normalizeRasterMetadata(null)).toBeNull();
       expect(normalizeRasterMetadata(undefined)).toBeNull();
       expect(normalizeRasterMetadata('invalid')).toBeNull();
-      expect(normalizeRasterMetadata({width: '1200', height: 600})).toBeNull();
-      expect(normalizeRasterMetadata({width: 1200})).toBeNull();
+      expect(normalizeRasterMetadata({ width: '1200', height: 600 })).toBeNull();
+      expect(normalizeRasterMetadata({ width: 1200 })).toBeNull();
     });
 
     it('normalizes snake_case fields in normalizeRasterMetadata', () => {
@@ -97,24 +96,24 @@ describe('dashboard_geo_utils', () => {
           height: 600,
           dtype: 'float16',
           bbox: {
-            'min_lon': -180,
-            'max_lon': 180,
-            'min_lat': -80,
-            'max_lat': 80,
+            min_lon: -180,
+            max_lon: 180,
+            min_lat: -80,
+            max_lat: 80,
           },
-          'value_max_ref_scaled': {impact: 2.5e11, density: 3e6},
-          'gwp_tonnes_co2e_per_mj': {
+          value_max_ref_scaled: { impact: 2.5e11, density: 3e6 },
+          gwp_tonnes_co2e_per_mj: {
             gwp20: 1.048618e-6,
             gwp50: 4.945187e-7,
             gwp100: 2.847392e-7,
           },
-        }),
+        })
       ).toEqual({
         width: 1200,
         height: 600,
         dtype: 'float16',
-        bbox: {minLon: -180, maxLon: 180, minLat: -80, maxLat: 80},
-        valueMaxRefScaled: {impact: 2.5e11, density: 3e6},
+        bbox: { minLon: -180, maxLon: 180, minLat: -80, maxLat: 80 },
+        valueMaxRefScaled: { impact: 2.5e11, density: 3e6 },
         gwpTonnesCo2ePerMj: {
           gwp20: 1.048618e-6,
           gwp50: 4.945187e-7,
@@ -131,8 +130,8 @@ describe('dashboard_geo_utils', () => {
             height: 1800,
             dtype: 'float16',
             encoding: 'signed_log10_ref_scaled',
-          }),
-        ),
+          })
+        )
       ).toEqual({
         width: 3600,
         height: 1800,
@@ -142,9 +141,7 @@ describe('dashboard_geo_utils', () => {
       expect(parseGridMetaHeader(null)).toBeNull();
       expect(parseGridMetaHeader('')).toBeNull();
       expect(parseGridMetaHeader('{invalid json')).toBeNull();
-      expect(
-        parseGridMetaHeader(JSON.stringify({width: -1, height: 600})),
-      ).toBeNull();
+      expect(parseGridMetaHeader(JSON.stringify({ width: -1, height: 600 }))).toBeNull();
     });
 
     it('returns non-gzipped ArrayBuffers unchanged from decodeGzipBufferIfNeeded', async () => {
@@ -156,32 +153,28 @@ describe('dashboard_geo_utils', () => {
 
   describe('computeCurrentGridPrefix', () => {
     it('computes total, monthly, and hourly prefixes for impact and density modes', () => {
-      expect(computeCurrentGridPrefix('impact', 'all', 0, 0)).toBe(
-        'total_global_impact_grid',
-      );
-      expect(computeCurrentGridPrefix('density', 'all', 5, 12)).toBe(
-        'total_global_density_grid',
-      );
+      expect(computeCurrentGridPrefix('impact', 'all', 0, 0)).toBe('total_global_impact_grid');
+      expect(computeCurrentGridPrefix('density', 'all', 5, 12)).toBe('total_global_density_grid');
       expect(computeCurrentGridPrefix('impact', 'monthly', 0, 0)).toBe(
-        'monthly_global_impact_grid_01',
+        'monthly_global_impact_grid_01'
       );
       expect(computeCurrentGridPrefix('density', 'monthly', 11, 0)).toBe(
-        'monthly_global_density_grid_12',
+        'monthly_global_density_grid_12'
       );
       expect(computeCurrentGridPrefix('impact', 'hourly', 0, 0)).toBe(
-        'hourly_global_impact_grid_00',
+        'hourly_global_impact_grid_00'
       );
       expect(computeCurrentGridPrefix('density', 'hourly', 0, 23)).toBe(
-        'hourly_global_density_grid_23',
+        'hourly_global_density_grid_23'
       );
     });
 
     it('falls back safely when monthIndex or hourIndex is out of range', () => {
       expect(computeCurrentGridPrefix('impact', 'monthly', 99, 0)).toBe(
-        'monthly_global_impact_grid_01',
+        'monthly_global_impact_grid_01'
       );
       expect(computeCurrentGridPrefix('density', 'hourly', 0, 99)).toBe(
-        'hourly_global_density_grid_00',
+        'hourly_global_density_grid_00'
       );
     });
   });
@@ -189,100 +182,39 @@ describe('dashboard_geo_utils', () => {
   describe('computeHighestCachedLod', () => {
     it('returns the highest cached LOD (2 > 1 > 0) matching the actual cache key format', () => {
       const cache = new Map<string, unknown>();
-      expect(
-        computeHighestCachedLod(
-          cache,
-          2025,
-          'total_global_impact_grid',
-          'impact',
-        ),
-      ).toBe(0);
+      expect(computeHighestCachedLod(cache, 2025, 'total_global_impact_grid', 'impact')).toBe(0);
 
       cache.set('2025_total_global_impact_grid_impact_lod1', {});
-      expect(
-        computeHighestCachedLod(
-          cache,
-          2025,
-          'total_global_impact_grid',
-          'impact',
-        ),
-      ).toBe(1);
+      expect(computeHighestCachedLod(cache, 2025, 'total_global_impact_grid', 'impact')).toBe(1);
 
       cache.set('2025_total_global_impact_grid_impact_lod2', {});
-      expect(
-        computeHighestCachedLod(
-          cache,
-          2025,
-          'total_global_impact_grid',
-          'impact',
-        ),
-      ).toBe(2);
+      expect(computeHighestCachedLod(cache, 2025, 'total_global_impact_grid', 'impact')).toBe(2);
     });
 
     it('isolates cached LOD across different years and modes', () => {
       const cache = new Map<string, unknown>();
       cache.set('2025_total_global_impact_grid_impact_lod2', {});
-      expect(
-        computeHighestCachedLod(
-          cache,
-          2024,
-          'total_global_impact_grid',
-          'impact',
-        ),
-      ).toBe(0);
-      expect(
-        computeHighestCachedLod(
-          cache,
-          2025,
-          'total_global_impact_grid',
-          'density',
-        ),
-      ).toBe(0);
+      expect(computeHighestCachedLod(cache, 2024, 'total_global_impact_grid', 'impact')).toBe(0);
+      expect(computeHighestCachedLod(cache, 2025, 'total_global_impact_grid', 'density')).toBe(0);
     });
   });
 
   describe('computeIsSequenceFullyLoaded', () => {
     it('checks whether all frames of a playback mode are present at any LOD', () => {
       const cache = new Map<string, unknown>();
-      expect(computeIsSequenceFullyLoaded(cache, 2025, 'all', 'impact')).toBe(
-        false,
-      );
+      expect(computeIsSequenceFullyLoaded(cache, 2025, 'all', 'impact')).toBe(false);
 
       cache.set('2025_total_global_impact_grid_impact_lod0', {});
-      expect(computeIsSequenceFullyLoaded(cache, 2025, 'all', 'impact')).toBe(
-        true,
-      );
+      expect(computeIsSequenceFullyLoaded(cache, 2025, 'all', 'impact')).toBe(true);
 
-      expect(
-        computeIsSequenceFullyLoaded(cache, 2025, 'monthly', 'impact'),
-      ).toBe(false);
+      expect(computeIsSequenceFullyLoaded(cache, 2025, 'monthly', 'impact')).toBe(false);
       const fullMonthlyCache = new Map<string, unknown>(
-        [
-          '01',
-          '02',
-          '03',
-          '04',
-          '05',
-          '06',
-          '07',
-          '08',
-          '09',
-          '10',
-          '11',
-          '12',
-        ].map((code) => [
+        ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'].map((code) => [
           `2025_monthly_global_impact_grid_${code}_impact_lod1`,
           {},
-        ]),
+        ])
       );
-      expect(
-        computeIsSequenceFullyLoaded(
-          fullMonthlyCache,
-          2025,
-          'monthly',
-          'impact',
-        ),
-      ).toBe(true);
+      expect(computeIsSequenceFullyLoaded(fullMonthlyCache, 2025, 'monthly', 'impact')).toBe(true);
     });
   });
 
@@ -302,37 +234,20 @@ describe('dashboard_geo_utils', () => {
           [180, -85],
           [-180, -85],
         ],
-        meta: {width: 10, height: 10},
+        meta: { width: 10, height: 10 },
         valueMax: 1,
       });
 
-      setCachedGridEntry(
-        cache,
-        'k1',
-        makeItem('blob:https://example.com/1'),
-        2,
-      );
-      setCachedGridEntry(
-        cache,
-        'k2',
-        makeItem('blob:https://example.com/2'),
-        2,
-      );
+      setCachedGridEntry(cache, 'k1', makeItem('blob:https://example.com/1'), 2);
+      setCachedGridEntry(cache, 'k2', makeItem('blob:https://example.com/2'), 2);
       expect(cache.size).toBe(2);
 
       // Touch 'k1' so 'k2' becomes the oldest (LRU) entry
-      expect(getCachedGridEntry(cache, 'k1')?.dataUrl).toBe(
-        'blob:https://example.com/1',
-      );
+      expect(getCachedGridEntry(cache, 'k1')?.dataUrl).toBe('blob:https://example.com/1');
 
       // Insert 'k3' with maxEntries = 2 -> should evict 'k2' and revoke its
       // blob URL
-      setCachedGridEntry(
-        cache,
-        'k3',
-        makeItem('blob:https://example.com/3'),
-        2,
-      );
+      setCachedGridEntry(cache, 'k3', makeItem('blob:https://example.com/3'), 2);
       expect(cache.size).toBe(2);
       expect(cache.has('k1')).toBe(true);
       expect(cache.has('k2')).toBe(false);
@@ -346,7 +261,7 @@ describe('dashboard_geo_utils', () => {
         'k4',
         makeItem('blob:https://example.com/4'),
         2,
-        'blob:https://example.com/1',
+        'blob:https://example.com/1'
       );
       expect(revokedUrls).not.toContain('blob:https://example.com/1');
     });
@@ -372,16 +287,12 @@ describe('dashboard_geo_utils', () => {
       },
       {
         type: 'Feature',
-        properties: {fir_id: 'LFFF_PARIS', fir_icao: 'LFFF', firname: 'PARIS'},
+        properties: { fir_id: 'LFFF_PARIS', fir_icao: 'LFFF', firname: 'PARIS' },
       },
     ];
 
     it('matches strictly by fir_id and stamps firType onto matched features', () => {
-      const matched = matchFirFeatures(
-        sampleFeatures,
-        ['KZNY_NEW_YORK_OCEANIC'],
-        'international',
-      );
+      const matched = matchFirFeatures(sampleFeatures, ['KZNY_NEW_YORK_OCEANIC'], 'international');
       expect(matched.length).toBe(1);
       expect(matched[0].properties?.fir_id).toBe('KZNY_NEW_YORK_OCEANIC');
       expect(matched[0].properties?.firname).toBe('NEW YORK OCEANIC');
@@ -389,31 +300,19 @@ describe('dashboard_geo_utils', () => {
     });
 
     it('distinguishes domestic vs oceanic FIRs sharing an ICAO code via fir_id', () => {
-      const dom = matchFirFeatures(
-        sampleFeatures,
-        ['KZNY_NEW_YORK'],
-        'domestic',
-      );
+      const dom = matchFirFeatures(sampleFeatures, ['KZNY_NEW_YORK'], 'domestic');
       expect(dom.length).toBe(1);
       expect(dom[0].properties?.firname).toBe('NEW YORK');
       expect(dom[0].properties?.firType).toBe('domestic');
 
-      const intl = matchFirFeatures(
-        sampleFeatures,
-        ['KZNY_NEW_YORK_OCEANIC'],
-        'international',
-      );
+      const intl = matchFirFeatures(sampleFeatures, ['KZNY_NEW_YORK_OCEANIC'], 'international');
       expect(intl.length).toBe(1);
       expect(intl[0].properties?.firname).toBe('NEW YORK OCEANIC');
       expect(intl[0].properties?.firType).toBe('international');
     });
 
     it('matches every fir_id in the list', () => {
-      const matched = matchFirFeatures(
-        sampleFeatures,
-        ['LFFF_PARIS', 'KZNY_NEW_YORK'],
-        'domestic',
-      );
+      const matched = matchFirFeatures(sampleFeatures, ['LFFF_PARIS', 'KZNY_NEW_YORK'], 'domestic');
       expect(matched.map((feat) => feat.properties?.fir_id)).toEqual([
         'KZNY_NEW_YORK',
         'LFFF_PARIS',
@@ -421,14 +320,10 @@ describe('dashboard_geo_utils', () => {
     });
 
     it('returns empty array when the fir_id list is missing, empty or unmatched', () => {
-      expect(matchFirFeatures(sampleFeatures, undefined, 'domestic')).toEqual(
-        [],
-      );
+      expect(matchFirFeatures(sampleFeatures, undefined, 'domestic')).toEqual([]);
       expect(matchFirFeatures(sampleFeatures, null, 'domestic')).toEqual([]);
       expect(matchFirFeatures(sampleFeatures, [], 'domestic')).toEqual([]);
-      expect(
-        matchFirFeatures(sampleFeatures, ['UNKNOWN_FIR'], 'domestic'),
-      ).toEqual([]);
+      expect(matchFirFeatures(sampleFeatures, ['UNKNOWN_FIR'], 'domestic')).toEqual([]);
     });
   });
 
@@ -492,14 +387,14 @@ describe('dashboard_geo_utils', () => {
       const legacy = {
         type: 'Feature',
         properties: {
-          'fir_id': 'EGTT_LONDON',
-          'icaocode': 'EGTT',
-          'ICAOCODE': 'EGTT',
-          'AV_AIRSPAC': 'EGTT',
-          'FIR_NAME': 'LONDON',
-          'AV_NAME': 'LONDON',
-          'area_sq_km': 250000,
-          'SQKMgeod': 250000,
+          fir_id: 'EGTT_LONDON',
+          icaocode: 'EGTT',
+          ICAOCODE: 'EGTT',
+          AV_AIRSPAC: 'EGTT',
+          FIR_NAME: 'LONDON',
+          AV_NAME: 'LONDON',
+          area_sq_km: 250000,
+          SQKMgeod: 250000,
         },
       } as unknown as FirFeature;
       expect(extractFirIcao(legacy)).toBe('');
@@ -525,7 +420,7 @@ describe('dashboard_geo_utils', () => {
           [180, -85],
           [-180, -85],
         ],
-        meta: {width: 10, height: 10},
+        meta: { width: 10, height: 10 },
         valueMax: 1,
       });
 
@@ -535,10 +430,7 @@ describe('dashboard_geo_utils', () => {
 
       clearGridCache(cache);
       expect(cache.size).toBe(0);
-      expect(revokedUrls).toEqual([
-        'blob:https://example.com/a',
-        'blob:https://example.com/b',
-      ]);
+      expect(revokedUrls).toEqual(['blob:https://example.com/a', 'blob:https://example.com/b']);
     });
   });
 
@@ -606,10 +498,7 @@ describe('dashboard_geo_utils', () => {
       const mockD3Centroid = jasmine
         .createSpy('d3GeoCentroid')
         .and.returnValue([8.2, 46.8] as [number, number]);
-      const centroid = computeAntimeridianSafeCentroid(
-        standardCollection,
-        mockD3Centroid,
-      );
+      const centroid = computeAntimeridianSafeCentroid(standardCollection, mockD3Centroid);
       expect(mockD3Centroid).toHaveBeenCalledTimes(1);
       expect(centroid).toEqual([8.2, 46.8]);
     });
@@ -630,9 +519,7 @@ describe('dashboard_geo_utils', () => {
       const mockD3Centroid = jasmine
         .createSpy('d3GeoCentroid')
         .and.returnValue([179.5, -17] as [number, number]);
-      expect(computeAntimeridianSafeCentroid(crossing, mockD3Centroid)).toEqual(
-        [179.5, -17],
-      );
+      expect(computeAntimeridianSafeCentroid(crossing, mockD3Centroid)).toEqual([179.5, -17]);
       expect(mockD3Centroid).toHaveBeenCalledTimes(1);
     });
 
@@ -664,10 +551,7 @@ describe('dashboard_geo_utils', () => {
       const antipodalCentroid = jasmine
         .createSpy('d3GeoCentroid')
         .and.returnValue([-0.5, 17] as [number, number]);
-      const centroid = computeAntimeridianSafeCentroid(
-        fijiLike,
-        antipodalCentroid,
-      );
+      const centroid = computeAntimeridianSafeCentroid(fijiLike, antipodalCentroid);
       expect(Math.abs(centroid![0])).toBeGreaterThan(175);
       expect(centroid![1]).toBeCloseTo(-17, 0);
     });
@@ -688,9 +572,7 @@ describe('dashboard_geo_utils', () => {
       const insideCentroid = jasmine
         .createSpy('d3GeoCentroid')
         .and.returnValue([-179.5, -17] as [number, number]);
-      expect(computeAntimeridianSafeCentroid(fijiLike, insideCentroid)).toEqual(
-        [-179.5, -17],
-      );
+      expect(computeAntimeridianSafeCentroid(fijiLike, insideCentroid)).toEqual([-179.5, -17]);
     });
 
     it('falls back to vertex averaging when d3GeoCentroid is not finite', () => {
@@ -744,20 +626,18 @@ describe('dashboard_geo_utils', () => {
 
   describe('isFirFeatureCollection & normalizeGridAvailability', () => {
     it('validates FirFeatureCollection and GridAvailability objects', () => {
-      expect(
-        isFirFeatureCollection({type: 'FeatureCollection', features: []}),
-      ).toBeTrue();
+      expect(isFirFeatureCollection({ type: 'FeatureCollection', features: [] })).toBeTrue();
       expect(isFirFeatureCollection(null)).toBeFalse();
-      expect(isFirFeatureCollection({type: 'FeatureCollection'})).toBeFalse();
+      expect(isFirFeatureCollection({ type: 'FeatureCollection' })).toBeFalse();
 
       expect(
         normalizeGridAvailability({
-          'has_total': true,
-          'has_monthly': true,
-          'has_hourly': false,
-          'months_count': 12,
-          'hours_count': 0,
-        }),
+          has_total: true,
+          has_monthly: true,
+          has_hourly: false,
+          months_count: 12,
+          hours_count: 0,
+        })
       ).toEqual({
         hasTotal: true,
         hasMonthly: true,
@@ -766,7 +646,7 @@ describe('dashboard_geo_utils', () => {
         hoursCount: 0,
       });
       expect(normalizeGridAvailability(null)).toBeNull();
-      expect(normalizeGridAvailability({'has_total': 'yes'})).toBeNull();
+      expect(normalizeGridAvailability({ has_total: 'yes' })).toBeNull();
     });
   });
 
@@ -776,7 +656,7 @@ describe('dashboard_geo_utils', () => {
       features: [
         {
           type: 'Feature',
-          properties: {name: 'Kosovo', 'iso_a2': '-99', 'iso_a3': '-99'},
+          properties: { name: 'Kosovo', iso_a2: '-99', iso_a3: '-99' },
           geometry: null,
         },
       ],
@@ -813,11 +693,11 @@ describe('dashboard_geo_utils', () => {
     it('returns null on failure and retries on the next call', async () => {
       spyOn(console, 'warn');
       const fetchSpy = spyOn(globalThis, 'fetch').and.returnValues(
-        Promise.resolve({ok: false, status: 404} as unknown as Response),
+        Promise.resolve({ ok: false, status: 404 } as unknown as Response),
         Promise.resolve({
           ok: true,
           json: async () => countries,
-        } as unknown as Response),
+        } as unknown as Response)
       );
 
       expect(await loadWorldCountriesGeoJson(2037)).toBeNull();
@@ -828,17 +708,13 @@ describe('dashboard_geo_utils', () => {
 
     it('rejects payloads that are not a FeatureCollection', () => {
       expect(isWorldCountriesGeoJson(countries)).toBeTrue();
-      expect(
-        isWorldCountriesGeoJson({type: 'Topology', objects: {}}),
-      ).toBeFalse();
+      expect(isWorldCountriesGeoJson({ type: 'Topology', objects: {} })).toBeFalse();
       expect(isWorldCountriesGeoJson(null)).toBeFalse();
     });
 
     it('refuses to fetch without a valid year', () => {
       const fetchSpy = spyOn(globalThis, 'fetch');
-      expect(() => loadWorldCountriesGeoJson(0)).toThrowError(
-        /a year is required/,
-      );
+      expect(() => loadWorldCountriesGeoJson(0)).toThrowError(/a year is required/);
       expect(fetchSpy).not.toHaveBeenCalled();
     });
   });
@@ -850,8 +726,8 @@ describe('dashboard_geo_utils', () => {
         {
           type: 'Feature',
           properties: {
-            'fir_id': 'LSAS_SWITZERLAND',
-            'fir_icao': 'LSAS',
+            fir_id: 'LSAS_SWITZERLAND',
+            fir_icao: 'LSAS',
             firname: 'SWITZERLAND',
           },
           geometry: null,
@@ -870,11 +746,11 @@ describe('dashboard_geo_utils', () => {
     it('fetches /firs/{year}.json once, validates HTTP status, and retries on a subsequent year change after failure', async () => {
       spyOn(console, 'warn');
       const fetchSpy = spyOn(globalThis, 'fetch').and.returnValues(
-        Promise.resolve({ok: false, status: 503} as unknown as Response),
+        Promise.resolve({ ok: false, status: 503 } as unknown as Response),
         Promise.resolve({
           ok: true,
           json: async () => firs,
-        } as unknown as Response),
+        } as unknown as Response)
       );
 
       expect(getWorldFirsGeoJson()).toBeNull();
@@ -885,10 +761,7 @@ describe('dashboard_geo_utils', () => {
       const loaded = await loadWorldFirsGeoJson(2025);
       expect(loaded).toEqual(firs as unknown as typeof loaded);
       expect(getWorldFirsGeoJson()).toBe(loaded);
-      expect(fetchSpy.calls.allArgs()).toEqual([
-        ['/firs/2024.json'],
-        ['/firs/2025.json'],
-      ]);
+      expect(fetchSpy.calls.allArgs()).toEqual([['/firs/2024.json'], ['/firs/2025.json']]);
 
       // Subsequent calls reuse the cached FeatureCollection without re-fetching
       expect(await loadWorldFirsGeoJson(2026)).toBe(loaded);
@@ -898,23 +771,19 @@ describe('dashboard_geo_utils', () => {
 
   describe('boundaryGeoJsonUrl', () => {
     it('names the year explicitly', () => {
-      expect(boundaryGeoJsonUrl('countries', 2037)).toBe(
-        '/countries/2037.json',
-      );
+      expect(boundaryGeoJsonUrl('countries', 2037)).toBe('/countries/2037.json');
       expect(boundaryGeoJsonUrl('firs', 2037)).toBe('/firs/2037.json');
     });
 
     it('throws without a valid year', () => {
-      expect(() => boundaryGeoJsonUrl('firs', 0)).toThrowError(
-        /a year is required/,
-      );
+      expect(() => boundaryGeoJsonUrl('firs', 0)).toThrowError(/a year is required/);
     });
   });
 
   describe('resolveYearGate', () => {
     it('waits while the year list is loading, even with stale years', () => {
-      expect(resolveYearGate('loading', [])).toEqual({kind: 'loading'});
-      expect(resolveYearGate('loading', [2030])).toEqual({kind: 'loading'});
+      expect(resolveYearGate('loading', [])).toEqual({ kind: 'loading' });
+      expect(resolveYearGate('loading', [2030])).toEqual({ kind: 'loading' });
     });
 
     it('starts on the latest year once years are known', () => {
@@ -929,11 +798,11 @@ describe('dashboard_geo_utils', () => {
     });
 
     it('reports that nothing is published when the list is empty', () => {
-      expect(resolveYearGate('ready', [])).toEqual({kind: 'empty'});
+      expect(resolveYearGate('ready', [])).toEqual({ kind: 'empty' });
     });
 
     it('reports an error when the list could not be loaded', () => {
-      expect(resolveYearGate('error', [])).toEqual({kind: 'error'});
+      expect(resolveYearGate('error', [])).toEqual({ kind: 'error' });
     });
 
     it('keeps rendering with already-loaded years after a failed refresh', () => {
@@ -959,7 +828,7 @@ describe('dashboard_geo_utils', () => {
         [180, -85],
         [-180, -85],
       ],
-      meta: {width: 10, height: 10},
+      meta: { width: 10, height: 10 },
       valueMax: 1,
     };
 
@@ -978,13 +847,13 @@ describe('dashboard_geo_utils', () => {
           inFlightMap,
           '2024_total_impact_lod2',
           startFetch,
-          c1.signal,
+          c1.signal
         ),
         deduplicateInFlightGridRequest(
           inFlightMap,
           '2024_total_impact_lod2',
           startFetch,
-          c2.signal,
+          c2.signal
         ),
       ]);
 
@@ -1009,7 +878,7 @@ describe('dashboard_geo_utils', () => {
             resolveFirst = resolve;
           });
         },
-        firstController.signal,
+        firstController.signal
       );
 
       expect(observedSignals.length).toBe(1);
@@ -1029,7 +898,7 @@ describe('dashboard_geo_utils', () => {
           observedSignals.push(sig);
           return sig.aborted ? null : sampleItem;
         },
-        secondController.signal,
+        secondController.signal
       );
 
       expect(observedSignals.length).toBe(2);
@@ -1038,10 +907,7 @@ describe('dashboard_geo_utils', () => {
       // Settle the aborted first request and verify its .finally() does not
       // evict the replacement entry.
       resolveFirst(null);
-      const [firstResult, secondResult] = await Promise.all([
-        firstPromise,
-        secondPromise,
-      ]);
+      const [firstResult, secondResult] = await Promise.all([firstPromise, secondPromise]);
 
       expect(firstResult).toBeNull();
       expect(secondResult).toBe(sampleItem);
@@ -1062,13 +928,13 @@ describe('dashboard_geo_utils', () => {
           await Promise.resolve();
           return sig.aborted ? null : sampleItem;
         },
-        c1.signal,
+        c1.signal
       );
       const p2 = deduplicateInFlightGridRequest(
         inFlightMap,
         '2024_total_impact_lod2',
         async () => sampleItem,
-        c2.signal,
+        c2.signal
       );
 
       c1.abort();
@@ -1111,7 +977,7 @@ describe('dashboard_geo_utils', () => {
         cache,
         '2024_total_impact_lod2',
         sampleItem,
-        true,
+        true
       );
       expect(mountedResult).toBe(sampleItem);
       expect(cache.get('2024_total_impact_lod2')).toBe(sampleItem);
@@ -1125,13 +991,11 @@ describe('dashboard_geo_utils', () => {
         cache,
         '2024_total_density_lod2',
         unmountedBlobItem,
-        false,
+        false
       );
       expect(unmountedResult).toBeNull();
       expect(cache.has('2024_total_density_lod2')).toBeFalse();
-      expect(revokeSpy).toHaveBeenCalledOnceWith(
-        'blob:http://localhost/post-unmount-leak',
-      );
+      expect(revokeSpy).toHaveBeenCalledOnceWith('blob:http://localhost/post-unmount-leak');
     });
   });
 
@@ -1149,22 +1013,21 @@ describe('dashboard_geo_utils', () => {
 
   describe('MAPLIBRE_NETWORK_ERROR_TEXT', () => {
     it(
-      'provides an accurate library load error message without tile or VPN ' +
-        'references',
+      'provides an accurate library load error message without tile or VPN ' + 'references',
       () => {
         expect(MAPLIBRE_NETWORK_ERROR_TEXT).toBe(
           "The MapLibre GL JS library couldn't be loaded. Please check your " +
-            'network connection and reload the page.',
+            'network connection and reload the page.'
         );
-      },
+      }
     );
   });
   describe('detachGridLayerForContextRestore', () => {
     function makeMapWithGrid(hasGrid: boolean) {
       const removed: string[] = [];
       const map = {
-        getLayer: (id: string) => (hasGrid ? {id} : undefined),
-        getSource: (id: string) => (hasGrid ? {id} : undefined),
+        getLayer: (id: string) => (hasGrid ? { id } : undefined),
+        getSource: (id: string) => (hasGrid ? { id } : undefined),
         removeLayer: (id: string) => {
           removed.push(`layer:${id}`);
           return map;
@@ -1174,31 +1037,24 @@ describe('dashboard_geo_utils', () => {
           return map;
         },
       };
-      return {map, removed};
+      return { map, removed };
     }
 
     it('removes the grid layer before its source', () => {
-      const {map, removed} = makeMapWithGrid(true);
+      const { map, removed } = makeMapWithGrid(true);
 
       detachGridLayerForContextRestore(
-        map as unknown as Parameters<
-          typeof detachGridLayerForContextRestore
-        >[0],
+        map as unknown as Parameters<typeof detachGridLayerForContextRestore>[0]
       );
 
-      expect(removed).toEqual([
-        'layer:impact-grid-layer',
-        'source:impact-grid-src',
-      ]);
+      expect(removed).toEqual(['layer:impact-grid-layer', 'source:impact-grid-src']);
     });
 
     it('is a no-op when no grid is on the map', () => {
-      const {map, removed} = makeMapWithGrid(false);
+      const { map, removed } = makeMapWithGrid(false);
 
       detachGridLayerForContextRestore(
-        map as unknown as Parameters<
-          typeof detachGridLayerForContextRestore
-        >[0],
+        map as unknown as Parameters<typeof detachGridLayerForContextRestore>[0]
       );
 
       expect(removed).toEqual([]);
@@ -1214,14 +1070,12 @@ describe('dashboard_geo_utils', () => {
 
       expect(() => {
         detachGridLayerForContextRestore(
-          throwingMap as unknown as Parameters<
-            typeof detachGridLayerForContextRestore
-          >[0],
+          throwingMap as unknown as Parameters<typeof detachGridLayerForContextRestore>[0]
         );
       }).not.toThrow();
       expect(warnSpy).toHaveBeenCalledWith(
         'Failed to detach grid layer after WebGL context restore:',
-        jasmine.any(Error),
+        jasmine.any(Error)
       );
     });
   });
@@ -1238,11 +1092,11 @@ describe('dashboard_geo_utils', () => {
           calls.push(args);
         },
       };
-      return {gl, calls};
+      return { gl, calls };
     }
 
     it('rewrites STREAM_READ pixel-pack uploads to STREAM_DRAW', () => {
-      const {gl, calls} = makeFakeContext();
+      const { gl, calls } = makeFakeContext();
 
       installPixelPackStreamReadWorkaround(gl);
       gl.bufferData(PIXEL_PACK_BUFFER, 1024, STREAM_READ);
@@ -1251,7 +1105,7 @@ describe('dashboard_geo_utils', () => {
     });
 
     it('passes other buffer uploads through unchanged', () => {
-      const {gl, calls} = makeFakeContext();
+      const { gl, calls } = makeFakeContext();
 
       installPixelPackStreamReadWorkaround(gl);
       gl.bufferData(ARRAY_BUFFER, 64, STREAM_READ);
@@ -1264,7 +1118,7 @@ describe('dashboard_geo_utils', () => {
     });
 
     it('does not wrap the same context twice', () => {
-      const {gl} = makeFakeContext();
+      const { gl } = makeFakeContext();
 
       installPixelPackStreamReadWorkaround(gl);
       const patched = gl.bufferData;
@@ -1274,8 +1128,8 @@ describe('dashboard_geo_utils', () => {
     });
 
     it('leaves other contexts untouched', () => {
-      const {gl: patchedGl} = makeFakeContext();
-      const {gl: otherGl, calls: otherCalls} = makeFakeContext();
+      const { gl: patchedGl } = makeFakeContext();
+      const { gl: otherGl, calls: otherCalls } = makeFakeContext();
       const originalOther = otherGl.bufferData;
 
       installPixelPackStreamReadWorkaround(patchedGl);
@@ -1288,21 +1142,17 @@ describe('dashboard_geo_utils', () => {
 
   describe('isAbortMapError', () => {
     it('detects a nested AbortError by name', () => {
-      expect(isAbortMapError({error: {name: 'AbortError'}})).toBeTrue();
+      expect(isAbortMapError({ error: { name: 'AbortError' } })).toBeTrue();
     });
 
     it('detects AbortError mentioned in the nested or top-level message', () => {
-      expect(
-        isAbortMapError({error: {message: 'AbortError: tile cancelled'}}),
-      ).toBeTrue();
-      expect(isAbortMapError({message: 'Fetch AbortError'})).toBeTrue();
+      expect(isAbortMapError({ error: { message: 'AbortError: tile cancelled' } })).toBeTrue();
+      expect(isAbortMapError({ message: 'Fetch AbortError' })).toBeTrue();
     });
 
     it('returns false for real errors and non-object payloads', () => {
-      expect(
-        isAbortMapError({error: {name: 'TypeError', message: 'bad style'}}),
-      ).toBeFalse();
-      expect(isAbortMapError({error: 'AbortError'})).toBeFalse();
+      expect(isAbortMapError({ error: { name: 'TypeError', message: 'bad style' } })).toBeFalse();
+      expect(isAbortMapError({ error: 'AbortError' })).toBeFalse();
       expect(isAbortMapError('AbortError')).toBeFalse();
       expect(isAbortMapError(null)).toBeFalse();
     });
@@ -1327,9 +1177,7 @@ describe('dashboard_geo_utils', () => {
       };
     }
 
-    function asMap(
-      fake: FakeMap,
-    ): Parameters<typeof removeGridLayerAndSource>[0] {
+    function asMap(fake: FakeMap): Parameters<typeof removeGridLayerAndSource>[0] {
       return fake as unknown as Parameters<typeof removeGridLayerAndSource>[0];
     }
 
@@ -1391,17 +1239,17 @@ describe('dashboard_geo_utils', () => {
       {
         name: 'France',
         isoA2: 'FR',
-        co2eRanks: {GWP20: 2, GWP50: 2, GWP100: 2},
+        co2eRanks: { GWP20: 2, GWP50: 2, GWP100: 2 },
       },
       {
         name: 'Kosovo',
         isoA2: '-99',
-        co2eRanks: {GWP20: 1, GWP50: 3, GWP100: 3},
+        co2eRanks: { GWP20: 1, GWP50: 3, GWP100: 3 },
       },
       {
         name: 'United States',
         isoA2: 'US',
-        co2eRanks: {GWP20: 3, GWP50: 1, GWP100: 1},
+        co2eRanks: { GWP20: 3, GWP50: 1, GWP100: 1 },
       },
     ];
 
@@ -1433,13 +1281,14 @@ describe('dashboard_geo_utils', () => {
     });
 
     it('uses the active GWP horizon and name identifiers for territories', () => {
-      expect(
-        resolveInitialCountry('', rankedCountries, 'ready', 'GWP20'),
-      ).toEqual({kind: 'resolved', country: 'Kosovo'});
+      expect(resolveInitialCountry('', rankedCountries, 'ready', 'GWP20')).toEqual({
+        kind: 'resolved',
+        country: 'Kosovo',
+      });
     });
 
     it('reports no country when the list failed, is empty, or is unranked', () => {
-      const unranked: CountryOption[] = [{name: 'France', isoA2: 'FR'}];
+      const unranked: CountryOption[] = [{ name: 'France', isoA2: 'FR' }];
       expect(resolveInitialCountry('', [], 'error')).toEqual({
         kind: 'unavailable',
       });
@@ -1461,18 +1310,18 @@ describe('dashboard_geo_utils', () => {
       {
         name: 'Switzerland',
         isoA2: 'CH',
-        co2eRanks: {GWP20: 2, GWP50: 2, GWP100: 2},
+        co2eRanks: { GWP20: 2, GWP50: 2, GWP100: 2 },
       },
       {
         name: 'United States',
         isoA2: 'US',
-        co2eRanks: {GWP20: 1, GWP50: 1, GWP100: 1},
+        co2eRanks: { GWP20: 1, GWP50: 1, GWP100: 1 },
       },
     ];
 
     it('keeps the initial country pending while the list is loading', () => {
       clearCountryDataCache();
-      const pendingRef: {current: string | null} = {current: 'ZZ'};
+      const pendingRef: { current: string | null } = { current: 'ZZ' };
 
       expect(takeInitialCountryResolution(pendingRef)).toEqual({
         kind: 'pending',
@@ -1482,7 +1331,7 @@ describe('dashboard_geo_utils', () => {
 
     it('resolves an unknown guess to the top country and clears the ref', () => {
       setAllCountriesForTesting(rankedCountries);
-      const pendingRef: {current: string | null} = {current: 'ZZ'};
+      const pendingRef: { current: string | null } = { current: 'ZZ' };
 
       expect(takeInitialCountryResolution(pendingRef)).toEqual({
         kind: 'resolved',
@@ -1492,8 +1341,8 @@ describe('dashboard_geo_utils', () => {
     });
 
     it('empties the ref when no listed country is ranked', () => {
-      setAllCountriesForTesting([{name: 'Switzerland', isoA2: 'CH'}]);
-      const pendingRef: {current: string | null} = {current: 'ZZ'};
+      setAllCountriesForTesting([{ name: 'Switzerland', isoA2: 'CH' }]);
+      const pendingRef: { current: string | null } = { current: 'ZZ' };
 
       expect(takeInitialCountryResolution(pendingRef)).toEqual({
         kind: 'unavailable',
@@ -1503,7 +1352,7 @@ describe('dashboard_geo_utils', () => {
 
     it('returns null once the user picked a country', () => {
       setAllCountriesForTesting(rankedCountries);
-      const pendingRef: {current: string | null} = {current: null};
+      const pendingRef: { current: string | null } = { current: null };
 
       expect(takeInitialCountryResolution(pendingRef)).toBeNull();
     });
@@ -1518,15 +1367,9 @@ describe('dashboard_geo_utils', () => {
         monthsCount: 12,
         hoursCount: 24,
       };
-      expect(reconcilePlaybackModeWithAvailability('all', allAvailable)).toBe(
-        'all',
-      );
-      expect(
-        reconcilePlaybackModeWithAvailability('monthly', allAvailable),
-      ).toBe('monthly');
-      expect(
-        reconcilePlaybackModeWithAvailability('hourly', allAvailable),
-      ).toBe('hourly');
+      expect(reconcilePlaybackModeWithAvailability('all', allAvailable)).toBe('all');
+      expect(reconcilePlaybackModeWithAvailability('monthly', allAvailable)).toBe('monthly');
+      expect(reconcilePlaybackModeWithAvailability('hourly', allAvailable)).toBe('hourly');
     });
 
     it('falls back from monthly to all or hourly when monthly grids are absent', () => {
@@ -1537,7 +1380,7 @@ describe('dashboard_geo_utils', () => {
           hasHourly: true,
           monthsCount: 0,
           hoursCount: 24,
-        }),
+        })
       ).toBe('all');
       expect(
         reconcilePlaybackModeWithAvailability('monthly', {
@@ -1546,7 +1389,7 @@ describe('dashboard_geo_utils', () => {
           hasHourly: true,
           monthsCount: 0,
           hoursCount: 24,
-        }),
+        })
       ).toBe('hourly');
       expect(
         reconcilePlaybackModeWithAvailability('monthly', {
@@ -1555,7 +1398,7 @@ describe('dashboard_geo_utils', () => {
           hasHourly: false,
           monthsCount: 0,
           hoursCount: 0,
-        }),
+        })
       ).toBe('all');
     });
 
@@ -1567,7 +1410,7 @@ describe('dashboard_geo_utils', () => {
           hasHourly: false,
           monthsCount: 12,
           hoursCount: 0,
-        }),
+        })
       ).toBe('all');
       expect(
         reconcilePlaybackModeWithAvailability('hourly', {
@@ -1576,7 +1419,7 @@ describe('dashboard_geo_utils', () => {
           hasHourly: false,
           monthsCount: 12,
           hoursCount: 0,
-        }),
+        })
       ).toBe('monthly');
       expect(
         reconcilePlaybackModeWithAvailability('hourly', {
@@ -1585,7 +1428,7 @@ describe('dashboard_geo_utils', () => {
           hasHourly: false,
           monthsCount: 0,
           hoursCount: 0,
-        }),
+        })
       ).toBe('all');
     });
 
@@ -1597,7 +1440,7 @@ describe('dashboard_geo_utils', () => {
           hasHourly: true,
           monthsCount: 12,
           hoursCount: 24,
-        }),
+        })
       ).toBe('monthly');
       expect(
         reconcilePlaybackModeWithAvailability('all', {
@@ -1606,7 +1449,7 @@ describe('dashboard_geo_utils', () => {
           hasHourly: true,
           monthsCount: 0,
           hoursCount: 24,
-        }),
+        })
       ).toBe('hourly');
       expect(
         reconcilePlaybackModeWithAvailability('all', {
@@ -1615,35 +1458,21 @@ describe('dashboard_geo_utils', () => {
           hasHourly: false,
           monthsCount: 0,
           hoursCount: 0,
-        }),
+        })
       ).toBe('all');
     });
   });
 
   describe('isSelectedFirInternational', () => {
     it('matches full FIR_IDs and 4-letter ICAO prefixes symmetrically', () => {
-      expect(
-        isSelectedFirInternational('KZAK_OAKLAND_OCEANIC', [
-          'KZAK_OAKLAND_OCEANIC',
-        ]),
-      ).toBe(true);
-      expect(isSelectedFirInternational('kzak', ['KZAK_OAKLAND_OCEANIC'])).toBe(
-        true,
+      expect(isSelectedFirInternational('KZAK_OAKLAND_OCEANIC', ['KZAK_OAKLAND_OCEANIC'])).toBe(
+        true
       );
-      expect(isSelectedFirInternational('KZAK_OAKLAND_OCEANIC', ['KZAK'])).toBe(
-        true,
-      );
-      expect(
-        isSelectedFirInternational('KZLA_LOS_ANGELES', [
-          'KZAK_OAKLAND_OCEANIC',
-        ]),
-      ).toBe(false);
-      expect(isSelectedFirInternational(null, ['KZAK_OAKLAND_OCEANIC'])).toBe(
-        false,
-      );
-      expect(
-        isSelectedFirInternational('KZAK_OAKLAND_OCEANIC', undefined),
-      ).toBe(false);
+      expect(isSelectedFirInternational('kzak', ['KZAK_OAKLAND_OCEANIC'])).toBe(true);
+      expect(isSelectedFirInternational('KZAK_OAKLAND_OCEANIC', ['KZAK'])).toBe(true);
+      expect(isSelectedFirInternational('KZLA_LOS_ANGELES', ['KZAK_OAKLAND_OCEANIC'])).toBe(false);
+      expect(isSelectedFirInternational(null, ['KZAK_OAKLAND_OCEANIC'])).toBe(false);
+      expect(isSelectedFirInternational('KZAK_OAKLAND_OCEANIC', undefined)).toBe(false);
     });
   });
 

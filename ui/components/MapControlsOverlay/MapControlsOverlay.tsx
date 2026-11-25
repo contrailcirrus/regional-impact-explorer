@@ -6,12 +6,9 @@
  * @jsxFrag React.Fragment
  */
 
-import {Box, CircularProgress, Typography} from 'material-ui';
+import { Box, CircularProgress, Typography } from 'material-ui';
 import * as React from 'react';
-import {
-  getCountryFirBoundaryInfo,
-  getCountryNameFromIso2,
-} from '../../utils/country_metadata';
+import { getCountryFirBoundaryInfo, getCountryNameFromIso2 } from '../../utils/country_metadata';
 import {
   GridAvailability,
   HOUR_CODES,
@@ -33,7 +30,7 @@ import {
   MONTH_FULL_NAMES,
   MONTH_SHORT_NAMES,
 } from '../../utils/metric_formatters/metric_formatters';
-import {FilterState} from '../RegionalFilterDrawer/RegionalFilterDrawer';
+import { FilterState } from '../RegionalFilterDrawer/RegionalFilterDrawer';
 
 /** Active raster metric overlay mode on the map. */
 export type OverlayMode = 'impact' | 'density';
@@ -65,28 +62,16 @@ export interface GridDimensions {
  */
 export function reconcilePlaybackModeWithAvailability(
   prev: PlaybackMode,
-  availability: GridAvailability,
+  availability: GridAvailability
 ): PlaybackMode {
   if (prev === 'monthly' && !availability.hasMonthly) {
-    return availability.hasTotal
-      ? 'all'
-      : availability.hasHourly
-        ? 'hourly'
-        : 'all';
+    return availability.hasTotal ? 'all' : availability.hasHourly ? 'hourly' : 'all';
   }
   if (prev === 'hourly' && !availability.hasHourly) {
-    return availability.hasTotal
-      ? 'all'
-      : availability.hasMonthly
-        ? 'monthly'
-        : 'all';
+    return availability.hasTotal ? 'all' : availability.hasMonthly ? 'monthly' : 'all';
   }
   if (prev === 'all' && !availability.hasTotal) {
-    return availability.hasMonthly
-      ? 'monthly'
-      : availability.hasHourly
-        ? 'hourly'
-        : 'all';
+    return availability.hasMonthly ? 'monthly' : availability.hasHourly ? 'hourly' : 'all';
   }
   return prev;
 }
@@ -130,15 +115,12 @@ const TEMPORAL_GROUP_STYLE: React.CSSProperties = {
 };
 
 const TEMPORAL_MODE_OPTIONS = [
-  {key: 'all' as const, label: 'Yearly data'},
-  {key: 'monthly' as const, label: 'Monthly'},
-  {key: 'hourly' as const, label: 'Hourly'},
+  { key: 'all' as const, label: 'Yearly data' },
+  { key: 'monthly' as const, label: 'Monthly' },
+  { key: 'hourly' as const, label: 'Hourly' },
 ] as const;
 
-function getOverlaySwitchLabelStyle(
-  isActive: boolean,
-  activeColor: string,
-): React.CSSProperties {
+function getOverlaySwitchLabelStyle(isActive: boolean, activeColor: string): React.CSSProperties {
   return {
     fontSize: '12px',
     fontWeight: isActive ? 700 : 500,
@@ -147,9 +129,7 @@ function getOverlaySwitchLabelStyle(
   };
 }
 
-function getOverlaySwitchTrackStyle(
-  overlayMode: OverlayMode,
-): React.CSSProperties {
+function getOverlaySwitchTrackStyle(overlayMode: OverlayMode): React.CSSProperties {
   const isImpact = overlayMode === 'impact';
   return {
     position: 'relative',
@@ -164,9 +144,7 @@ function getOverlaySwitchTrackStyle(
   };
 }
 
-function getOverlaySwitchThumbStyle(
-  overlayMode: OverlayMode,
-): React.CSSProperties {
+function getOverlaySwitchThumbStyle(overlayMode: OverlayMode): React.CSSProperties {
   const isImpact = overlayMode === 'impact';
   return {
     position: 'absolute',
@@ -179,8 +157,7 @@ function getOverlaySwitchThumbStyle(
     borderRadius: '50%',
     backgroundColor: isImpact ? '#d9381e' : '#1a73e8',
     boxShadow: '0 0.5px 1.5px rgba(0,0,0,0.18)',
-    transition:
-      'left 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease',
+    transition: 'left 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease',
   };
 }
 
@@ -190,7 +167,7 @@ interface OverlayModeSwitchProps {
 }
 
 const OverlayModeSwitch: React.FC<OverlayModeSwitchProps> = (props) => {
-  const {overlayMode, onToggleOverlayMode} = props;
+  const { overlayMode, onToggleOverlayMode } = props;
   return (
     <button
       type="button"
@@ -198,29 +175,22 @@ const OverlayModeSwitch: React.FC<OverlayModeSwitchProps> = (props) => {
       aria-checked={overlayMode === 'density'}
       onClick={onToggleOverlayMode}
       style={OVERLAY_SWITCH_BUTTON_STYLE}
-      title="Toggle between Contrail Impact and Flight Density">
-      <span
-        style={getOverlaySwitchLabelStyle(overlayMode === 'impact', '#d9381e')}>
+      title="Toggle between Contrail Impact and Flight Density"
+    >
+      <span style={getOverlaySwitchLabelStyle(overlayMode === 'impact', '#d9381e')}>
         🔥 Contrail Impact
       </span>
       <div style={getOverlaySwitchTrackStyle(overlayMode)}>
         <div style={getOverlaySwitchThumbStyle(overlayMode)} />
       </div>
-      <span
-        style={getOverlaySwitchLabelStyle(
-          overlayMode === 'density',
-          '#1a73e8',
-        )}>
+      <span style={getOverlaySwitchLabelStyle(overlayMode === 'density', '#1a73e8')}>
         ✈️ Flight Density
       </span>
     </button>
   );
 };
 
-function getTemporalButtonStyle(
-  isSelected: boolean,
-  isDisabled: boolean,
-): React.CSSProperties {
+function getTemporalButtonStyle(isSelected: boolean, isDisabled: boolean): React.CSSProperties {
   return {
     height: '26px',
     padding: '0 10px',
@@ -250,10 +220,8 @@ interface TemporalModeOptionButtonProps {
   readonly onSelectPlaybackMode: (mode: PlaybackMode) => void;
 }
 
-const TemporalModeOptionButton: React.FC<TemporalModeOptionButtonProps> = (
-  props,
-) => {
-  const {modeKey, label, isSelected, isDisabled, onSelectPlaybackMode} = props;
+const TemporalModeOptionButton: React.FC<TemporalModeOptionButtonProps> = (props) => {
+  const { modeKey, label, isSelected, isDisabled, onSelectPlaybackMode } = props;
   const titleText = isDisabled
     ? `Temporal data not available for ${label}`
     : `Select ${label} view`;
@@ -276,7 +244,8 @@ const TemporalModeOptionButton: React.FC<TemporalModeOptionButtonProps> = (
           e.currentTarget.style.color = '#5f6368';
         }
       }}
-      title={titleText}>
+      title={titleText}
+    >
       {label}
     </button>
   );
@@ -286,13 +255,9 @@ const TemporalModeOptionButton: React.FC<TemporalModeOptionButtonProps> = (
  * Returns whether the given temporal playback option is disabled based on
  * `availability` (`'monthly'` and `'hourly'` require their respective grids).
  */
-function isTemporalOptionDisabled(
-  key: PlaybackMode,
-  availability: GridAvailability,
-): boolean {
+function isTemporalOptionDisabled(key: PlaybackMode, availability: GridAvailability): boolean {
   return (
-    (key === 'monthly' && !availability.hasMonthly) ||
-    (key === 'hourly' && !availability.hasHourly)
+    (key === 'monthly' && !availability.hasMonthly) || (key === 'hourly' && !availability.hasHourly)
   );
 }
 
@@ -302,21 +267,15 @@ const MapModeToggleBarInner: React.FC<MapModeToggleBarProps> = (props) => (
     alignItems="center"
     justifyContent="space-between"
     flexWrap="wrap"
-    style={{marginBottom: '10px', gap: '8px', flex: '0 0 auto'}}>
-    <Box
-      display="flex"
-      alignItems="center"
-      flexWrap="wrap"
-      style={{gap: '8px'}}>
+    style={{ marginBottom: '10px', gap: '8px', flex: '0 0 auto' }}
+  >
+    <Box display="flex" alignItems="center" flexWrap="wrap" style={{ gap: '8px' }}>
       <OverlayModeSwitch
         overlayMode={props.overlayMode}
         onToggleOverlayMode={props.onToggleOverlayMode}
       />
-      <div
-        role="group"
-        aria-label="Temporal view mode"
-        style={TEMPORAL_GROUP_STYLE}>
-        {TEMPORAL_MODE_OPTIONS.map(({key, label}) => (
+      <div role="group" aria-label="Temporal view mode" style={TEMPORAL_GROUP_STYLE}>
+        {TEMPORAL_MODE_OPTIONS.map(({ key, label }) => (
           <TemporalModeOptionButton
             key={key}
             modeKey={key}
@@ -392,10 +351,7 @@ function getPlayPauseButtonStyle(isPlaying: boolean): React.CSSProperties {
   };
 }
 
-function getTimelineStepStyle(
-  isActive: boolean,
-  isHourly: boolean,
-): React.CSSProperties {
+function getTimelineStepStyle(isActive: boolean, isHourly: boolean): React.CSSProperties {
   return {
     padding: isHourly ? '3px 0' : '4px 0',
     borderRadius: isHourly ? '3px' : '4px',
@@ -408,7 +364,7 @@ function getTimelineStepStyle(
     textAlign: 'center',
     transition: isHourly ? 'all 0.12s ease' : 'all 0.15s ease',
     boxShadow: isActive ? '0 1px 3px rgba(26,115,232,0.35)' : 'none',
-    ...(isHourly ? {lineHeight: '1.2', letterSpacing: '-0.3px'} : {}),
+    ...(isHourly ? { lineHeight: '1.2', letterSpacing: '-0.3px' } : {}),
   };
 }
 
@@ -421,7 +377,7 @@ interface TimelineStepButtonProps {
 }
 
 const TimelineStepButton: React.FC<TimelineStepButtonProps> = (props) => {
-  const {label, title, isActive, isHourly, onClick} = props;
+  const { label, title, isActive, isHourly, onClick } = props;
   return (
     <button
       onClick={onClick}
@@ -438,7 +394,8 @@ const TimelineStepButton: React.FC<TimelineStepButtonProps> = (props) => {
           e.currentTarget.style.backgroundColor = '#f1f3f4';
           e.currentTarget.style.color = isHourly ? '#5f6368' : '#3c4043';
         }
-      }}>
+      }}
+    >
       {label}
     </button>
   );
@@ -452,31 +409,21 @@ interface TimelineHeaderRowProps {
 }
 
 const TimelineHeaderRow: React.FC<TimelineHeaderRowProps> = (props) => {
-  const {titleText, isBufferingSequence, isPlaying, onTogglePlaying} = props;
-  const playTitle = isPlaying
-    ? 'Pause timeline playback'
-    : 'Resume timeline playback';
+  const { titleText, isBufferingSequence, isPlaying, onTogglePlaying } = props;
+  const playTitle = isPlaying ? 'Pause timeline playback' : 'Resume timeline playback';
   return (
-    <Box
-      display="flex"
-      alignItems="center"
-      justifyContent="space-between"
-      style={{gap: '8px'}}>
-      <Box display="flex" alignItems="center" style={{gap: '6px', minWidth: 0}}>
+    <Box display="flex" alignItems="center" justifyContent="space-between" style={{ gap: '8px' }}>
+      <Box display="flex" alignItems="center" style={{ gap: '6px', minWidth: 0 }}>
         <Typography style={TIMELINE_TITLE_STYLE}>{titleText}</Typography>
-        {isBufferingSequence && (
-          <span style={BUFFERING_BADGE_STYLE}>Buffering...</span>
-        )}
+        {isBufferingSequence && <span style={BUFFERING_BADGE_STYLE}>Buffering...</span>}
       </Box>
-      <Box
-        display="flex"
-        alignItems="center"
-        style={{gap: '6px', flexShrink: 0}}>
+      <Box display="flex" alignItems="center" style={{ gap: '6px', flexShrink: 0 }}>
         {!isBufferingSequence && (
           <button
             onClick={onTogglePlaying}
             style={getPlayPauseButtonStyle(isPlaying)}
-            title={playTitle}>
+            title={playTitle}
+          >
             <span>{isPlaying ? '⏸' : '▶'}</span>
             <span>{isPlaying ? 'Pause' : 'Play'}</span>
           </button>
@@ -505,7 +452,7 @@ function getTimelineGridStyle(isMonthly: boolean): React.CSSProperties {
 }
 
 const TimelineTrackGrid: React.FC<TimelineTrackGridProps> = (props) => {
-  const {isMonthly, currentMonthIdx, currentHourIdx, year} = props;
+  const { isMonthly, currentMonthIdx, currentHourIdx, year } = props;
   return (
     <Box style={getTimelineGridStyle(isMonthly)}>
       {isMonthly
@@ -513,10 +460,7 @@ const TimelineTrackGrid: React.FC<TimelineTrackGridProps> = (props) => {
             <TimelineStepButton
               key={shortName}
               label={shortName}
-              title={
-                `Jump to ${MONTH_FULL_NAMES[idx]} ${year} ` +
-                '(pauses playback)'
-              }
+              title={`Jump to ${MONTH_FULL_NAMES[idx]} ${year} ` + '(pauses playback)'}
               isActive={idx === currentMonthIdx}
               isHourly={false}
               onClick={() => {
@@ -643,7 +587,7 @@ const SELECTED_INTERNATIONAL_FIR_SWATCH_STYLE: React.CSSProperties = {
  */
 export function isSelectedFirInternational(
   selectedFirId: string | null | undefined,
-  firIntFirIds: readonly string[] | null | undefined,
+  firIntFirIds: readonly string[] | null | undefined
 ): boolean {
   const cleanSelectedFirId = selectedFirId?.trim().toUpperCase() ?? '';
   if (!cleanSelectedFirId || !firIntFirIds || firIntFirIds.length === 0) {
@@ -664,13 +608,10 @@ interface BoundaryLegendRowProps {
   readonly label: string;
 }
 
-const BoundaryLegendRow: React.FC<BoundaryLegendRowProps> = ({
-  swatchStyle,
-  label,
-}) => (
-  <Box display="flex" alignItems="center" style={{gap: '8px'}}>
+const BoundaryLegendRow: React.FC<BoundaryLegendRowProps> = ({ swatchStyle, label }) => (
+  <Box display="flex" alignItems="center" style={{ gap: '8px' }}>
     <span style={swatchStyle} />
-    <span style={{fontWeight: 600}}>{label}</span>
+    <span style={{ fontWeight: 600 }}>{label}</span>
   </Box>
 );
 
@@ -680,21 +621,15 @@ interface BoundaryKeyLegendProps {
   readonly selectedFirId: string | null;
 }
 
-const BoundaryKeyLegend: React.FC<BoundaryKeyLegendProps> = ({
-  country,
-  year,
-  selectedFirId,
-}) => {
+const BoundaryKeyLegend: React.FC<BoundaryKeyLegendProps> = ({ country, year, selectedFirId }) => {
   const boundaryInfo = getCountryFirBoundaryInfo(country, year);
   const hasDom = Boolean(boundaryInfo?.hasDomesticFir);
   const hasInt = Boolean(boundaryInfo?.hasInternationalFir);
-  const firLabel = selectedFirId
-    ? extractIcaoFromFirId(selectedFirId) || selectedFirId
-    : '';
+  const firLabel = selectedFirId ? extractIcaoFromFirId(selectedFirId) || selectedFirId : '';
   const countryLabel = getCountryNameFromIso2(country, year) || country;
   const isSelectedInternational = isSelectedFirInternational(
     selectedFirId,
-    boundaryInfo?.firIntFirId,
+    boundaryInfo?.firIntFirId
   );
   return (
     <Box style={BOUNDARY_KEY_CARD_STYLE}>
@@ -702,17 +637,9 @@ const BoundaryKeyLegend: React.FC<BoundaryKeyLegendProps> = ({
         swatchStyle={COUNTRY_SWATCH_STYLE}
         label={`Country border (${countryLabel})`}
       />
-      {hasDom && (
-        <BoundaryLegendRow
-          swatchStyle={DOMESTIC_FIR_SWATCH_STYLE}
-          label="Domestic FIR"
-        />
-      )}
+      {hasDom && <BoundaryLegendRow swatchStyle={DOMESTIC_FIR_SWATCH_STYLE} label="Domestic FIR" />}
       {hasInt && (
-        <BoundaryLegendRow
-          swatchStyle={INTERNATIONAL_FIR_SWATCH_STYLE}
-          label="International FIR"
-        />
+        <BoundaryLegendRow swatchStyle={INTERNATIONAL_FIR_SWATCH_STYLE} label="International FIR" />
       )}
       {selectedFirId && (
         <BoundaryLegendRow
@@ -807,20 +734,19 @@ function getGridLoadingCardStyle(total: number): React.CSSProperties {
 
 const GridLoadingOverlay: React.FC<{
   readonly gridLoadProgress: GridLoadProgress;
-}> = ({gridLoadProgress}) => {
-  const {loaded, total} = gridLoadProgress;
+}> = ({ gridLoadProgress }) => {
+  const { loaded, total } = gridLoadProgress;
   const pct = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
   return (
     <Box style={getGridLoadingCardStyle(total)}>
-      <Box display="flex" alignItems="center" style={{gap: '12px'}}>
-        <CircularProgress size={22} style={{color: '#1a73e8'}} />
-        <Typography
-          style={{fontSize: '14px', fontWeight: 500, color: '#3c4043'}}>
+      <Box display="flex" alignItems="center" style={{ gap: '12px' }}>
+        <CircularProgress size={22} style={{ color: '#1a73e8' }} />
+        <Typography style={{ fontSize: '14px', fontWeight: 500, color: '#3c4043' }}>
           Loading heatmap grid...
         </Typography>
       </Box>
       {total > 1 && (
-        <Box style={{width: '100%'}}>
+        <Box style={{ width: '100%' }}>
           <Box style={PROGRESS_TRACK_STYLE}>
             <Box
               style={{
@@ -865,35 +791,28 @@ interface MapStatusBannersProps {
 }
 
 const MapStatusBanners: React.FC<MapStatusBannersProps> = (props) => {
-  const {mapLibreStatus, gridStatus, isBufferingSequence, gridLoadProgress} =
-    props;
+  const { mapLibreStatus, gridStatus, isBufferingSequence, gridLoadProgress } = props;
   return (
     <>
       {mapLibreStatus === 'loading' && (
-        <Box style={MAPLIBRE_INIT_BANNER_STYLE}>
-          Initializing MapLibre GL JS WebGL Tiles...
-        </Box>
+        <Box style={MAPLIBRE_INIT_BANNER_STYLE}>Initializing MapLibre GL JS WebGL Tiles...</Box>
       )}
-      {(gridStatus === 'loading' || isBufferingSequence) &&
-        mapLibreStatus === 'ready' && (
-          <GridLoadingOverlay gridLoadProgress={gridLoadProgress} />
-        )}
+      {(gridStatus === 'loading' || isBufferingSequence) && mapLibreStatus === 'ready' && (
+        <GridLoadingOverlay gridLoadProgress={gridLoadProgress} />
+      )}
       {gridStatus === 'no_data' && mapLibreStatus === 'ready' && (
         <Box style={NO_DATA_BANNER_STYLE}>
           <Typography style={NO_DATA_TITLE_STYLE}>No Data</Typography>
-          <Typography style={{fontSize: '13px', color: '#5f6368'}}>
-            No {props.overlayMode === 'density' ? 'density' : 'impact'} grid
-            data available for {props.year}.
+          <Typography style={{ fontSize: '13px', color: '#5f6368' }}>
+            No {props.overlayMode === 'density' ? 'density' : 'impact'} grid data available for{' '}
+            {props.year}.
           </Typography>
         </Box>
       )}
       {mapLibreStatus === 'error' && (
         <Box style={MAPLIBRE_ERROR_BANNER_STYLE}>
-          <Typography style={ERROR_TITLE_STYLE}>
-            MapLibre GL JS Library Unavailable
-          </Typography>
-          <Typography
-            style={{fontSize: '13px', color: '#3c4043', marginBottom: '12px'}}>
+          <Typography style={ERROR_TITLE_STYLE}>MapLibre GL JS Library Unavailable</Typography>
+          <Typography style={{ fontSize: '13px', color: '#3c4043', marginBottom: '12px' }}>
             {MAPLIBRE_NETWORK_ERROR_TEXT}
           </Typography>
         </Box>
@@ -966,7 +885,7 @@ interface ColorbarAxisTicksProps {
 }
 
 const ColorbarAxisTicks: React.FC<ColorbarAxisTicksProps> = (props) => {
-  const {overlayMode, gridValueMax, activeResolutionScale, tonnesPerMj} = props;
+  const { overlayMode, gridValueMax, activeResolutionScale, tonnesPerMj } = props;
   const isImpact = overlayMode === 'impact';
   const ticks = isImpact
     ? impactLegendTickValues(gridValueMax)
@@ -976,15 +895,16 @@ const ColorbarAxisTicks: React.FC<ColorbarAxisTicksProps> = (props) => {
       display="flex"
       flexDirection="column"
       justifyContent="space-between"
-      style={COLORBAR_TICK_COLUMN_STYLE}>
+      style={COLORBAR_TICK_COLUMN_STYLE}
+    >
       {ticks.map((refVal, idx) => {
         if (refVal === 0) {
           return isImpact ? (
-            <span key={refVal} style={{color: '#202124', fontWeight: 700}}>
+            <span key={refVal} style={{ color: '#202124', fontWeight: 700 }}>
               0
             </span>
           ) : (
-            <span key={refVal} style={{color: '#80868b'}}>
+            <span key={refVal} style={{ color: '#80868b' }}>
               0 flights
             </span>
           );
@@ -1009,22 +929,17 @@ interface DensityColorbarLegendProps {
 }
 
 const DensityColorbarLegend: React.FC<DensityColorbarLegendProps> = (props) => {
-  const {overlayMode, gwp, gridValueMax, gridGwpFactors, activeGridDimensions} =
-    props;
+  const { overlayMode, gwp, gridValueMax, gridGwpFactors, activeGridDimensions } = props;
   const isImpact = overlayMode === 'impact';
   const tonnesPerMj = gridGwpFactors?.[toGwpHorizonKey(gwp)];
   const activeResolutionScale =
-    (activeGridDimensions.width * activeGridDimensions.height) / (1200 * 600) ||
-    1;
+    (activeGridDimensions.width * activeGridDimensions.height) / (1200 * 600) || 1;
   return (
     <Box style={COLORBAR_CARD_STYLE}>
       <Typography style={getColorbarTitleStyle(isImpact)}>
         {isImpact ? impactLegendTitle(tonnesPerMj, gwp) : 'Flight Density'}
       </Typography>
-      <Box
-        display="flex"
-        alignItems="stretch"
-        style={{height: '220px', gap: '8px'}}>
+      <Box display="flex" alignItems="stretch" style={{ height: '220px', gap: '8px' }}>
         <Box style={getColorbarGradientBoxStyle(isImpact)}>
           {isImpact && <Box style={COLORBAR_MIDLINE_STYLE} />}
         </Box>

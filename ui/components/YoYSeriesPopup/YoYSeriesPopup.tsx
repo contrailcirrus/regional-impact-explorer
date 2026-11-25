@@ -5,7 +5,7 @@
  * @jsxFrag React.Fragment
  */
 
-import {Box, CircularProgress, Typography} from 'material-ui';
+import { Box, CircularProgress, Typography } from 'material-ui';
 import * as React from 'react';
 import {
   fetchTimeSeriesFromBackend,
@@ -18,7 +18,7 @@ import {
   UNIT_RATIO_OF_WORLD_AVG_GHG_PER_CAPITA,
   unitDisplayLabel,
 } from '../../utils/metric_formatters/metric_formatters';
-import {ModalShell} from '../MetricsPanelWidgets/MetricsPanelWidgets';
+import { ModalShell } from '../MetricsPanelWidgets/MetricsPanelWidgets';
 
 /** Props for the `YoYSeriesPopup` component. */
 export interface YoYSeriesPopupProps {
@@ -49,8 +49,8 @@ interface SeriesScale {
  * @visibleForTesting
  */
 export function hasFiniteValue(
-  point: TimeSeriesPoint,
-): point is TimeSeriesPoint & {readonly value: number} {
+  point: TimeSeriesPoint
+): point is TimeSeriesPoint & { readonly value: number } {
   return point.value != null && Number.isFinite(point.value);
 }
 
@@ -62,9 +62,7 @@ export function hasFiniteValue(
  *
  * @visibleForTesting
  */
-export function computeSeriesScale(
-  points: readonly TimeSeriesPoint[],
-): SeriesScale {
+export function computeSeriesScale(points: readonly TimeSeriesPoint[]): SeriesScale {
   let maxVal = 0;
   let minVal = 0;
   let hasAny = false;
@@ -81,7 +79,7 @@ export function computeSeriesScale(
   const valRange = rawRange > 0 ? rawRange : 1;
   // 15% headroom
   const yUpper = maxVal === 0 && minVal === 0 ? 1 : maxVal + valRange * 0.15;
-  return {minVal, yUpper};
+  return { minVal, yUpper };
 }
 
 /** Layout inputs for mapping a point index to an SVG X coordinate. */
@@ -96,12 +94,7 @@ export interface SeriesXOptions {
  * Computes the horizontal SVG coordinate for point `idx` out of `total`.
  * @visibleForTesting
  */
-export function getSeriesX({
-  idx,
-  total,
-  padLeft,
-  chartW,
-}: SeriesXOptions): number {
+export function getSeriesX({ idx, total, padLeft, chartW }: SeriesXOptions): number {
   if (total <= 1) return padLeft + chartW / 2;
   return padLeft + (idx / (total - 1)) * chartW;
 }
@@ -121,13 +114,7 @@ export interface SeriesYOptions {
  * Computes the vertical SVG coordinate for `val` within `[minVal, yUpper]`.
  * @visibleForTesting
  */
-export function getSeriesY({
-  val,
-  minVal,
-  yUpper,
-  padTop,
-  chartH,
-}: SeriesYOptions): number {
+export function getSeriesY({ val, minVal, yUpper, padTop, chartH }: SeriesYOptions): number {
   if (val == null || !Number.isFinite(val)) return padTop + chartH;
   const denom = yUpper - minVal;
   const norm = denom > 0 ? (val - minVal) / denom : 0;
@@ -139,29 +126,16 @@ export function getSeriesY({
  * returns `null` when the years are non-consecutive or either value is invalid.
  * @visibleForTesting
  */
-export function deriveYoYPercent(
-  points: readonly TimeSeriesPoint[],
-  idx: number,
-): number | null {
+export function deriveYoYPercent(points: readonly TimeSeriesPoint[], idx: number): number | null {
   if (idx <= 0 || idx >= points.length) return null;
   const prevYear = points[idx - 1].year;
   const curYear = points[idx].year;
-  if (
-    Number.isFinite(prevYear) &&
-    Number.isFinite(curYear) &&
-    curYear - prevYear !== 1
-  ) {
+  if (Number.isFinite(prevYear) && Number.isFinite(curYear) && curYear - prevYear !== 1) {
     return null;
   }
   const prev = points[idx - 1].value;
   const cur = points[idx].value;
-  if (
-    prev == null ||
-    cur == null ||
-    prev === 0 ||
-    !Number.isFinite(prev) ||
-    !Number.isFinite(cur)
-  )
+  if (prev == null || cur == null || prev === 0 || !Number.isFinite(prev) || !Number.isFinite(cur))
     return null;
   return ((cur - prev) / Math.abs(prev)) * 100;
 }
@@ -180,8 +154,8 @@ export interface SeriesLinePoint {
  */
 export function buildSeriesSvgPaths(
   linePoints: readonly SeriesLinePoint[],
-  baselineY: number,
-): {readonly pathD: string; readonly areaD: string} {
+  baselineY: number
+): { readonly pathD: string; readonly areaD: string } {
   const pathParts: string[] = [];
   const areaRuns: SeriesLinePoint[][] = [];
   let currentRun: SeriesLinePoint[] = [];
@@ -205,15 +179,12 @@ export function buildSeriesSvgPaths(
   for (const run of areaRuns) {
     if (run.length < 2) continue;
     const runLine = run
-      .map(
-        (pt, idx) =>
-          `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`,
-      )
+      .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
       .join(' ');
     areaParts.push(
       `${runLine} ` +
         `L ${run[run.length - 1].x.toFixed(1)} ${baselineY.toFixed(1)} ` +
-        `L ${run[0].x.toFixed(1)} ${baselineY.toFixed(1)} Z`,
+        `L ${run[0].x.toFixed(1)} ${baselineY.toFixed(1)} Z`
     );
   }
 
@@ -295,10 +266,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
       if (left + popupWidth > window.innerWidth - 20) {
         left = Math.max(16, window.innerWidth - popupWidth - 20);
       }
-      top = Math.max(
-        20,
-        Math.min(window.innerHeight - popupHeight - 20, anchorRect.top - 50),
-      );
+      top = Math.max(20, Math.min(window.innerHeight - popupHeight - 20, anchorRect.top - 50));
     } else {
       left = Math.max(16, (window.innerWidth - popupWidth) / 2);
       top = Math.max(20, (window.innerHeight - popupHeight) / 2);
@@ -306,7 +274,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
   }
 
   const points = data?.points ?? [];
-  const {minVal, yUpper} = computeSeriesScale(points);
+  const { minVal, yUpper } = computeSeriesScale(points);
 
   // SVG dimensions
   const svgW = 420;
@@ -318,10 +286,8 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
   const chartW = svgW - padLeft - padRight;
   const chartH = svgH - padTop - padBottom;
 
-  const getX = (idx: number, total: number) =>
-    getSeriesX({idx, total, padLeft, chartW});
-  const getY = (val: number | null) =>
-    getSeriesY({val, minVal, yUpper, padTop, chartH});
+  const getX = (idx: number, total: number) => getSeriesX({ idx, total, padLeft, chartW });
+  const getY = (val: number | null) => getSeriesY({ val, minVal, yUpper, padTop, chartH });
 
   // Build SVG Path
   const linePoints = points.map((p, i) => ({
@@ -333,13 +299,13 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
 
   const validLinePoints = linePoints.filter((lp) => lp.hasVal);
   const baselineY = getY(Math.max(minVal, Math.min(0, yUpper)));
-  const {pathD, areaD} = buildSeriesSvgPaths(linePoints, baselineY);
+  const { pathD, areaD } = buildSeriesSvgPaths(linePoints, baselineY);
 
   // Y-axis grid ticks (3 ticks: 0, mid, max)
   const yTicks = [
-    {val: minVal, y: padTop + chartH},
-    {val: minVal + (yUpper - minVal) * 0.5, y: padTop + chartH * 0.5},
-    {val: yUpper, y: padTop},
+    { val: minVal, y: padTop + chartH },
+    { val: minVal + (yUpper - minVal) * 0.5, y: padTop + chartH * 0.5 },
+    { val: yUpper, y: padTop },
   ];
 
   const formatTick = (val: number) => {
@@ -366,8 +332,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
   const activeYearKey = hoveredYear ?? year;
   const activePointIdx = points.findIndex((p) => p.year === activeYearKey);
   const activePoint = activePointIdx >= 0 ? points[activePointIdx] : null;
-  const activeYoY =
-    activePointIdx >= 0 ? deriveYoYPercent(points, activePointIdx) : null;
+  const activeYoY = activePointIdx >= 0 ? deriveYoYPercent(points, activePointIdx) : null;
 
   return (
     <ModalShell
@@ -379,10 +344,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
       height={popupHeight}
       headerContent={
         <>
-          <Box
-            display="flex"
-            alignItems="center"
-            style={{gap: '6px', marginBottom: '4px'}}>
+          <Box display="flex" alignItems="center" style={{ gap: '6px', marginBottom: '4px' }}>
             <span
               style={{
                 fontSize: '11px',
@@ -393,7 +355,8 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                 padding: '2px 6px',
                 borderRadius: '4px',
                 letterSpacing: '0.4px',
-              }}>
+              }}
+            >
               {categoryTitle}
             </span>
             {activePoint != null && hasFiniteValue(activePoint) && (
@@ -405,11 +368,11 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                   backgroundColor: '#f1f3f4',
                   padding: '2px 6px',
                   borderRadius: '4px',
-                }}>
+                }}
+              >
                 {activePoint.year}: {formatTick(activePoint.value)}
                 {activeYoY != null
-                  ? ` (${activeYoY >= 0 ? '+' : ''}` +
-                    `${activeYoY.toFixed(1)}% YoY)`
+                  ? ` (${activeYoY >= 0 ? '+' : ''}` + `${activeYoY.toFixed(1)}% YoY)`
                   : ''}
               </span>
             )}
@@ -421,11 +384,13 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
               fontWeight: 600,
               color: '#202124',
               lineHeight: 1.3,
-            }}>
+            }}
+          >
             {data?.metricTitle ?? metricTitle}
           </Typography>
         </>
-      }>
+      }
+    >
       {/* Content Body */}
       <Box
         style={{
@@ -436,16 +401,18 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
           padding: '12px 16px',
           backgroundColor: '#ffffff',
           position: 'relative',
-        }}>
+        }}
+      >
         {loading ? (
           <Box
             display="flex"
             flexDirection="column"
             alignItems="center"
             justifyContent="center"
-            style={{height: '180px', gap: '12px'}}>
-            <CircularProgress size={32} style={{color: '#1a73e8'}} />
-            <Typography style={{fontSize: '13px', color: '#5f6368'}}>
+            style={{ height: '180px', gap: '12px' }}
+          >
+            <CircularProgress size={32} style={{ color: '#1a73e8' }} />
+            <Typography style={{ fontSize: '13px', color: '#5f6368' }}>
               Loading multi-year time-series...
             </Typography>
           </Box>
@@ -454,26 +421,24 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
             display="flex"
             alignItems="center"
             justifyContent="center"
-            style={{height: '180px'}}>
-            <Typography style={{fontSize: '13px', color: '#80868b'}}>
+            style={{ height: '180px' }}
+          >
+            <Typography style={{ fontSize: '13px', color: '#80868b' }}>
               No historical time-series data available.
             </Typography>
           </Box>
         ) : (
           <>
             {/* SVG Line Graph */}
-            <Box style={{width: '100%', position: 'relative'}}>
+            <Box style={{ width: '100%', position: 'relative' }}>
               <svg
                 viewBox={`0 0 ${svgW} ${svgH}`}
-                style={{width: '100%', height: '175px', overflow: 'visible'}}>
+                style={{ width: '100%', height: '175px', overflow: 'visible' }}
+              >
                 <defs>
                   <linearGradient id="yoyAreaGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#1a73e8" stopOpacity="0.22" />
-                    <stop
-                      offset="100%"
-                      stopColor="#1a73e8"
-                      stopOpacity="0.01"
-                    />
+                    <stop offset="100%" stopColor="#1a73e8" stopOpacity="0.01" />
                   </linearGradient>
                 </defs>
 
@@ -495,7 +460,8 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                       textAnchor="end"
                       fontSize="10"
                       fill="#80868b"
-                      fontFamily="inherit">
+                      fontFamily="inherit"
+                    >
                       {formatTick(t.val)}
                     </text>
                   </g>
@@ -510,7 +476,8 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                     fontSize="10"
                     fontWeight="500"
                     fill="#5f6368"
-                    fontFamily="inherit">
+                    fontFamily="inherit"
+                  >
                     {unitDisplayLabel(data.unit)}
                   </text>
                 )}
@@ -537,13 +504,14 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                   return (
                     <g
                       key={`pt_${pt.p.year}`}
-                      style={{cursor: 'pointer'}}
+                      style={{ cursor: 'pointer' }}
                       onMouseEnter={() => {
                         setHoveredYear(pt.p.year);
                       }}
                       onMouseLeave={() => {
                         setHoveredYear(null);
-                      }}>
+                      }}
+                    >
                       {/* Vertical dotted guide on hover/active */}
                       {(isHovered || (isCurrentYear && !hoveredYear)) && (
                         <line
@@ -566,7 +534,8 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                         fontSize={isCurrentYear ? '12' : '11'}
                         fontWeight={isCurrentYear ? '700' : '500'}
                         fill={isCurrentYear ? '#1a73e8' : '#5f6368'}
-                        fontFamily="inherit">
+                        fontFamily="inherit"
+                      >
                         {pt.p.year}
                       </text>
 
@@ -589,9 +558,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                             cx={pt.x}
                             cy={pt.y}
                             r={isCurrentYear || isHovered ? 5.5 : 4.5}
-                            fill={
-                              isCurrentYear || isHovered ? '#1a73e8' : '#ffffff'
-                            }
+                            fill={isCurrentYear || isHovered ? '#1a73e8' : '#ffffff'}
                             stroke="#1a73e8"
                             strokeWidth="2.5"
                           />

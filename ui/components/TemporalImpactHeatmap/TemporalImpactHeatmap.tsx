@@ -7,7 +7,7 @@
  */
 
 import * as d3 from 'd3';
-import {Box, CircularProgress, Typography} from 'material-ui';
+import { Box, CircularProgress, Typography } from 'material-ui';
 import * as React from 'react';
 import {
   getFirRecordsForCountry,
@@ -43,7 +43,7 @@ import {
   THRESHOLD_STROKE_COLOR,
   THRESHOLD_STROKE_WIDTH,
 } from '../../utils/opportunity_scale/opportunity_scale';
-import {FilterState} from '../RegionalFilterDrawer/RegionalFilterDrawer';
+import { FilterState } from '../RegionalFilterDrawer/RegionalFilterDrawer';
 import {
   buildHeatmapCells,
   buildTemporalApiUrl,
@@ -93,12 +93,8 @@ interface D3Window extends Window {
   readonly d3?: typeof d3;
 }
 
-const SLIDER_INSET_LEFT = `${
-  (HEATMAP_MARGIN.left / HEATMAP_TOTAL_WIDTH) * 100
-}%`;
-const SLIDER_TRACK_WIDTH = `${
-  (HEATMAP_GRID_WIDTH / HEATMAP_TOTAL_WIDTH) * 100
-}%`;
+const SLIDER_INSET_LEFT = `${(HEATMAP_MARGIN.left / HEATMAP_TOTAL_WIDTH) * 100}%`;
+const SLIDER_TRACK_WIDTH = `${(HEATMAP_GRID_WIDTH / HEATMAP_TOTAL_WIDTH) * 100}%`;
 
 /** Props for `SigmoidMidpointSlider`. */
 interface SigmoidMidpointSliderProps {
@@ -127,18 +123,11 @@ interface SigmoidMidpointSliderProps {
  * and friends.
  */
 const SigmoidMidpointSlider = React.memo(
-  ({
-    label,
-    ariaLabel,
-    midpoint,
-    direction,
-    band,
-    onChange,
-  }: SigmoidMidpointSliderProps) => {
+  ({ label, ariaLabel, midpoint, direction, band, onChange }: SigmoidMidpointSliderProps) => {
     const clamped = clampSigmoidMidpoint(midpoint);
     const gradient = React.useMemo(
       () => buildSigmoidTrackGradient(clamped, direction, band),
-      [clamped, direction, band],
+      [clamped, direction, band]
     );
 
     return (
@@ -147,13 +136,10 @@ const SigmoidMidpointSlider = React.memo(
           marginLeft: SLIDER_INSET_LEFT,
           width: SLIDER_TRACK_WIDTH,
           marginTop: '2px',
-        }}>
-        <Box
-          display="flex"
-          justifyContent="space-between"
-          alignItems="baseline">
-          <Typography
-            style={{fontSize: '11px', fontWeight: 500, color: '#5f6368'}}>
+        }}
+      >
+        <Box display="flex" justifyContent="space-between" alignItems="baseline">
+          <Typography style={{ fontSize: '11px', fontWeight: 500, color: '#5f6368' }}>
             {label}
           </Typography>
           <Typography
@@ -162,11 +148,12 @@ const SigmoidMidpointSlider = React.memo(
               fontWeight: 600,
               color: '#202124',
               fontFamily: 'monospace',
-            }}>
+            }}
+          >
             {formatMidpointPercent(clamped)}
           </Typography>
         </Box>
-        <div style={{position: 'relative', height: '20px'}}>
+        <div style={{ position: 'relative', height: '20px' }}>
           <div
             style={{
               position: 'absolute',
@@ -224,14 +211,12 @@ const SigmoidMidpointSlider = React.memo(
         </div>
       </Box>
     );
-  },
+  }
 );
 
 /** Resolves the D3 library from module import or global window fallback. */
 function getD3Lib(): typeof d3 | undefined {
-  return (
-    d3 || (typeof window !== 'undefined' ? (window as D3Window).d3 : undefined)
-  );
+  return d3 || (typeof window !== 'undefined' ? (window as D3Window).d3 : undefined);
 }
 
 /** Props for rendering a single declarative SVG heatmap column. */
@@ -267,7 +252,7 @@ function buildHeatmapColorScale(
   d3Lib: typeof d3,
   mode: 'opportunity' | 'impact' | 'count',
   maxVal: number,
-  colorPalette: readonly string[],
+  colorPalette: readonly string[]
 ): (val: number) => string {
   if (mode === 'opportunity') {
     const rdYlGnInterpolator = d3Lib.interpolateRdYlGn;
@@ -275,10 +260,7 @@ function buildHeatmapColorScale(
       const seq = d3Lib.scaleSequential(rdYlGnInterpolator).domain([0, 1.0]);
       return (val: number) => seq(val) ?? colorPalette[0];
     }
-    const quantize = d3Lib
-      .scaleQuantize<string>()
-      .domain([0, 1.0])
-      .range(colorPalette);
+    const quantize = d3Lib.scaleQuantize<string>().domain([0, 1.0]).range(colorPalette);
     return (val: number) => quantize(val) ?? colorPalette[0];
   }
   const interpolator = d3Lib.interpolateOrRd || d3Lib.interpolateOranges;
@@ -286,10 +268,7 @@ function buildHeatmapColorScale(
     const seq = d3Lib.scaleSequential(interpolator).domain([0, maxVal]);
     return (val: number) => seq(val) ?? colorPalette[0];
   }
-  const quantize = d3Lib
-    .scaleQuantize<string>()
-    .domain([0, maxVal])
-    .range(colorPalette);
+  const quantize = d3Lib.scaleQuantize<string>().domain([0, maxVal]).range(colorPalette);
   return (val: number) => quantize(val) ?? colorPalette[0];
 }
 
@@ -297,7 +276,7 @@ function buildHeatmapColorScale(
 function resolveLegendTickFormatter(
   d3Lib: typeof d3,
   mode: 'opportunity' | 'impact' | 'count',
-  maxVal: number,
+  maxVal: number
 ): (val: number) => string {
   if (mode === 'opportunity') return d3Lib.format('.1f');
   if (maxVal >= 10000) return d3Lib.format('.1s');
@@ -345,7 +324,7 @@ const HeatmapCellRects: React.FC<HeatmapCellRectsProps> = ({
           fill={fill}
           stroke={CELL_STROKE_COLOR}
           strokeWidth={CELL_STROKE_WIDTH}
-          style={{cursor: 'pointer'}}
+          style={{ cursor: 'pointer' }}
           onMouseEnter={() => {
             onCellHover(cell);
           }}
@@ -365,7 +344,7 @@ interface HeatmapXAxisAndTitleProps {
 
 /** Renders the month X-axis ticks/label and grid title. */
 const HeatmapXAxisAndTitle = React.memo(
-  ({monthLabels, xScale, cellWidth, title}: HeatmapXAxisAndTitleProps) => (
+  ({ monthLabels, xScale, cellWidth, title }: HeatmapXAxisAndTitleProps) => (
     <>
       <g transform={`translate(0, ${HEATMAP_GRID_HEIGHT})`}>
         {monthLabels.map((monthStr) => {
@@ -383,7 +362,8 @@ const HeatmapXAxisAndTitle = React.memo(
                   fontSize: '13.5px',
                   fontWeight: 500,
                   fill: '#5f6368',
-                }}>
+                }}
+              >
                 {monthStr}
               </text>
             </g>
@@ -398,7 +378,8 @@ const HeatmapXAxisAndTitle = React.memo(
           fontSize: '14px',
           fontWeight: 600,
           fill: '#5f6368',
-        }}>
+        }}
+      >
         Month
       </text>
       <text
@@ -409,11 +390,12 @@ const HeatmapXAxisAndTitle = React.memo(
           fontSize: '18px',
           fontWeight: 600,
           fill: '#202124',
-        }}>
+        }}
+      >
         {title}
       </text>
     </>
-  ),
+  )
 );
 
 interface HeatmapYAxisProps {
@@ -423,50 +405,49 @@ interface HeatmapYAxisProps {
 }
 
 /** Renders the 24-hour Y-axis ticks and vertical axis label. */
-const HeatmapYAxis = React.memo(
-  ({hourLabels, yScale, cellHeight}: HeatmapYAxisProps) => (
-    <>
-      <g>
-        {hourLabels.map((hourStr) => {
-          const tickY = (yScale(hourStr) ?? 0) + cellHeight / 2;
-          const hourNum = parseNonNegativeInteger(hourStr);
-          const tickLabel =
-            hourNum !== null && hourNum % 2 === 0 ? hourStr : '';
-          return (
-            <g key={hourStr} transform={`translate(0, ${tickY})`}>
-              <line x2={-3} stroke="currentColor" />
-              {tickLabel !== '' && (
-                <text
-                  x={-6}
-                  dy="0.32em"
-                  style={{
-                    textAnchor: 'end',
-                    fontSize: '13.5px',
-                    fontFamily: 'monospace',
-                    fill: '#5f6368',
-                  }}>
-                  {tickLabel}
-                </text>
-              )}
-            </g>
-          );
-        })}
-      </g>
-      <text
-        transform="rotate(-90)"
-        y={-42}
-        x={-HEATMAP_GRID_HEIGHT / 2}
-        style={{
-          textAnchor: 'middle',
-          fontSize: '14px',
-          fontWeight: 600,
-          fill: '#5f6368',
-        }}>
-        Local Hour of Day
-      </text>
-    </>
-  ),
-);
+const HeatmapYAxis = React.memo(({ hourLabels, yScale, cellHeight }: HeatmapYAxisProps) => (
+  <>
+    <g>
+      {hourLabels.map((hourStr) => {
+        const tickY = (yScale(hourStr) ?? 0) + cellHeight / 2;
+        const hourNum = parseNonNegativeInteger(hourStr);
+        const tickLabel = hourNum !== null && hourNum % 2 === 0 ? hourStr : '';
+        return (
+          <g key={hourStr} transform={`translate(0, ${tickY})`}>
+            <line x2={-3} stroke="currentColor" />
+            {tickLabel !== '' && (
+              <text
+                x={-6}
+                dy="0.32em"
+                style={{
+                  textAnchor: 'end',
+                  fontSize: '13.5px',
+                  fontFamily: 'monospace',
+                  fill: '#5f6368',
+                }}
+              >
+                {tickLabel}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </g>
+    <text
+      transform="rotate(-90)"
+      y={-42}
+      x={-HEATMAP_GRID_HEIGHT / 2}
+      style={{
+        textAnchor: 'middle',
+        fontSize: '14px',
+        fontWeight: 600,
+        fill: '#5f6368',
+      }}
+    >
+      Local Hour of Day
+    </text>
+  </>
+));
 
 interface HeatmapColorbarLegendProps {
   readonly gradientId: string;
@@ -478,13 +459,7 @@ interface HeatmapColorbarLegendProps {
 
 /** Renders the vertical SVG colorbar `<rect>`, tick marks, and unit title. */
 const HeatmapColorbarLegend = React.memo(
-  ({
-    gradientId,
-    unitLabel,
-    legendTicks,
-    legendScale,
-    formatFn,
-  }: HeatmapColorbarLegendProps) => {
+  ({ gradientId, unitLabel, legendTicks, legendScale, formatFn }: HeatmapColorbarLegendProps) => {
     const legendX = HEATMAP_GRID_WIDTH + 12;
     const legendWidth = 10;
     const legendHeight = HEATMAP_GRID_HEIGHT;
@@ -504,9 +479,7 @@ const HeatmapColorbarLegend = React.memo(
         />
         <g transform={`translate(${legendX + legendWidth}, 0)`}>
           {legendTicks.map((tickVal) => (
-            <g
-              key={tickVal}
-              transform={`translate(0, ${legendScale(tickVal)})`}>
+            <g key={tickVal} transform={`translate(0, ${legendScale(tickVal)})`}>
               <line x2={6} stroke="currentColor" />
               <text
                 x={9}
@@ -516,7 +489,8 @@ const HeatmapColorbarLegend = React.memo(
                   fontSize: '10.5px',
                   fontFamily: 'monospace',
                   fill: '#5f6368',
-                }}>
+                }}
+              >
                 {formatFn(tickVal)}
               </text>
             </g>
@@ -531,12 +505,13 @@ const HeatmapColorbarLegend = React.memo(
             fontSize: '14px',
             fontWeight: 600,
             fill: '#5f6368',
-          }}>
+          }}
+        >
           {unitLabel}
         </text>
       </>
     );
-  },
+  }
 );
 
 interface HeatmapGridScaleData {
@@ -550,19 +525,11 @@ interface HeatmapGridScaleData {
 function buildHeatmapBandScales(
   d3Lib: typeof d3 | undefined,
   monthLabels: readonly string[],
-  hourLabels: readonly string[],
+  hourLabels: readonly string[]
 ): HeatmapGridScaleData | null {
   if (!d3Lib) return null;
-  const xBand = d3Lib
-    .scaleBand()
-    .domain(monthLabels)
-    .range([0, HEATMAP_GRID_WIDTH])
-    .padding(0.01);
-  const yBand = d3Lib
-    .scaleBand()
-    .domain(hourLabels)
-    .range([0, HEATMAP_GRID_HEIGHT])
-    .padding(0.01);
+  const xBand = d3Lib.scaleBand().domain(monthLabels).range([0, HEATMAP_GRID_WIDTH]).padding(0.01);
+  const yBand = d3Lib.scaleBand().domain(hourLabels).range([0, HEATMAP_GRID_HEIGHT]).padding(0.01);
   return {
     xScale: (monthStr: string) => xBand(monthStr),
     yScale: (hourStr: string) => yBand(hourStr),
@@ -581,7 +548,7 @@ interface HeatmapComputedGridModel {
 function buildHeatmapComputedGridModel(
   d3Lib: typeof d3 | undefined,
   props: HeatmapSvgGridProps,
-  resolvedImpactMatrix: ReadonlyArray<readonly number[]> | undefined,
+  resolvedImpactMatrix: ReadonlyArray<readonly number[]> | undefined
 ): HeatmapComputedGridModel | null {
   const {
     temporalData,
@@ -598,7 +565,7 @@ function buildHeatmapComputedGridModel(
     impactPercentileMatrix,
   } = props;
   if (!d3Lib || !temporalData || !matrix || !resolvedImpactMatrix) return null;
-  const {cells, maxVal} = buildHeatmapCells({
+  const { cells, maxVal } = buildHeatmapCells({
     matrix,
     activeImpactMatrix: resolvedImpactMatrix,
     temporalData,
@@ -624,10 +591,10 @@ const HeatmapGridOverlays: React.FC<{
   readonly outlinePath: string;
   readonly activeHoveredCell: HeatmapCell | undefined;
   readonly scales: HeatmapGridScaleData;
-}> = ({outlinePath, activeHoveredCell, scales}) => (
+}> = ({ outlinePath, activeHoveredCell, scales }) => (
   <>
     {outlinePath !== '' && (
-      <g className={THRESHOLD_OVERLAY_CLASS} style={{pointerEvents: 'none'}}>
+      <g className={THRESHOLD_OVERLAY_CLASS} style={{ pointerEvents: 'none' }}>
         <path
           d={outlinePath}
           fill="none"
@@ -646,7 +613,7 @@ const HeatmapGridOverlays: React.FC<{
         fill="none"
         stroke={HOVER_STROKE_COLOR}
         strokeWidth={HOVER_STROKE_WIDTH}
-        style={{pointerEvents: 'none'}}
+        style={{ pointerEvents: 'none' }}
       />
     )}
   </>
@@ -683,7 +650,7 @@ const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
   const resolvedImpactMatrix = activeImpactMatrix ?? matrix;
   const scales = React.useMemo(
     () => buildHeatmapBandScales(d3Lib, monthLabels, hourLabels),
-    [d3Lib, monthLabels, hourLabels],
+    [d3Lib, monthLabels, hourLabels]
   );
   const gridModel = React.useMemo(
     () => buildHeatmapComputedGridModel(d3Lib, props, resolvedImpactMatrix),
@@ -702,7 +669,7 @@ const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
       rawCongestionMatrix,
       impactPercentileMatrix,
       colorPalette,
-    ],
+    ]
   );
   const legendProps = React.useMemo(() => {
     if (!d3Lib || !gridModel) return null;
@@ -726,7 +693,7 @@ const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
           scales.xScale,
           scales.yScale,
           scales.cellWidth,
-          scales.cellHeight,
+          scales.cellHeight
         )
       : '';
   }, [gridModel, scales, highlightRule]);
@@ -740,7 +707,7 @@ const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
       hoveredCoord.monthIdx < 12
         ? gridModel.cells[hoveredCoord.hourIdx * 12 + hoveredCoord.monthIdx]
         : undefined,
-    [gridModel, hoveredCoord],
+    [gridModel, hoveredCoord]
   );
   const cellRectsNode = React.useMemo(
     () =>
@@ -757,18 +724,18 @@ const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
           onCellLeave={onCellLeave}
         />
       ) : null,
-    [gridModel, mode, scales, onCellHover, onCellLeave],
+    [gridModel, mode, scales, onCellHover, onCellLeave]
   );
 
   if (!scales || !gridModel || !legendProps) {
-    return <svg style={{width: '100%', height: 'auto', display: 'block'}} />;
+    return <svg style={{ width: '100%', height: 'auto', display: 'block' }} />;
   }
-  const totalHeight =
-    HEATMAP_GRID_HEIGHT + HEATMAP_MARGIN.top + HEATMAP_MARGIN.bottom;
+  const totalHeight = HEATMAP_GRID_HEIGHT + HEATMAP_MARGIN.top + HEATMAP_MARGIN.bottom;
   return (
     <svg
       viewBox={`0 0 ${HEATMAP_TOTAL_WIDTH} ${totalHeight}`}
-      style={{width: '100%', height: 'auto', display: 'block'}}>
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+    >
       <defs>
         <linearGradient id={gradientId} x1="0%" y1="100%" x2="0%" y2="0%">
           {colorPalette.map((col, idx) => (
@@ -782,7 +749,8 @@ const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
       </defs>
       <g
         className="heatmap-grid-group"
-        transform={`translate(${HEATMAP_MARGIN.left}, ${HEATMAP_MARGIN.top})`}>
+        transform={`translate(${HEATMAP_MARGIN.left}, ${HEATMAP_MARGIN.top})`}
+      >
         {cellRectsNode}
         <HeatmapGridOverlays
           outlinePath={outlinePath}
@@ -818,8 +786,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   embedded = false,
   hideTitleFirName = false,
 }) => {
-  const [temporalData, setTemporalData] =
-    React.useState<TemporalDataResponse | null>(null);
+  const [temporalData, setTemporalData] = React.useState<TemporalDataResponse | null>(null);
   const [loading, setLoading] = React.useState<boolean>(true);
   const [hoveredCoord, setHoveredCoord] = React.useState<{
     readonly hourIdx: number;
@@ -830,10 +797,10 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   // and airspace traffic grids. Purely client-side: changing them re-derives
   // the opportunity index from the already-fetched matrices with no refetch.
   const [congestionMidpoint, setCongestionMidpoint] = React.useState<number>(
-    DEFAULT_CONGESTION_MIDPOINT,
+    DEFAULT_CONGESTION_MIDPOINT
   );
   const [impactMidpoint, setImpactMidpoint] = React.useState<number>(
-    DEFAULT_IMPACT_PERCENTILE_MIDPOINT,
+    DEFAULT_IMPACT_PERCENTILE_MIDPOINT
   );
 
   const hoverClearRafRef = React.useRef<number | null>(null);
@@ -850,11 +817,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   // Determine the target FIR: matching selectedFirId, or defaulting to #1 FIR
   // for the selected country
   const targetFir = React.useMemo<TargetFir | null>(() => {
-    const firRecords = getFirRecordsForCountry(
-      filters.country,
-      filters.year,
-      activeGwp,
-    );
+    const firRecords = getFirRecordsForCountry(filters.country, filters.year, activeGwp);
     return resolveTargetFir(selectedFirId, firRecords);
   }, [filters.country, filters.year, activeGwp, selectedFirId, cacheVersion]);
 
@@ -863,9 +826,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     // `/temporal` serves one country or FIR. Until either is known (the
     // country list is still loading), keep the loading state.
     if (!filters.country && !targetFir) return;
-    const countryIso = filters.country
-      ? getIso2FromCountry(filters.country, filters.year)
-      : '';
+    const countryIso = filters.country ? getIso2FromCountry(filters.country, filters.year) : '';
     if (!countryIso && !targetFir?.firId) {
       setHoveredCoord(null);
       setTemporalData(null);
@@ -904,12 +865,12 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
       if (fallbackCached) {
         return Promise.resolve(fallbackCached);
       }
-      return fetch(fallbackUrl, {signal: abortController.signal}).then(
-        (fbRes) => (fbRes.ok ? fbRes.json() : null),
+      return fetch(fallbackUrl, { signal: abortController.signal }).then((fbRes) =>
+        fbRes.ok ? fbRes.json() : null
       );
     };
 
-    void fetch(url, {signal: abortController.signal})
+    void fetch(url, { signal: abortController.signal })
       .then((res) => {
         if (!res.ok) {
           return fetchFallback();
@@ -936,10 +897,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
         setLoading(false);
       })
       .catch((err: unknown) => {
-        if (
-          abortController.signal.aborted ||
-          (err instanceof Error && err.name === 'AbortError')
-        ) {
+        if (abortController.signal.aborted || (err instanceof Error && err.name === 'AbortError')) {
           return;
         }
         console.warn('Error fetching temporal metrics:', err);
@@ -956,18 +914,14 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     if (temporalData?.months && temporalData.months.length === 12) {
       return temporalData.months.map((mStr) => {
         const mNum = parseNonNegativeInteger(mStr.slice(-2));
-        const monthName =
-          mNum === null ? undefined : MONTH_SHORT_NAMES[mNum - 1];
+        const monthName = mNum === null ? undefined : MONTH_SHORT_NAMES[mNum - 1];
         return monthName ?? mStr;
       });
     }
     return MONTH_SHORT_NAMES;
   }, [temporalData]);
 
-  const hourLabels = React.useMemo(
-    () => resolveHourLabels(temporalData),
-    [temporalData],
-  );
+  const hourLabels = React.useMemo(() => resolveHourLabels(temporalData), [temporalData]);
 
   // Compute Contrail Avoidance Opportunity Index matrix: (1 - Congestion) *
   // Normalized Impact. Because GWP20/50/100 matrices are positive scalar
@@ -975,7 +929,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   // therefore the index - is invariant to GWP choice.
   const baselineOpportunityData = React.useMemo(
     () => computeOpportunityData(temporalData, 'GWP50'),
-    [temporalData],
+    [temporalData]
   );
   const opportunityData = React.useMemo(
     () =>
@@ -986,24 +940,20 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
             congestionMidpoint,
             impactMidpoint,
             rawCongestionMatrix: baselineOpportunityData.rawCongestionMatrix,
-            impactPercentileMatrix:
-              baselineOpportunityData.impactPercentileMatrix,
+            impactPercentileMatrix: baselineOpportunityData.impactPercentileMatrix,
           }),
-    [temporalData, congestionMidpoint, impactMidpoint, baselineOpportunityData],
+    [temporalData, congestionMidpoint, impactMidpoint, baselineOpportunityData]
   );
 
   const activeImpactMatrix = React.useMemo(
-    () =>
-      temporalData
-        ? resolveTemporalImpactMatrix(temporalData, activeGwp)
-        : undefined,
-    [temporalData, activeGwp],
+    () => (temporalData ? resolveTemporalImpactMatrix(temporalData, activeGwp) : undefined),
+    [temporalData, activeGwp]
   );
 
   const daysInMonths = React.useMemo(() => {
     if (!temporalData) return [];
     const yearNum = requireYear(temporalData.year, 'TemporalImpactHeatmap');
-    return Array.from({length: 12}, (_, m) => getDaysInMonth(yearNum, m));
+    return Array.from({ length: 12 }, (_, m) => getDaysInMonth(yearNum, m));
   }, [temporalData]);
 
   const hoveredCell = React.useMemo<HoveredCellInfo | null>(() => {
@@ -1017,12 +967,11 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     ) {
       return null;
     }
-    const {hourIdx, monthIdx} = hoveredCoord;
+    const { hourIdx, monthIdx } = hoveredCoord;
     const days = daysInMonths[monthIdx] || 30;
     const rawCo2e = activeImpactMatrix?.[hourIdx]?.[monthIdx] || 0;
     const safeCo2e = Number.isFinite(rawCo2e) ? rawCo2e : 0;
-    const rawDist =
-      temporalData.totalFlightDistanceKm[hourIdx]?.[monthIdx] || 0;
+    const rawDist = temporalData.totalFlightDistanceKm[hourIdx]?.[monthIdx] || 0;
     const safeDist = Number.isFinite(rawDist) ? rawDist : 0;
     const hourStr = hourLabels[hourIdx] || String(hourIdx).padStart(2, '0');
     const monthStr = monthLabels[monthIdx] || `M${monthIdx + 1}`;
@@ -1050,10 +999,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
 
   React.useEffect(() => {
     return () => {
-      if (
-        hoverClearRafRef.current != null &&
-        typeof cancelAnimationFrame !== 'undefined'
-      ) {
+      if (hoverClearRafRef.current != null && typeof cancelAnimationFrame !== 'undefined') {
         cancelAnimationFrame(hoverClearRafRef.current);
         hoverClearRafRef.current = null;
       }
@@ -1061,17 +1007,14 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   }, []);
 
   const handleCellHover = React.useCallback((d: HeatmapCell) => {
-    if (
-      hoverClearRafRef.current != null &&
-      typeof cancelAnimationFrame !== 'undefined'
-    ) {
+    if (hoverClearRafRef.current != null && typeof cancelAnimationFrame !== 'undefined') {
       cancelAnimationFrame(hoverClearRafRef.current);
       hoverClearRafRef.current = null;
     }
     setHoveredCoord((prev) =>
       prev && prev.hourIdx === d.hourIdx && prev.monthIdx === d.monthIdx
         ? prev
-        : {hourIdx: d.hourIdx, monthIdx: d.monthIdx},
+        : { hourIdx: d.hourIdx, monthIdx: d.monthIdx }
     );
   }, []);
 
@@ -1095,7 +1038,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
       comparison: 'above',
       threshold: impactMidpoint,
     }),
-    [impactMidpoint],
+    [impactMidpoint]
   );
   const countHighlightRule = React.useMemo<CellHighlightRule>(
     () => ({
@@ -1103,7 +1046,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
       comparison: 'below',
       threshold: congestionMidpoint,
     }),
-    [congestionMidpoint],
+    [congestionMidpoint]
   );
 
   const displayTitle = React.useMemo(
@@ -1114,7 +1057,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
         targetFir,
         country: filters.country,
       }),
-    [temporalData?.name, temporalData?.isFir, targetFir, filters.country],
+    [temporalData?.name, temporalData?.isFir, targetFir, filters.country]
   );
   const firName = React.useMemo(
     () =>
@@ -1124,17 +1067,17 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
         selectedFirId,
         country: filters.country,
       }),
-    [temporalData, targetFir, selectedFirId, filters.country],
+    [temporalData, targetFir, selectedFirId, filters.country]
   );
 
   const hasData = React.useMemo(
     () => computeHasTemporalData(temporalData, activeGwp),
-    [temporalData, activeGwp],
+    [temporalData, activeGwp]
   );
 
   const opportunityFootnoteText = React.useMemo(
     () => getOpportunityFootnoteText(congestionMidpoint, impactMidpoint),
-    [congestionMidpoint, impactMidpoint],
+    [congestionMidpoint, impactMidpoint]
   );
 
   const handleExportCsv = React.useCallback(() => {
@@ -1150,7 +1093,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
         targetFir,
         selectedFirId,
         fallbackYear: filters.year,
-      }),
+      })
     );
     if (
       typeof Blob === 'undefined' ||
@@ -1159,7 +1102,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     ) {
       return;
     }
-    const blob = new Blob([csvContent], {type: 'text/csv;charset=utf-8;'});
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = objectUrl;
@@ -1169,14 +1112,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     link.click();
     document.body?.removeChild(link);
     URL.revokeObjectURL(objectUrl);
-  }, [
-    temporalData,
-    activeGwp,
-    opportunityData.matrix,
-    targetFir,
-    selectedFirId,
-    filters.year,
-  ]);
+  }, [temporalData, activeGwp, opportunityData.matrix, targetFir, selectedFirId, filters.year]);
 
   return (
     <Box
@@ -1189,31 +1125,30 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
         boxSizing: 'border-box',
         marginTop: '0px',
         position: 'relative',
-      }}>
+      }}
+    >
       {/* Header */}
       <Box
         display="flex"
         justifyContent="space-between"
         alignItems="flex-start"
         flexWrap="wrap"
-        style={{marginBottom: '16px', gap: '12px'}}>
-        <Box
-          display="flex"
-          flexDirection="column"
-          style={{flex: '1 1 auto', minWidth: '280px'}}>
+        style={{ marginBottom: '16px', gap: '12px' }}
+      >
+        <Box display="flex" flexDirection="column" style={{ flex: '1 1 auto', minWidth: '280px' }}>
           <Typography
             style={{
               fontSize: '18px',
               fontWeight: 600,
               color: '#202124',
               letterSpacing: '-0.2px',
-            }}>
+            }}
+          >
             {hideTitleFirName
               ? 'Contrail avoidance opportunity'
               : `${displayTitle}: Contrail avoidance opportunity`}
           </Typography>
-          <Typography
-            style={{fontSize: '13px', color: '#5f6368', marginTop: '3px'}}>
+          <Typography style={{ fontSize: '13px', color: '#5f6368', marginTop: '3px' }}>
             {'Explore the contrail avoidance opportunities by month and ' +
               `hour for ${firName}. A high opportunity score is assigned ` +
               'for windows above the contrail impact percentile midpoint ' +
@@ -1236,59 +1171,50 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
             justifyContent: 'flex-end',
             flexWrap: 'wrap',
             gap: '4px 8px',
-          }}>
+          }}
+        >
           {hoveredCell ? (
-            <span
-              style={{fontSize: '12.5px', fontWeight: 500, color: '#202124'}}>
-              <strong style={{color: '#5f6368', fontWeight: 400}}>
+            <span style={{ fontSize: '12.5px', fontWeight: 500, color: '#202124' }}>
+              <strong style={{ color: '#5f6368', fontWeight: 400 }}>
                 {hoveredCell.month} @ {hoveredCell.hour}:
               </strong>{' '}
               <span
                 style={{
                   color: getOpportunityScoreColor(hoveredCell.score ?? 0),
                   fontWeight: 600,
-                }}>
+                }}
+              >
                 Opportunity: {(hoveredCell.score ?? 0).toFixed(2)}
               </span>{' '}
-              <span
-                style={{color: '#5f6368', fontSize: '11.5px', fontWeight: 400}}>
+              <span style={{ color: '#5f6368', fontSize: '11.5px', fontWeight: 400 }}>
                 (
                 <span
                   title="Airspace Traffic Ratio (lower is better for avoidance)"
                   style={{
                     color: getCongestionColor(hoveredCell.congestion ?? 0),
                     fontWeight: 600,
-                  }}>
+                  }}
+                >
                   Traffic: {(hoveredCell.congestion ?? 0).toFixed(2)}
                 </span>
                 {', '}
                 <span
-                  title={
-                    'Normalized Contrail Warming Impact ' +
-                    '(higher is better for avoidance)'
-                  }
+                  title={'Normalized Contrail Warming Impact ' + '(higher is better for avoidance)'}
                   style={{
                     color: getImpactColor(hoveredCell.normImpact ?? 0),
                     fontWeight: 600,
-                  }}>
+                  }}
+                >
                   Impact: {(hoveredCell.normImpact ?? 0).toFixed(2)}
                 </span>
                 )
               </span>
               {' | '}
-              {formatTonnesCo2e(
-                hoveredCell.dailyCo2e,
-                `CO₂e (${activeGwp})/day`,
-              )}{' '}
-              |{' '}
-              {formatBadgeFlightText(
-                hoveredCell.dailyFlightDistanceKm,
-                hoveredCell.rawCongestion,
-              )}
+              {formatTonnesCo2e(hoveredCell.dailyCo2e, `CO₂e (${activeGwp})/day`)} |{' '}
+              {formatBadgeFlightText(hoveredCell.dailyFlightDistanceKm, hoveredCell.rawCongestion)}
             </span>
           ) : (
-            <span
-              style={{fontSize: '12px', color: '#80868b', fontStyle: 'italic'}}>
+            <span style={{ fontSize: '12px', color: '#80868b', fontStyle: 'italic' }}>
               Hover over any cell to cross-inspect opportunity, impact & traffic
             </span>
           )}
@@ -1310,13 +1236,10 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
             justifyContent: 'center',
             alignItems: 'center',
             borderRadius: '0 0 12px 12px',
-          }}>
-          <CircularProgress
-            size={28}
-            style={{color: '#1a73e8', marginRight: '12px'}}
-          />
-          <Typography
-            style={{fontSize: '14px', color: '#5f6368', fontWeight: 500}}>
+          }}
+        >
+          <CircularProgress size={28} style={{ color: '#1a73e8', marginRight: '12px' }} />
+          <Typography style={{ fontSize: '14px', color: '#5f6368', fontWeight: 500 }}>
             Loading temporal dataset for {filters.country}...
           </Typography>
         </Box>
@@ -1338,17 +1261,19 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
             justifyContent: 'center',
             alignItems: 'center',
             borderRadius: '0 0 12px 12px',
-          }}>
+          }}
+        >
           <Typography
             style={{
               fontSize: '15px',
               fontWeight: 600,
               color: '#3c4043',
               marginBottom: '4px',
-            }}>
+            }}
+          >
             No Temporal Data Available for {filters.year}
           </Typography>
-          <Typography style={{fontSize: '13px', color: '#5f6368'}}>
+          <Typography style={{ fontSize: '13px', color: '#5f6368' }}>
             {formatTemporalNoDataText(filters.year)}
           </Typography>
         </Box>
@@ -1366,8 +1291,9 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
           minHeight: '340px',
           overflowX: 'auto',
           paddingBottom: '6px',
-        }}>
-        <Box style={{flex: '1 1 300px', minWidth: '270px', maxWidth: '380px'}}>
+        }}
+      >
+        <Box style={{ flex: '1 1 300px', minWidth: '270px', maxWidth: '380px' }}>
           <HeatmapSvgGrid
             temporalData={temporalData}
             matrix={activeImpactMatrix}
@@ -1394,7 +1320,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
             onChange={setImpactMidpoint}
           />
         </Box>
-        <Box style={{flex: '1 1 300px', minWidth: '270px', maxWidth: '380px'}}>
+        <Box style={{ flex: '1 1 300px', minWidth: '270px', maxWidth: '380px' }}>
           <HeatmapSvgGrid
             temporalData={temporalData}
             matrix={temporalData?.totalFlightDistanceKm}
@@ -1422,7 +1348,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
             onChange={setCongestionMidpoint}
           />
         </Box>
-        <Box style={{flex: '1 1 300px', minWidth: '270px', maxWidth: '380px'}}>
+        <Box style={{ flex: '1 1 300px', minWidth: '270px', maxWidth: '380px' }}>
           <HeatmapSvgGrid
             temporalData={temporalData}
             matrix={activeImpactMatrix}
@@ -1452,35 +1378,27 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-            }}>
+            }}
+          >
             <button
               type="button"
               onClick={handleExportCsv}
               disabled={loading || !hasData || !temporalData}
-              title={
-                'Export contrail impact, airspace traffic, and ' +
-                'opportunity index as CSV'
-              }
+              title={'Export contrail impact, airspace traffic, and ' + 'opportunity index as CSV'}
               aria-label="Export CSV"
               style={{
                 padding: '5px 14px',
                 borderRadius: '6px',
                 border: '1px solid #dadce0',
-                backgroundColor:
-                  loading || !hasData || !temporalData ? '#f1f3f4' : '#ffffff',
-                color:
-                  loading || !hasData || !temporalData ? '#9aa0a6' : '#3c4043',
+                backgroundColor: loading || !hasData || !temporalData ? '#f1f3f4' : '#ffffff',
+                color: loading || !hasData || !temporalData ? '#9aa0a6' : '#3c4043',
                 fontSize: '12px',
                 fontWeight: 500,
-                cursor:
-                  loading || !hasData || !temporalData
-                    ? 'not-allowed'
-                    : 'pointer',
+                cursor: loading || !hasData || !temporalData ? 'not-allowed' : 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                transition:
-                  'background-color 0.15s ease, border-color 0.15s ease',
+                transition: 'background-color 0.15s ease, border-color 0.15s ease',
               }}
               onMouseEnter={(e) => {
                 if (!loading && hasData && temporalData) {
@@ -1493,13 +1411,15 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
                   e.currentTarget.style.backgroundColor = '#ffffff';
                   e.currentTarget.style.borderColor = '#dadce0';
                 }
-              }}>
+              }}
+            >
               <svg
                 width="14"
                 height="14"
                 viewBox="0 0 24 24"
                 fill="currentColor"
-                aria-hidden="true">
+                aria-hidden="true"
+              >
                 <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
               </svg>
               <span>Export CSV</span>
@@ -1515,9 +1435,9 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
           display: 'flex',
           flexDirection: 'column',
           gap: '3px',
-        }}>
-        <Typography
-          style={{fontSize: '11.5px', color: '#5f6368', fontStyle: 'italic'}}>
+        }}
+      >
+        <Typography style={{ fontSize: '11.5px', color: '#5f6368', fontStyle: 'italic' }}>
           {opportunityFootnoteText}
         </Typography>
       </Box>

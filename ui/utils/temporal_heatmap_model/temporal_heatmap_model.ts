@@ -12,7 +12,7 @@ import {
   requireYear,
   setBoundedCacheEntry,
 } from '../country_metadata';
-import {extractIcaoFromFirId, formatFirDisplayName} from '../metric_formatters/metric_formatters';
+import { extractIcaoFromFirId, formatFirDisplayName } from '../metric_formatters/metric_formatters';
 import {
   clampSigmoidMidpoint,
   computePercentileRanks,
@@ -25,7 +25,7 @@ import {
   MAX_SIGMOID_MIDPOINT,
   MIN_SIGMOID_MIDPOINT,
 } from '../opportunity_scale/opportunity_scale';
-import {apiUrl} from '../../api/url';
+import { apiUrl } from '../../api/url';
 
 /**
  * Backend response shape from `/temporal/{year}` containing 24x12 month-hour
@@ -51,15 +51,10 @@ export declare interface TemporalDataResponse {
 /**
  * Type guard verifying that `value` is a 2D array of numbers (`number[][]`).
  */
-function isNumberMatrix(
-  value: unknown,
-): value is ReadonlyArray<readonly number[]> {
+function isNumberMatrix(value: unknown): value is ReadonlyArray<readonly number[]> {
   return (
     Array.isArray(value) &&
-    value.every(
-      (row) =>
-        Array.isArray(row) && row.every((cell) => typeof cell === 'number'),
-    )
+    value.every((row) => Array.isArray(row) && row.every((cell) => typeof cell === 'number'))
   );
 }
 
@@ -69,7 +64,7 @@ function isNumberMatrix(
 function readNumberMatrix(
   raw: Readonly<Record<string, unknown>>,
   camelKey: string,
-  snakeKey: string,
+  snakeKey: string
 ): ReadonlyArray<readonly number[]> | undefined {
   if (isNumberMatrix(raw[camelKey])) return raw[camelKey];
   if (isNumberMatrix(raw[snakeKey])) return raw[snakeKey];
@@ -91,27 +86,21 @@ function readStringArray(value: unknown): readonly string[] {
  * already-normalized `camelCase` keys, or returns `null` when malformed.
  * @visibleForTesting
  */
-export function normalizeTemporalData(
-  candidate: unknown,
-): TemporalDataResponse | null {
+export function normalizeTemporalData(candidate: unknown): TemporalDataResponse | null {
   if (!isRecordObject(candidate)) return null;
   if (!isValidYear(candidate['year'])) {
     return null;
   }
-  const co2eGwp50Tonnes = readNumberMatrix(
-    candidate,
-    'co2eGwp50Tonnes',
-    'co2e_gwp50_tonnes',
-  );
+  const co2eGwp50Tonnes = readNumberMatrix(candidate, 'co2eGwp50Tonnes', 'co2e_gwp50_tonnes');
   const totalFlightDistanceKm = readNumberMatrix(
     candidate,
     'totalFlightDistanceKm',
-    'total_flight_distance_km',
+    'total_flight_distance_km'
   );
   const contrailFlightDistanceKm = readNumberMatrix(
     candidate,
     'contrailFlightDistanceKm',
-    'contrail_flight_distance_km',
+    'contrail_flight_distance_km'
   );
   if (
     co2eGwp50Tonnes === undefined ||
@@ -156,30 +145,22 @@ export function normalizeTemporalData(
         : undefined;
   const months = readStringArray(candidate['months']);
   const hours = readStringArray(candidate['hours']);
-  const co2eGwp20Tonnes = readNumberMatrix(
-    candidate,
-    'co2eGwp20Tonnes',
-    'co2e_gwp20_tonnes',
-  );
-  const co2eGwp100Tonnes = readNumberMatrix(
-    candidate,
-    'co2eGwp100Tonnes',
-    'co2e_gwp100_tonnes',
-  );
+  const co2eGwp20Tonnes = readNumberMatrix(candidate, 'co2eGwp20Tonnes', 'co2e_gwp20_tonnes');
+  const co2eGwp100Tonnes = readNumberMatrix(candidate, 'co2eGwp100Tonnes', 'co2e_gwp100_tonnes');
 
   return {
     year: candidate['year'],
     isoA2,
     name,
-    ...(firId !== undefined ? {firId} : {}),
-    ...(firIcao !== undefined ? {firIcao} : {}),
-    ...(firName !== undefined ? {firName} : {}),
-    ...(isFir !== undefined ? {isFir} : {}),
+    ...(firId !== undefined ? { firId } : {}),
+    ...(firIcao !== undefined ? { firIcao } : {}),
+    ...(firName !== undefined ? { firName } : {}),
+    ...(isFir !== undefined ? { isFir } : {}),
     months,
     hours,
-    ...(co2eGwp20Tonnes !== undefined ? {co2eGwp20Tonnes} : {}),
+    ...(co2eGwp20Tonnes !== undefined ? { co2eGwp20Tonnes } : {}),
     co2eGwp50Tonnes,
-    ...(co2eGwp100Tonnes !== undefined ? {co2eGwp100Tonnes} : {}),
+    ...(co2eGwp100Tonnes !== undefined ? { co2eGwp100Tonnes } : {}),
     totalFlightDistanceKm,
     contrailFlightDistanceKm,
   };
@@ -210,13 +191,11 @@ export interface HeatmapCell {
  * @visibleForTesting
  */
 export const DEFAULT_HOURS: readonly string[] = Array.from(
-  {length: 24},
-  (_, h) => `${String(h).padStart(2, '0')}:00`,
+  { length: 24 },
+  (_, h) => `${String(h).padStart(2, '0')}:00`
 );
 
-const DEFAULT_HOUR_LABELS: readonly string[] = DEFAULT_HOURS.map(
-  (hStr) => hStr.split(':')[0],
-);
+const DEFAULT_HOUR_LABELS: readonly string[] = DEFAULT_HOURS.map((hStr) => hStr.split(':')[0]);
 
 /**
  * Minimum hourly flight-distance capacity floor (km/day) for congestion
@@ -239,13 +218,10 @@ export function formatHourOfDay(hourLabel: string): string {
  * falling back to `DEFAULT_HOUR_LABELS` when `temporalData` is `null` or
  * `temporalData.hours.length !== 24`.
  */
-export function resolveHourLabels(
-  temporalData: TemporalDataResponse | null,
-): readonly string[] {
+export function resolveHourLabels(temporalData: TemporalDataResponse | null): readonly string[] {
   if (temporalData?.hours && temporalData.hours.length === 24) {
     return temporalData.hours.map(
-      (hStr, idx) =>
-        hStr.trim().split(':')[0].trim() || DEFAULT_HOUR_LABELS[idx],
+      (hStr, idx) => hStr.trim().split(':')[0].trim() || DEFAULT_HOUR_LABELS[idx]
     );
   }
   return DEFAULT_HOUR_LABELS;
@@ -285,12 +261,12 @@ export declare interface FirCandidate {
  */
 export function resolveTargetFir(
   selectedFirId: string | null | undefined,
-  firRecords: readonly FirCandidate[],
+  firRecords: readonly FirCandidate[]
 ): TargetFir | null {
   if (selectedFirId) {
     const selIdClean = selectedFirId.trim().toUpperCase();
     const matched = firRecords.find(
-      (r) => r.firId != null && r.firId.trim().toUpperCase() === selIdClean,
+      (r) => r.firId != null && r.firId.trim().toUpperCase() === selIdClean
     );
     if (matched) {
       return {
@@ -341,9 +317,7 @@ export interface BuildTemporalApiUrlOptions {
  * countries, so such a request is a caller bug.
  * @visibleForTesting
  */
-export function buildTemporalApiUrl(
-  options: BuildTemporalApiUrlOptions,
-): string {
+export function buildTemporalApiUrl(options: BuildTemporalApiUrlOptions): string {
   const yearParam = requireYear(options.year, 'buildTemporalApiUrl');
   const params = new URLSearchParams();
 
@@ -365,9 +339,7 @@ export function buildTemporalApiUrl(
     throw new Error('buildTemporalApiUrl: a country or FIR is required.');
   }
 
-  return apiUrl(
-    `/temporal/${encodeURIComponent(yearParam)}?${params.toString()}`,
-  );
+  return apiUrl(`/temporal/${encodeURIComponent(yearParam)}?${params.toString()}`);
 }
 
 /**
@@ -382,10 +354,7 @@ export function resolveDisplayTitle(options: {
 }): string {
   if (options.temporalDataName) return options.temporalDataName;
   if (options.isFirData !== false && options.targetFir) {
-    return formatFirDisplayName(
-      options.targetFir.firName,
-      options.targetFir.icao,
-    );
+    return formatFirDisplayName(options.targetFir.firName, options.targetFir.icao);
   }
   return options.country ?? '';
 }
@@ -410,7 +379,7 @@ export function resolveTemporalEntityLabel(options: {
   readonly selectedFirId?: string | null;
   readonly country?: string;
 }): string {
-  const {temporalData, targetFir, selectedFirId, country} = options;
+  const { temporalData, targetFir, selectedFirId, country } = options;
   if (temporalData?.isFir === false) {
     return temporalData.name || country || '';
   }
@@ -449,10 +418,8 @@ export function resolveTemporalCsvFilenameOptions(options: {
   readonly selectedFirId?: string | null;
   readonly fallbackYear: number;
 }): BuildTemporalCsvFilenameOptions {
-  const {temporalData, targetFir, selectedFirId, fallbackYear} = options;
-  const year = isValidYear(temporalData.year)
-    ? temporalData.year
-    : fallbackYear;
+  const { temporalData, targetFir, selectedFirId, fallbackYear } = options;
+  const year = isValidYear(temporalData.year) ? temporalData.year : fallbackYear;
   if (temporalData.isFir === false) {
     return {
       firIcao: null,
@@ -531,9 +498,7 @@ export interface BuildTemporalCsvFilenameOptions {
  * `fir_{FIR ICAO code}_{lowercase_stripped_fir_name}_{year}.csv`.
  * @visibleForTesting
  */
-export function buildTemporalCsvFilename(
-  options: BuildTemporalCsvFilenameOptions,
-): string {
+export function buildTemporalCsvFilename(options: BuildTemporalCsvFilenameOptions): string {
   const icao = (options.firIcao ?? '').trim();
   const year = requireYear(options.year, 'buildTemporalCsvFilename');
   const cleanedName = (options.firName ?? '')
@@ -568,28 +533,18 @@ export interface BuildTemporalCsvContentOptions {
  * avoidance opportunity matrices (288 month-hour rows in month-major order).
  * @visibleForTesting
  */
-export function buildTemporalCsvContent(
-  options: BuildTemporalCsvContentOptions,
-): string {
-  const {temporalData} = options;
-  const normalizedGwp = (options.gwp || 'GWP50')
-    .trim()
-    .toUpperCase()
-    .replace(/\s+/g, '');
+export function buildTemporalCsvContent(options: BuildTemporalCsvContentOptions): string {
+  const { temporalData } = options;
+  const normalizedGwp = (options.gwp || 'GWP50').trim().toUpperCase().replace(/\s+/g, '');
   const gwpLabel =
-    normalizedGwp === 'GWP20' || normalizedGwp === 'GWP100'
-      ? normalizedGwp
-      : 'GWP50';
+    normalizedGwp === 'GWP20' || normalizedGwp === 'GWP100' ? normalizedGwp : 'GWP50';
 
   const yearNum = requireYear(temporalData.year, 'buildTemporalCsvContent');
-  const daysInMonths = Array.from({length: 12}, (_, m) =>
-    getDaysInMonth(yearNum, m),
-  );
+  const daysInMonths = Array.from({ length: 12 }, (_, m) => getDaysInMonth(yearNum, m));
 
   const impactMatrix = resolveTemporalImpactMatrix(temporalData, gwpLabel);
   const opportunityMatrix =
-    options.opportunityMatrix ??
-    computeOpportunityData(temporalData, gwpLabel).matrix;
+    options.opportunityMatrix ?? computeOpportunityData(temporalData, gwpLabel).matrix;
 
   const header = [
     'month',
@@ -625,14 +580,9 @@ export function buildTemporalCsvContent(
       const dailyTrafficKm = days > 0 ? safeTraffic / days : 0;
 
       const rawOpportunity = opportunityMatrix?.[h]?.[m] ?? 0;
-      const safeOpportunity = Number.isFinite(rawOpportunity)
-        ? rawOpportunity
-        : 0;
+      const safeOpportunity = Number.isFinite(rawOpportunity) ? rawOpportunity : 0;
 
-      lines.push(
-        `${monthStr},${hourStr},${dailyImpact},` +
-          `${dailyTrafficKm},${safeOpportunity}`,
-      );
+      lines.push(`${monthStr},${hourStr},${dailyImpact},` + `${dailyTrafficKm},${safeOpportunity}`);
     }
   }
 
@@ -646,7 +596,7 @@ export function buildTemporalCsvContent(
  */
 export function resolveTemporalImpactMatrix(
   temporalData: TemporalDatasetForOpportunity | null | undefined,
-  gwp = 'GWP50',
+  gwp = 'GWP50'
 ): ReadonlyArray<readonly number[]> {
   if (!temporalData) return [];
   if (gwp === 'GWP20' && temporalData.co2eGwp20Tonnes) {
@@ -660,7 +610,7 @@ export function resolveTemporalImpactMatrix(
 
 /** Returns a 24x12 matrix initialized to zeros. */
 function zeroMatrix(): number[][] {
-  return Array.from({length: 24}, () => Array.from({length: 12}, () => 0));
+  return Array.from({ length: 24 }, () => Array.from({ length: 12 }, () => 0));
 }
 
 /**
@@ -676,13 +626,13 @@ function zeroMatrix(): number[][] {
 export function computeOpportunityData(
   temporalData: TemporalDatasetForOpportunity | null | undefined,
   gwp = 'GWP50',
-  midpoints: OpportunityMidpoints = {},
+  midpoints: OpportunityMidpoints = {}
 ): OpportunityDataResult {
   const congestionMidpoint = clampSigmoidMidpoint(
-    midpoints.congestionMidpoint ?? DEFAULT_CONGESTION_MIDPOINT,
+    midpoints.congestionMidpoint ?? DEFAULT_CONGESTION_MIDPOINT
   );
   const impactMidpoint = clampSigmoidMidpoint(
-    midpoints.impactMidpoint ?? DEFAULT_IMPACT_PERCENTILE_MIDPOINT,
+    midpoints.impactMidpoint ?? DEFAULT_IMPACT_PERCENTILE_MIDPOINT
   );
 
   if (!temporalData) {
@@ -704,9 +654,7 @@ export function computeOpportunityData(
     impactPercentileMatrix = midpoints.impactPercentileMatrix;
   } else {
     const yearNum = requireYear(temporalData.year, 'computeOpportunityData');
-    const daysInMonths = Array.from({length: 12}, (_, m) =>
-      getDaysInMonth(yearNum, m),
-    );
+    const daysInMonths = Array.from({ length: 12 }, (_, m) => getDaysInMonth(yearNum, m));
     const dailyRates: number[] = [];
     const dailyTrafficMatrix: number[][] = zeroMatrix();
 
@@ -727,10 +675,7 @@ export function computeOpportunityData(
     for (const rate of dailyRates) {
       if (rate > maxDailyRate) maxDailyRate = rate;
     }
-    const capacityProxy = Math.max(
-      MIN_HOURLY_CAPACITY_FLOOR,
-      maxDailyRate > 0 ? maxDailyRate : 1,
-    );
+    const capacityProxy = Math.max(MIN_HOURLY_CAPACITY_FLOOR, maxDailyRate > 0 ? maxDailyRate : 1);
 
     // Impact is ranked by percentile below, and CO2e is a linear scaling of
     // energy forcing, so any selected GWP horizon yields the same percentile
@@ -770,10 +715,7 @@ export function computeOpportunityData(
   for (let h = 0; h < 24; h++) {
     for (let m = 0; m < 12; m++) {
       const rawCongestion = rawCongestionMatrix[h]?.[m] ?? 0;
-      const congestion = computeSigmoidCongestion(
-        rawCongestion,
-        congestionMidpoint,
-      );
+      const congestion = computeSigmoidCongestion(rawCongestion, congestionMidpoint);
       const impactPercentile = impactPercentileMatrix[h]?.[m] ?? 0;
       const normImpact = computeSigmoidImpact(impactPercentile, impactMidpoint);
       const score = (1.0 - congestion) * normImpact;
@@ -798,10 +740,7 @@ export function computeOpportunityData(
  * Returns the CSS class name assigned to the `<rect>` at `(hourIdx, monthIdx)`.
  * @visibleForTesting
  */
-export function getHeatmapCellClassName(
-  hourIdx: number,
-  monthIdx: number,
-): string {
+export function getHeatmapCellClassName(hourIdx: number, monthIdx: number): string {
   return `heatmap-cell cell-h-${hourIdx}-m-${monthIdx}`;
 }
 
@@ -822,13 +761,10 @@ export interface CellHighlightRule {
  */
 export function shouldHighlightCell(
   cell: HeatmapCell,
-  rule: CellHighlightRule | undefined,
+  rule: CellHighlightRule | undefined
 ): boolean {
   if (!rule) return false;
-  const value =
-    rule.source === 'rawCongestion'
-      ? cell.rawCongestion
-      : cell.impactPercentile;
+  const value = rule.source === 'rawCongestion' ? cell.rawCongestion : cell.impactPercentile;
   if (value === undefined || !Number.isFinite(value)) return false;
   if (rule.comparison === 'below') {
     if (rule.threshold <= MIN_SIGMOID_MIDPOINT) return false;
@@ -865,12 +801,11 @@ export interface CellEdge {
  */
 export function computeHighlightBoundaryEdges(
   cells: readonly HeatmapCell[],
-  rule: CellHighlightRule | undefined,
+  rule: CellHighlightRule | undefined
 ): CellEdge[] {
   if (!rule) return [];
 
-  const cellKey = (hourIdx: number, monthIdx: number) =>
-    `${hourIdx},${monthIdx}`;
+  const cellKey = (hourIdx: number, monthIdx: number) => `${hourIdx},${monthIdx}`;
   const highlighted = new Set<string>();
   for (const cell of cells) {
     if (shouldHighlightCell(cell, rule)) {
@@ -880,20 +815,20 @@ export function computeHighlightBoundaryEdges(
 
   const edges: CellEdge[] = [];
   for (const cell of cells) {
-    const {hourIdx, monthIdx, hourStr, monthStr} = cell;
+    const { hourIdx, monthIdx, hourStr, monthStr } = cell;
     if (!highlighted.has(cellKey(hourIdx, monthIdx))) continue;
-    const base = {hourIdx, monthIdx, hourStr, monthStr};
+    const base = { hourIdx, monthIdx, hourStr, monthStr };
     if (!highlighted.has(cellKey(hourIdx - 1, monthIdx))) {
-      edges.push({...base, side: 'top'});
+      edges.push({ ...base, side: 'top' });
     }
     if (!highlighted.has(cellKey(hourIdx + 1, monthIdx))) {
-      edges.push({...base, side: 'bottom'});
+      edges.push({ ...base, side: 'bottom' });
     }
     if (!highlighted.has(cellKey(hourIdx, monthIdx - 1))) {
-      edges.push({...base, side: 'left'});
+      edges.push({ ...base, side: 'left' });
     }
     if (!highlighted.has(cellKey(hourIdx, monthIdx + 1))) {
-      edges.push({...base, side: 'right'});
+      edges.push({ ...base, side: 'right' });
     }
   }
   return edges;
@@ -965,15 +900,12 @@ export function buildHeatmapCells(options: BuildHeatmapCellsOptions): {
       const rawCellVal = matrixRow ? matrixRow[m] || 0 : 0;
       const rawVal = Number.isFinite(rawCellVal) ? rawCellVal : 0;
       const days = daysInMonths[m] || 30;
-      const val =
-        mode === 'count' || mode === 'impact' ? rawVal / days : rawVal;
+      const val = mode === 'count' || mode === 'impact' ? rawVal / days : rawVal;
       if (val > maxVal) maxVal = val;
       const rawCo2eVal = co2eRow ? co2eRow[m] || 0 : 0;
       const co2e = Number.isFinite(rawCo2eVal) ? rawCo2eVal : 0;
       const rawTotalDist = totalDistRow ? totalDistRow[m] || 0 : 0;
-      const totalFlightDistanceKm = Number.isFinite(rawTotalDist)
-        ? rawTotalDist
-        : 0;
+      const totalFlightDistanceKm = Number.isFinite(rawTotalDist) ? rawTotalDist : 0;
       const score = scoreRow?.[m] ?? 0;
       const congestion = congestionRow?.[m] ?? 0;
       const normImpact = normImpactRow?.[m] ?? 0;
@@ -1009,9 +941,7 @@ const MAX_TEMPORAL_CACHE_ENTRIES = 100;
  * Reads an entry from the bounded temporal response cache, refreshing its LRU
  * position on a cache hit.
  */
-export function getTemporalCacheEntry(
-  key: string,
-): TemporalDataResponse | undefined {
+export function getTemporalCacheEntry(key: string): TemporalDataResponse | undefined {
   return getBoundedCacheEntry(TEMPORAL_RESPONSE_CACHE, key);
 }
 
@@ -1025,26 +955,21 @@ export function getTemporalCacheEntry(
 export function cacheTemporalResponse(
   requestUrl: string,
   usedFallbackUrl: string | null,
-  value: TemporalDataResponse,
+  value: TemporalDataResponse
 ): void {
   if (usedFallbackUrl) {
     setBoundedCacheEntry(
       TEMPORAL_RESPONSE_CACHE,
       usedFallbackUrl,
       value,
-      MAX_TEMPORAL_CACHE_ENTRIES,
+      MAX_TEMPORAL_CACHE_ENTRIES
     );
     return;
   }
   if (value.isFir === false && requestUrl.includes('fir_id=')) {
     return;
   }
-  setBoundedCacheEntry(
-    TEMPORAL_RESPONSE_CACHE,
-    requestUrl,
-    value,
-    MAX_TEMPORAL_CACHE_ENTRIES,
-  );
+  setBoundedCacheEntry(TEMPORAL_RESPONSE_CACHE, requestUrl, value, MAX_TEMPORAL_CACHE_ENTRIES);
 }
 
 /**
@@ -1076,8 +1001,7 @@ export const HEATMAP_GRID_WIDTH = 250;
 export const HEATMAP_GRID_HEIGHT = 288;
 
 /** Total viewBox width in SVG user units of a single heatmap column. */
-export const HEATMAP_TOTAL_WIDTH =
-  HEATMAP_GRID_WIDTH + HEATMAP_MARGIN.left + HEATMAP_MARGIN.right;
+export const HEATMAP_TOTAL_WIDTH = HEATMAP_GRID_WIDTH + HEATMAP_MARGIN.left + HEATMAP_MARGIN.right;
 
 /** Formats a normalized [0, 1] midpoint as an integer percentage string. */
 export function formatMidpointPercent(value: number): string {
@@ -1092,10 +1016,7 @@ export function formatMidpointPercent(value: number): string {
  * clamped one would misreport the value the sigmoid actually takes there.
  * @visibleForTesting
  */
-export function formatSigmoidCalibration(
-  midpoint: number,
-  band: number,
-): string {
+export function formatSigmoidCalibration(midpoint: number, band: number): string {
   const clamped = clampSigmoidMidpoint(midpoint);
   const low = clamped - band;
   const high = clamped + band;
@@ -1115,18 +1036,12 @@ export function formatSigmoidCalibration(
  */
 export function getOpportunityFootnoteText(
   congestionMidpoint: number,
-  impactMidpoint: number,
+  impactMidpoint: number
 ): string {
   const congestion = clampSigmoidMidpoint(congestionMidpoint);
   const impact = clampSigmoidMidpoint(impactMidpoint);
-  const congestionCalibration = formatSigmoidCalibration(
-    congestion,
-    CONGESTION_SIGMOID_BAND,
-  );
-  const impactCalibration = formatSigmoidCalibration(
-    impact,
-    IMPACT_SIGMOID_BAND,
-  );
+  const congestionCalibration = formatSigmoidCalibration(congestion, CONGESTION_SIGMOID_BAND);
+  const impactCalibration = formatSigmoidCalibration(impact, IMPACT_SIGMOID_BAND);
   return (
     '* Contrail Avoidance Opportunity Index highlights hours with high ' +
     'contrail warming potential occurring during low-congestion traffic ' +
@@ -1166,7 +1081,7 @@ export interface HoveredCellInfo {
 
 function hasMatchingFiniteCell(
   matrix: ReadonlyArray<readonly number[]> | undefined,
-  predicate: (val: number) => boolean,
+  predicate: (val: number) => boolean
 ): boolean {
   for (const row of matrix ?? []) {
     for (const val of row ?? []) {
@@ -1185,7 +1100,7 @@ function hasMatchingFiniteCell(
  */
 export function computeHasTemporalData(
   temporalData: TemporalDataResponse | null,
-  gwp: string,
+  gwp: string
 ): boolean {
   if (!temporalData) return false;
   const impactMatrix = resolveTemporalImpactMatrix(temporalData, gwp);
@@ -1205,7 +1120,7 @@ export function buildThresholdOutlinePath(
   xPos: (monthStr: string) => number | undefined,
   yPos: (hourStr: string) => number | undefined,
   cellWidth: number,
-  cellHeight: number,
+  cellHeight: number
 ): string {
   return boundaryEdges
     .map((edge: CellEdge) => {
@@ -1245,7 +1160,7 @@ export const HEATMAP_ZERO_IMPACT_FILL = '#fffdfa';
 export function resolveHeatmapCellFill(
   cell: HeatmapCell,
   mode: 'opportunity' | 'impact' | 'count',
-  colorScale: (val: number) => string,
+  colorScale: (val: number) => string
 ): string {
   if (mode === 'opportunity') {
     const score = cell.score ?? 0;

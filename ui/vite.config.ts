@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react';
-import {defineConfig, type ProxyOptions} from 'vite';
+import { defineConfig, type ProxyOptions } from 'vite';
 
 /** Forwards a dev-server request to the backend API. */
 function backendProxy(): ProxyOptions {
@@ -28,9 +28,7 @@ function apiBaseUrl(): string {
   if (explicit !== undefined) return explicit;
   const branch = process.env['WORKERS_CI_BRANCH'];
   if (branch === undefined) return '';
-  return branch === PRODUCTION_BRANCH
-    ? PRODUCTION_API_BASE_URL
-    : DEV_API_BASE_URL;
+  return branch === PRODUCTION_BRANCH ? PRODUCTION_API_BASE_URL : DEV_API_BASE_URL;
 }
 
 export default defineConfig({
@@ -40,7 +38,7 @@ export default defineConfig({
 
   // The sources use the classic runtime (`@jsx React.createElement` pragmas,
   // `"jsx": "react"` in `tsconfig.json`); the plugin defaults to "automatic".
-  plugins: [react({jsxRuntime: 'classic'})],
+  plugins: [react({ jsxRuntime: 'classic' })],
 
   /**
    * Maps the bare specifier `'material-ui'` used in the TypeScript sources to
@@ -52,7 +50,7 @@ export default defineConfig({
    * specifiers.
    */
   resolve: {
-    alias: [{find: /^material-ui$/, replacement: '@material-ui/core'}],
+    alias: [{ find: /^material-ui$/, replacement: '@material-ui/core' }],
   },
 
   server: {
@@ -82,7 +80,7 @@ export default defineConfig({
         '/series/',
         '/temporal/',
         '^/years(\\?.*)?$',
-      ].map((route) => [route, backendProxy()]),
+      ].map((route) => [route, backendProxy()])
     ),
   },
 

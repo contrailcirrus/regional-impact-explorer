@@ -14,9 +14,7 @@ const SIGMOID_SATURATION = 0.97;
 /**
  * logit(SIGMOID_SATURATION); a band of `b` therefore needs slope `LOGIT / b`.
  */
-const SIGMOID_SATURATION_LOGIT = Math.log(
-  SIGMOID_SATURATION / (1 - SIGMOID_SATURATION),
-);
+const SIGMOID_SATURATION_LOGIT = Math.log(SIGMOID_SATURATION / (1 - SIGMOID_SATURATION));
 
 /**
  * Converts a transition half-width into the logistic slope that reaches
@@ -71,10 +69,7 @@ export const MAX_SIGMOID_MIDPOINT = 1.0;
  */
 export function clampSigmoidMidpoint(midpoint: number): number {
   if (!Number.isFinite(midpoint)) return DEFAULT_CONGESTION_MIDPOINT;
-  return Math.min(
-    MAX_SIGMOID_MIDPOINT,
-    Math.max(MIN_SIGMOID_MIDPOINT, midpoint),
-  );
+  return Math.min(MAX_SIGMOID_MIDPOINT, Math.max(MIN_SIGMOID_MIDPOINT, midpoint));
 }
 
 /**
@@ -83,15 +78,10 @@ export function clampSigmoidMidpoint(midpoint: number): number {
  * and its mirror.
  * @visibleForTesting
  */
-export function computeSigmoid(
-  x: number,
-  midpoint: number,
-  band: number,
-): number {
+export function computeSigmoid(x: number, midpoint: number, band: number): number {
   if (!Number.isFinite(x)) return 0.0;
   const slope = deriveSigmoidSlope(band);
-  const sigmoid =
-    1.0 / (1.0 + Math.exp(-slope * (x - clampSigmoidMidpoint(midpoint))));
+  const sigmoid = 1.0 / (1.0 + Math.exp(-slope * (x - clampSigmoidMidpoint(midpoint))));
   return Math.min(1.0, Math.max(0.0, sigmoid));
 }
 
@@ -105,7 +95,7 @@ export function computeSigmoid(
  */
 export function computeSigmoidCongestion(
   rawCongestion: number,
-  midpoint: number = DEFAULT_CONGESTION_MIDPOINT,
+  midpoint: number = DEFAULT_CONGESTION_MIDPOINT
 ): number {
   if (!Number.isFinite(rawCongestion) || rawCongestion <= 0) return 0.0;
   return computeSigmoid(rawCongestion, midpoint, CONGESTION_SIGMOID_BAND);
@@ -119,7 +109,7 @@ export function computeSigmoidCongestion(
  */
 export function computeSigmoidImpact(
   impactPercentile: number,
-  midpoint: number = DEFAULT_IMPACT_PERCENTILE_MIDPOINT,
+  midpoint: number = DEFAULT_IMPACT_PERCENTILE_MIDPOINT
 ): number {
   if (!Number.isFinite(impactPercentile) || impactPercentile <= 0) return 0.0;
   return computeSigmoid(impactPercentile, midpoint, IMPACT_SIGMOID_BAND);
@@ -200,12 +190,8 @@ export const CONGESTION_DIAGRAM_LABELS = {
  * from the cell's `rawCongestion` ratio (`dailyTraffic / capacityProxy`) so the
  * percentage matches the denominator used by the traffic slider.
  */
-export function formatBadgeFlightText(
-  distanceKm: number,
-  rawCongestion?: number,
-): string {
-  const mainText =
-    Math.round(distanceKm).toLocaleString() + ' total flight kilometers';
+export function formatBadgeFlightText(distanceKm: number, rawCongestion?: number): string {
+  const mainText = Math.round(distanceKm).toLocaleString() + ' total flight kilometers';
   if (rawCongestion !== undefined && Number.isFinite(rawCongestion)) {
     return `${mainText} (${Math.round(rawCongestion * 100)}% of maximum)`;
   }
@@ -326,18 +312,15 @@ export function buildSigmoidTrackGradient(
   midpoint: number,
   direction: SigmoidAxisDirection,
   band: number,
-  stopCount = 41,
+  stopCount = 41
 ): string {
   const steps = Math.max(2, stopCount);
   const stops: string[] = [];
   for (let i = 0; i < steps; i++) {
     const position = i / (steps - 1);
     const sigmoid = computeSigmoid(position, midpoint, band);
-    const contribution =
-      direction === 'higher-is-better' ? sigmoid : 1 - sigmoid;
-    stops.push(
-      `${interpolateRdYlGnHex(contribution)} ${(position * 100).toFixed(2)}%`,
-    );
+    const contribution = direction === 'higher-is-better' ? sigmoid : 1 - sigmoid;
+    stops.push(`${interpolateRdYlGnHex(contribution)} ${(position * 100).toFixed(2)}%`);
   }
   return `linear-gradient(to right, ${stops.join(', ')})`;
 }

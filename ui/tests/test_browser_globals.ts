@@ -30,7 +30,7 @@ export interface BrowserGlobalStubOptions {
 /** Minimal `document` stub: canvases have no 2D context, listeners no-op. */
 function createDocumentStub(): object {
   return {
-    createElement: () => ({getContext: () => null}),
+    createElement: () => ({ getContext: () => null }),
     addEventListener: () => {},
     removeEventListener: () => {},
   };
@@ -42,18 +42,18 @@ function createDocumentStub(): object {
  * individual test suites.
  */
 const reactStub: Record<string, unknown> = {
-  'Component': class {},
-  'memo': <T,>(component: T): T => component,
+  Component: class {},
+  memo: <T>(component: T): T => component,
 };
 
 /** Shared `MaterialUI` stub object for Node-based component tests. */
 const materialUiStub: Record<string, unknown> = {
-  'Box': 'Box',
-  'CircularProgress': 'CircularProgress',
-  'IconButton': 'IconButton',
-  'MenuItem': 'MenuItem',
-  'Select': 'Select',
-  'Typography': 'Typography',
+  Box: 'Box',
+  CircularProgress: 'CircularProgress',
+  IconButton: 'IconButton',
+  MenuItem: 'MenuItem',
+  Select: 'Select',
+  Typography: 'Typography',
 };
 
 function resetReactStub(): Record<string, unknown> {
@@ -61,7 +61,7 @@ function resetReactStub(): Record<string, unknown> {
     delete reactStub[key];
   }
   reactStub['Component'] = class {};
-  reactStub['memo'] = <T,>(component: T): T => component;
+  reactStub['memo'] = <T>(component: T): T => component;
   return reactStub;
 }
 
@@ -110,12 +110,12 @@ interface NodeModuleBuiltin {
     resolve?: (
       specifier: string,
       context: unknown,
-      nextResolve: (specifier: string, context: unknown) => unknown,
+      nextResolve: (specifier: string, context: unknown) => unknown
     ) => unknown;
     load?: (
       url: string,
       context: unknown,
-      nextLoad: (url: string, context: unknown) => unknown,
+      nextLoad: (url: string, context: unknown) => unknown
     ) => NodeModuleLoadResult | unknown;
   }) => void;
 }
@@ -167,8 +167,7 @@ function registerNodeEsmShimsIfAvailable(): void {
     return;
   }
   const proc = globalObj['process'] as
-    | {getBuiltinModule?: (id: string) => NodeModuleBuiltin | undefined}
-    | undefined;
+    { getBuiltinModule?: (id: string) => NodeModuleBuiltin | undefined } | undefined;
   const moduleBuiltin = proc?.getBuiltinModule?.('node:module');
   if (typeof moduleBuiltin?.registerHooks !== 'function') {
     return;
@@ -177,10 +176,10 @@ function registerNodeEsmShimsIfAvailable(): void {
   moduleBuiltin.registerHooks({
     resolve(specifier, context, nextResolve) {
       if (specifier === 'react') {
-        return {url: 'contrails-test-shim:react', shortCircuit: true};
+        return { url: 'contrails-test-shim:react', shortCircuit: true };
       }
       if (specifier === 'material-ui' || specifier === '@material-ui/core') {
-        return {url: 'contrails-test-shim:material-ui', shortCircuit: true};
+        return { url: 'contrails-test-shim:material-ui', shortCircuit: true };
       }
       return nextResolve(specifier, context);
     },
@@ -211,9 +210,7 @@ function registerNodeEsmShimsIfAvailable(): void {
  * restored to their pre-stub state. Re-installing is allowed; the originals
  * captured by the first call are the ones restored.
  */
-export function installBrowserGlobalStubs(
-  options: BrowserGlobalStubOptions = {},
-): void {
+export function installBrowserGlobalStubs(options: BrowserGlobalStubOptions = {}): void {
   stubGlobal('window', globalThis);
   stubGlobal('document', createDocumentStub());
   stubGlobal('addEventListener', () => {});
@@ -250,4 +247,4 @@ export function restoreBrowserGlobals(): void {
 // in ES module mode see `window`, `document`, `React`, and `MaterialUI` at
 // module evaluation time.
 registerNodeEsmShimsIfAvailable();
-installBrowserGlobalStubs({react: true, materialUi: true});
+installBrowserGlobalStubs({ react: true, materialUi: true });

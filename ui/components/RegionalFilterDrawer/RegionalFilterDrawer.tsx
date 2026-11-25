@@ -5,7 +5,7 @@
  * @jsxFrag React.Fragment
  */
 
-import {Box, MenuItem, Select} from 'material-ui';
+import { Box, MenuItem, Select } from 'material-ui';
 import * as React from 'react';
 import {
   CountryListStatus,
@@ -42,7 +42,7 @@ export interface FilterState {
  */
 export function reconcileSelectedYear(
   current: number,
-  availableYears: readonly number[],
+  availableYears: readonly number[]
 ): number | null {
   if (availableYears.includes(current)) return current;
   return getLatestYear(availableYears);
@@ -94,13 +94,13 @@ export function emptyCountryListMessage(status: CountryListStatus): string {
 export function resolveSelectedCountryName(
   selectedCountry: string,
   countryList: readonly CountryOption[],
-  listStatus: CountryListStatus = 'ready',
+  listStatus: CountryListStatus = 'ready'
 ): string {
   const selUpper = (selectedCountry || '').trim().toUpperCase();
   const found = countryList.find(
     (c) =>
       resolveCountryIdentifier(c.isoA2, c.name).toUpperCase() === selUpper ||
-      c.name.trim().toUpperCase() === selUpper,
+      c.name.trim().toUpperCase() === selUpper
   );
   if (found) return found.name;
   // Without a selected country, the label reflects the list status.
@@ -119,7 +119,7 @@ export function resolveSelectedCountryName(
  */
 export function filterCountryOptions(
   countryList: readonly CountryOption[],
-  search: string,
+  search: string
 ): CountryOption[] {
   const normalizedSearch = search.trim().toLowerCase();
   const filtered =
@@ -128,7 +128,7 @@ export function filterCountryOptions(
       : countryList.filter(
           (c) =>
             (c.name ?? '').toLowerCase().includes(normalizedSearch) ||
-            (c.isoA2 ?? '').toLowerCase().includes(normalizedSearch),
+            (c.isoA2 ?? '').toLowerCase().includes(normalizedSearch)
         );
   let isAlreadySorted = true;
   for (let i = 1; i < filtered.length; i++) {
@@ -137,9 +137,7 @@ export function filterCountryOptions(
       break;
     }
   }
-  return isAlreadySorted
-    ? filtered
-    : filtered.sort((a, b) => a.name.localeCompare(b.name));
+  return isAlreadySorted ? filtered : filtered.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** Props for the `RegionalFilterControls` component. */
@@ -170,18 +168,16 @@ const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = ({
   const [selectedIndex, setSelectedIndex] = React.useState(0);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
-  const focusTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
+  const focusTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const selectedCountryName = React.useMemo(
     () => resolveSelectedCountryName(selectedCountry, countryList, listStatus),
-    [countryList, selectedCountry, listStatus],
+    [countryList, selectedCountry, listStatus]
   );
 
   const sortedCountries = React.useMemo(
     () => filterCountryOptions(countryList, search),
-    [countryList, search],
+    [countryList, search]
   );
 
   React.useEffect(() => {
@@ -217,9 +213,7 @@ const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = ({
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setSelectedIndex((prev) =>
-        Math.min(prev + 1, sortedCountries.length - 1),
-      );
+      setSelectedIndex((prev) => Math.min(prev + 1, sortedCountries.length - 1));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setSelectedIndex((prev) => Math.max(prev - 1, 0));
@@ -229,8 +223,8 @@ const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = ({
         onSelect(
           resolveCountryIdentifier(
             sortedCountries[selectedIndex].isoA2,
-            sortedCountries[selectedIndex].name,
-          ),
+            sortedCountries[selectedIndex].name
+          )
         );
         setIsOpen(false);
       }
@@ -242,7 +236,7 @@ const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = ({
   const selUpper = selectedCountry.trim().toUpperCase();
 
   return (
-    <div ref={containerRef} style={{position: 'relative', minWidth: '240px'}}>
+    <div ref={containerRef} style={{ position: 'relative', minWidth: '240px' }}>
       <Box
         onClick={() => {
           setIsOpen(!isOpen);
@@ -251,10 +245,7 @@ const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = ({
             if (focusTimerRef.current !== null) {
               clearTimeout(focusTimerRef.current);
             }
-            focusTimerRef.current = setTimeout(
-              () => inputRef.current?.focus(),
-              10,
-            );
+            focusTimerRef.current = setTimeout(() => inputRef.current?.focus(), 10);
           }
         }}
         display="flex"
@@ -271,20 +262,19 @@ const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = ({
           fontSize: '15px',
           color: '#202124',
           userSelect: 'none',
-        }}>
+        }}
+      >
         <span
           style={{
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
-            color:
-              selectedCountryName === COUNTRY_LIST_LOADING_TEXT
-                ? '#5f6368'
-                : undefined,
-          }}>
+            color: selectedCountryName === COUNTRY_LIST_LOADING_TEXT ? '#5f6368' : undefined,
+          }}
+        >
           {selectedCountryName}
         </span>
-        <span style={{fontSize: '10px', marginLeft: '8px', color: '#5f6368'}}>
+        <span style={{ fontSize: '10px', marginLeft: '8px', color: '#5f6368' }}>
           {isOpen ? '▲' : '▼'}
         </span>
       </Box>
@@ -303,8 +293,9 @@ const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = ({
             zIndex: 1500,
             display: 'flex',
             flexDirection: 'column',
-          }}>
-          <Box style={{padding: '8px', borderBottom: '1px solid #e8eaed'}}>
+          }}
+        >
+          <Box style={{ padding: '8px', borderBottom: '1px solid #e8eaed' }}>
             <input
               ref={inputRef}
               type="text"
@@ -326,7 +317,7 @@ const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = ({
               }}
             />
           </Box>
-          <Box style={{maxHeight: '260px', overflowY: 'auto'}}>
+          <Box style={{ maxHeight: '260px', overflowY: 'auto' }}>
             {sortedCountries.length === 0 ? (
               <Box
                 role="status"
@@ -336,17 +327,15 @@ const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = ({
                   fontSize: '13px',
                   color: '#5f6368',
                   textAlign: 'center',
-                }}>
+                }}
+              >
                 {countryList.length === 0
                   ? emptyCountryListMessage(listStatus)
                   : emptyCountryListMessage('ready')}
               </Box>
             ) : (
               sortedCountries.map((country, index) => {
-                const countryIdentifier = resolveCountryIdentifier(
-                  country.isoA2,
-                  country.name,
-                );
+                const countryIdentifier = resolveCountryIdentifier(country.isoA2, country.name);
                 const isSelected =
                   selUpper === countryIdentifier.toUpperCase() ||
                   selUpper === country.name.trim().toUpperCase();
@@ -366,16 +355,15 @@ const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = ({
                       fontSize: '14px',
                       color: isSelected ? '#1a73e8' : '#202124',
                       fontWeight: isSelected ? 600 : 400,
-                      backgroundColor: isHighlighted
-                        ? '#f1f3f4'
-                        : 'transparent',
+                      backgroundColor: isHighlighted ? '#f1f3f4' : 'transparent',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                    }}>
+                    }}
+                  >
                     <span>{country.name}</span>
-                    {isSelected && <span style={{fontSize: '12px'}}>✓</span>}
+                    {isSelected && <span style={{ fontSize: '12px' }}>✓</span>}
                   </Box>
                 );
               })
@@ -387,16 +375,11 @@ const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = ({
   );
 };
 
-const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({
-  filters,
-  onChange,
-}) => {
-  const [countryList, setCountryList] =
-    React.useState<readonly CountryOption[]>(getAllCountries());
-  const [listStatus, setListStatus] =
-    React.useState<CountryListStatus>(getCountryListStatus);
-  const [availableYears, setAvailableYears] = React.useState<readonly number[]>(
-    () => getAvailableYears(),
+const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, onChange }) => {
+  const [countryList, setCountryList] = React.useState<readonly CountryOption[]>(getAllCountries());
+  const [listStatus, setListStatus] = React.useState<CountryListStatus>(getCountryListStatus);
+  const [availableYears, setAvailableYears] = React.useState<readonly number[]>(() =>
+    getAvailableYears()
   );
 
   React.useEffect(() => {
@@ -419,7 +402,7 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({
   React.useEffect(() => {
     const reconciled = reconcileSelectedYear(filters.year, availableYears);
     if (reconciled !== null && reconciled !== filters.year) {
-      onChange({...filters, year: reconciled});
+      onChange({ ...filters, year: reconciled });
     }
   }, [availableYears, filters, onChange]);
 
@@ -441,29 +424,25 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({
   }, [filters.year]);
 
   const handleCountrySelect = (newCountry: string) => {
-    onChange({...filters, country: newCountry});
+    onChange({ ...filters, country: newCountry });
   };
 
-  const handleYearChange = (event: React.ChangeEvent<{value: unknown}>) => {
+  const handleYearChange = (event: React.ChangeEvent<{ value: unknown }>) => {
     const selectedYear = parseSelectedYear(event.target.value);
     if (selectedYear !== null) {
-      onChange({...filters, year: selectedYear});
+      onChange({ ...filters, year: selectedYear });
     }
   };
 
-  const handleGwpChange = (event: React.ChangeEvent<{value: unknown}>) => {
+  const handleGwpChange = (event: React.ChangeEvent<{ value: unknown }>) => {
     const selectedGwp = event.target.value;
-    if (
-      selectedGwp === 'GWP20' ||
-      selectedGwp === 'GWP50' ||
-      selectedGwp === 'GWP100'
-    ) {
-      onChange({...filters, gwp: selectedGwp});
+    if (selectedGwp === 'GWP20' || selectedGwp === 'GWP50' || selectedGwp === 'GWP100') {
+      onChange({ ...filters, gwp: selectedGwp });
     }
   };
 
   return (
-    <Box display="flex" alignItems="center" style={{gap: '24px'}}>
+    <Box display="flex" alignItems="center" style={{ gap: '24px' }}>
       {/* Country searchable dropdown */}
       <Box display="flex" flexDirection="column">
         <span
@@ -472,7 +451,8 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({
             fontWeight: 500,
             color: '#5f6368',
             marginBottom: '4px',
-          }}>
+          }}
+        >
           country
         </span>
         <SearchableCountryPicker
@@ -491,7 +471,8 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({
             fontWeight: 500,
             color: '#5f6368',
             marginBottom: '4px',
-          }}>
+          }}
+        >
           year
         </span>
         <Select
@@ -504,7 +485,8 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({
             height: '40px',
             fontSize: '15px',
             minWidth: '120px',
-          }}>
+          }}
+        >
           {[...availableYears]
             .sort((a, b) => b - a)
             .map((yr) => (
@@ -523,7 +505,8 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({
             fontWeight: 500,
             color: '#5f6368',
             marginBottom: '4px',
-          }}>
+          }}
+        >
           GWP version
         </span>
         <Select
@@ -536,7 +519,8 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({
             height: '40px',
             fontSize: '15px',
             minWidth: '120px',
-          }}>
+          }}
+        >
           <MenuItem value="GWP20">GWP20</MenuItem>
           <MenuItem value="GWP50">GWP50</MenuItem>
           <MenuItem value="GWP100">GWP100</MenuItem>

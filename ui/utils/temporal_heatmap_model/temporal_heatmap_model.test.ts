@@ -4,7 +4,7 @@ import {
   setAllCountriesForTesting,
   setCountryDataInCache,
 } from '../country_metadata';
-import {MONTH_SHORT_NAMES} from '../metric_formatters/metric_formatters';
+import { MONTH_SHORT_NAMES } from '../metric_formatters/metric_formatters';
 import {
   CONGESTION_SIGMOID_BAND,
   DEFAULT_CONGESTION_MIDPOINT,
@@ -95,10 +95,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
     });
 
     it('strips :00 from a 24-element temporalData.hours array', () => {
-      const customHours = Array.from(
-        {length: 24},
-        (_, h) => `${String(h).padStart(2, '0')}:00`,
-      );
+      const customHours = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
       const labels = resolveHourLabels({
         year: 2025,
         isoA2: 'FR',
@@ -132,8 +129,8 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
 
     it('trims padded hour strings and falls back to DEFAULT_HOUR_LABELS for empty entries', () => {
       const hoursWithBlanks = Array.from(
-        {length: 24},
-        (_, h) => `${String(h).padStart(2, '0')}:00`,
+        { length: 24 },
+        (_, h) => `${String(h).padStart(2, '0')}:00`
       );
       hoursWithBlanks[0] = ' 00:00 ';
       hoursWithBlanks[5] = '';
@@ -157,13 +154,13 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
   it('validates and normalizes backend payloads via normalizeTemporalData', () => {
     const payload = {
       year: 2025,
-      'iso_a2': 'DE',
+      iso_a2: 'DE',
       name: 'Germany',
       months: [],
       hours: [],
-      'co2e_gwp50_tonnes': [[1]],
-      'total_flight_distance_km': [[2]],
-      'contrail_flight_distance_km': [[1]],
+      co2e_gwp50_tonnes: [[1]],
+      total_flight_distance_km: [[2]],
+      contrail_flight_distance_km: [[1]],
     };
     expect(normalizeTemporalData(null)).toBeNull();
     expect(normalizeTemporalData({})).toBeNull();
@@ -181,26 +178,20 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
     expect(
       normalizeTemporalData({
         ...payload,
-        'total_flight_distance_km': undefined,
-      }),
+        total_flight_distance_km: undefined,
+      })
     ).toBeNull();
-    expect(
-      normalizeTemporalData({...payload, 'contrail_flight_distance_km': null}),
-    ).toBeNull();
+    expect(normalizeTemporalData({ ...payload, contrail_flight_distance_km: null })).toBeNull();
     // Rejects matrices with non-numeric elements or 1D rows.
-    expect(
-      normalizeTemporalData({...payload, 'co2e_gwp50_tonnes': [1, 2]}),
-    ).toBeNull();
-    expect(
-      normalizeTemporalData({...payload, 'co2e_gwp50_tonnes': [['bad']]}),
-    ).toBeNull();
+    expect(normalizeTemporalData({ ...payload, co2e_gwp50_tonnes: [1, 2] })).toBeNull();
+    expect(normalizeTemporalData({ ...payload, co2e_gwp50_tonnes: [['bad']] })).toBeNull();
     // Filters non-string elements from months/hours.
     expect(
       normalizeTemporalData({
         ...payload,
         months: ['Jan', 2, null, 'Feb'],
         hours: ['00', undefined, '01'],
-      }),
+      })
     ).toEqual({
       year: 2025,
       isoA2: 'DE',
@@ -215,76 +206,68 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
 
   describe('explicit years', () => {
     const payload = {
-      'iso_a2': 'DE',
+      iso_a2: 'DE',
       name: 'Germany',
       months: [],
       hours: [],
-      'co2e_gwp50_tonnes': [[1]],
-      'total_flight_distance_km': [[2]],
-      'contrail_flight_distance_km': [[1]],
+      co2e_gwp50_tonnes: [[1]],
+      total_flight_distance_km: [[2]],
+      contrail_flight_distance_km: [[1]],
     };
 
     it('rejects temporal payloads with missing, zero, or out-of-range years', () => {
       expect(normalizeTemporalData(payload)).toBeNull();
-      expect(normalizeTemporalData({...payload, year: 0})).toBeNull();
-      expect(normalizeTemporalData({...payload, year: 25})).toBeNull();
-      expect(normalizeTemporalData({...payload, year: 20255})).toBeNull();
+      expect(normalizeTemporalData({ ...payload, year: 0 })).toBeNull();
+      expect(normalizeTemporalData({ ...payload, year: 25 })).toBeNull();
+      expect(normalizeTemporalData({ ...payload, year: 20255 })).toBeNull();
     });
 
     it('rejects non-integer or string years and accepts four-digit integer years', () => {
-      expect(normalizeTemporalData({...payload, year: 'abcd'})).toBeNull();
-      expect(normalizeTemporalData({...payload, year: '2025'})).toBeNull();
-      expect(normalizeTemporalData({...payload, year: 2025.5})).toBeNull();
-      expect(normalizeTemporalData({...payload, year: null})).toBeNull();
-      expect(normalizeTemporalData({...payload, year: 2037})).not.toBeNull();
+      expect(normalizeTemporalData({ ...payload, year: 'abcd' })).toBeNull();
+      expect(normalizeTemporalData({ ...payload, year: '2025' })).toBeNull();
+      expect(normalizeTemporalData({ ...payload, year: 2025.5 })).toBeNull();
+      expect(normalizeTemporalData({ ...payload, year: null })).toBeNull();
+      expect(normalizeTemporalData({ ...payload, year: 2037 })).not.toBeNull();
     });
 
     it('throws in computeOpportunityData on a zero, non-integer, or out-of-range data year', () => {
-      const matrix = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 10),
-      );
+      const matrix = Array.from({ length: 24 }, () => Array.from({ length: 12 }, () => 10));
       for (const badYear of [0, Number.NaN, 203, 20371]) {
         expect(() =>
           computeOpportunityData({
             year: badYear,
             co2eGwp50Tonnes: matrix,
             totalFlightDistanceKm: matrix,
-          }),
+          })
         ).toThrowError(/computeOpportunityData: a year is required/);
       }
     });
 
     it('builds temporal URLs only with a valid year', () => {
-      expect(buildTemporalApiUrl({year: 2037, country: 'FR'})).toBe(
-        '/temporal/2037?iso=FR',
-      );
-      expect(() => buildTemporalApiUrl({year: 0, country: 'FR'})).toThrowError(
-        /buildTemporalApiUrl: a year is required/,
+      expect(buildTemporalApiUrl({ year: 2037, country: 'FR' })).toBe('/temporal/2037?iso=FR');
+      expect(() => buildTemporalApiUrl({ year: 0, country: 'FR' })).toThrowError(
+        /buildTemporalApiUrl: a year is required/
       );
     });
 
     it('refuses to build a temporal URL without a country or FIR', () => {
-      expect(() => buildTemporalApiUrl({year: 2037})).toThrowError(
-        /buildTemporalApiUrl: a country or FIR is required/,
+      expect(() => buildTemporalApiUrl({ year: 2037 })).toThrowError(
+        /buildTemporalApiUrl: a country or FIR is required/
       );
-      expect(() =>
-        buildTemporalApiUrl({year: 2037, country: ' ', targetFir: null}),
-      ).toThrowError(/a country or FIR is required/);
+      expect(() => buildTemporalApiUrl({ year: 2037, country: ' ', targetFir: null })).toThrowError(
+        /a country or FIR is required/
+      );
     });
 
     it('names CSV exports only with a valid year', () => {
-      expect(buildTemporalCsvFilename({firIcao: 'EDGG', year: 2037})).toBe(
-        'fir_EDGG_2037.csv',
+      expect(buildTemporalCsvFilename({ firIcao: 'EDGG', year: 2037 })).toBe('fir_EDGG_2037.csv');
+      expect(() => buildTemporalCsvFilename({ firIcao: 'EDGG', year: 0 })).toThrowError(
+        /buildTemporalCsvFilename: a year is required/
       );
-      expect(() =>
-        buildTemporalCsvFilename({firIcao: 'EDGG', year: 0}),
-      ).toThrowError(/buildTemporalCsvFilename: a year is required/);
     });
 
     it('uses the dataset year for day counts in CSV exports', () => {
-      const matrix = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 29),
-      );
+      const matrix = Array.from({ length: 24 }, () => Array.from({ length: 12 }, () => 29));
       const build = (year: number) =>
         buildTemporalCsvContent({
           temporalData: {
@@ -295,17 +278,15 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         });
       // February has 29 days in a leap year, so the per-day rate differs.
       expect(build(2036)).not.toEqual(build(2037));
-      expect(() => build(0)).toThrowError(
-        /buildTemporalCsvContent: a year is required/,
-      );
+      expect(() => build(0)).toThrowError(/buildTemporalCsvContent: a year is required/);
     });
   });
 
   describe('FIR Selection and Fallback Resolution', () => {
     it('resolves explicit selected FIR when matched in country controlled FIRs', () => {
       const mockControlledFirs = [
-        {firId: 'LFBB_BORDEAUX', firName: 'BORDEAUX', firIcao: 'LFBB'},
-        {firId: 'LFRR_BREST', firName: 'BREST', firIcao: 'LFRR'},
+        { firId: 'LFBB_BORDEAUX', firName: 'BORDEAUX', firIcao: 'LFBB' },
+        { firId: 'LFRR_BREST', firName: 'BREST', firIcao: 'LFRR' },
       ];
       const targetFir = resolveTargetFir('LFRR_BREST', mockControlledFirs);
       expect(targetFir).toEqual({
@@ -317,8 +298,8 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
 
     it('defaults to #1 FIR when selectedFirId is null', () => {
       const mockControlledFirs = [
-        {firId: 'LFBB_BORDEAUX', firName: 'BORDEAUX', firIcao: 'LFBB'},
-        {firId: 'LFRR_BREST', firName: 'BREST', firIcao: 'LFRR'},
+        { firId: 'LFBB_BORDEAUX', firName: 'BORDEAUX', firIcao: 'LFBB' },
+        { firId: 'LFRR_BREST', firName: 'BREST', firIcao: 'LFRR' },
       ];
       const targetFir = resolveTargetFir(null, mockControlledFirs);
       expect(targetFir).toEqual({
@@ -330,8 +311,8 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
 
     it('falls back to #1 FIR when selectedFirId does not belong to the selected country', () => {
       const mockControlledFirs = [
-        {firId: 'EDGG_LANGEN', firName: 'LANGEN', firIcao: 'EDGG'},
-        {firId: 'EDWW_BREMEN', firName: 'BREMEN', firIcao: 'EDWW'},
+        { firId: 'EDGG_LANGEN', firName: 'LANGEN', firIcao: 'EDGG' },
+        { firId: 'EDWW_BREMEN', firName: 'BREMEN', firIcao: 'EDWW' },
       ];
       const targetFir = resolveTargetFir('LFBB_BORDEAUX', mockControlledFirs);
       expect(targetFir).toEqual({
@@ -349,7 +330,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
       const url = buildTemporalApiUrl({
         year: 2025,
         country: 'FR',
-        targetFir: {firId: 'LFBB_BORDEAUX', icao: 'LFBB', firName: 'BORDEAUX'},
+        targetFir: { firId: 'LFBB_BORDEAUX', icao: 'LFBB', firName: 'BORDEAUX' },
       });
       expect(url).toBe('/temporal/2025?fir_id=LFBB_BORDEAUX');
     });
@@ -377,7 +358,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
     });
 
     it('resolves country display names to ISO alpha-2 codes in buildTemporalApiUrl when known', () => {
-      setAllCountriesForTesting([{name: 'France', isoA2: 'FR'}]);
+      setAllCountriesForTesting([{ name: 'France', isoA2: 'FR' }]);
       const url = buildTemporalApiUrl({
         year: 2025,
         country: 'France',
@@ -387,7 +368,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
       setAllCountriesForTesting([]);
 
       // Also resolves via year-scoped PER_COUNTRY_DATA_MAP when ALL_COUNTRIES_SORTED is empty.
-      setCountryDataInCache('France_2025', {name: 'France', 'iso_a2': 'FR'});
+      setCountryDataInCache('France_2025', { name: 'France', iso_a2: 'FR' });
       const yearScopedUrl = buildTemporalApiUrl({
         year: 2025,
         country: 'France',
@@ -400,7 +381,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
     it('formats displayTitle and header according to isFir response flag', () => {
       const firTitle = resolveDisplayTitle({
         temporalDataName: 'BORDEAUX (LFBB)',
-        targetFir: {firId: 'LFBB_BORDEAUX', icao: 'LFBB', firName: 'BORDEAUX'},
+        targetFir: { firId: 'LFBB_BORDEAUX', icao: 'LFBB', firName: 'BORDEAUX' },
       });
       expect(firTitle).toBe('BORDEAUX (LFBB)');
 
@@ -435,10 +416,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         },
       ];
 
-      const targetFir = resolveTargetFir(
-        'KZAK_OAKLAND_OCEANIC_WEST',
-        mockControlledFirs,
-      );
+      const targetFir = resolveTargetFir('KZAK_OAKLAND_OCEANIC_WEST', mockControlledFirs);
       expect(targetFir).toEqual({
         firId: 'KZAK_OAKLAND_OCEANIC_WEST',
         icao: 'KZAK',
@@ -511,7 +489,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
           isFirData: false,
           targetFir,
           country: 'France',
-        }),
+        })
       ).toBe('France');
 
       expect(
@@ -520,7 +498,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
           targetFir,
           selectedFirId: 'LFBB_BORDEAUX',
           country: 'France',
-        }),
+        })
       ).toBe('France');
 
       const csvOpts = resolveTemporalCsvFilenameOptions({
@@ -549,7 +527,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
           targetFir,
           selectedFirId: 'LFBB_BORDEAUX',
           country: 'France',
-        }),
+        })
       ).toBe('FIR BORDEAUX (LFBB)');
       expect(
         buildTemporalCsvFilename(
@@ -558,8 +536,8 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
             targetFir,
             selectedFirId: 'LFBB_BORDEAUX',
             fallbackYear: 2025,
-          }),
-        ),
+          })
+        )
       ).toBe('fir_LFBB_bordeaux_2025.csv');
     });
   });
@@ -584,20 +562,14 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
 
       // Mock traffic: 100 flights off-peak (night), 1000 flights peak (daytime
       // 08:00-20:00)
-      const segmentCount: number[][] = Array.from(
-        {length: hoursCount},
-        (_, h) =>
-          Array.from({length: monthsCount}, () =>
-            h >= 8 && h <= 20 ? 1000 : 100,
-          ),
+      const segmentCount: number[][] = Array.from({ length: hoursCount }, (_, h) =>
+        Array.from({ length: monthsCount }, () => (h >= 8 && h <= 20 ? 1000 : 100))
       );
 
       // Mock impact: baseline 200 tonnes, top 25% hours = 500 tonnes, off-peak
       // hour 5 = 10 tonnes
-      const co2eImpact: number[][] = Array.from({length: hoursCount}, (_, h) =>
-        Array.from({length: monthsCount}, () =>
-          h === 5 ? 10 : h <= 3 || h >= 22 ? 500 : 200,
-        ),
+      const co2eImpact: number[][] = Array.from({ length: hoursCount }, (_, h) =>
+        Array.from({ length: monthsCount }, () => (h === 5 ? 10 : h <= 3 || h >= 22 ? 500 : 200))
       );
 
       const temporalData = {
@@ -628,9 +600,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
 
       // All scores must be bounded in [0.0, 1.0]
       const allScores = oppScores.flat();
-      expect(
-        allScores.every((score) => score >= 0.0 && score <= 1.0),
-      ).toBeTrue();
+      expect(allScores.every((score) => score >= 0.0 && score <= 1.0)).toBeTrue();
     });
 
     it('resolves GWP20 and GWP100 impact matrices when available', () => {
@@ -641,15 +611,9 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         co2eGwp100Tonnes: [[100]],
         totalFlightDistanceKm: [[1]],
       };
-      expect(resolveTemporalImpactMatrix(mockTemporal, 'GWP20')).toEqual([
-        [20],
-      ]);
-      expect(resolveTemporalImpactMatrix(mockTemporal, 'GWP50')).toEqual([
-        [50],
-      ]);
-      expect(resolveTemporalImpactMatrix(mockTemporal, 'GWP100')).toEqual([
-        [100],
-      ]);
+      expect(resolveTemporalImpactMatrix(mockTemporal, 'GWP20')).toEqual([[20]]);
+      expect(resolveTemporalImpactMatrix(mockTemporal, 'GWP50')).toEqual([[50]]);
+      expect(resolveTemporalImpactMatrix(mockTemporal, 'GWP100')).toEqual([[100]]);
     });
 
     it('generates consistent cross-matrix synchronized hover class names', () => {
@@ -657,12 +621,8 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
     });
 
     it('ranks impact from the CO2e matrix and ignores non-finite values', () => {
-      const seg = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 100),
-      );
-      const co2e = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 200),
-      );
+      const seg = Array.from({ length: 24 }, () => Array.from({ length: 12 }, () => 100));
+      const co2e = Array.from({ length: 24 }, () => Array.from({ length: 12 }, () => 200));
       co2e[0][0] = 800;
       co2e[1][0] = Number.NaN;
       const opp = computeOpportunityData({
@@ -675,23 +635,17 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
     });
 
     it('ignores a legacy prop_sum_ef_mj matrix and uses the selected GWP horizon', () => {
-      const seg = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 100),
-      );
-      const co2e = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 200),
-      );
+      const seg = Array.from({ length: 24 }, () => Array.from({ length: 12 }, () => 100));
+      const co2e = Array.from({ length: 24 }, () => Array.from({ length: 12 }, () => 200));
       co2e[5][3] = 900;
       // The EF matrix peaks in a different cell; it must have no influence.
-      const ef = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 1),
-      );
+      const ef = Array.from({ length: 24 }, () => Array.from({ length: 12 }, () => 1));
       ef[0][0] = 1e9;
       const legacyPayload = {
         year: 2025,
         totalFlightDistanceKm: seg,
         co2eGwp100Tonnes: co2e,
-        'prop_sum_ef_mj': ef,
+        prop_sum_ef_mj: ef,
       };
       const opp = computeOpportunityData(legacyPayload, 'GWP100');
       expect(opp.matrix[5][3]).toBeGreaterThan(opp.matrix[0][0]);
@@ -700,17 +654,11 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
 
   describe('Airspace Traffic Matrices', () => {
     it('normalizes both impact and count modes by calendar days in month via buildHeatmapCells', () => {
-      const daysIn2025 = Array.from({length: 12}, (_, m) =>
-        getDaysInMonth(2025, m),
-      );
+      const daysIn2025 = Array.from({ length: 12 }, (_, m) => getDaysInMonth(2025, m));
       // Set raw monthly values equal to 10 * daysInMonth (310 in Jan, 280 in
       // Feb, 300 in Apr)
-      const matrix = Array.from({length: 24}, () =>
-        daysIn2025.map((d) => 10 * d),
-      );
-      const hourLabels = Array.from({length: 24}, (_, i) =>
-        String(i).padStart(2, '0'),
-      );
+      const matrix = Array.from({ length: 24 }, () => daysIn2025.map((d) => 10 * d));
+      const hourLabels = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
       const temporalData = {
         totalFlightDistanceKm: matrix,
         contrailFlightDistanceKm: matrix,
@@ -750,12 +698,10 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
 
       // Peak total traffic at [14][5] (2500 vs 500), but off-peak contrails (50
       // vs 500)
-      const totalDistance = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 500),
-      );
+      const totalDistance = Array.from({ length: 24 }, () => Array.from({ length: 12 }, () => 500));
       totalDistance[h][m] = 2500;
-      const contrailDistance = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 500),
+      const contrailDistance = Array.from({ length: 24 }, () =>
+        Array.from({ length: 12 }, () => 500)
       );
       contrailDistance[h][m] = 50;
 
@@ -765,24 +711,20 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         year: 2025,
         totalFlightDistanceKm: totalDistance,
         contrailFlightDistanceKm: contrailDistance,
-        co2eGwp50Tonnes: Array.from({length: 24}, () =>
-          Array.from({length: 12}, () => 50),
-        ),
+        co2eGwp50Tonnes: Array.from({ length: 24 }, () => Array.from({ length: 12 }, () => 50)),
       };
       const opp = computeOpportunityData(mockData);
       // The total-traffic peak defines the capacity proxy.
       expect(opp.rawCongestionMatrix[h][m]).toBeCloseTo(1.0, 6);
-      expect(opp.congestionMatrix[h][m]).toBeGreaterThan(
-        opp.congestionMatrix[0][0],
-      );
+      expect(opp.congestionMatrix[h][m]).toBeGreaterThan(opp.congestionMatrix[0][0]);
     });
 
     it('caps single-cell peak rawCongestion at 100% of maximum', () => {
       // A single outlier peak cell (1 out of 288 < 5%) must define 100% of
       // maximum so neither rawCongestion nor the badge percentage ever exceeds
       // 100%.
-      const singlePeakGrid = Array.from({length: 24}, () =>
-        Array.from({length: 12}, (_, m) => 100 * getDaysInMonth(2025, m)),
+      const singlePeakGrid = Array.from({ length: 24 }, () =>
+        Array.from({ length: 12 }, (_, m) => 100 * getDaysInMonth(2025, m))
       );
       singlePeakGrid[10][5] = 400 * getDaysInMonth(2025, 5);
       const opp = computeOpportunityData({
@@ -793,26 +735,22 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
       expect(opp.rawCongestionMatrix[10][5]).toBeCloseTo(1.0, 6);
       expect(opp.rawCongestionMatrix[0][0]).toBeCloseTo(0.25, 6);
       expect(formatBadgeFlightText(400, opp.rawCongestionMatrix[10][5])).toBe(
-        '400 total flight kilometers (100% of maximum)',
+        '400 total flight kilometers (100% of maximum)'
       );
       expect(formatBadgeFlightText(100, opp.rawCongestionMatrix[0][0])).toBe(
-        '100 total flight kilometers (25% of maximum)',
+        '100 total flight kilometers (25% of maximum)'
       );
     });
   });
 
   describe('Percentile-Ranked Contrail Impact Sigmoid', () => {
     it('assigns zero impact and zero opportunity score to zero-contrail and net-cooling cells', () => {
-      const co2eGrid = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 0),
-      );
+      const co2eGrid = Array.from({ length: 24 }, () => Array.from({ length: 12 }, () => 0));
       // One net-cooling cell (-500 t) and one warming cell (+1000 t); all other
       // 286 cells have 0 contrail warming.
       co2eGrid[0][0] = -500;
       co2eGrid[12][6] = 1000;
-      const segmentGrid = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 100),
-      );
+      const segmentGrid = Array.from({ length: 24 }, () => Array.from({ length: 12 }, () => 100));
       const opp = computeOpportunityData({
         year: 2025,
         totalFlightDistanceKm: segmentGrid,
@@ -835,15 +773,12 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
     });
 
     it('re-derives the opportunity index when a midpoint moves, with no refetch input', () => {
-      const allImpacts = Array.from({length: 288}, (_, i) => i + 1);
-      const co2eGrid = Array.from({length: 24}, (_, h) =>
-        Array.from(
-          {length: 12},
-          (_, m) => allImpacts[h * 12 + m] * getDaysInMonth(2025, m),
-        ),
+      const allImpacts = Array.from({ length: 288 }, (_, i) => i + 1);
+      const co2eGrid = Array.from({ length: 24 }, (_, h) =>
+        Array.from({ length: 12 }, (_, m) => allImpacts[h * 12 + m] * getDaysInMonth(2025, m))
       );
-      const segmentGrid = Array.from({length: 24}, () =>
-        Array.from({length: 12}, (_, m) => 20 * getDaysInMonth(2025, m)),
+      const segmentGrid = Array.from({ length: 24 }, () =>
+        Array.from({ length: 12 }, (_, m) => 20 * getDaysInMonth(2025, m))
       );
       const temporalData = {
         year: 2025,
@@ -864,19 +799,19 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
 
       // Raw percentiles are midpoint-invariant; only the sigmoid moves.
       expect(atThreeQuarters.impactPercentileMatrix[12][0]).toBe(
-        atDefault.impactPercentileMatrix[12][0],
+        atDefault.impactPercentileMatrix[12][0]
       );
     });
 
     it('translates the congestion response when the congestion midpoint moves', () => {
-      const segmentGrid = Array.from({length: 24}, (_, h) =>
+      const segmentGrid = Array.from({ length: 24 }, (_, h) =>
         Array.from(
-          {length: 12},
-          (_, m) => (h >= 8 && h <= 20 ? 100 : 60) * getDaysInMonth(2025, m),
-        ),
+          { length: 12 },
+          (_, m) => (h >= 8 && h <= 20 ? 100 : 60) * getDaysInMonth(2025, m)
+        )
       );
-      const co2eGrid = Array.from({length: 24}, () =>
-        Array.from({length: 12}, (_, m) => 100 * getDaysInMonth(2025, m)),
+      const co2eGrid = Array.from({ length: 24 }, () =>
+        Array.from({ length: 12 }, (_, m) => 100 * getDaysInMonth(2025, m))
       );
       const temporalData = {
         year: 2025,
@@ -917,44 +852,28 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         dailyFlightDistanceKm: 0,
       };
 
-      expect(
-        shouldHighlightCell({...base, rawCongestion: 0.5}, belowRule),
-      ).toBeTrue();
-      expect(
-        shouldHighlightCell({...base, rawCongestion: 0.8}, belowRule),
-      ).toBeFalse();
-      expect(
-        shouldHighlightCell({...base, rawCongestion: 0.9}, belowRule),
-      ).toBeFalse();
+      expect(shouldHighlightCell({ ...base, rawCongestion: 0.5 }, belowRule)).toBeTrue();
+      expect(shouldHighlightCell({ ...base, rawCongestion: 0.8 }, belowRule)).toBeFalse();
+      expect(shouldHighlightCell({ ...base, rawCongestion: 0.9 }, belowRule)).toBeFalse();
 
-      expect(
-        shouldHighlightCell({...base, impactPercentile: 0.9}, aboveRule),
-      ).toBeTrue();
-      expect(
-        shouldHighlightCell({...base, impactPercentile: 0.75}, aboveRule),
-      ).toBeFalse();
+      expect(shouldHighlightCell({ ...base, impactPercentile: 0.9 }, aboveRule)).toBeTrue();
+      expect(shouldHighlightCell({ ...base, impactPercentile: 0.75 }, aboveRule)).toBeFalse();
 
       // Missing or absent rule values are never outlined.
       expect(shouldHighlightCell(base, belowRule)).toBeFalse();
-      expect(
-        shouldHighlightCell({...base, rawCongestion: Number.NaN}, belowRule),
-      ).toBeFalse();
-      expect(
-        shouldHighlightCell({...base, rawCongestion: 0.1}, undefined),
-      ).toBeFalse();
+      expect(shouldHighlightCell({ ...base, rawCongestion: Number.NaN }, belowRule)).toBeFalse();
+      expect(shouldHighlightCell({ ...base, rawCongestion: 0.1 }, undefined)).toBeFalse();
     });
 
     it('selects either all 288 cells or 0 cells when either slider is at minimum (0.0) or maximum (1.0)', () => {
-      const daysInMonths = Array.from({length: 12}, (_, m) =>
-        getDaysInMonth(2025, m),
-      );
+      const daysInMonths = Array.from({ length: 12 }, (_, m) => getDaysInMonth(2025, m));
       // Include 0-impact / 0-traffic cells and a distinct maximum cell so
       // impactPercentile spans [0, 287/288] and rawCongestion spans [0, 1.0].
-      const segmentGrid = Array.from({length: 24}, (_, h) =>
-        Array.from({length: 12}, (_, m) => (h * 12 + m) * daysInMonths[m]),
+      const segmentGrid = Array.from({ length: 24 }, (_, h) =>
+        Array.from({ length: 12 }, (_, m) => (h * 12 + m) * daysInMonths[m])
       );
-      const co2eGrid = Array.from({length: 24}, (_, h) =>
-        Array.from({length: 12}, (_, m) => (h * 12 + m) * 10 * daysInMonths[m]),
+      const co2eGrid = Array.from({ length: 24 }, (_, h) =>
+        Array.from({ length: 12 }, (_, m) => (h * 12 + m) * 10 * daysInMonths[m])
       );
       const temporalData = {
         year: 2025,
@@ -963,7 +882,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         co2eGwp50Tonnes: co2eGrid,
       };
       const opp = computeOpportunityData(temporalData, 'GWP50');
-      const {cells} = buildHeatmapCells({
+      const { cells } = buildHeatmapCells({
         matrix: co2eGrid,
         activeImpactMatrix: co2eGrid,
         temporalData,
@@ -989,14 +908,10 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         comparison: 'above',
         threshold: MIN_SIGMOID_MIDPOINT,
       } as const;
-      expect(
-        cells.filter((c) => shouldHighlightCell(c, impactMinRule)).length,
-      ).toBe(288);
+      expect(cells.filter((c) => shouldHighlightCell(c, impactMinRule)).length).toBe(288);
       // Full 24x12 rectangle perimeter has 2 * (24 + 12) = 72 boundary edges
       // and 0 interior holes.
-      expect(computeHighlightBoundaryEdges(cells, impactMinRule).length).toBe(
-        72,
-      );
+      expect(computeHighlightBoundaryEdges(cells, impactMinRule).length).toBe(72);
 
       // 2. Impact percentile slider at maximum (1.0): 0 cells selected
       const impactMaxRule = {
@@ -1004,9 +919,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         comparison: 'above',
         threshold: MAX_SIGMOID_MIDPOINT,
       } as const;
-      expect(
-        cells.filter((c) => shouldHighlightCell(c, impactMaxRule)).length,
-      ).toBe(0);
+      expect(cells.filter((c) => shouldHighlightCell(c, impactMaxRule)).length).toBe(0);
       expect(computeHighlightBoundaryEdges(cells, impactMaxRule)).toEqual([]);
 
       // 3. Congestion slider at minimum (0.0): 0 cells selected
@@ -1015,12 +928,8 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         comparison: 'below',
         threshold: MIN_SIGMOID_MIDPOINT,
       } as const;
-      expect(
-        cells.filter((c) => shouldHighlightCell(c, congestionMinRule)).length,
-      ).toBe(0);
-      expect(computeHighlightBoundaryEdges(cells, congestionMinRule)).toEqual(
-        [],
-      );
+      expect(cells.filter((c) => shouldHighlightCell(c, congestionMinRule)).length).toBe(0);
+      expect(computeHighlightBoundaryEdges(cells, congestionMinRule)).toEqual([]);
 
       // 4. Congestion slider at maximum (1.0): all 288 cells selected
       //    (including the 100% peak cell)
@@ -1029,12 +938,8 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         comparison: 'below',
         threshold: MAX_SIGMOID_MIDPOINT,
       } as const;
-      expect(
-        cells.filter((c) => shouldHighlightCell(c, congestionMaxRule)).length,
-      ).toBe(288);
-      expect(
-        computeHighlightBoundaryEdges(cells, congestionMaxRule).length,
-      ).toBe(72);
+      expect(cells.filter((c) => shouldHighlightCell(c, congestionMaxRule)).length).toBe(288);
+      expect(computeHighlightBoundaryEdges(cells, congestionMaxRule).length).toBe(72);
     });
 
     it('strokes all four sides of an isolated cell and drops shared borders', () => {
@@ -1043,11 +948,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         comparison: 'above',
         threshold: 0.5,
       } as const;
-      const makeCell = (
-        hourIdx: number,
-        monthIdx: number,
-        selected: boolean,
-      ) => ({
+      const makeCell = (hourIdx: number, monthIdx: number, selected: boolean) => ({
         hourIdx,
         monthIdx,
         hourStr: `${String(hourIdx).padStart(2, '0')}:00`,
@@ -1058,9 +959,9 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         impactPercentile: selected ? 0.9 : 0.1,
       });
       const sidesFor = (
-        edges: ReadonlyArray<{hourIdx: number; monthIdx: number; side: string}>,
+        edges: ReadonlyArray<{ hourIdx: number; monthIdx: number; side: string }>,
         h: number,
-        m: number,
+        m: number
       ) =>
         edges
           .filter((e) => e.hourIdx === h && e.monthIdx === m)
@@ -1070,19 +971,14 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
       // A lone selected cell keeps all four sides.
       const isolated = computeHighlightBoundaryEdges(
         [makeCell(0, 0, true), makeCell(0, 1, false), makeCell(1, 0, false)],
-        rule,
+        rule
       );
-      expect(sidesFor(isolated, 0, 0)).toEqual([
-        'bottom',
-        'left',
-        'right',
-        'top',
-      ]);
+      expect(sidesFor(isolated, 0, 0)).toEqual(['bottom', 'left', 'right', 'top']);
 
       // Two horizontally adjacent cells drop the border they share.
       const pair = computeHighlightBoundaryEdges(
         [makeCell(0, 0, true), makeCell(0, 1, true)],
-        rule,
+        rule
       );
       expect(pair.length).toBe(6);
       expect(sidesFor(pair, 0, 0)).toEqual(['bottom', 'left', 'top']);
@@ -1095,11 +991,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         comparison: 'above',
         threshold: 0.5,
       } as const;
-      const makeCell = (
-        hourIdx: number,
-        monthIdx: number,
-        selected: boolean,
-      ) => ({
+      const makeCell = (hourIdx: number, monthIdx: number, selected: boolean) => ({
         hourIdx,
         monthIdx,
         hourStr: `${String(hourIdx).padStart(2, '0')}:00`,
@@ -1110,9 +1002,9 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         impactPercentile: selected ? 0.9 : 0.1,
       });
       const sidesFor = (
-        edges: ReadonlyArray<{hourIdx: number; monthIdx: number; side: string}>,
+        edges: ReadonlyArray<{ hourIdx: number; monthIdx: number; side: string }>,
         h: number,
-        m: number,
+        m: number
       ) =>
         edges
           .filter((e) => e.hourIdx === h && e.monthIdx === m)
@@ -1121,8 +1013,8 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
 
       // A fully enclosed cell contributes nothing; a solid 3x3 block is drawn
       // as its 12-segment perimeter rather than 36 per-cell sides.
-      const block = Array.from({length: 3}, (_, h) =>
-        Array.from({length: 3}, (_, m) => makeCell(h, m, true)),
+      const block = Array.from({ length: 3 }, (_, h) =>
+        Array.from({ length: 3 }, (_, m) => makeCell(h, m, true))
       ).flat();
       const blockEdges = computeHighlightBoundaryEdges(block, rule);
       expect(sidesFor(blockEdges, 1, 1)).toEqual([]);
@@ -1131,36 +1023,27 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
       // Unselected cells and a missing rule never contribute edges.
       expect(computeHighlightBoundaryEdges(block, undefined)).toEqual([]);
       expect(
-        computeHighlightBoundaryEdges(
-          [makeCell(0, 0, false), makeCell(0, 1, false)],
-          rule,
-        ),
+        computeHighlightBoundaryEdges([makeCell(0, 0, false), makeCell(0, 1, false)], rule)
       ).toEqual([]);
     });
 
     it('derives the calibration and footnote copy from the live midpoints', () => {
       const band = CONGESTION_SIGMOID_BAND;
-      expect(formatSigmoidCalibration(0.75, band)).toBe(
-        '65% ≈ 0 · 75% = 0.5 · 85% ≈ 1',
-      );
-      expect(formatSigmoidCalibration(0.5, band)).toBe(
-        '40% ≈ 0 · 50% = 0.5 · 60% ≈ 1',
-      );
+      expect(formatSigmoidCalibration(0.75, band)).toBe('65% ≈ 0 · 75% = 0.5 · 85% ≈ 1');
+      expect(formatSigmoidCalibration(0.5, band)).toBe('40% ≈ 0 · 50% = 0.5 · 60% ≈ 1');
       // Within one band of an end, that shoulder is off the input domain and is
       // dropped rather than reported at a value it never reaches.
       expect(formatSigmoidCalibration(0.0, band)).toBe('0% = 0.5 · 10% ≈ 1');
       expect(formatSigmoidCalibration(1.0, band)).toBe('90% ≈ 0 · 100% = 0.5');
-      expect(formatSigmoidCalibration(0.1, band)).toBe(
-        '0% ≈ 0 · 10% = 0.5 · 20% ≈ 1',
-      );
+      expect(formatSigmoidCalibration(0.1, band)).toBe('0% ≈ 0 · 10% = 0.5 · 20% ≈ 1');
       // The impact axis reports its own, wider band.
       expect(formatSigmoidCalibration(0.5, IMPACT_SIGMOID_BAND)).toBe(
-        '25% ≈ 0 · 50% = 0.5 · 75% ≈ 1',
+        '25% ≈ 0 · 50% = 0.5 · 75% ≈ 1'
       );
 
       const footnote = getOpportunityFootnoteText(
         DEFAULT_CONGESTION_MIDPOINT,
-        DEFAULT_IMPACT_PERCENTILE_MIDPOINT,
+        DEFAULT_IMPACT_PERCENTILE_MIDPOINT
       );
       expect(footnote).toContain('currently centred at 80%');
       expect(footnote).toContain('currently centred at 50%');
@@ -1175,25 +1058,19 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
       // 288 strictly increasing daily impacts with a 10x outlier spread: the
       // percentile ranking is invariant to that spread, so the top cell
       // saturates without flattening the middle of the distribution.
-      const allImpacts = Array.from(
-        {length: 288},
-        (_, i) => (i + 1) * (200 / 216.25),
-      );
+      const allImpacts = Array.from({ length: 288 }, (_, i) => (i + 1) * (200 / 216.25));
 
-      const co2eGrid = Array.from({length: 24}, (_, h) =>
-        Array.from(
-          {length: 12},
-          (_, m) => allImpacts[h * 12 + m] * getDaysInMonth(2025, m),
-        ),
+      const co2eGrid = Array.from({ length: 24 }, (_, h) =>
+        Array.from({ length: 12 }, (_, m) => allImpacts[h * 12 + m] * getDaysInMonth(2025, m))
       );
 
       // Off-peak night traffic = 20 flights/day; peak daytime traffic
       // (08:00-20:00) = 100 flights/day (establishing P95 capacity proxy = 100)
-      const segmentGrid = Array.from({length: 24}, (_, h) =>
+      const segmentGrid = Array.from({ length: 24 }, (_, h) =>
         Array.from(
-          {length: 12},
-          (_, m) => (h >= 8 && h <= 20 ? 100 : 20) * getDaysInMonth(2025, m),
-        ),
+          { length: 12 },
+          (_, m) => (h >= 8 && h <= 20 ? 100 : 20) * getDaysInMonth(2025, m)
+        )
       );
 
       const opportunityResult = computeOpportunityData({
@@ -1205,23 +1082,15 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
       // Off-peak high impact cell receives high score (> 0.90)
       expect(opportunityResult.matrix[23][11]).toBeGreaterThan(0.9);
       // Peak traffic cell receives lower score
-      expect(opportunityResult.matrix[12][0]).toBeLessThan(
-        opportunityResult.matrix[23][11],
-      );
+      expect(opportunityResult.matrix[12][0]).toBeLessThan(opportunityResult.matrix[23][11]);
     });
 
     it('normalizes buildHeatmapCells metrics by days in month including dailyFlightDistanceKm', () => {
-      const daysInMonths = Array.from({length: 12}, (_, m) =>
-        getDaysInMonth(2025, m),
-      );
-      const matrix = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 310),
-      );
-      const co2eMatrix = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 620),
-      );
-      const segmentMatrix = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 3100),
+      const daysInMonths = Array.from({ length: 12 }, (_, m) => getDaysInMonth(2025, m));
+      const matrix = Array.from({ length: 24 }, () => Array.from({ length: 12 }, () => 310));
+      const co2eMatrix = Array.from({ length: 24 }, () => Array.from({ length: 12 }, () => 620));
+      const segmentMatrix = Array.from({ length: 24 }, () =>
+        Array.from({ length: 12 }, () => 3100)
       );
 
       const result = buildHeatmapCells({
@@ -1237,9 +1106,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
       });
 
       // January (monthIdx = 0) has 31 days
-      const janHour0 = result.cells.find(
-        (c) => c.hourIdx === 0 && c.monthIdx === 0,
-      );
+      const janHour0 = result.cells.find((c) => c.hourIdx === 0 && c.monthIdx === 0);
       expect(janHour0).toBeDefined();
       expect(janHour0?.val).toBeCloseTo(10, 5);
       expect(janHour0?.dailyCo2e).toBeCloseTo(20, 5);
@@ -1254,7 +1121,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
           firIcao: 'LSAS',
           firName: 'FIR SWITZERLAND',
           year: 2025,
-        }),
+        })
       ).toBe('fir_LSAS_switzerland_2025.csv');
 
       expect(
@@ -1262,7 +1129,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
           firIcao: 'KZAK',
           firName: 'FIR OAKLAND OCEANIC WEST',
           year: 2025,
-        }),
+        })
       ).toBe('fir_KZAK_oaklandoceanicwest_2025.csv');
 
       expect(
@@ -1270,7 +1137,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
           firIcao: 'LFBB',
           firName: 'Bordeaux FIR (LFBB)',
           year: 2024,
-        }),
+        })
       ).toBe('fir_LFBB_bordeaux_2024.csv');
 
       expect(
@@ -1278,25 +1145,19 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
           firIcao: 'LFBB',
           firName: null,
           year: 2025,
-        }),
+        })
       ).toBe('fir_LFBB_2025.csv');
     });
 
     it('generates 288 month-major CSV rows with daily impact, flight km, and opportunity index', () => {
-      const co2eGwp20 = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 620),
+      const co2eGwp20 = Array.from({ length: 24 }, () => Array.from({ length: 12 }, () => 620));
+      const co2eGwp50 = Array.from({ length: 24 }, () => Array.from({ length: 12 }, () => 310));
+      const co2eGwp100 = Array.from({ length: 24 }, () => Array.from({ length: 12 }, () => 155));
+      const totalDistanceKm = Array.from({ length: 24 }, () =>
+        Array.from({ length: 12 }, () => 3100)
       );
-      const co2eGwp50 = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 310),
-      );
-      const co2eGwp100 = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 155),
-      );
-      const totalDistanceKm = Array.from({length: 24}, () =>
-        Array.from({length: 12}, () => 3100),
-      );
-      const opportunityMatrix = Array.from({length: 24}, (_, h) =>
-        Array.from({length: 12}, (_, m) => Number(((h + m) / 100).toFixed(2))),
+      const opportunityMatrix = Array.from({ length: 24 }, (_, h) =>
+        Array.from({ length: 12 }, (_, m) => Number(((h + m) / 100).toFixed(2)))
       );
 
       const csvGwp50 = buildTemporalCsvContent({
@@ -1316,7 +1177,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
       expect(lines.length).toBe(289);
       expect(lines[0]).toBe(
         'month,local hour,contrail t CO2e GWP50 / day,' +
-          'flight kilometers / day,contrail opportunity index',
+          'flight kilometers / day,contrail opportunity index'
       );
 
       // First data row: Jan 2025 (31 days), 00:00 -> 310/31 = 10, 3100/31 =
@@ -1343,7 +1204,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
       const gwp20Lines = csvGwp20.trim().split('\n');
       expect(gwp20Lines[0]).toBe(
         'month,local hour,contrail t CO2e GWP20 / day,' +
-          'flight kilometers / day,contrail opportunity index',
+          'flight kilometers / day,contrail opportunity index'
       );
       // Jan 2025 (31 days), 00:00 -> 620/31 = 20, 3100/31 = 100, opp = 0
       expect(gwp20Lines[1]).toBe('202501,00:00,20,100,0');
@@ -1387,30 +1248,25 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         () => 10,
         () => 20,
         30,
-        12,
+        12
       );
       expect(path).toBe('M10,20H40M10,32H40M10,20V32M40,20V32');
     });
 
     it('formats the temporal no-data message for the requested year', () => {
       const text = formatTemporalNoDataText(2025);
-      expect(text).toBe(
-        'Temporal density exports for 2025 are not yet available.',
-      );
+      expect(text).toBe('Temporal density exports for 2025 are not yet available.');
     });
 
     it('reuses precomputed rawCongestionMatrix and impactPercentileMatrix references in computeOpportunityData', () => {
-      const segmentGrid = Array.from({length: 24}, (_, h) =>
+      const segmentGrid = Array.from({ length: 24 }, (_, h) =>
         Array.from(
-          {length: 12},
-          (_, m) => (h >= 8 && h <= 20 ? 100 : 40) * getDaysInMonth(2025, m),
-        ),
+          { length: 12 },
+          (_, m) => (h >= 8 && h <= 20 ? 100 : 40) * getDaysInMonth(2025, m)
+        )
       );
-      const co2eGrid = Array.from({length: 24}, (_, h) =>
-        Array.from(
-          {length: 12},
-          (_, m) => (h * 12 + m + 1) * getDaysInMonth(2025, m),
-        ),
+      const co2eGrid = Array.from({ length: 24 }, (_, h) =>
+        Array.from({ length: 12 }, (_, m) => (h * 12 + m + 1) * getDaysInMonth(2025, m))
       );
       const temporalData = {
         year: 2025,
@@ -1430,19 +1286,11 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         impactPercentileMatrix: baseline.impactPercentileMatrix,
       });
 
-      expect(withPrecomputed.rawCongestionMatrix).toBe(
-        baseline.rawCongestionMatrix,
-      );
-      expect(withPrecomputed.impactPercentileMatrix).toBe(
-        baseline.impactPercentileMatrix,
-      );
+      expect(withPrecomputed.rawCongestionMatrix).toBe(baseline.rawCongestionMatrix);
+      expect(withPrecomputed.impactPercentileMatrix).toBe(baseline.impactPercentileMatrix);
       expect(withPrecomputed.matrix).toEqual(fromScratch.matrix);
-      expect(withPrecomputed.congestionMatrix).toEqual(
-        fromScratch.congestionMatrix,
-      );
-      expect(withPrecomputed.normImpactMatrix).toEqual(
-        fromScratch.normImpactMatrix,
-      );
+      expect(withPrecomputed.congestionMatrix).toEqual(fromScratch.congestionMatrix);
+      expect(withPrecomputed.normImpactMatrix).toEqual(fromScratch.normImpactMatrix);
     });
 
     it('detects non-empty temporal datasets via computeHasTemporalData', () => {
@@ -1462,8 +1310,8 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
             co2eGwp50Tonnes: [[0, 0]],
             totalFlightDistanceKm: [[0, 0]],
           },
-          'GWP50',
-        ),
+          'GWP50'
+        )
       ).toBeFalse();
       expect(
         computeHasTemporalData(
@@ -1472,8 +1320,8 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
             co2eGwp50Tonnes: [[0, 12.5]],
             totalFlightDistanceKm: [[0, 0]],
           },
-          'GWP50',
-        ),
+          'GWP50'
+        )
       ).toBeTrue();
       expect(
         computeHasTemporalData(
@@ -1482,8 +1330,8 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
             co2eGwp50Tonnes: [[-20, 12.5]],
             totalFlightDistanceKm: [[0, 0]],
           },
-          'GWP50',
-        ),
+          'GWP50'
+        )
       ).toBeTrue();
       expect(
         computeHasTemporalData(
@@ -1492,8 +1340,8 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
             co2eGwp50Tonnes: [[-20, 0]],
             totalFlightDistanceKm: [[0, 0]],
           },
-          'GWP50',
-        ),
+          'GWP50'
+        )
       ).toBeTrue();
     });
 
@@ -1509,46 +1357,26 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         dailyFlightDistanceKm: 0,
         score: 0,
       };
-      expect(resolveHeatmapCellFill(baseCell, 'impact', colorScale)).toBe(
-        HEATMAP_ZERO_IMPACT_FILL,
-      );
+      expect(resolveHeatmapCellFill(baseCell, 'impact', colorScale)).toBe(HEATMAP_ZERO_IMPACT_FILL);
       expect(
-        resolveHeatmapCellFill(
-          {...baseCell, val: -12.5, dailyCo2e: -12.5},
-          'impact',
-          colorScale,
-        ),
+        resolveHeatmapCellFill({ ...baseCell, val: -12.5, dailyCo2e: -12.5 }, 'impact', colorScale)
       ).toBe(HEATMAP_ZERO_IMPACT_FILL);
       expect(
-        resolveHeatmapCellFill(
-          {...baseCell, val: 25, dailyCo2e: 25},
-          'impact',
-          colorScale,
-        ),
+        resolveHeatmapCellFill({ ...baseCell, val: 25, dailyCo2e: 25 }, 'impact', colorScale)
       ).toBe('scaled(25)');
-      expect(resolveHeatmapCellFill(baseCell, 'count', colorScale)).toBe(
-        HEATMAP_ZERO_IMPACT_FILL,
+      expect(resolveHeatmapCellFill(baseCell, 'count', colorScale)).toBe(HEATMAP_ZERO_IMPACT_FILL);
+      expect(
+        resolveHeatmapCellFill(
+          { ...baseCell, val: 150, dailyFlightDistanceKm: 150 },
+          'count',
+          colorScale
+        )
+      ).toBe('scaled(150)');
+      expect(resolveHeatmapCellFill({ ...baseCell, score: 0.75 }, 'opportunity', colorScale)).toBe(
+        'scaled(0.75)'
       );
       expect(
-        resolveHeatmapCellFill(
-          {...baseCell, val: 150, dailyFlightDistanceKm: 150},
-          'count',
-          colorScale,
-        ),
-      ).toBe('scaled(150)');
-      expect(
-        resolveHeatmapCellFill(
-          {...baseCell, score: 0.75},
-          'opportunity',
-          colorScale,
-        ),
-      ).toBe('scaled(0.75)');
-      expect(
-        resolveHeatmapCellFill(
-          {...baseCell, score: undefined},
-          'opportunity',
-          colorScale,
-        ),
+        resolveHeatmapCellFill({ ...baseCell, score: undefined }, 'opportunity', colorScale)
       ).toBe('scaled(0)');
     });
   });

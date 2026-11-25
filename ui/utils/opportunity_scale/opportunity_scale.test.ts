@@ -60,30 +60,16 @@ describe('opportunity_scale', () => {
     });
 
     it('maintains strict monotonic scaling across lower and middle bands', () => {
-      expect(computeSigmoidCongestion(0.5)).toBeGreaterThan(
-        computeSigmoidCongestion(0.1),
-      );
-      expect(computeSigmoidCongestion(0.75)).toBeGreaterThan(
-        computeSigmoidCongestion(0.5),
-      );
-      expect(computeSigmoidCongestion(0.8)).toBeGreaterThan(
-        computeSigmoidCongestion(0.75),
-      );
-      expect(computeSigmoidCongestion(0.85)).toBeGreaterThan(
-        computeSigmoidCongestion(0.8),
-      );
+      expect(computeSigmoidCongestion(0.5)).toBeGreaterThan(computeSigmoidCongestion(0.1));
+      expect(computeSigmoidCongestion(0.75)).toBeGreaterThan(computeSigmoidCongestion(0.5));
+      expect(computeSigmoidCongestion(0.8)).toBeGreaterThan(computeSigmoidCongestion(0.75));
+      expect(computeSigmoidCongestion(0.85)).toBeGreaterThan(computeSigmoidCongestion(0.8));
     });
 
     it('maintains strict monotonic scaling across upper bands and [0, 1] bounds', () => {
-      expect(computeSigmoidCongestion(0.9)).toBeGreaterThan(
-        computeSigmoidCongestion(0.85),
-      );
-      expect(computeSigmoidCongestion(0.95)).toBeGreaterThan(
-        computeSigmoidCongestion(0.9),
-      );
-      expect(computeSigmoidCongestion(1.0)).toBeGreaterThan(
-        computeSigmoidCongestion(0.95),
-      );
+      expect(computeSigmoidCongestion(0.9)).toBeGreaterThan(computeSigmoidCongestion(0.85));
+      expect(computeSigmoidCongestion(0.95)).toBeGreaterThan(computeSigmoidCongestion(0.9));
+      expect(computeSigmoidCongestion(1.0)).toBeGreaterThan(computeSigmoidCongestion(0.95));
       expect(computeSigmoidCongestion(0)).toBe(0.0);
       expect(computeSigmoidCongestion(1.5)).toBeLessThanOrEqual(1.0);
     });
@@ -120,19 +106,15 @@ describe('opportunity_scale', () => {
         unitLabel: 'Total Flight km / day',
       });
       expect(formatBadgeFlightText(6149, 0.8)).toBe(
-        '6,149 total flight kilometers (80% of maximum)',
+        '6,149 total flight kilometers (80% of maximum)'
       );
-      expect(formatBadgeFlightText(2795, undefined)).toBe(
-        '2,795 total flight kilometers',
-      );
+      expect(formatBadgeFlightText(2795, undefined)).toBe('2,795 total flight kilometers');
     });
   });
 
   describe('Percentile-Ranked Contrail Impact Sigmoid', () => {
     it('ranks values by the fraction of the sample strictly below them', () => {
-      expect(computePercentileRanks([10, 20, 30, 40])).toEqual([
-        0, 0.25, 0.5, 0.75,
-      ]);
+      expect(computePercentileRanks([10, 20, 30, 40])).toEqual([0, 0.25, 0.5, 0.75]);
       expect(computePercentileRanks([5, 5, 5, 9])).toEqual([0, 0, 0, 0.75]);
       expect(computePercentileRanks([0, 0, 0, 0])).toEqual([0, 0, 0, 0]);
       expect(computePercentileRanks([])).toEqual([]);
@@ -160,38 +142,24 @@ describe('opportunity_scale', () => {
       const defMid = DEFAULT_IMPACT_PERCENTILE_MIDPOINT;
       expect(computeSigmoid(0.9 - cBand, 0.9, cBand)).toBeCloseTo(0.03, 6);
       expect(computeSigmoid(0.9 + cBand, 0.9, cBand)).toBeCloseTo(0.97, 6);
-      expect(computeSigmoid(defMid - iBand, defMid, iBand)).toBeCloseTo(
-        0.03,
-        6,
-      );
+      expect(computeSigmoid(defMid - iBand, defMid, iBand)).toBeCloseTo(0.03, 6);
       expect(computeSigmoid(defMid, defMid, iBand)).toBeCloseTo(0.5, 6);
-      expect(computeSigmoid(defMid + iBand, defMid, iBand)).toBeCloseTo(
-        0.97,
-        6,
-      );
+      expect(computeSigmoid(defMid + iBand, defMid, iBand)).toBeCloseTo(0.97, 6);
     });
 
     it('grades contrail impact over a wider span than congestion', () => {
       expect(IMPACT_SIGMOID_BAND).toBeGreaterThan(CONGESTION_SIGMOID_BAND);
       expect(deriveSigmoidSlope(IMPACT_SIGMOID_BAND)).toBeLessThan(
-        deriveSigmoidSlope(CONGESTION_SIGMOID_BAND),
+        deriveSigmoidSlope(CONGESTION_SIGMOID_BAND)
       );
 
       const graded = (band: number) =>
-        Array.from({length: 288}, (_, i) =>
-          computeSigmoid(i / 287, 0.5, band),
-        ).filter((v) => v > 0.03 && v < 0.97).length;
-      expect(graded(CONGESTION_SIGMOID_BAND) / 288).toBeCloseTo(
-        2 * CONGESTION_SIGMOID_BAND,
-        1,
-      );
-      expect(graded(IMPACT_SIGMOID_BAND) / 288).toBeCloseTo(
-        2 * IMPACT_SIGMOID_BAND,
-        1,
-      );
-      expect(computeSigmoidImpact(0.65, 0.5)).toBeLessThan(
-        computeSigmoidCongestion(0.65, 0.5),
-      );
+        Array.from({ length: 288 }, (_, i) => computeSigmoid(i / 287, 0.5, band)).filter(
+          (v) => v > 0.03 && v < 0.97
+        ).length;
+      expect(graded(CONGESTION_SIGMOID_BAND) / 288).toBeCloseTo(2 * CONGESTION_SIGMOID_BAND, 1);
+      expect(graded(IMPACT_SIGMOID_BAND) / 288).toBeCloseTo(2 * IMPACT_SIGMOID_BAND, 1);
+      expect(computeSigmoidImpact(0.65, 0.5)).toBeLessThan(computeSigmoidCongestion(0.65, 0.5));
     });
 
     it('clamps sigmoid midpoints to [0, 1] and falls back on NaN', () => {
@@ -199,9 +167,7 @@ describe('opportunity_scale', () => {
       expect(MAX_SIGMOID_MIDPOINT).toBe(1);
       expect(clampSigmoidMidpoint(0.42)).toBe(0.42);
       expect(clampSigmoidMidpoint(-0.2)).toBe(0);
-      expect(clampSigmoidMidpoint(Number.NaN)).toBe(
-        DEFAULT_CONGESTION_MIDPOINT,
-      );
+      expect(clampSigmoidMidpoint(Number.NaN)).toBe(DEFAULT_CONGESTION_MIDPOINT);
     });
 
     it('evaluates congestion sigmoid at boundary midpoints 0 and 1', () => {
@@ -209,18 +175,14 @@ describe('opportunity_scale', () => {
       expect(computeSigmoid(1, 1, CONGESTION_SIGMOID_BAND)).toBeCloseTo(0.5, 6);
       expect(computeSigmoid(0, 1, CONGESTION_SIGMOID_BAND)).toBeLessThan(1e-5);
       expect(computeSigmoid(0, 0, CONGESTION_SIGMOID_BAND)).toBeCloseTo(0.5, 6);
-      expect(computeSigmoid(1, 0, CONGESTION_SIGMOID_BAND)).toBeGreaterThan(
-        1 - 1e-5,
-      );
+      expect(computeSigmoid(1, 0, CONGESTION_SIGMOID_BAND)).toBeGreaterThan(1 - 1e-5);
     });
 
     it('evaluates impact sigmoid at boundary midpoints 0 and 1', () => {
       expect(computeSigmoid(1, 1, IMPACT_SIGMOID_BAND)).toBeCloseTo(0.5, 6);
       expect(computeSigmoid(0, 1, IMPACT_SIGMOID_BAND)).toBeLessThan(1e-5);
       expect(computeSigmoid(0, 0, IMPACT_SIGMOID_BAND)).toBeCloseTo(0.5, 6);
-      expect(computeSigmoid(1, 0, IMPACT_SIGMOID_BAND)).toBeGreaterThan(
-        1 - 1e-5,
-      );
+      expect(computeSigmoid(1, 0, IMPACT_SIGMOID_BAND)).toBeGreaterThan(1 - 1e-5);
     });
 
     it('interpolates RdYlGn hex colors and shifts track gradients with midpoint', () => {
@@ -229,30 +191,15 @@ describe('opportunity_scale', () => {
       expect(interpolateRdYlGnHex(Number.NaN)).toBe('rgb(165, 0, 38)');
 
       const band = CONGESTION_SIGMOID_BAND;
-      const lowMid = buildSigmoidTrackGradient(
-        0.25,
-        'higher-is-better',
-        band,
-        11,
-      );
-      const highMid = buildSigmoidTrackGradient(
-        0.75,
-        'higher-is-better',
-        band,
-        11,
-      );
+      const lowMid = buildSigmoidTrackGradient(0.25, 'higher-is-better', band, 11);
+      const highMid = buildSigmoidTrackGradient(0.75, 'higher-is-better', band, 11);
       expect(lowMid.startsWith('linear-gradient(to right, ')).toBeTrue();
       expect(lowMid).not.toBe(highMid);
     });
 
     it('reverses track gradient endpoints by direction and reflects band width', () => {
       const band = CONGESTION_SIGMOID_BAND;
-      const higher = buildSigmoidTrackGradient(
-        0.5,
-        'higher-is-better',
-        band,
-        3,
-      );
+      const higher = buildSigmoidTrackGradient(0.5, 'higher-is-better', band, 3);
       const lower = buildSigmoidTrackGradient(0.5, 'lower-is-better', band, 3);
       expect(higher).toContain('rgb(165, 0, 38) 0.00%');
       expect(higher).toContain('rgb(0, 104, 55) 100.00%');
@@ -260,12 +207,8 @@ describe('opportunity_scale', () => {
       expect(lower).toContain('rgb(165, 0, 38) 100.00%');
 
       const nearMid = (b: number) =>
-        buildSigmoidTrackGradient(0.5, 'higher-is-better', b, 11).split(
-          ', ',
-        )[7];
-      expect(nearMid(IMPACT_SIGMOID_BAND)).not.toBe(
-        nearMid(CONGESTION_SIGMOID_BAND),
-      );
+        buildSigmoidTrackGradient(0.5, 'higher-is-better', b, 11).split(', ')[7];
+      expect(nearMid(IMPACT_SIGMOID_BAND)).not.toBe(nearMid(CONGESTION_SIGMOID_BAND));
     });
 
     it('keeps the three cell stroke treatments visually distinct', () => {
@@ -274,9 +217,7 @@ describe('opportunity_scale', () => {
       expect(THRESHOLD_STROKE_COLOR).not.toBe(CELL_STROKE_COLOR);
 
       const px = (value: string) => Number(value.replace(/px$/i, ''));
-      expect(px(HOVER_STROKE_WIDTH)).toBeGreaterThan(
-        px(THRESHOLD_STROKE_WIDTH),
-      );
+      expect(px(HOVER_STROKE_WIDTH)).toBeGreaterThan(px(THRESHOLD_STROKE_WIDTH));
       expect(px(THRESHOLD_STROKE_WIDTH)).toBeGreaterThan(px(CELL_STROKE_WIDTH));
     });
   });

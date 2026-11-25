@@ -1,7 +1,4 @@
-import {
-  installBrowserGlobalStubs,
-  restoreBrowserGlobals,
-} from '../../tests/test_browser_globals';
+import { installBrowserGlobalStubs, restoreBrowserGlobals } from '../../tests/test_browser_globals';
 
 // Load browser global stubs above before importing modules under test.
 import 'jasmine';
@@ -31,52 +28,41 @@ const windowKeydownListeners = new Set<(e: KeyboardEvent) => void>();
 const globalEnv = globalThis as unknown as Record<string, unknown>;
 
 function configureWidgetTestGlobals(): void {
-  installBrowserGlobalStubs({react: true, materialUi: true});
-  globalEnv['addEventListener'] = (
-    type: string,
-    cb: (e: KeyboardEvent) => void,
-  ) => {
+  installBrowserGlobalStubs({ react: true, materialUi: true });
+  globalEnv['addEventListener'] = (type: string, cb: (e: KeyboardEvent) => void) => {
     if (type === 'keydown') {
       windowKeydownListeners.add(cb);
     }
   };
-  globalEnv['removeEventListener'] = (
-    type: string,
-    cb: (e: KeyboardEvent) => void,
-  ) => {
+  globalEnv['removeEventListener'] = (type: string, cb: (e: KeyboardEvent) => void) => {
     if (type === 'keydown') {
       windowKeydownListeners.delete(cb);
     }
   };
   Object.assign(globalEnv['React'] as Record<string, unknown>, {
-    'Component': class {},
-    'Fragment': 'React.Fragment',
-    'createElement': (
-      type: unknown,
-      props: object | null,
-      ...children: unknown[]
-    ): unknown => {
-      const mergedProps = {...(props ?? {}), children};
+    Component: class {},
+    Fragment: 'React.Fragment',
+    createElement: (type: unknown, props: object | null, ...children: unknown[]): unknown => {
+      const mergedProps = { ...(props ?? {}), children };
       if (typeof type === 'function') {
         return (type as (p: object) => unknown)(mergedProps);
       }
-      return {type, props: mergedProps};
+      return { type, props: mergedProps };
     },
-    'useEffect': (effect: () => void | (() => void)) => {
+    useEffect: (effect: () => void | (() => void)) => {
       const cleanup = effect();
       if (typeof cleanup === 'function') {
         effectCleanups.push(cleanup);
       }
     },
-    'useState': (initial: boolean | (() => boolean)) => [
+    useState: (initial: boolean | (() => boolean)) => [
       mockUseStateValue !== false
         ? mockUseStateValue
         : typeof initial === 'function'
           ? initial()
           : initial,
       (next: boolean | ((prev: boolean) => boolean)) => {
-        mockUseStateValue =
-          typeof next === 'function' ? next(mockUseStateValue) : next;
+        mockUseStateValue = typeof next === 'function' ? next(mockUseStateValue) : next;
       },
     ],
   });
@@ -144,37 +130,23 @@ describe('MetricsPanelWidgets', () => {
     ];
 
     it('resolves multi-sector FIRs sharing an ICAO code strictly by firId (case-insensitive)', () => {
-      expect(
-        computeFirIndex(mockFirRecords, 0, 'KZAK_OAKLAND_OCEANIC_WEST'),
-      ).toBe(2);
-      expect(
-        computeFirIndex(mockFirRecords, 0, 'kzak_oakland_oceanic_west'),
-      ).toBe(2);
-      expect(
-        computeFirIndex(mockFirRecords, 0, 'KZAK_OAKLAND_OCEANIC_EAST'),
-      ).toBe(1);
+      expect(computeFirIndex(mockFirRecords, 0, 'KZAK_OAKLAND_OCEANIC_WEST')).toBe(2);
+      expect(computeFirIndex(mockFirRecords, 0, 'kzak_oakland_oceanic_west')).toBe(2);
+      expect(computeFirIndex(mockFirRecords, 0, 'KZAK_OAKLAND_OCEANIC_EAST')).toBe(1);
     });
 
     it('resolves PAZA Oceanic vs Continental strictly by firId', () => {
-      expect(computeFirIndex(mockFirRecords, 4, 'PAZA_ANCHORAGE_OCEANIC')).toBe(
-        0,
-      );
-      expect(
-        computeFirIndex(mockFirRecords, 0, 'PAZA_ANCHORAGE_CONTINENTAL'),
-      ).toBe(4);
+      expect(computeFirIndex(mockFirRecords, 4, 'PAZA_ANCHORAGE_OCEANIC')).toBe(0);
+      expect(computeFirIndex(mockFirRecords, 0, 'PAZA_ANCHORAGE_CONTINENTAL')).toBe(4);
     });
 
     it('resolves to matching firId index when selectedFirId changes externally', () => {
-      expect(computeFirIndex(mockFirRecords, 2, 'KZNY_NEW_YORK_OCEANIC')).toBe(
-        3,
-      );
+      expect(computeFirIndex(mockFirRecords, 2, 'KZNY_NEW_YORK_OCEANIC')).toBe(3);
     });
 
     it('handles empty records or null selectedFirId gracefully', () => {
       expect(computeFirIndex([], 0, 'KZAK_OAKLAND_OCEANIC_WEST')).toBe(0);
-      expect(computeFirIndex(undefined, 0, 'KZAK_OAKLAND_OCEANIC_WEST')).toBe(
-        0,
-      );
+      expect(computeFirIndex(undefined, 0, 'KZAK_OAKLAND_OCEANIC_WEST')).toBe(0);
       expect(computeFirIndex(mockFirRecords, 3, null)).toBe(3);
       expect(computeFirIndex(mockFirRecords, 3, undefined)).toBe(3);
     });
@@ -206,11 +178,9 @@ describe('MetricsPanelWidgets', () => {
     });
 
     it('measures with a canvas 2D context when available and caches by text', () => {
-      const measureText = jasmine
-        .createSpy('measureText')
-        .and.returnValue({width: 100});
+      const measureText = jasmine.createSpy('measureText').and.returnValue({ width: 100 });
       spyOn(document, 'createElement').and.returnValue({
-        getContext: () => ({font: '', measureText}),
+        getContext: () => ({ font: '', measureText }),
       } as unknown as HTMLElement);
 
       expect(computeDropdownWidth(3)).toBe(Math.ceil(100 * 1.05 + 66));
@@ -221,9 +191,9 @@ describe('MetricsPanelWidgets', () => {
     it('re-measures after resetTextMeasureCacheForTesting', () => {
       const measureText = jasmine
         .createSpy('measureText')
-        .and.returnValues({width: 100}, {width: 200});
+        .and.returnValues({ width: 100 }, { width: 200 });
       spyOn(document, 'createElement').and.returnValue({
-        getContext: () => ({font: '', measureText}),
+        getContext: () => ({ font: '', measureText }),
       } as unknown as HTMLElement);
       expect(computeDropdownWidth(3)).toBe(Math.ceil(100 * 1.05 + 66));
 
@@ -315,12 +285,8 @@ describe('MetricsPanelWidgets', () => {
     it('returns domestic and international info modal descriptions', () => {
       expect(getFirTypeDescription('domestic')).toBe('FIR over the country.');
       expect(getFirTypeDescription('DOMESTIC')).toBe('FIR over the country.');
-      expect(getFirTypeDescription('international')).toBe(
-        'FIR over international waters.',
-      );
-      expect(getFirTypeDescription('INTERNATIONAL')).toBe(
-        'FIR over international waters.',
-      );
+      expect(getFirTypeDescription('international')).toBe('FIR over international waters.');
+      expect(getFirTypeDescription('INTERNATIONAL')).toBe('FIR over international waters.');
     });
   });
 
@@ -446,14 +412,14 @@ describe('MetricsPanelWidgets', () => {
         props: {
           onClick: () => void;
           children: Array<{
-            props: {onClick?: (e: {stopPropagation: () => void}) => void};
+            props: { onClick?: (e: { stopPropagation: () => void }) => void };
           }>;
         };
       };
 
       const stopPropagation = jasmine.createSpy('stopPropagation');
       const cardNode = tree.props.children[1];
-      cardNode.props.onClick?.({stopPropagation});
+      cardNode.props.onClick?.({ stopPropagation });
       expect(stopPropagation).toHaveBeenCalledTimes(1);
       expect(onClose).not.toHaveBeenCalled();
 
@@ -476,12 +442,12 @@ describe('MetricsPanelWidgets', () => {
       expect(windowKeydownListeners.size).toBe(1);
 
       for (const listener of windowKeydownListeners) {
-        listener({key: 'Enter'} as KeyboardEvent);
+        listener({ key: 'Enter' } as KeyboardEvent);
       }
       expect(onClose).not.toHaveBeenCalled();
 
       for (const listener of windowKeydownListeners) {
-        listener({key: 'Escape'} as KeyboardEvent);
+        listener({ key: 'Escape' } as KeyboardEvent);
       }
       expect(onClose).toHaveBeenCalledTimes(1);
 
@@ -498,7 +464,7 @@ describe('MetricsPanelWidgets', () => {
         RankClickableBadge({
           text: '(#5)',
           rankNum: 5,
-        }),
+        })
       );
       expect(topRankJson).toContain('"color":"#c5221f"');
       expect(topRankJson).toContain('"backgroundColor":"#fce8e6"');
@@ -507,7 +473,7 @@ describe('MetricsPanelWidgets', () => {
         RankClickableBadge({
           text: '(#40)',
           rankNum: 40,
-        }),
+        })
       );
       expect(nonTopRankJson).toContain('"color":"#5f6368"');
       expect(nonTopRankJson).toContain('"backgroundColor":"#f1f3f4"');
@@ -516,7 +482,7 @@ describe('MetricsPanelWidgets', () => {
         RankClickableBadge({
           text: '(#170 / 177 countries)',
           rankNum: 170,
-        }),
+        })
       );
       expect(bottomRankJson).toContain('"color":"#137333"');
       expect(bottomRankJson).toContain('"backgroundColor":"#e6f4ea"');

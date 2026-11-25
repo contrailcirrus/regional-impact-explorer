@@ -1,11 +1,8 @@
-import {
-  installBrowserGlobalStubs,
-  restoreBrowserGlobals,
-} from '../../tests/test_browser_globals';
+import { installBrowserGlobalStubs, restoreBrowserGlobals } from '../../tests/test_browser_globals';
 
 // Load browser global stubs above before importing modules under test.
 import 'jasmine';
-import {CountryOption, clearCountryDataCache} from '../../utils/country_metadata';
+import { CountryOption, clearCountryDataCache } from '../../utils/country_metadata';
 import {
   COUNTRY_LIST_ERROR_TEXT,
   COUNTRY_LIST_LOADING_TEXT,
@@ -18,7 +15,7 @@ import {
 
 describe('RegionalFilterDrawer Unit Tests', () => {
   beforeAll(() => {
-    installBrowserGlobalStubs({react: true, materialUi: true});
+    installBrowserGlobalStubs({ react: true, materialUi: true });
   });
 
   afterAll(() => {
@@ -75,59 +72,41 @@ describe('RegionalFilterDrawer Unit Tests', () => {
   });
   describe('Searchable Country Picker Logic', () => {
     const mockCountries: CountryOption[] = [
-      {name: 'Germany', isoA2: 'DE'},
-      {name: 'France', isoA2: 'FR'},
-      {name: 'Switzerland', isoA2: 'CH'},
+      { name: 'Germany', isoA2: 'DE' },
+      { name: 'France', isoA2: 'FR' },
+      { name: 'Switzerland', isoA2: 'CH' },
     ];
 
     it('resolves country display name from ISO code', () => {
-      expect(resolveSelectedCountryName('CH', mockCountries)).toBe(
-        'Switzerland',
-      );
+      expect(resolveSelectedCountryName('CH', mockCountries)).toBe('Switzerland');
       expect(resolveSelectedCountryName('de', mockCountries)).toBe('Germany');
       expect(resolveSelectedCountryName('FR', mockCountries)).toBe('France');
     });
 
     it('falls back to the raw selection when country is not in list', () => {
       expect(resolveSelectedCountryName('US', mockCountries)).toBe('US');
-      expect(resolveSelectedCountryName('UnknownLand', mockCountries)).toBe(
-        'UnknownLand',
-      );
+      expect(resolveSelectedCountryName('UnknownLand', mockCountries)).toBe('UnknownLand');
     });
 
     it('shows the loading text for an unresolved selection while loading', () => {
-      expect(resolveSelectedCountryName('US', [], 'loading')).toBe(
-        COUNTRY_LIST_LOADING_TEXT,
-      );
-      expect(resolveSelectedCountryName('CH', mockCountries, 'loading')).toBe(
-        'Switzerland',
-      );
+      expect(resolveSelectedCountryName('US', [], 'loading')).toBe(COUNTRY_LIST_LOADING_TEXT);
+      expect(resolveSelectedCountryName('CH', mockCountries, 'loading')).toBe('Switzerland');
     });
 
     it('shows the list status while no country is selected', () => {
-      expect(resolveSelectedCountryName('', [], 'loading')).toBe(
-        COUNTRY_LIST_LOADING_TEXT,
-      );
-      expect(resolveSelectedCountryName('', [], 'error')).toBe(
-        COUNTRY_LIST_ERROR_TEXT,
-      );
+      expect(resolveSelectedCountryName('', [], 'loading')).toBe(COUNTRY_LIST_LOADING_TEXT);
+      expect(resolveSelectedCountryName('', [], 'error')).toBe(COUNTRY_LIST_ERROR_TEXT);
     });
 
     it('picks the empty-picker message from the list status', () => {
-      expect(emptyCountryListMessage('loading')).toBe(
-        COUNTRY_LIST_LOADING_TEXT,
-      );
+      expect(emptyCountryListMessage('loading')).toBe(COUNTRY_LIST_LOADING_TEXT);
       expect(emptyCountryListMessage('error')).toBe(COUNTRY_LIST_ERROR_TEXT);
       expect(emptyCountryListMessage('ready')).toBe('No country found');
     });
 
     it('filters and sorts country options alphabetically', () => {
       const allSorted = filterCountryOptions(mockCountries, '');
-      expect(allSorted.map((c) => c.name)).toEqual([
-        'France',
-        'Germany',
-        'Switzerland',
-      ]);
+      expect(allSorted.map((c) => c.name)).toEqual(['France', 'Germany', 'Switzerland']);
 
       const filtered = filterCountryOptions(mockCountries, 'switz');
       expect(filtered).toEqual([mockCountries[2]]);
@@ -142,19 +121,15 @@ describe('RegionalFilterDrawer Unit Tests', () => {
     it('disambiguates sentinel "-99" territories by display name rather than sharing "-99"', () => {
       const sentinelCountries: CountryOption[] = [
         ...mockCountries,
-        {name: 'Kosovo', isoA2: '-99'},
-        {name: 'Northern Cyprus', isoA2: '-99'},
-        {name: 'Somaliland', isoA2: '-99'},
+        { name: 'Kosovo', isoA2: '-99' },
+        { name: 'Northern Cyprus', isoA2: '-99' },
+        { name: 'Somaliland', isoA2: '-99' },
       ];
-      expect(resolveSelectedCountryName('Kosovo', sentinelCountries)).toBe(
-        'Kosovo',
+      expect(resolveSelectedCountryName('Kosovo', sentinelCountries)).toBe('Kosovo');
+      expect(resolveSelectedCountryName('Northern Cyprus', sentinelCountries)).toBe(
+        'Northern Cyprus'
       );
-      expect(
-        resolveSelectedCountryName('Northern Cyprus', sentinelCountries),
-      ).toBe('Northern Cyprus');
-      expect(resolveSelectedCountryName('Somaliland', sentinelCountries)).toBe(
-        'Somaliland',
-      );
+      expect(resolveSelectedCountryName('Somaliland', sentinelCountries)).toBe('Somaliland');
     });
   });
 });

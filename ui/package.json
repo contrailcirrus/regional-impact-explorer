@@ -10,7 +10,12 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "NODE_OPTIONS='--import tsx --import ./tests/test_browser_globals.ts' jasmine '**/*.test.ts'",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check-all": "npm run typecheck && npm run lint && npm run format:check && npm test",
+    "test": "NODE_OPTIONS='--import tsx --import ./tests/test_browser_globals.ts' jasmine 'components/**/*.test.ts' 'tests/**/*.test.ts' 'utils/**/*.test.ts'",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -24,10 +29,19 @@
     "@types/jasmine": "^5.1.0",
     "@types/react": "^16.14.0",
     "@types/react-dom": "^16.9.0",
+    "@eslint/js": "^10.0.1",
+    "@typescript-eslint/eslint-plugin": "^8.70.1",
+    "@typescript-eslint/parser": "^8.70.1",
     "@vitejs/plugin-react": "^4.2.1",
+    "eslint": "^10.11.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.7",
+    "globals": "^17.12.0",
     "jasmine": "^5.1.0",
+    "prettier": "^3.9.9",
     "tsx": "^4.7.1",
     "typescript": "^5.3.3",
+    "typescript-eslint": "^8.70.1",
     "vite": "^5.1.4"
   }
 }

@@ -26,8 +26,8 @@ import {
   parseGwpTonnesPerMj,
   RasterMetadata,
 } from '../geo_raster/geo_raster_utils';
-import {FIR_TYPE_DOMESTIC} from '../metric_formatters/metric_formatters';
-import {apiUrl} from '../../api/url';
+import { FIR_TYPE_DOMESTIC } from '../metric_formatters/metric_formatters';
+import { apiUrl } from '../../api/url';
 
 /** Minimal MapLibre event shape. */
 export interface MapLibreEvent {
@@ -38,8 +38,8 @@ export interface MapLibreEvent {
 
 /** Minimal MapLibre layer mouse event shape. */
 export interface MapLayerMouseEvent extends MapLibreEvent {
-  readonly point: {readonly x: number; readonly y: number};
-  readonly lngLat: {readonly lng: number; readonly lat: number};
+  readonly point: { readonly x: number; readonly y: number };
+  readonly lngLat: { readonly lng: number; readonly lat: number };
   readonly features?: ReadonlyArray<Record<string, unknown>>;
 }
 
@@ -48,24 +48,16 @@ export interface MapInstance {
   readonly style?: unknown;
   getCanvas(): HTMLCanvasElement | null;
   getZoom(): number;
-  getCenter(): {readonly lng: number; readonly lat: number};
+  getCenter(): { readonly lng: number; readonly lat: number };
   addControl(control: unknown, position?: string): void;
   on(type: 'error', listener: (err: unknown) => void): this;
   on(type: string, listener: (event: MapLayerMouseEvent) => void): this;
   on(type: string, listener: () => void): this;
-  on(
-    type: string,
-    layerId: string,
-    listener: (event: MapLayerMouseEvent) => void,
-  ): this;
+  on(type: string, layerId: string, listener: (event: MapLayerMouseEvent) => void): this;
   on(type: string, layerId: string, listener: () => void): this;
   off(type: string, listener: (event: MapLayerMouseEvent) => void): this;
   off(type: string, listener: () => void): this;
-  off(
-    type: string,
-    layerId: string,
-    listener: (event: MapLayerMouseEvent) => void,
-  ): this;
+  off(type: string, layerId: string, listener: (event: MapLayerMouseEvent) => void): this;
   off(type: string, layerId: string, listener: () => void): this;
   addSource(id: string, source: Record<string, unknown>): this;
   getSource(id: string):
@@ -84,21 +76,15 @@ export interface MapInstance {
   setPaintProperty(layerId: string, name: string, value: unknown): this;
   setLayoutProperty(layerId: string, name: string, value: unknown): this;
   setFeatureState(
-    feature: {source: string; id?: string | number},
-    state: Record<string, unknown>,
+    feature: { source: string; id?: string | number },
+    state: Record<string, unknown>
   ): void;
-  removeFeatureState(
-    target: {source: string; id?: string | number},
-    key?: string,
-  ): void;
+  removeFeatureState(target: { source: string; id?: string | number }, key?: string): void;
   flyTo(options: Record<string, unknown>): this;
   easeTo(options: Record<string, unknown>): this;
   fitBounds(bounds: unknown, options?: Record<string, unknown>): this;
   remove(): void;
-  queryRenderedFeatures(
-    geometry?: unknown,
-    options?: Record<string, unknown>,
-  ): FirFeature[];
+  queryRenderedFeatures(geometry?: unknown, options?: Record<string, unknown>): FirFeature[];
 }
 
 /** MapLibre ids of the raster source/layer that display the heatmap grid. */
@@ -133,10 +119,7 @@ export function detachGridLayerForContextRestore(map: MapInstance): void {
  * that is treated as "absent".
  * @visibleForTesting
  */
-export function mapHasLayer(
-  map: MapInstance | null | undefined,
-  id: string,
-): boolean {
+export function mapHasLayer(map: MapInstance | null | undefined, id: string): boolean {
   if (!map?.style) return false;
   try {
     return Boolean(map.getLayer(id));
@@ -151,10 +134,7 @@ export function mapHasLayer(
  * `mapHasLayer` for why lookups may throw.
  * @visibleForTesting
  */
-export function mapHasSource(
-  map: MapInstance | null | undefined,
-  id: string,
-): boolean {
+export function mapHasSource(map: MapInstance | null | undefined, id: string): boolean {
   if (!map?.style) return false;
   try {
     return Boolean(map.getSource(id));
@@ -191,9 +171,7 @@ export function removeGridLayerAndSource(map: MapInstance): void {
 /** Minimal global `maplibregl` constructor surface. */
 export declare interface MapLibreGl {
   readonly Map: new (options: Record<string, unknown>) => MapInstance;
-  readonly NavigationControl: new (
-    options?: Record<string, unknown>,
-  ) => unknown;
+  readonly NavigationControl: new (options?: Record<string, unknown>) => unknown;
 }
 
 /**
@@ -243,7 +221,7 @@ export const MAX_GRID_CACHE_ENTRIES = 120;
  */
 export function getCachedGridEntry(
   cache: Map<string, CachedGridItem>,
-  key: string,
+  key: string
 ): CachedGridItem | undefined {
   const existing = cache.get(key);
   if (existing !== undefined) {
@@ -261,7 +239,7 @@ export function getCachedGridEntry(
  */
 export function revokeBlobUrlIfSafe(
   url: string | null | undefined,
-  protectedUrl?: string | null,
+  protectedUrl?: string | null
 ): void {
   if (
     url &&
@@ -285,7 +263,7 @@ export function setCachedGridEntry(
   key: string,
   value: CachedGridItem,
   maxEntries: number = MAX_GRID_CACHE_ENTRIES,
-  protectedUrl?: string | null,
+  protectedUrl?: string | null
 ): void {
   const prev = cache.get(key);
   if (prev !== undefined) {
@@ -337,7 +315,7 @@ export function cacheOrRevokeGridResult(
   value: CachedGridItem,
   isMounted: boolean,
   maxEntries: number = MAX_GRID_CACHE_ENTRIES,
-  protectedUrl?: string | null,
+  protectedUrl?: string | null
 ): CachedGridItem | null {
   if (!isMounted) {
     revokeBlobUrlIfSafe(value.dataUrl, protectedUrl);
@@ -363,9 +341,7 @@ export interface InFlightGridEntry {
  * not continue after teardown.
  * @visibleForTesting
  */
-export function abortAndClearInFlightGrids(
-  inFlightMap: Map<string, InFlightGridEntry>,
-): void {
+export function abortAndClearInFlightGrids(inFlightMap: Map<string, InFlightGridEntry>): void {
   for (const entry of inFlightMap.values()) {
     entry.controller.abort();
   }
@@ -383,18 +359,15 @@ export function deduplicateInFlightGridRequest(
   inFlightMap: Map<string, InFlightGridEntry>,
   cacheKey: string,
   startFetch: (signal: AbortSignal) => Promise<CachedGridItem | null>,
-  callerSignal?: AbortSignal,
+  callerSignal?: AbortSignal
 ): Promise<CachedGridItem | null> {
   if (callerSignal?.aborted) {
     return Promise.resolve(null);
   }
 
-  const signalListeners: Array<{sig: AbortSignal; fn: () => void}> = [];
+  const signalListeners: Array<{ sig: AbortSignal; fn: () => void }> = [];
 
-  const registerSignalAbortCheck = (
-    entry: InFlightGridEntry,
-    signal?: AbortSignal,
-  ) => {
+  const registerSignalAbortCheck = (entry: InFlightGridEntry, signal?: AbortSignal) => {
     if (!signal) {
       entry.hasUnabortableCaller = true;
       return;
@@ -402,8 +375,7 @@ export function deduplicateInFlightGridRequest(
     entry.signals.add(signal);
     const onAbort = () => {
       const allCallersAborted =
-        !entry.hasUnabortableCaller &&
-        Array.from(entry.signals).every((s) => s.aborted);
+        !entry.hasUnabortableCaller && Array.from(entry.signals).every((s) => s.aborted);
       if (!allCallersAborted) {
         return;
       }
@@ -412,12 +384,12 @@ export function deduplicateInFlightGridRequest(
       }
       entry.controller.abort();
     };
-    signalListeners.push({sig: signal, fn: onAbort});
-    signal.addEventListener('abort', onAbort, {once: true});
+    signalListeners.push({ sig: signal, fn: onAbort });
+    signal.addEventListener('abort', onAbort, { once: true });
   };
 
   const cleanupSignalListeners = () => {
-    for (const {sig, fn} of signalListeners) {
+    for (const { sig, fn } of signalListeners) {
       sig.removeEventListener('abort', fn);
     }
   };
@@ -455,43 +427,37 @@ export function deduplicateInFlightGridRequest(
 }
 
 /** Normalizes camelCase or snake_case bounding-box fields, or `undefined`. */
-function normalizeRasterBBox(
-  value: unknown,
-): RasterMetadata['bbox'] | undefined {
+function normalizeRasterBBox(value: unknown): RasterMetadata['bbox'] | undefined {
   if (!isRecordObject(value)) return undefined;
   const minLon =
     typeof value['minLon'] === 'number' && Number.isFinite(value['minLon'])
       ? value['minLon']
-      : typeof value['min_lon'] === 'number' &&
-          Number.isFinite(value['min_lon'])
+      : typeof value['min_lon'] === 'number' && Number.isFinite(value['min_lon'])
         ? value['min_lon']
         : undefined;
   const maxLon =
     typeof value['maxLon'] === 'number' && Number.isFinite(value['maxLon'])
       ? value['maxLon']
-      : typeof value['max_lon'] === 'number' &&
-          Number.isFinite(value['max_lon'])
+      : typeof value['max_lon'] === 'number' && Number.isFinite(value['max_lon'])
         ? value['max_lon']
         : undefined;
   const minLat =
     typeof value['minLat'] === 'number' && Number.isFinite(value['minLat'])
       ? value['minLat']
-      : typeof value['min_lat'] === 'number' &&
-          Number.isFinite(value['min_lat'])
+      : typeof value['min_lat'] === 'number' && Number.isFinite(value['min_lat'])
         ? value['min_lat']
         : undefined;
   const maxLat =
     typeof value['maxLat'] === 'number' && Number.isFinite(value['maxLat'])
       ? value['maxLat']
-      : typeof value['max_lat'] === 'number' &&
-          Number.isFinite(value['max_lat'])
+      : typeof value['max_lat'] === 'number' && Number.isFinite(value['max_lat'])
         ? value['max_lat']
         : undefined;
   return {
-    ...(minLon !== undefined ? {minLon} : {}),
-    ...(maxLon !== undefined ? {maxLon} : {}),
-    ...(minLat !== undefined ? {minLat} : {}),
-    ...(maxLat !== undefined ? {maxLat} : {}),
+    ...(minLon !== undefined ? { minLon } : {}),
+    ...(maxLon !== undefined ? { maxLon } : {}),
+    ...(minLat !== undefined ? { minLat } : {}),
+    ...(maxLat !== undefined ? { maxLat } : {}),
   };
 }
 
@@ -513,36 +479,28 @@ export function normalizeRasterMetadata(value: unknown): RasterMetadata | null {
     return null;
   }
   const dtype = typeof value['dtype'] === 'string' ? value['dtype'] : undefined;
-  const encoding =
-    typeof value['encoding'] === 'string' ? value['encoding'] : undefined;
+  const encoding = typeof value['encoding'] === 'string' ? value['encoding'] : undefined;
   const normalizedBBox = normalizeRasterBBox(value['bbox']);
-  const rawValueMax =
-    value['valueMaxRefScaled'] ?? value['value_max_ref_scaled'];
-  const impactMax = parseGridValueMax(
-    {valueMaxRefScaled: rawValueMax},
-    'impact',
-  );
-  const densityMax = parseGridValueMax(
-    {valueMaxRefScaled: rawValueMax},
-    'density',
-  );
+  const rawValueMax = value['valueMaxRefScaled'] ?? value['value_max_ref_scaled'];
+  const impactMax = parseGridValueMax({ valueMaxRefScaled: rawValueMax }, 'impact');
+  const densityMax = parseGridValueMax({ valueMaxRefScaled: rawValueMax }, 'density');
   const valueMaxRefScaled =
     impactMax !== undefined || densityMax !== undefined
       ? {
-          ...(impactMax !== undefined ? {impact: impactMax} : {}),
-          ...(densityMax !== undefined ? {density: densityMax} : {}),
+          ...(impactMax !== undefined ? { impact: impactMax } : {}),
+          ...(densityMax !== undefined ? { density: densityMax } : {}),
         }
       : undefined;
   const rawGwp = value['gwpTonnesCo2ePerMj'] ?? value['gwp_tonnes_co2e_per_mj'];
-  const gwpTonnesCo2ePerMj = parseGwpTonnesPerMj({gwpTonnesCo2ePerMj: rawGwp});
+  const gwpTonnesCo2ePerMj = parseGwpTonnesPerMj({ gwpTonnesCo2ePerMj: rawGwp });
   return {
     width: value['width'],
     height: value['height'],
-    ...(dtype !== undefined ? {dtype} : {}),
-    ...(encoding !== undefined ? {encoding} : {}),
-    ...(normalizedBBox !== undefined ? {bbox: normalizedBBox} : {}),
-    ...(valueMaxRefScaled !== undefined ? {valueMaxRefScaled} : {}),
-    ...(gwpTonnesCo2ePerMj !== undefined ? {gwpTonnesCo2ePerMj} : {}),
+    ...(dtype !== undefined ? { dtype } : {}),
+    ...(encoding !== undefined ? { encoding } : {}),
+    ...(normalizedBBox !== undefined ? { bbox: normalizedBBox } : {}),
+    ...(valueMaxRefScaled !== undefined ? { valueMaxRefScaled } : {}),
+    ...(gwpTonnesCo2ePerMj !== undefined ? { gwpTonnesCo2ePerMj } : {}),
   };
 }
 
@@ -552,9 +510,7 @@ export function normalizeRasterMetadata(value: unknown): RasterMetadata | null {
  * valid `RasterMetadata` object.
  * @visibleForTesting
  */
-export function parseGridMetaHeader(
-  headerValue: string | null | undefined,
-): RasterMetadata | null {
+export function parseGridMetaHeader(headerValue: string | null | undefined): RasterMetadata | null {
   if (!headerValue) return null;
   try {
     const parsed: unknown = JSON.parse(headerValue);
@@ -570,9 +526,7 @@ export function parseGridMetaHeader(
  * otherwise returns `rawBuf` unchanged.
  * @visibleForTesting
  */
-export async function decodeGzipBufferIfNeeded(
-  rawBuf: ArrayBuffer,
-): Promise<ArrayBuffer> {
+export async function decodeGzipBufferIfNeeded(rawBuf: ArrayBuffer): Promise<ArrayBuffer> {
   const bytes = new Uint8Array(rawBuf);
   if (
     bytes.byteLength >= 2 &&
@@ -591,9 +545,7 @@ export async function decodeGzipBufferIfNeeded(
  * Checks whether `value` is a GeoJSON `FirFeatureCollection`.
  * @visibleForTesting
  */
-export function isFirFeatureCollection(
-  value: unknown,
-): value is FirFeatureCollection {
+export function isFirFeatureCollection(value: unknown): value is FirFeatureCollection {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -617,9 +569,7 @@ export declare interface GridAvailability {
  * boolean flags are missing.
  * @visibleForTesting
  */
-export function normalizeGridAvailability(
-  value: unknown,
-): GridAvailability | null {
+export function normalizeGridAvailability(value: unknown): GridAvailability | null {
   if (!isRecordObject(value)) return null;
   const hasTotal =
     typeof value['hasTotal'] === 'boolean'
@@ -643,19 +593,15 @@ export function normalizeGridAvailability(
     return null;
   }
   const monthsCount =
-    typeof value['monthsCount'] === 'number' &&
-    Number.isFinite(value['monthsCount'])
+    typeof value['monthsCount'] === 'number' && Number.isFinite(value['monthsCount'])
       ? value['monthsCount']
-      : typeof value['months_count'] === 'number' &&
-          Number.isFinite(value['months_count'])
+      : typeof value['months_count'] === 'number' && Number.isFinite(value['months_count'])
         ? value['months_count']
         : 0;
   const hoursCount =
-    typeof value['hoursCount'] === 'number' &&
-    Number.isFinite(value['hoursCount'])
+    typeof value['hoursCount'] === 'number' && Number.isFinite(value['hoursCount'])
       ? value['hoursCount']
-      : typeof value['hours_count'] === 'number' &&
-          Number.isFinite(value['hours_count'])
+      : typeof value['hours_count'] === 'number' && Number.isFinite(value['hours_count'])
         ? value['hours_count']
         : 0;
   return {
@@ -692,10 +638,9 @@ const CENTROID_BOUNDS_TOLERANCE_DEG = 1e-6;
 function isWithinCoordinateBounds(
   point: readonly [number, number],
   coords: ReadonlyArray<readonly [number, number]>,
-  crossesAntimeridian: boolean,
+  crossesAntimeridian: boolean
 ): boolean {
-  const unwrap = (lon: number) =>
-    crossesAntimeridian && lon < 0 ? lon + 360 : lon;
+  const unwrap = (lon: number) => (crossesAntimeridian && lon < 0 ? lon + 360 : lon);
   let minLon = Infinity;
   let maxLon = -Infinity;
   let minLat = Infinity;
@@ -745,7 +690,7 @@ function isFinitePosition(node: unknown): node is [number, number] {
  */
 export function computeAntimeridianSafeCentroid(
   featureOrCollection: unknown,
-  d3GeoCentroid?: (obj: d3.ExtendedFeatureCollection) => [number, number],
+  d3GeoCentroid?: (obj: d3.ExtendedFeatureCollection) => [number, number]
 ): [number, number] | null {
   const coords: Array<[number, number]> = [];
   const collectCoords = (node: unknown): void => {
@@ -794,9 +739,7 @@ export function computeAntimeridianSafeCentroid(
   if (d3GeoCentroid) {
     // The input is untyped GeoJSON; d3.geoCentroid tolerates any GeoJSON object
     // and the coordinate walk above has already confirmed it holds positions.
-    const c = d3GeoCentroid(
-      featureOrCollection as d3.ExtendedFeatureCollection,
-    );
+    const c = d3GeoCentroid(featureOrCollection as d3.ExtendedFeatureCollection);
     if (
       c &&
       Number.isFinite(c[0]) &&
@@ -858,9 +801,7 @@ export interface WorldCountriesGeoJson {
 }
 
 /** @visibleForTesting */
-export function isWorldCountriesGeoJson(
-  value: unknown,
-): value is WorldCountriesGeoJson {
+export function isWorldCountriesGeoJson(value: unknown): value is WorldCountriesGeoJson {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -875,10 +816,7 @@ export function isWorldCountriesGeoJson(
  * URL of a year's published country or FIR boundaries.
  * @visibleForTesting
  */
-export function boundaryGeoJsonUrl(
-  kind: 'countries' | 'firs',
-  year: number,
-): string {
+export function boundaryGeoJsonUrl(kind: 'countries' | 'firs', year: number): string {
   const cleanYear = requireYear(year, 'boundaryGeoJsonUrl');
   return apiUrl(`/${kind}/${encodeURIComponent(cleanYear)}.json`);
 }
@@ -895,7 +833,7 @@ export function boundaryGeoJsonUrl(
  */
 function createBoundaryGeoJsonLoader<T>(
   kind: 'countries' | 'firs',
-  isValid: (value: unknown) => value is T,
+  isValid: (value: unknown) => value is T
 ): {
   readonly getCached: () => T | null;
   readonly load: (year: number) => Promise<T | null>;
@@ -936,13 +874,10 @@ function createBoundaryGeoJsonLoader<T>(
 
 const worldCountriesGeoJsonLoader = createBoundaryGeoJsonLoader(
   'countries',
-  isWorldCountriesGeoJson,
+  isWorldCountriesGeoJson
 );
 
-const worldFirsGeoJsonLoader = createBoundaryGeoJsonLoader(
-  'firs',
-  isFirFeatureCollection,
-);
+const worldFirsGeoJsonLoader = createBoundaryGeoJsonLoader('firs', isFirFeatureCollection);
 
 /**
  * Country boundaries, or null until `loadWorldCountriesGeoJson` resolves.
@@ -961,9 +896,7 @@ export function getWorldCountriesGeoJson(): WorldCountriesGeoJson | null {
  * failed request is not cached, so a later call can retry it.
  * @visibleForTesting
  */
-export function loadWorldCountriesGeoJson(
-  year: number,
-): Promise<WorldCountriesGeoJson | null> {
+export function loadWorldCountriesGeoJson(year: number): Promise<WorldCountriesGeoJson | null> {
   return worldCountriesGeoJsonLoader.load(year);
 }
 
@@ -992,9 +925,7 @@ export function getWorldFirsGeoJson(): FirFeatureCollection | null {
  * failed request is not cached, so a later call can retry it.
  * @visibleForTesting
  */
-export function loadWorldFirsGeoJson(
-  year: number,
-): Promise<FirFeatureCollection | null> {
+export function loadWorldFirsGeoJson(year: number): Promise<FirFeatureCollection | null> {
   return worldFirsGeoJsonLoader.load(year);
 }
 
@@ -1021,12 +952,7 @@ const GL_STREAM_DRAW = 0x88e0;
 
 /** Minimal `bufferData` surface the workaround wraps. */
 export interface BufferDataTarget {
-  bufferData(
-    target: number,
-    srcDataOrSize: unknown,
-    usage?: number,
-    ...rest: unknown[]
-  ): void;
+  bufferData(target: number, srcDataOrSize: unknown, usage?: number, ...rest: unknown[]): void;
 }
 
 /** Contexts already patched by `installPixelPackStreamReadWorkaround`. */
@@ -1044,9 +970,7 @@ const PATCHED_PIXEL_PACK_CONTEXTS = new WeakSet<object>();
  * Idempotent per context.
  * @visibleForTesting
  */
-export function installPixelPackStreamReadWorkaround(
-  gl: BufferDataTarget,
-): void {
+export function installPixelPackStreamReadWorkaround(gl: BufferDataTarget): void {
   if (PATCHED_PIXEL_PACK_CONTEXTS.has(gl)) return;
   const originalBufferData = gl.bufferData.bind(gl);
   gl.bufferData = (
@@ -1056,41 +980,24 @@ export function installPixelPackStreamReadWorkaround(
     ...rest: unknown[]
   ): void => {
     const effectiveUsage =
-      target === GL_PIXEL_PACK_BUFFER && usage === GL_STREAM_READ
-        ? GL_STREAM_DRAW
-        : usage;
+      target === GL_PIXEL_PACK_BUFFER && usage === GL_STREAM_READ ? GL_STREAM_DRAW : usage;
     originalBufferData(target, srcDataOrSize, effectiveUsage, ...rest);
   };
   PATCHED_PIXEL_PACK_CONTEXTS.add(gl);
 }
 
 /** Two-digit month codes ('01'..'12') used in monthly grid keys. */
-export const MONTH_CODES = [
-  '01',
-  '02',
-  '03',
-  '04',
-  '05',
-  '06',
-  '07',
-  '08',
-  '09',
-  '10',
-  '11',
-  '12',
-];
+export const MONTH_CODES = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
 
 /** Two-digit hour codes ('00'..'23') used in hourly grid keys. */
-export const HOUR_CODES = Array.from({length: 24}, (_, i) =>
-  String(i).padStart(2, '0'),
-);
+export const HOUR_CODES = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
 
 /** @visibleForTesting */
 export function computeCurrentGridPrefix(
   mode: 'impact' | 'density',
   play: 'all' | 'monthly' | 'hourly',
   monthIndex: number,
-  hourIndex: number,
+  hourIndex: number
 ): string {
   const metricStr = mode === 'impact' ? 'impact' : 'density';
   if (play === 'monthly') {
@@ -1109,10 +1016,9 @@ export function computeIsSequenceFullyLoaded(
   cache: ReadonlyMap<string, unknown>,
   year: number,
   play: 'all' | 'monthly' | 'hourly',
-  mode: 'impact' | 'density',
+  mode: 'impact' | 'density'
 ): boolean {
-  const hasAnyLod = (baseKey: string) =>
-    [2, 1, 0].some((l) => cache.has(`${baseKey}_lod${l}`));
+  const hasAnyLod = (baseKey: string) => [2, 1, 0].some((l) => cache.has(`${baseKey}_lod${l}`));
 
   if (play === 'all') {
     const key = `${year}_total_global_${mode}_grid_${mode}`;
@@ -1120,12 +1026,12 @@ export function computeIsSequenceFullyLoaded(
   }
   if (play === 'monthly') {
     return MONTH_CODES.every((mCode) =>
-      hasAnyLod(`${year}_monthly_global_${mode}_grid_${mCode}_${mode}`),
+      hasAnyLod(`${year}_monthly_global_${mode}_grid_${mCode}_${mode}`)
     );
   }
   if (play === 'hourly') {
     return HOUR_CODES.every((hCode) =>
-      hasAnyLod(`${year}_hourly_global_${mode}_grid_${hCode}_${mode}`),
+      hasAnyLod(`${year}_hourly_global_${mode}_grid_${hCode}_${mode}`)
     );
   }
   return false;
@@ -1136,7 +1042,7 @@ export function computeHighestCachedLod(
   cache: ReadonlyMap<string, unknown>,
   year: number,
   prefix: string,
-  mode: 'impact' | 'density',
+  mode: 'impact' | 'density'
 ): number {
   for (const lod of [2, 1]) {
     if (cache.has(`${year}_${prefix}_${mode}_lod${lod}`)) {
@@ -1183,17 +1089,15 @@ export function extractFirArea(feat: FirFeature | null | undefined): number {
 export function matchFirFeatures(
   allFeatures: readonly FirFeature[],
   firIds?: readonly string[] | null,
-  firType: string = FIR_TYPE_DOMESTIC,
+  firType: string = FIR_TYPE_DOMESTIC
 ): FirFeature[] {
   const targetIds = new Set((firIds ?? []).map((id) => id.toUpperCase()));
   if (targetIds.size === 0) return [];
   return allFeatures
-    .filter((feat: FirFeature) =>
-      targetIds.has(extractFirId(feat).toUpperCase()),
-    )
+    .filter((feat: FirFeature) => targetIds.has(extractFirId(feat).toUpperCase()))
     .map((feat: FirFeature) => ({
       ...feat,
-      properties: {...feat.properties, firType},
+      properties: { ...feat.properties, firType },
     }));
 }
 
@@ -1203,7 +1107,7 @@ export function matchFirFeatures(
  */
 export function isMatchingFirSelection(
   feat: FirFeature | null | undefined,
-  selectedFirId: string | null | undefined,
+  selectedFirId: string | null | undefined
 ): boolean {
   if (!feat) return false;
   const featId = extractFirId(feat).toUpperCase();
@@ -1216,7 +1120,7 @@ export function isMatchingFirSelection(
 /** @visibleForTesting */
 export function selectClickedFirFeature(
   features: readonly FirFeature[],
-  currentSelectedFirId?: string | null,
+  currentSelectedFirId?: string | null
 ): {
   firId: string;
   icao: string;
@@ -1226,19 +1130,16 @@ export function selectClickedFirFeature(
   if (!features || features.length === 0) return null;
   const validFeatures = features.filter((f) => Boolean(extractFirId(f)));
   if (validFeatures.length === 0) return null;
-  const sorted = [...validFeatures].sort(
-    (a, b) => extractFirArea(a) - extractFirArea(b),
-  );
+  const sorted = [...validFeatures].sort((a, b) => extractFirArea(a) - extractFirArea(b));
   const nonSelectedCandidates = sorted.filter(
-    (f) => !isMatchingFirSelection(f, currentSelectedFirId),
+    (f) => !isMatchingFirSelection(f, currentSelectedFirId)
   );
-  const pool =
-    nonSelectedCandidates.length > 0 ? nonSelectedCandidates : sorted;
+  const pool = nonSelectedCandidates.length > 0 ? nonSelectedCandidates : sorted;
   const chosen = pool[0];
   const firId = extractFirId(chosen);
   const icao = extractFirIcao(chosen);
   const firName = extractFirName(chosen) || null;
-  return {firId, icao: icao || firName || '', firName, feature: chosen};
+  return { firId, icao: icao || firName || '', firName, feature: chosen };
 }
 
 /**
@@ -1249,9 +1150,9 @@ export function selectClickedFirFeature(
  *   country can be chosen yet and the selection becomes empty.
  */
 export type InitialCountryResolution =
-  | {readonly kind: 'pending'}
-  | {readonly kind: 'resolved'; readonly country: string}
-  | {readonly kind: 'unavailable'};
+  | { readonly kind: 'pending' }
+  | { readonly kind: 'resolved'; readonly country: string }
+  | { readonly kind: 'unavailable' };
 
 /**
  * Resolves the initial country selection once the backend's country list is
@@ -1264,20 +1165,17 @@ export function resolveInitialCountry(
   guess: string,
   countries: readonly CountryOption[],
   listStatus: CountryListStatus,
-  gwp: GwpHorizon = 'GWP50',
+  gwp: GwpHorizon = 'GWP50'
 ): InitialCountryResolution {
-  if (listStatus === 'loading') return {kind: 'pending'};
+  if (listStatus === 'loading') return { kind: 'pending' };
   const guessUpper = guess.trim().toUpperCase();
-  if (
-    guessUpper &&
-    countries.some((c) => c.isoA2.trim().toUpperCase() === guessUpper)
-  ) {
-    return {kind: 'resolved', country: guessUpper};
+  if (guessUpper && countries.some((c) => c.isoA2.trim().toUpperCase() === guessUpper)) {
+    return { kind: 'resolved', country: guessUpper };
   }
   const top = topCountryByCo2eRank(countries, gwp);
   return top
-    ? {kind: 'resolved', country: resolveCountryIdentifier(top.isoA2, top.name)}
-    : {kind: 'unavailable'};
+    ? { kind: 'resolved', country: resolveCountryIdentifier(top.isoA2, top.name) }
+    : { kind: 'unavailable' };
 }
 
 /**
@@ -1294,8 +1192,8 @@ export function resolveInitialCountry(
  * @visibleForTesting
  */
 export function takeInitialCountryResolution(
-  pendingCountryRef: {current: string | null},
-  gwp: GwpHorizon = 'GWP50',
+  pendingCountryRef: { current: string | null },
+  gwp: GwpHorizon = 'GWP50'
 ): InitialCountryResolution | null {
   const pendingCountry = pendingCountryRef.current;
   if (pendingCountry === null) return null;
@@ -1303,7 +1201,7 @@ export function takeInitialCountryResolution(
     pendingCountry,
     getAllCountries(),
     getCountryListStatus(),
-    gwp,
+    gwp
   );
   if (resolution.kind === 'resolved') {
     pendingCountryRef.current = null;
@@ -1315,10 +1213,10 @@ export function takeInitialCountryResolution(
 
 /** What the dashboard shell renders for a given year-list state. */
 export type YearGate =
-  | {readonly kind: 'loading'}
-  | {readonly kind: 'error'}
-  | {readonly kind: 'empty'}
-  | {readonly kind: 'ready'; readonly initialYear: number};
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'error' }
+  | { readonly kind: 'empty' }
+  | { readonly kind: 'ready'; readonly initialYear: number };
 
 /**
  * Decides whether the dashboard can render. Every data request names a year and
@@ -1326,23 +1224,19 @@ export type YearGate =
  * at least one year; the latest one becomes the initial selection.
  * @visibleForTesting
  */
-export function resolveYearGate(
-  status: YearListStatus,
-  years: readonly number[],
-): YearGate {
-  if (status === 'loading') return {kind: 'loading'};
+export function resolveYearGate(status: YearListStatus, years: readonly number[]): YearGate {
+  if (status === 'loading') return { kind: 'loading' };
   const initialYear = getLatestYear(years);
   if (initialYear !== null) {
-    return {kind: 'ready', initialYear};
+    return { kind: 'ready', initialYear };
   }
-  return status === 'error' ? {kind: 'error'} : {kind: 'empty'};
+  return status === 'error' ? { kind: 'error' } : { kind: 'empty' };
 }
 
 /** Text shown while `/years` is loading. */
 export const YEARS_LOADING_TEXT = 'Loading available years…';
 /** Text shown when `/years` failed. */
-export const YEARS_ERROR_TEXT =
-  'Could not load the available years from the server.';
+export const YEARS_ERROR_TEXT = 'Could not load the available years from the server.';
 /** Text shown when the server has no published year. */
 export const YEARS_EMPTY_TEXT = 'No data has been published yet.';
 /**

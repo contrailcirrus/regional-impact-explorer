@@ -30,7 +30,7 @@ describe('geo_raster_utils', () => {
     });
 
     it('reads the published maximum per grid type', () => {
-      const m = meta({'impact': 2.5e11, 'density': 3e6});
+      const m = meta({ impact: 2.5e11, density: 3e6 });
       expect(parseGridValueMax(m, 'impact')).toBe(2.5e11);
       expect(parseGridValueMax(m, 'density')).toBe(3e6);
     });
@@ -39,19 +39,13 @@ describe('geo_raster_utils', () => {
       expect(parseGridValueMax(undefined, 'impact')).toBeUndefined();
       expect(parseGridValueMax({}, 'impact')).toBeUndefined();
       expect(parseGridValueMax(meta(null), 'impact')).toBeUndefined();
+      expect(parseGridValueMax(meta({ density: 3e6 }), 'impact')).toBeUndefined();
+      expect(parseGridValueMax(meta({ impact: '1e9' }), 'impact')).toBeUndefined();
+      expect(parseGridValueMax(meta({ impact: 0 }), 'impact')).toBeUndefined();
+      expect(parseGridValueMax(meta({ impact: -1 }), 'impact')).toBeUndefined();
+      expect(parseGridValueMax(meta({ impact: Number.NaN }), 'impact')).toBeUndefined();
       expect(
-        parseGridValueMax(meta({'density': 3e6}), 'impact'),
-      ).toBeUndefined();
-      expect(
-        parseGridValueMax(meta({'impact': '1e9'}), 'impact'),
-      ).toBeUndefined();
-      expect(parseGridValueMax(meta({'impact': 0}), 'impact')).toBeUndefined();
-      expect(parseGridValueMax(meta({'impact': -1}), 'impact')).toBeUndefined();
-      expect(
-        parseGridValueMax(meta({'impact': Number.NaN}), 'impact'),
-      ).toBeUndefined();
-      expect(
-        parseGridValueMax(meta({'impact': Number.POSITIVE_INFINITY}), 'impact'),
+        parseGridValueMax(meta({ impact: Number.POSITIVE_INFINITY }), 'impact')
       ).toBeUndefined();
     });
 
@@ -88,11 +82,11 @@ describe('geo_raster_utils', () => {
       expect(IMPACT_COLORBAR_GRADIENT).toBe(
         'linear-gradient(to bottom, #ffff00 0%, #ff0000 9%, #780000 11%, ' +
           '#ffa0a0 18%, #ffffff 50%, #a0a0ff 82%, #000078 89%, #0000ff 91%, ' +
-          '#00ffff 100%)',
+          '#00ffff 100%)'
       );
       expect(DENSITY_COLORBAR_GRADIENT).toBe(
         'linear-gradient(to bottom, #ffffff 0%, #ffff00 10%, #ff0000 20%, ' +
-          '#8b0000 25%, #ffffff 100%)',
+          '#8b0000 25%, #ffffff 100%)'
       );
     });
   });
@@ -108,7 +102,7 @@ describe('geo_raster_utils', () => {
       expect(
         parseGwpTonnesPerMj({
           gwpTonnesCo2ePerMj: FACTORS,
-        }),
+        })
       ).toEqual(FACTORS);
     });
 
@@ -118,37 +112,35 @@ describe('geo_raster_utils', () => {
       expect(
         parseGwpTonnesPerMj({
           gwpTonnesCo2ePerMj: null,
-        }),
+        })
       ).toBeUndefined();
       expect(
         parseGwpTonnesPerMj({
-          gwpTonnesCo2ePerMj: {gwp20: 1e-6, gwp50: 5e-7},
-        }),
+          gwpTonnesCo2ePerMj: { gwp20: 1e-6, gwp50: 5e-7 },
+        })
       ).toBeUndefined();
       expect(
         parseGwpTonnesPerMj({
-          gwpTonnesCo2ePerMj: {...FACTORS, gwp100: '2.8e-7'},
-        }),
+          gwpTonnesCo2ePerMj: { ...FACTORS, gwp100: '2.8e-7' },
+        })
       ).toBeUndefined();
       expect(
         parseGwpTonnesPerMj({
-          gwpTonnesCo2ePerMj: {...FACTORS, gwp50: 0},
-        }),
+          gwpTonnesCo2ePerMj: { ...FACTORS, gwp50: 0 },
+        })
       ).toBeUndefined();
       expect(
         parseGwpTonnesPerMj({
-          gwpTonnesCo2ePerMj: {...FACTORS, gwp20: Number.NaN},
-        }),
+          gwpTonnesCo2ePerMj: { ...FACTORS, gwp20: Number.NaN },
+        })
       ).toBeUndefined();
     });
 
     it('compares factor sets by value', () => {
       expect(sameGwpTonnesPerMj(undefined, undefined)).toBeTrue();
-      expect(sameGwpTonnesPerMj(FACTORS, {...FACTORS})).toBeTrue();
+      expect(sameGwpTonnesPerMj(FACTORS, { ...FACTORS })).toBeTrue();
       expect(sameGwpTonnesPerMj(FACTORS, undefined)).toBeFalse();
-      expect(
-        sameGwpTonnesPerMj(FACTORS, {...FACTORS, gwp50: 5e-7}),
-      ).toBeFalse();
+      expect(sameGwpTonnesPerMj(FACTORS, { ...FACTORS, gwp50: 5e-7 })).toBeFalse();
     });
 
     it('converts MJ reference ticks to CO2e with sub-tonne units', () => {
@@ -168,9 +160,7 @@ describe('geo_raster_utils', () => {
       expect(formatImpactLegendTick(228e9, 34, FACTORS.gwp50)).toBe('+3.3 kt');
       // A non-positive or non-finite scale falls back to 1.
       expect(formatImpactLegendTick(1e9, 0, FACTORS.gwp50)).toBe('+495 t');
-      expect(formatImpactLegendTick(1e9, Number.NaN, FACTORS.gwp50)).toBe(
-        '+495 t',
-      );
+      expect(formatImpactLegendTick(1e9, Number.NaN, FACTORS.gwp50)).toBe('+495 t');
     });
 
     it('scales with the selected GWP horizon', () => {
@@ -198,13 +188,11 @@ describe('geo_raster_utils', () => {
 
     it('appends flights suffix for zero, top ticks, and guard fallbacks', () => {
       expect(formatDensityLegendTick(0, 1)).toBe('0 flights');
-      expect(formatDensityLegendTick(1234.6, 1, {isTop: true})).toBe(
-        '1,235 flights',
-      );
+      expect(formatDensityLegendTick(1234.6, 1, { isTop: true })).toBe('1,235 flights');
       expect(formatDensityLegendTick(Number.NaN, 1)).toBe('0 flights');
-      expect(
-        formatDensityLegendTick(Number.POSITIVE_INFINITY, 1, {isTop: true}),
-      ).toBe('0 flights');
+      expect(formatDensityLegendTick(Number.POSITIVE_INFINITY, 1, { isTop: true })).toBe(
+        '0 flights'
+      );
       expect(formatDensityLegendTick(100, 0)).toBe('100');
     });
   });
@@ -253,15 +241,15 @@ describe('geo_raster_utils', () => {
       // Global bounds: top (0) -> +MAX_MERCATOR_LATITUDE, center (0.5) -> 0
       // deg, bottom (1) -> -MAX_MERCATOR_LATITUDE
       const globalSpan = 2 * MAX_MERCATOR_LATITUDE;
-      expect(
-        mercatorYToLatDeg(0, -MAX_MERCATOR_LATITUDE, globalSpan),
-      ).toBeCloseTo(MAX_MERCATOR_LATITUDE, 5);
-      expect(
-        mercatorYToLatDeg(0.5, -MAX_MERCATOR_LATITUDE, globalSpan),
-      ).toBeCloseTo(0, 6);
-      expect(
-        mercatorYToLatDeg(1, -MAX_MERCATOR_LATITUDE, globalSpan),
-      ).toBeCloseTo(-MAX_MERCATOR_LATITUDE, 5);
+      expect(mercatorYToLatDeg(0, -MAX_MERCATOR_LATITUDE, globalSpan)).toBeCloseTo(
+        MAX_MERCATOR_LATITUDE,
+        5
+      );
+      expect(mercatorYToLatDeg(0.5, -MAX_MERCATOR_LATITUDE, globalSpan)).toBeCloseTo(0, 6);
+      expect(mercatorYToLatDeg(1, -MAX_MERCATOR_LATITUDE, globalSpan)).toBeCloseTo(
+        -MAX_MERCATOR_LATITUDE,
+        5
+      );
 
       // Regional European bbox: [35 deg N, 70 deg N]
       expect(mercatorYToLatDeg(0, 35, 35)).toBeCloseTo(70, 5);
@@ -273,10 +261,7 @@ describe('geo_raster_utils', () => {
 
     it('returns clamped minLatBound when latRange is zero or degenerate', () => {
       expect(mercatorYToLatDeg(0.5, 42.5, 0)).toBeCloseTo(42.5, 6);
-      expect(mercatorYToLatDeg(0.5, 95, 1e-8)).toBeCloseTo(
-        MAX_MERCATOR_LATITUDE,
-        5,
-      );
+      expect(mercatorYToLatDeg(0.5, 95, 1e-8)).toBeCloseTo(MAX_MERCATOR_LATITUDE, 5);
     });
   });
 
@@ -322,7 +307,7 @@ describe('geo_raster_utils', () => {
       const controller = new AbortController();
       controller.abort();
       const res = await renderGridOnCpu({
-        meta: {width: 4, height: 4},
+        meta: { width: 4, height: 4 },
         float16Data: new Uint16Array(16),
         mode: 'impact',
         valueMax: 1e6,
@@ -334,7 +319,7 @@ describe('geo_raster_utils', () => {
     });
 
     it('rasterizes impact and density grids with LUT colors and masks NaN/Infinity/zero pixels', async () => {
-      let lastImageData: {data: Uint8ClampedArray} | null = null;
+      let lastImageData: { data: Uint8ClampedArray } | null = null;
       globalEnv['document'] = {
         createElement: () => ({
           width: 0,
@@ -343,7 +328,7 @@ describe('geo_raster_utils', () => {
             createImageData: (w: number, h: number) => ({
               data: new Uint8ClampedArray(w * h * 4),
             }),
-            putImageData: (imgData: {data: Uint8ClampedArray}) => {
+            putImageData: (imgData: { data: Uint8ClampedArray }) => {
               lastImageData = imgData;
             },
           }),
@@ -351,14 +336,9 @@ describe('geo_raster_utils', () => {
         }),
       };
 
-      const grid = toFloat16Array([
-        0,
-        Number.NaN,
-        Number.POSITIVE_INFINITY,
-        1.13,
-      ]);
+      const grid = toFloat16Array([0, Number.NaN, Number.POSITIVE_INFINITY, 1.13]);
       const urlImpact = await renderGridOnCpu({
-        meta: {width: 2, height: 2},
+        meta: { width: 2, height: 2 },
         float16Data: grid,
         mode: 'impact',
         valueMax: 1e6,
@@ -378,7 +358,7 @@ describe('geo_raster_utils', () => {
 
       // Also verify density mode.
       const urlDensity = await renderGridOnCpu({
-        meta: {width: 2, height: 2},
+        meta: { width: 2, height: 2 },
         float16Data: toFloat16Array([0.5, 2.0, 3.5, 0]),
         mode: 'density',
         valueMax: 1e6,
@@ -389,7 +369,7 @@ describe('geo_raster_utils', () => {
     });
 
     it('maps norm=0.82 to soft pink, norm=0.89 to dark red, norm=0.91 to pure red, and norm>0.91 into the yellow band', async () => {
-      let lastImageData: {data: Uint8ClampedArray} | null = null;
+      let lastImageData: { data: Uint8ClampedArray } | null = null;
       globalEnv['document'] = {
         createElement: () => ({
           width: 0,
@@ -398,7 +378,7 @@ describe('geo_raster_utils', () => {
             createImageData: (w: number, h: number) => ({
               data: new Uint8ClampedArray(w * h * 4),
             }),
-            putImageData: (imgData: {data: Uint8ClampedArray}) => {
+            putImageData: (imgData: { data: Uint8ClampedArray }) => {
               lastImageData = imgData;
             },
           }),
@@ -414,7 +394,7 @@ describe('geo_raster_utils', () => {
       // norm = 0.955 -> logVal = 9.1 (midpoint orange: r=255, g~128, b=0)
       // norm = 1.00 -> logVal = 10.0 (yellow: r=255, g=255, b=0)
       await renderGridOnCpu({
-        meta: {width: 5, height: 1},
+        meta: { width: 5, height: 1 },
         float16Data: toFloat16Array([6.4, 7.8, 8.2, 9.1, 10.0]),
         mode: 'impact',
         valueMax,
@@ -542,7 +522,7 @@ describe('geo_raster_utils', () => {
 
       const renderer = new SharedGridGpuRenderer();
       const firstUrl = await renderer.render({
-        meta: {width: 4, height: 4},
+        meta: { width: 4, height: 4 },
         float16Data: new Uint16Array(16),
         mode: 'impact',
         valueMax: 1e6,
@@ -556,7 +536,7 @@ describe('geo_raster_utils', () => {
 
       // Second render with identical 4x4 dimensions should call texSubImage2D
       await renderer.render({
-        meta: {width: 4, height: 4},
+        meta: { width: 4, height: 4 },
         float16Data: new Uint16Array(16),
         mode: 'density',
         valueMax: 1e6,
@@ -568,7 +548,7 @@ describe('geo_raster_utils', () => {
 
       // Third render with 8x8 dimensions should reallocate via texImage2D
       await renderer.render({
-        meta: {width: 8, height: 8},
+        meta: { width: 8, height: 8 },
         float16Data: new Uint16Array(64),
         mode: 'impact',
         valueMax: 1e6,
@@ -583,41 +563,35 @@ describe('geo_raster_utils', () => {
       const renderer = new SharedGridGpuRenderer();
       expect(
         await renderer.render({
-          meta: {width: 0, height: 4},
+          meta: { width: 0, height: 4 },
           float16Data: new Uint16Array(0),
           mode: 'impact',
           valueMax: 1e6,
           minLatBound: -85,
           latRange: 170,
-        }),
+        })
       ).toBeNull();
       expect(
         await renderer.render({
-          meta: {width: 4, height: 4},
+          meta: { width: 4, height: 4 },
           float16Data: new Uint16Array(8),
           mode: 'impact',
           valueMax: 1e6,
           minLatBound: -85,
           latRange: 170,
-        }),
+        })
       ).toBeNull();
 
       const baseZeroScaleOpts = {
-        meta: {width: 4, height: 4},
+        meta: { width: 4, height: 4 },
         float16Data: new Uint16Array(16),
         mode: 'impact' as const,
         minLatBound: -85,
         latRange: 170,
       };
-      expect(
-        await renderer.render({...baseZeroScaleOpts, valueMax: 0}),
-      ).toBeNull();
-      expect(
-        await renderer.render({...baseZeroScaleOpts, valueMax: -1}),
-      ).toBeNull();
-      expect(
-        await renderer.render({...baseZeroScaleOpts, valueMax: Number.NaN}),
-      ).toBeNull();
+      expect(await renderer.render({ ...baseZeroScaleOpts, valueMax: 0 })).toBeNull();
+      expect(await renderer.render({ ...baseZeroScaleOpts, valueMax: -1 })).toBeNull();
+      expect(await renderer.render({ ...baseZeroScaleOpts, valueMax: Number.NaN })).toBeNull();
     });
 
     it('uploads float16Data directly via gl.R16F + gl.HALF_FLOAT and supports float16Data in renderGridOnCpu', async () => {
@@ -687,7 +661,7 @@ describe('geo_raster_utils', () => {
           _border: number,
           _format: number,
           type: number,
-          data: unknown,
+          data: unknown
         ) => {
           uploadedFormats.push({
             method: 'texImage2D',
@@ -705,16 +679,16 @@ describe('geo_raster_utils', () => {
           _height: number,
           _format: number,
           type: number,
-          data: unknown,
+          data: unknown
         ) => {
-          uploadedFormats.push({method: 'texSubImage2D', type, data});
+          uploadedFormats.push({ method: 'texSubImage2D', type, data });
         },
         uniform1i: () => {},
         uniform1f: () => {},
         drawArrays: () => {},
       };
 
-      let lastCpuImageData: {data: Uint8ClampedArray} | null = null;
+      let lastCpuImageData: { data: Uint8ClampedArray } | null = null;
       globalEnv['document'] = {
         createElement: () => ({
           width: 0,
@@ -726,7 +700,7 @@ describe('geo_raster_utils', () => {
                   createImageData: (w: number, h: number) => ({
                     data: new Uint8ClampedArray(w * h * 4),
                   }),
-                  putImageData: (imgData: {data: Uint8ClampedArray}) => {
+                  putImageData: (imgData: { data: Uint8ClampedArray }) => {
                     lastCpuImageData = imgData;
                   },
                 },
@@ -739,7 +713,7 @@ describe('geo_raster_utils', () => {
       const renderer = new SharedGridGpuRenderer();
 
       const firstUrl = await renderer.render({
-        meta: {width: 2, height: 2},
+        meta: { width: 2, height: 2 },
         float16Data: f16Grid,
         mode: 'impact',
         valueMax: 1e6,
@@ -758,7 +732,7 @@ describe('geo_raster_utils', () => {
       // Second float16 render with identical dimensions reuses R16F texture via
       // texSubImage2D
       await renderer.render({
-        meta: {width: 2, height: 2},
+        meta: { width: 2, height: 2 },
         float16Data: f16Grid,
         mode: 'density',
         valueMax: 1e6,
@@ -775,7 +749,7 @@ describe('geo_raster_utils', () => {
       // CPU fallback also decodes float16Data directly via
       // FLOAT16_TO_FLOAT32_LUT
       const cpuUrl = await renderGridOnCpu({
-        meta: {width: 2, height: 2},
+        meta: { width: 2, height: 2 },
         float16Data: f16Grid,
         mode: 'impact',
         valueMax: 1e6,
@@ -870,7 +844,7 @@ describe('geo_raster_utils', () => {
 
       const renderer = new SharedGridGpuRenderer();
       await renderer.render({
-        meta: {width: 2, height: 2},
+        meta: { width: 2, height: 2 },
         float16Data: new Uint16Array([0x3c00, 0x3c00, 0x3c00, 0x3c00]),
         mode: 'impact',
         valueMax: 1e6,
@@ -880,10 +854,7 @@ describe('geo_raster_utils', () => {
 
       expect(createProgramCalls).toBe(1);
       expect(uniformValues.get('u_vMax')).toBeCloseTo(latDegToMercatorV(60), 6);
-      expect(uniformValues.get('u_vMin')).toBeCloseTo(
-        latDegToMercatorV(-60),
-        6,
-      );
+      expect(uniformValues.get('u_vMin')).toBeCloseTo(latDegToMercatorV(-60), 6);
 
       // Simulate webglcontextlost and verify preventDefault() + clean re-init
       // on next render
@@ -898,7 +869,7 @@ describe('geo_raster_utils', () => {
       expect(prevented).toBeTrue();
 
       const recoveredUrl = await renderer.render({
-        meta: {width: 2, height: 2},
+        meta: { width: 2, height: 2 },
         float16Data: new Uint16Array([0x3c00, 0x3c00, 0x3c00, 0x3c00]),
         mode: 'impact',
         valueMax: 1e6,
@@ -921,14 +892,14 @@ describe('toGwpHorizonKey', () => {
 
 describe('parseGwpTonnesPerMj type narrowing', () => {
   it('rejects non-object factor payloads', () => {
-    expect(parseGwpTonnesPerMj({gwpTonnesCo2ePerMj: 'bogus'})).toBeUndefined();
+    expect(parseGwpTonnesPerMj({ gwpTonnesCo2ePerMj: 'bogus' })).toBeUndefined();
   });
 
   it('returns exactly the three horizon factors and drops extra keys', () => {
     expect(
       parseGwpTonnesPerMj({
-        gwpTonnesCo2ePerMj: {gwp20: 3, gwp50: 2, gwp100: 1, gwp500: 9},
-      }),
-    ).toEqual({gwp20: 3, gwp50: 2, gwp100: 1});
+        gwpTonnesCo2ePerMj: { gwp20: 3, gwp50: 2, gwp100: 1, gwp500: 9 },
+      })
+    ).toEqual({ gwp20: 3, gwp50: 2, gwp100: 1 });
   });
 });

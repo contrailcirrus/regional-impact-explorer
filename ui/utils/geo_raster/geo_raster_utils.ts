@@ -8,11 +8,7 @@
  * given `sign` (already shifted to bit 31), 5-bit `exponent` and 10-bit
  * `mantissa`. Subnormal halves are renormalized; Inf/NaN keep their payload.
  */
-function float16PartsToFloat32Bits(
-  sign: number,
-  exponent: number,
-  mantissa: number,
-): number {
+function float16PartsToFloat32Bits(sign: number, exponent: number, mantissa: number): number {
   if (exponent === 31) {
     return sign | 0x7f800000 | (mantissa << 13);
   }
@@ -42,11 +38,7 @@ export const FLOAT16_TO_FLOAT32_LUT: Float32Array = (() => {
   const u32 = new Uint32Array(1);
   const f32 = new Float32Array(u32.buffer);
   for (let i = 0; i < 65536; i++) {
-    u32[0] = float16PartsToFloat32Bits(
-      (i & 0x8000) << 16,
-      (i >> 10) & 0x1f,
-      i & 0x03ff,
-    );
+    u32[0] = float16PartsToFloat32Bits((i & 0x8000) << 16, (i >> 10) & 0x1f, i & 0x03ff);
     lut[i] = f32[0];
   }
   return lut;
@@ -85,8 +77,8 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
  * and the caller must then refuse to render rather than guess a scale.
  */
 export function parseGridValueMax(
-  meta: {readonly valueMaxRefScaled?: unknown} | null | undefined,
-  mode: GridValueMode,
+  meta: { readonly valueMaxRefScaled?: unknown } | null | undefined,
+  mode: GridValueMode
 ): number | undefined {
   const raw = meta?.valueMaxRefScaled;
   if (!isRecord(raw)) return undefined;
@@ -121,9 +113,7 @@ export function impactLegendTickValues(valueMax: number, count = 11): number[] {
   for (let k = 0; k < count; k++) {
     const signedFraction = 1 - (2 * k) / (count - 1); // +1 .. -1
     const magnitude = Math.pow(10, Math.abs(signedFraction) * logScale) - 1;
-    ticks.push(
-      signedFraction === 0 ? 0 : Math.sign(signedFraction) * magnitude,
-    );
+    ticks.push(signedFraction === 0 ? 0 : Math.sign(signedFraction) * magnitude);
   }
   return ticks;
 }
@@ -162,7 +152,7 @@ const GWP_HORIZON_KEYS: readonly GwpHorizonKey[] = ['gwp20', 'gwp50', 'gwp100'];
  * wrong unit.
  */
 export function parseGwpTonnesPerMj(
-  meta: {readonly gwpTonnesCo2ePerMj?: unknown} | null | undefined,
+  meta: { readonly gwpTonnesCo2ePerMj?: unknown } | null | undefined
 ): GwpTonnesPerMj | undefined {
   const raw = meta?.gwpTonnesCo2ePerMj;
   if (!isRecord(raw)) return undefined;
@@ -172,7 +162,7 @@ export function parseGwpTonnesPerMj(
   if (gwp20 === undefined || gwp50 === undefined || gwp100 === undefined) {
     return undefined;
   }
-  return {gwp20, gwp50, gwp100};
+  return { gwp20, gwp50, gwp100 };
 }
 
 /**
@@ -180,15 +170,11 @@ export function parseGwpTonnesPerMj(
  * otherwise.
  */
 function toPositiveFactor(value: unknown): number | undefined {
-  return typeof value === 'number' && Number.isFinite(value) && value > 0
-    ? value
-    : undefined;
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined;
 }
 
 /** Maps a filter GWP label (e.g. `'GWP50'`) to its metadata factor key. */
-export function toGwpHorizonKey(
-  gwp: 'GWP20' | 'GWP50' | 'GWP100',
-): GwpHorizonKey {
+export function toGwpHorizonKey(gwp: 'GWP20' | 'GWP50' | 'GWP100'): GwpHorizonKey {
   switch (gwp) {
     case 'GWP20':
       return 'gwp20';
@@ -212,7 +198,7 @@ function checkExhaustiveGwp(value: never): never {
 /** True when both factor sets are absent or hold identical values. */
 export function sameGwpTonnesPerMj(
   a: GwpTonnesPerMj | undefined,
-  b: GwpTonnesPerMj | undefined,
+  b: GwpTonnesPerMj | undefined
 ): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
@@ -224,9 +210,7 @@ export function sameGwpTonnesPerMj(
  * decimal place.
  */
 function formatTickMantissa(value: number): string {
-  return value >= 10 || Number.isInteger(value)
-    ? `${Math.round(value)}`
-    : value.toFixed(1);
+  return value >= 10 || Number.isInteger(value) ? `${Math.round(value)}` : value.toFixed(1);
 }
 
 /**
@@ -242,13 +226,10 @@ function formatTickMantissa(value: number): string {
 export function formatImpactLegendTick(
   refMj: number,
   resolutionScale: number,
-  tonnesPerMj?: number,
+  tonnesPerMj?: number
 ): string {
   if (refMj === 0 || !Number.isFinite(refMj)) return '0';
-  const scale =
-    Number.isFinite(resolutionScale) && resolutionScale > 0
-      ? resolutionScale
-      : 1;
+  const scale = Number.isFinite(resolutionScale) && resolutionScale > 0 ? resolutionScale : 1;
   const perCellMj = refMj / scale;
   const sign = perCellMj > 0 ? '+' : '-';
 
@@ -261,23 +242,16 @@ export function formatImpactLegendTick(
   }
 
   const absTonnes = Math.abs(perCellMj * tonnesPerMj);
-  if (absTonnes >= 1e9)
-    return `${sign}${formatTickMantissa(absTonnes / 1e9)} Gt`;
-  if (absTonnes >= 1e6)
-    return `${sign}${formatTickMantissa(absTonnes / 1e6)} Mt`;
-  if (absTonnes >= 1e3)
-    return `${sign}${formatTickMantissa(absTonnes / 1e3)} kt`;
+  if (absTonnes >= 1e9) return `${sign}${formatTickMantissa(absTonnes / 1e9)} Gt`;
+  if (absTonnes >= 1e6) return `${sign}${formatTickMantissa(absTonnes / 1e6)} Mt`;
+  if (absTonnes >= 1e3) return `${sign}${formatTickMantissa(absTonnes / 1e3)} kt`;
   if (absTonnes >= 1) return `${sign}${formatTickMantissa(absTonnes)} t`;
-  if (absTonnes >= 1e-3)
-    return `${sign}${formatTickMantissa(absTonnes * 1e3)} kg`;
+  if (absTonnes >= 1e-3) return `${sign}${formatTickMantissa(absTonnes * 1e3)} kg`;
   return `${sign}${formatTickMantissa(absTonnes * 1e6)} g`;
 }
 
 /** Legend title for the impact overlay; `gwpLabel` is e.g. 'GWP50'. */
-export function impactLegendTitle(
-  tonnesPerMj: number | undefined,
-  gwpLabel: string,
-): string {
+export function impactLegendTitle(tonnesPerMj: number | undefined, gwpLabel: string): string {
   return tonnesPerMj === undefined ? 'Impact (EF MJ)' : `CO₂e (${gwpLabel})`;
 }
 
@@ -295,21 +269,16 @@ export interface FormatDensityTickOptions {
 export function formatDensityLegendTick(
   refVal: number,
   resolutionScale: number,
-  options: FormatDensityTickOptions = {},
+  options: FormatDensityTickOptions = {}
 ): string {
   if (refVal === 0 || !Number.isFinite(refVal)) return '0 flights';
-  const scale =
-    Number.isFinite(resolutionScale) && resolutionScale > 0
-      ? resolutionScale
-      : 1;
+  const scale = Number.isFinite(resolutionScale) && resolutionScale > 0 ? resolutionScale : 1;
   const actualVal = refVal / scale;
   let formatted: string;
   if (actualVal >= 100) {
     formatted = Math.round(actualVal).toLocaleString('en-US');
   } else if (actualVal >= 1) {
-    formatted = Number.isInteger(actualVal)
-      ? actualVal.toString()
-      : actualVal.toFixed(1);
+    formatted = Number.isInteger(actualVal) ? actualVal.toString() : actualVal.toFixed(1);
   } else {
     formatted = actualVal.toFixed(2);
   }
@@ -322,10 +291,7 @@ export function formatDensityLegendTick(
  * @visibleForTesting
  */
 export const latDegToMercatorV = (latDeg: number): number => {
-  const clampedLat = Math.max(
-    -MAX_MERCATOR_LATITUDE,
-    Math.min(MAX_MERCATOR_LATITUDE, latDeg),
-  );
+  const clampedLat = Math.max(-MAX_MERCATOR_LATITUDE, Math.min(MAX_MERCATOR_LATITUDE, latDeg));
   const latRad = (clampedLat * Math.PI) / 180.0;
   return Math.atanh(Math.sin(latRad)) / Math.PI;
 };
@@ -336,11 +302,7 @@ export const latDegToMercatorV = (latDeg: number): number => {
  * projection.
  * @visibleForTesting
  */
-export const mercatorYToLatDeg = (
-  yMerc: number,
-  minLatBound: number,
-  latRange: number,
-): number => {
+export const mercatorYToLatDeg = (yMerc: number, minLatBound: number, latRange: number): number => {
   if (!Number.isFinite(latRange) || Math.abs(latRange) < 1e-6) {
     return Math.max(-85.05112878, Math.min(85.05112878, minLatBound));
   }
@@ -357,7 +319,7 @@ export const mercatorYToLatDeg = (
  */
 const canvasToUrl = async (
   canvasElement: HTMLCanvasElement,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<string | null> => {
   if (signal?.aborted) {
     return null;
@@ -423,10 +385,7 @@ export interface GridRenderParams {
  * Decodes a `Uint16Array` of IEEE 754 binary16 values into a `Float32Array` of
  * length `pixelCount`.
  */
-function decodeFloat16Buffer(
-  float16Data: Uint16Array,
-  pixelCount: number,
-): Float32Array {
+function decodeFloat16Buffer(float16Data: Uint16Array, pixelCount: number): Float32Array {
   const out = new Float32Array(pixelCount);
   for (let i = 0; i < pixelCount; i++) {
     out[i] = FLOAT16_TO_FLOAT32_LUT[float16Data[i]];
@@ -464,23 +423,23 @@ interface PaletteStop {
 }
 
 const IMPACT_PALETTE_STOPS: readonly PaletteStop[] = [
-  {node: 0.0, red: 0, green: 255, blue: 255},
-  {node: 0.09, red: 0, green: 0, blue: 255},
-  {node: 0.11, red: 0, green: 0, blue: 120},
-  {node: 0.18, red: 160, green: 160, blue: 255},
-  {node: 0.5, red: 255, green: 255, blue: 255},
-  {node: 0.82, red: 255, green: 160, blue: 160},
-  {node: 0.89, red: 120, green: 0, blue: 0},
-  {node: 0.91, red: 255, green: 0, blue: 0},
-  {node: 1.0, red: 255, green: 255, blue: 0},
+  { node: 0.0, red: 0, green: 255, blue: 255 },
+  { node: 0.09, red: 0, green: 0, blue: 255 },
+  { node: 0.11, red: 0, green: 0, blue: 120 },
+  { node: 0.18, red: 160, green: 160, blue: 255 },
+  { node: 0.5, red: 255, green: 255, blue: 255 },
+  { node: 0.82, red: 255, green: 160, blue: 160 },
+  { node: 0.89, red: 120, green: 0, blue: 0 },
+  { node: 0.91, red: 255, green: 0, blue: 0 },
+  { node: 1.0, red: 255, green: 255, blue: 0 },
 ];
 
 const DENSITY_PALETTE_STOPS: readonly PaletteStop[] = [
-  {node: 0.0, red: 255, green: 255, blue: 255},
-  {node: 0.75, red: 139, green: 0, blue: 0},
-  {node: 0.8, red: 255, green: 0, blue: 0},
-  {node: 0.9, red: 255, green: 255, blue: 0},
-  {node: 1.0, red: 255, green: 255, blue: 255},
+  { node: 0.0, red: 255, green: 255, blue: 255 },
+  { node: 0.75, red: 139, green: 0, blue: 0 },
+  { node: 0.8, red: 255, green: 0, blue: 0 },
+  { node: 0.9, red: 255, green: 255, blue: 0 },
+  { node: 1.0, red: 255, green: 255, blue: 255 },
 ];
 
 function toHexChannel(value: number): string {
@@ -493,11 +452,7 @@ function buildColorbarCssGradient(stops: readonly PaletteStop[]): string {
   const cssStops = [...stops]
     .reverse()
     .map((stop) => {
-      const hex =
-        '#' +
-        toHexChannel(stop.red) +
-        toHexChannel(stop.green) +
-        toHexChannel(stop.blue);
+      const hex = '#' + toHexChannel(stop.red) + toHexChannel(stop.green) + toHexChannel(stop.blue);
       const pct = Math.round((1 - stop.node) * 100);
       return `${hex} ${pct}%`;
     })
@@ -506,19 +461,14 @@ function buildColorbarCssGradient(stops: readonly PaletteStop[]): string {
 }
 
 /** CSS gradient of the impact overlay colorbar, top (max) to bottom. */
-export const IMPACT_COLORBAR_GRADIENT: string =
-  buildColorbarCssGradient(IMPACT_PALETTE_STOPS);
+export const IMPACT_COLORBAR_GRADIENT: string = buildColorbarCssGradient(IMPACT_PALETTE_STOPS);
 
 /** CSS gradient of the flight density overlay colorbar, top to bottom. */
-export const DENSITY_COLORBAR_GRADIENT: string = buildColorbarCssGradient(
-  DENSITY_PALETTE_STOPS,
-);
+export const DENSITY_COLORBAR_GRADIENT: string = buildColorbarCssGradient(DENSITY_PALETTE_STOPS);
 
 function formatShaderPaletteNodes(stops: readonly PaletteStop[]): string {
   return stops
-    .map((stop) =>
-      Number.isInteger(stop.node) ? stop.node.toFixed(1) : String(stop.node),
-    )
+    .map((stop) => (Number.isInteger(stop.node) ? stop.node.toFixed(1) : String(stop.node)))
     .join(', ');
 }
 
@@ -698,8 +648,7 @@ export class SharedGridGpuRenderer {
    */
   private init(): boolean {
     if (typeof document === 'undefined') return false;
-    if (this.gl && !this.gl.isContextLost() && this.prog && this.tex)
-      return true;
+    if (this.gl && !this.gl.isContextLost() && this.prog && this.tex) return true;
 
     try {
       if (this.gl && !this.gl.isContextLost()) {
@@ -730,10 +679,7 @@ export class SharedGridGpuRenderer {
         gl.shaderSource(s, src);
         gl.compileShader(s);
         if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-          console.warn(
-            'WebGL shader compilation failed:',
-            gl.getShaderInfoLog(s),
-          );
+          console.warn('WebGL shader compilation failed:', gl.getShaderInfoLog(s));
           gl.deleteShader(s);
           return null;
         }
@@ -776,7 +722,7 @@ export class SharedGridGpuRenderer {
       gl.bufferData(
         gl.ARRAY_BUFFER,
         new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
-        gl.STATIC_DRAW,
+        gl.STATIC_DRAW
       );
       const posLoc = gl.getAttribLocation(prog, 'a_pos');
       gl.enableVertexAttribArray(posLoc);
@@ -814,25 +760,15 @@ export class SharedGridGpuRenderer {
    */
   private uploadGridTexture(
     gl: WebGL2RenderingContext,
-    options: GridTextureUploadOptions,
+    options: GridTextureUploadOptions
   ): boolean {
-    const {width, height, internalFormat, texelType, uploadBuffer} = options;
+    const { width, height, internalFormat, texelType, uploadBuffer } = options;
     if (
       this.lastTexWidth === width &&
       this.lastTexHeight === height &&
       this.lastTexInternalFormat === internalFormat
     ) {
-      gl.texSubImage2D(
-        gl.TEXTURE_2D,
-        0,
-        0,
-        0,
-        width,
-        height,
-        gl.RED,
-        texelType,
-        uploadBuffer,
-      );
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, gl.RED, texelType, uploadBuffer);
       return true;
     }
     gl.texImage2D(
@@ -844,7 +780,7 @@ export class SharedGridGpuRenderer {
       0,
       gl.RED,
       texelType,
-      uploadBuffer,
+      uploadBuffer
     );
     if (typeof gl.getError === 'function' && gl.getError() !== gl.NO_ERROR) {
       this.lastTexWidth = 0;
@@ -880,7 +816,7 @@ export class SharedGridGpuRenderer {
       try {
         const gl = this.gl;
         const uniformLocs = this.uniformLocs;
-        const {meta, float16Data, mode, minLatBound, latRange} = params;
+        const { meta, float16Data, mode, minLatBound, latRange } = params;
 
         if (
           !Number.isInteger(meta.width) ||
@@ -905,11 +841,9 @@ export class SharedGridGpuRenderer {
         }
 
         if (this.canvas.width !== meta.width) this.canvas.width = meta.width;
-        if (this.canvas.height !== meta.height)
-          this.canvas.height = meta.height;
+        if (this.canvas.height !== meta.height) this.canvas.height = meta.height;
 
-        const canUploadHalfFloat =
-          typeof gl.R16F === 'number' && typeof gl.HALF_FLOAT === 'number';
+        const canUploadHalfFloat = typeof gl.R16F === 'number' && typeof gl.HALF_FLOAT === 'number';
         const internalFormat = canUploadHalfFloat ? gl.R16F : gl.R32F;
         const texelType = canUploadHalfFloat ? gl.HALF_FLOAT : gl.FLOAT;
         const uploadBuffer = canUploadHalfFloat
@@ -932,9 +866,7 @@ export class SharedGridGpuRenderer {
 
         const logScale = gridLogScale(params.valueMax);
         const safeLatRange =
-          Number.isFinite(latRange) && Math.abs(latRange) >= 1e-6
-            ? latRange
-            : 180;
+          Number.isFinite(latRange) && Math.abs(latRange) >= 1e-6 ? latRange : 180;
         const vMax = latDegToMercatorV(minLatBound + safeLatRange);
         const vMin = latDegToMercatorV(minLatBound);
 
@@ -963,7 +895,7 @@ export class SharedGridGpuRenderer {
     const nextPromise = this.renderQueue.then(job, job);
     this.renderQueue = nextPromise.then(
       () => {},
-      () => {},
+      () => {}
     );
     return nextPromise;
   }
@@ -985,10 +917,7 @@ function buildStaticCpuColorLut(isImpact: boolean): Uint8ClampedArray {
   for (let i = 0; i < CPU_LUT_SIZE; i++) {
     const norm = i / (CPU_LUT_SIZE - 1);
     let stopIndex = 0;
-    while (
-      stopIndex < palette.length - 1 &&
-      palette[stopIndex + 1].node <= norm
-    ) {
+    while (stopIndex < palette.length - 1 && palette[stopIndex + 1].node <= norm) {
       stopIndex++;
     }
     const lowerStop = palette[stopIndex];
@@ -996,20 +925,15 @@ function buildStaticCpuColorLut(isImpact: boolean): Uint8ClampedArray {
     const span = upperStop.node - lowerStop.node || 1;
     const t = (norm - lowerStop.node) / span;
     lut[i * 4] = Math.round(lowerStop.red * (1 - t) + upperStop.red * t);
-    lut[i * 4 + 1] = Math.round(
-      lowerStop.green * (1 - t) + upperStop.green * t,
-    );
+    lut[i * 4 + 1] = Math.round(lowerStop.green * (1 - t) + upperStop.green * t);
     lut[i * 4 + 2] = Math.round(lowerStop.blue * (1 - t) + upperStop.blue * t);
     if (isImpact) {
       const distFromCenter = Math.abs(norm - 0.5) * 2;
       const tAlphaLow = Math.min(1, Math.max(0, distFromCenter / 0.64));
-      const tAlphaHigh = Math.min(
-        1,
-        Math.max(0, (distFromCenter - 0.64) / 0.14),
-      );
+      const tAlphaHigh = Math.min(1, Math.max(0, (distFromCenter - 0.64) / 0.14));
       lut[i * 4 + 3] = Math.min(
         250,
-        Math.max(65, Math.floor(65 + 110 * tAlphaLow + 75 * tAlphaHigh)),
+        Math.max(65, Math.floor(65 + 110 * tAlphaLow + 75 * tAlphaHigh))
       );
     } else {
       lut[i * 4 + 3] = Math.min(240, Math.max(90, Math.floor(norm * 180 + 60)));
@@ -1027,11 +951,7 @@ const DENSITY_CPU_LUT = buildStaticCpuColorLut(false);
  * left transparent: non-finite values, near-zero impact, or non-positive
  * density.
  */
-function normalizeCpuLogValue(
-  logVal: number,
-  isImpact: boolean,
-  logScale: number,
-): number | null {
+function normalizeCpuLogValue(logVal: number, isImpact: boolean, logScale: number): number | null {
   if (!Number.isFinite(logVal)) {
     return null;
   }
@@ -1051,11 +971,9 @@ function normalizeCpuLogValue(
  * Renders a contrail raster grid on a 2D CPU canvas using precomputed RGBA
  * lookup tables.
  */
-export const renderGridOnCpu = async (
-  params: GridRenderParams,
-): Promise<string | null> => {
+export const renderGridOnCpu = async (params: GridRenderParams): Promise<string | null> => {
   if (typeof document === 'undefined' || params.signal?.aborted) return null;
-  const {meta, float16Data, mode, minLatBound, latRange} = params;
+  const { meta, float16Data, mode, minLatBound, latRange } = params;
   if (
     !Number.isInteger(meta.width) ||
     meta.width <= 0 ||
@@ -1081,8 +999,7 @@ export const renderGridOnCpu = async (
   const isImpact = mode === 'impact';
   const lut = isImpact ? IMPACT_CPU_LUT : DENSITY_CPU_LUT;
   const logScale = gridLogScale(params.valueMax);
-  const safeLatRange =
-    Number.isFinite(latRange) && Math.abs(latRange) >= 1e-6 ? latRange : 180;
+  const safeLatRange = Number.isFinite(latRange) && Math.abs(latRange) >= 1e-6 ? latRange : 180;
 
   for (let canvasY = 0; canvasY < meta.height; canvasY++) {
     if ((canvasY & 63) === 0 && params.signal?.aborted) {
@@ -1105,10 +1022,7 @@ export const renderGridOnCpu = async (
       }
 
       const lutIdx =
-        Math.max(
-          0,
-          Math.min(CPU_LUT_SIZE - 1, Math.round(norm * (CPU_LUT_SIZE - 1))),
-        ) * 4;
+        Math.max(0, Math.min(CPU_LUT_SIZE - 1, Math.round(norm * (CPU_LUT_SIZE - 1)))) * 4;
       pixels[pixelIdx] = lut[lutIdx];
       pixels[pixelIdx + 1] = lut[lutIdx + 1];
       pixels[pixelIdx + 2] = lut[lutIdx + 2];

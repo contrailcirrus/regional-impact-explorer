@@ -5,7 +5,7 @@
  * @jsxFrag React.Fragment
  */
 
-import {Box, CircularProgress, IconButton} from 'material-ui';
+import { Box, CircularProgress, IconButton } from 'material-ui';
 import * as React from 'react';
 import {
   CountryData,
@@ -59,7 +59,7 @@ const GREEN_RANK_BADGE_COLORS: RankBadgeColors = {
  */
 export function getRankBadgeColors(
   rankNum: number | null | undefined,
-  totalCount?: number | null,
+  totalCount?: number | null
 ): RankBadgeColors {
   if (rankNum == null || !Number.isFinite(rankNum) || rankNum < 1) {
     return NEUTRAL_RANK_BADGE_COLORS;
@@ -188,23 +188,16 @@ const ModalHeader: React.FC<{
   const isTransparent = closeButtonVariant === 'transparent';
   const iconSize = isTransparent ? 20 : 18;
   return (
-    <Box style={{...MODAL_HEADER_BASE_STYLE, padding: headerPadding}}>
-      <Box style={{flex: 1, minWidth: 0}}>{headerContent}</Box>
+    <Box style={{ ...MODAL_HEADER_BASE_STYLE, padding: headerPadding }}>
+      <Box style={{ flex: 1, minWidth: 0 }}>{headerContent}</Box>
       <IconButton
         onClick={onClose}
         size="small"
         title={closeButtonTitle}
         aria-label={closeButtonAriaLabel}
-        style={
-          isTransparent
-            ? CLOSE_BUTTON_TRANSPARENT_STYLE
-            : CLOSE_BUTTON_FILLED_STYLE
-        }>
-        <svg
-          width={iconSize}
-          height={iconSize}
-          viewBox="0 0 24 24"
-          fill="currentColor">
+        style={isTransparent ? CLOSE_BUTTON_TRANSPARENT_STYLE : CLOSE_BUTTON_FILLED_STYLE}
+      >
+        <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="currentColor">
           <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
         </svg>
       </IconButton>
@@ -249,7 +242,8 @@ export const ModalShell: React.FC<ModalShellProps> = ({
           left: `${left}px`,
           width: `${width}px`,
           height: `${height}px`,
-        }}>
+        }}
+      >
         <ModalHeader
           headerContent={headerContent}
           headerPadding={headerPadding}
@@ -289,9 +283,7 @@ function measureTextWidth(text: string, font: string): number {
     return cached;
   }
   const ctx = getTextMeasureContext();
-  const width = ctx
-    ? ((ctx.font = font), ctx.measureText(text).width)
-    : text.length * 7.5;
+  const width = ctx ? ((ctx.font = font), ctx.measureText(text).width) : text.length * 7.5;
   setBoundedCacheEntry(TEXT_WIDTH_CACHE, cacheKey, width, 500);
   return width;
 }
@@ -312,11 +304,10 @@ export function resetTextMeasureCacheForTesting(): void {
  */
 export function computeChipWidth(fir: FirRecord, index: number): number {
   const percentStr = fir.percentOfFirTotal ? ` (${fir.percentOfFirTotal})` : '';
-  const displayName =
-    `#${index + 1} ${fir.firName || fir.firIcao}` + percentStr;
+  const displayName = `#${index + 1} ${fir.firName || fir.firIcao}` + percentStr;
   const textWidth = measureTextWidth(
     displayName,
-    '600 12px Roboto, "Helvetica Neue", Arial, sans-serif',
+    '600 12px Roboto, "Helvetica Neue", Arial, sans-serif'
   );
   return Math.ceil(textWidth * 1.05 + 38);
 }
@@ -325,15 +316,9 @@ export function computeChipWidth(fir: FirRecord, index: number): number {
  * Computes the pixel width of the FIR overflow dropdown button.
  * @visibleForTesting
  */
-export function computeDropdownWidth(
-  overflowCount: number,
-  selectedLabel?: string,
-): number {
+export function computeDropdownWidth(overflowCount: number, selectedLabel?: string): number {
   const label = selectedLabel || `(${overflowCount} more FIRs)`;
-  const textWidth = measureTextWidth(
-    label,
-    '600 12px Roboto, "Helvetica Neue", Arial, sans-serif',
-  );
+  const textWidth = measureTextWidth(label, '600 12px Roboto, "Helvetica Neue", Arial, sans-serif');
   return Math.ceil(textWidth * 1.05 + 66);
 }
 
@@ -343,9 +328,7 @@ export function computeDropdownWidth(
  *
  * @visibleForTesting
  */
-export function getFirTypeDescription(
-  firType: string | undefined | null,
-): string {
+export function getFirTypeDescription(firType: string | undefined | null): string {
   return (firType ?? '').toLowerCase() === FIR_TYPE_INTERNATIONAL
     ? 'FIR over international waters.'
     : 'FIR over the country.';
@@ -355,9 +338,7 @@ export function getFirTypeDescription(
  * Badge displaying the FIR airspace type ('Domestic' or 'International') with a
  * hover tooltip.
  */
-export const FirTypeLabelWithModal: React.FC<{readonly firType: string}> = ({
-  firType,
-}) => {
+export const FirTypeLabelWithModal: React.FC<{ readonly firType: string }> = ({ firType }) => {
   const [isHovered, setIsHovered] = React.useState(false);
   const isInternational = firType.toLowerCase() === FIR_TYPE_INTERNATIONAL;
   const description = getFirTypeDescription(firType);
@@ -380,7 +361,8 @@ export const FirTypeLabelWithModal: React.FC<{readonly firType: string}> = ({
       }}
       onBlur={() => {
         setIsHovered(false);
-      }}>
+      }}
+    >
       <span
         tabIndex={0}
         aria-describedby={isHovered ? 'fir-type-info-modal' : undefined}
@@ -396,7 +378,8 @@ export const FirTypeLabelWithModal: React.FC<{readonly firType: string}> = ({
           border: `1px solid ${isInternational ? '#ab47bc' : '#00bcd4'}`,
           width: 'fit-content',
           cursor: 'help',
-        }}>
+        }}
+      >
         {firType}
       </span>
       {isHovered && (
@@ -419,7 +402,8 @@ export const FirTypeLabelWithModal: React.FC<{readonly firType: string}> = ({
             boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
             zIndex: 1000,
             pointerEvents: 'none',
-          }}>
+          }}
+        >
           {description}
         </div>
       )}
@@ -469,9 +453,9 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
   const totalRecords = records.length;
   const GAP = 8;
 
-  const {visibleLimit, hasOverflow} = React.useMemo(() => {
+  const { visibleLimit, hasOverflow } = React.useMemo(() => {
     if (totalRecords <= 1) {
-      return {visibleLimit: totalRecords, hasOverflow: false};
+      return { visibleLimit: totalRecords, hasOverflow: false };
     }
 
     const availableWidth =
@@ -485,7 +469,7 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
     const totalWidthAll = sumAllChips + (totalRecords - 1) * GAP;
 
     if (totalWidthAll <= availableWidth) {
-      return {visibleLimit: totalRecords, hasOverflow: false};
+      return { visibleLimit: totalRecords, hasOverflow: false };
     }
 
     let chipsWidth = sumAllChips;
@@ -494,13 +478,11 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
       const overflowCount = totalRecords - k;
 
       if (overflowCount === 1 && totalWidthAll <= availableWidth + 24) {
-        return {visibleLimit: totalRecords, hasOverflow: false};
+        return { visibleLimit: totalRecords, hasOverflow: false };
       }
 
       const isOverflowSelected = computedFirIdx >= k;
-      const selectedFir = isOverflowSelected
-        ? records[computedFirIdx]
-        : undefined;
+      const selectedFir = isOverflowSelected ? records[computedFirIdx] : undefined;
       const selectedPercentStr = selectedFir?.percentOfFirTotal
         ? ` (${selectedFir.percentOfFirTotal})`
         : '';
@@ -513,11 +495,11 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
       const neededWidth = chipsWidth + k * GAP + dropdownWidth;
 
       if (neededWidth <= availableWidth) {
-        return {visibleLimit: k, hasOverflow: true};
+        return { visibleLimit: k, hasOverflow: true };
       }
     }
 
-    return {visibleLimit: 1, hasOverflow: totalRecords > 1};
+    return { visibleLimit: 1, hasOverflow: totalRecords > 1 };
   }, [records, totalRecords, containerWidth, computedFirIdx]);
 
   const visibleFirs = records.slice(0, visibleLimit);
@@ -538,13 +520,12 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
         width: '100%',
         maxWidth: '100%',
         paddingBottom: '0px',
-      }}>
+      }}
+    >
       {visibleFirs.map((fir, idx) => {
         const isSelected = idx === computedFirIdx;
         const isInt = fir.type === FIR_TYPE_INTERNATIONAL;
-        const percentStr = fir.percentOfFirTotal
-          ? ` (${fir.percentOfFirTotal})`
-          : '';
+        const percentStr = fir.percentOfFirTotal ? ` (${fir.percentOfFirTotal})` : '';
         const firLabel = `#${idx + 1} ${fir.firName || fir.firIcao}`;
         const displayName = `${firLabel}${percentStr}`;
         return (
@@ -563,11 +544,7 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
                   ? '2px solid #ab47bc'
                   : '2px solid #00bcd4'
                 : '1px solid #dadce0',
-              backgroundColor: isSelected
-                ? isInt
-                  ? '#f8e8fc'
-                  : '#e0f7fa'
-                : '#ffffff',
+              backgroundColor: isSelected ? (isInt ? '#f8e8fc' : '#e0f7fa') : '#ffffff',
               color: isSelected ? '#202124' : '#5f6368',
               fontWeight: isSelected ? 600 : 500,
               fontSize: '12px',
@@ -578,14 +555,16 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
               flexShrink: 1,
               minWidth: 0,
               transition: 'all 0.15s ease',
-            }}>
+            }}
+          >
             <span
               style={{
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
                 minWidth: 0,
-              }}>
+              }}
+            >
               {firLabel}
             </span>
             {percentStr && (
@@ -594,7 +573,8 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
                   whiteSpace: 'nowrap',
                   flexShrink: 0,
                   marginLeft: '4px',
-                }}>
+                }}
+              >
                 {percentStr.trim()}
               </span>
             )}
@@ -609,7 +589,8 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
             display: 'inline-flex',
             alignItems: 'center',
             flexShrink: 0,
-          }}>
+          }}
+        >
           <select
             value={isOverflowSelected ? String(computedFirIdx) : ''}
             onChange={(e) => {
@@ -621,7 +602,7 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
             }}
             style={{
               appearance: 'none',
-              'WebkitAppearance': 'none',
+              WebkitAppearance: 'none',
               padding: '6px 28px 6px 12px',
               borderRadius: '20px',
               border: isOverflowSelected
@@ -644,21 +625,19 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
               maxWidth: '320px',
               textOverflow: 'ellipsis',
               transition: 'all 0.15s ease',
-            }}>
+            }}
+          >
             <option value="" disabled>
               {`(${overflowCount} more FIRs)`}
             </option>
             {overflowFirs.map((fir, offset) => {
               const actualIdx = visibleLimit + offset;
-              const percentStr = fir.percentOfFirTotal
-                ? ` (${fir.percentOfFirTotal})`
-                : '';
+              const percentStr = fir.percentOfFirTotal ? ` (${fir.percentOfFirTotal})` : '';
               return (
                 <option
-                  key={
-                    fir.firId || `${fir.firIcao}_${fir.firName}_${actualIdx}`
-                  }
-                  value={String(actualIdx)}>
+                  key={fir.firId || `${fir.firIcao}_${fir.firName}_${actualIdx}`}
+                  value={String(actualIdx)}
+                >
                   #{actualIdx + 1} {fir.firName || fir.firIcao}
                   {percentStr}
                 </option>
@@ -672,7 +651,8 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
               pointerEvents: 'none',
               fontSize: '9px',
               color: isOverflowSelected ? '#202124' : '#5f6368',
-            }}>
+            }}
+          >
             ▼
           </span>
         </div>
@@ -691,18 +671,17 @@ export const MetricValue: React.FC<{
   icon?: React.ReactNode;
   size?: string;
   style?: React.CSSProperties;
-}> = ({value, isLoading = false, icon, size = '18px', style}) => {
+}> = ({ value, isLoading = false, icon, size = '18px', style }) => {
   if (isLoading || value == null) {
     return (
       <Box
         display="inline-flex"
         alignItems="center"
-        style={{gap: '6px', height: '27px', ...style}}>
+        style={{ gap: '6px', height: '27px', ...style }}
+      >
         {icon}
-        <CircularProgress size={14} style={{color: '#1a73e8'}} />
-        <span style={{fontSize: '13px', color: '#80868b', fontWeight: 400}}>
-          Loading...
-        </span>
+        <CircularProgress size={14} style={{ color: '#1a73e8' }} />
+        <span style={{ fontSize: '13px', color: '#80868b', fontWeight: 400 }}>Loading...</span>
       </Box>
     );
   }
@@ -715,7 +694,8 @@ export const MetricValue: React.FC<{
         display: icon ? 'inline-flex' : undefined,
         alignItems: icon ? 'center' : undefined,
         ...style,
-      }}>
+      }}
+    >
       {icon}
       {value}
     </span>
@@ -733,7 +713,8 @@ const PersonIcon: React.FC = () => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    style={{verticalAlign: 'middle', marginRight: '6px'}}>
+    style={{ verticalAlign: 'middle', marginRight: '6px' }}
+  >
     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
     <circle cx="12" cy="7" r="4" />
   </svg>
@@ -750,7 +731,8 @@ const FactoryIcon: React.FC = () => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    style={{verticalAlign: 'middle', marginRight: '6px'}}>
+    style={{ verticalAlign: 'middle', marginRight: '6px' }}
+  >
     <path d="M2 22h20M4 22V10l6 4V10l6 4V7l4-3v14" />
     <circle cx="18" cy="2.5" r="1.5" fill="#5f6368" stroke="none" />
     <circle cx="14.5" cy="4" r="1.1" fill="#5f6368" stroke="none" />
@@ -768,7 +750,8 @@ export const AboveCountryIcon: React.FC = () => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    style={{verticalAlign: 'middle', marginRight: '6px', flexShrink: 0}}>
+    style={{ verticalAlign: 'middle', marginRight: '6px', flexShrink: 0 }}
+  >
     <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7z" />
     <circle cx="12" cy="9" r="2.5" />
   </svg>
@@ -785,7 +768,8 @@ export const OutgoingIcon: React.FC = () => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    style={{verticalAlign: 'middle', marginRight: '6px', flexShrink: 0}}>
+    style={{ verticalAlign: 'middle', marginRight: '6px', flexShrink: 0 }}
+  >
     <line x1="2" y1="18" x2="22" y2="18" strokeDasharray="3 3" />
     <path d="M 5 18 V 11 A 5 5 0 0 1 10 6 H 19" />
     <polyline points="14 2 19 6 14 10" />
@@ -803,7 +787,8 @@ export const ControlledFirsIcon: React.FC = () => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    style={{verticalAlign: 'middle', marginRight: '6px', flexShrink: 0}}>
+    style={{ verticalAlign: 'middle', marginRight: '6px', flexShrink: 0 }}
+  >
     <circle cx="12" cy="12" r="9" />
     <line x1="3" y1="12" x2="21" y2="12" />
     <ellipse cx="12" cy="12" rx="4.5" ry="9" />
@@ -821,7 +806,8 @@ export const OverflightIcon: React.FC = () => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    style={{verticalAlign: 'middle', marginRight: '6px'}}>
+    style={{ verticalAlign: 'middle', marginRight: '6px' }}
+  >
     <line x1="2" y1="18" x2="22" y2="18" strokeDasharray="3 3" />
     <line x1="3" y1="7" x2="20" y2="7" />
     <polyline points="15 3 20 7 15 11" />
@@ -839,7 +825,8 @@ export const RadiativeForcingIcon: React.FC = () => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    style={{verticalAlign: 'middle', marginRight: '6px'}}>
+    style={{ verticalAlign: 'middle', marginRight: '6px' }}
+  >
     <circle cx="12" cy="12" r="4" />
     <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
   </svg>
@@ -849,7 +836,7 @@ export const RadiativeForcingIcon: React.FC = () => (
 export const PopupIcon: React.FC<{
   size?: number;
   style?: React.CSSProperties;
-}> = ({size = 10, style}) => (
+}> = ({ size = 10, style }) => (
   <svg
     width={size}
     height={size}
@@ -859,7 +846,8 @@ export const PopupIcon: React.FC<{
     strokeWidth="2.5"
     strokeLinecap="round"
     strokeLinejoin="round"
-    style={{opacity: 0.85, flexShrink: 0, ...style}}>
+    style={{ opacity: 0.85, flexShrink: 0, ...style }}
+  >
     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
     <polyline points="15 3 21 3 21 9" />
     <line x1="10" y1="14" x2="21" y2="3" />
@@ -875,8 +863,8 @@ export const PopupIcon: React.FC<{
  * @visibleForTesting
  */
 export function parseRankWithZeroDenominator(
-  displayText: string,
-): {readonly prefix: string; readonly suffix: string} | null {
+  displayText: string
+): { readonly prefix: string; readonly suffix: string } | null {
   const match = displayText.match(/^(#?\d+\s*\/\s*)0(\b.*)$/);
   if (!match) {
     return null;
@@ -913,7 +901,7 @@ export const RankClickableBadge: React.FC<{
     rankNum == null || totalCount == null ? extractRankInfo(displayText) : null;
   const colors = getRankBadgeColors(
     rankNum ?? parsedRankInfo?.rankNum,
-    totalCount ?? parsedRankInfo?.totalCount,
+    totalCount ?? parsedRankInfo?.totalCount
   );
 
   return (
@@ -954,7 +942,8 @@ export const RankClickableBadge: React.FC<{
           event.currentTarget.style.backgroundColor = colors.bgColor;
           event.currentTarget.style.textDecoration = 'none';
         }
-      }}>
+      }}
+    >
       {zeroDenomParts ? (
         <>
           <span>{zeroDenomParts.prefix}</span>
@@ -962,7 +951,7 @@ export const RankClickableBadge: React.FC<{
             size={9}
             thickness={5}
             aria-label="Loading rank denominator"
-            style={{color: 'currentColor', margin: '0 1px', flexShrink: 0}}
+            style={{ color: 'currentColor', margin: '0 1px', flexShrink: 0 }}
           />
           <span>{zeroDenomParts.suffix}</span>
         </>
@@ -983,25 +972,12 @@ const YoYBadge: React.FC<{
   readonly onClick?: (event: React.MouseEvent<HTMLElement>) => void;
   readonly tooltip?: string;
   readonly style?: React.CSSProperties;
-}> = ({
-  yoy,
-  onClick,
-  tooltip = 'Click to view historical multi-year trend',
-  style,
-}) => {
+}> = ({ yoy, onClick, tooltip = 'Click to view historical multi-year trend', style }) => {
   const isClickable = Boolean(onClick);
   const bgColor =
-    yoy.direction === 'up'
-      ? '#fce8e6'
-      : yoy.direction === 'down'
-        ? '#e6f4ea'
-        : '#f1f3f4';
+    yoy.direction === 'up' ? '#fce8e6' : yoy.direction === 'down' ? '#e6f4ea' : '#f1f3f4';
   const hoverBgColor =
-    yoy.direction === 'up'
-      ? '#fad2cf'
-      : yoy.direction === 'down'
-        ? '#ceead6'
-        : '#e8eaed';
+    yoy.direction === 'up' ? '#fad2cf' : yoy.direction === 'down' ? '#ceead6' : '#e8eaed';
 
   return (
     <span
@@ -1033,7 +1009,8 @@ const YoYBadge: React.FC<{
           event.currentTarget.style.backgroundColor = bgColor;
           event.currentTarget.style.textDecoration = 'none';
         }
-      }}>
+      }}
+    >
       {yoy.text}
       {isClickable && <PopupIcon size={9.5} />}
     </span>
@@ -1060,12 +1037,8 @@ export interface HeroImpactCardProps {
   readonly variant?: 'country' | 'fir';
   readonly onYoYClick?: (event: React.MouseEvent<HTMLElement>) => void;
   readonly onAbsoluteRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
-  readonly onPerCapitaRankClick?: (
-    event: React.MouseEvent<HTMLElement>,
-  ) => void;
-  readonly onNationalGhgRankClick?: (
-    event: React.MouseEvent<HTMLElement>,
-  ) => void;
+  readonly onPerCapitaRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
+  readonly onNationalGhgRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
   readonly heroIcon?: React.ReactNode;
   readonly optionalMetrics?: React.ReactNode;
 }
@@ -1088,7 +1061,8 @@ const CollapsedNationalGhgTile: React.FC<CollapsedNationalGhgTileProps> = ({
       justifyContent: 'center',
       alignItems: 'center',
       minWidth: 'fit-content',
-    }}>
+    }}
+  >
     <Box
       onClick={onExpand}
       style={{
@@ -1118,32 +1092,25 @@ const CollapsedNationalGhgTile: React.FC<CollapsedNationalGhgTileProps> = ({
         if (e.key === 'Enter' || e.key === ' ') {
           onExpand();
         }
-      }}>
-      <Box style={{display: 'flex', flexDirection: 'column'}}>
-        <Box
-          display="flex"
-          alignItems="center"
-          style={{gap: '4px', marginBottom: '1px'}}>
+      }}
+    >
+      <Box style={{ display: 'flex', flexDirection: 'column' }}>
+        <Box display="flex" alignItems="center" style={{ gap: '4px', marginBottom: '1px' }}>
           <FactoryIcon />
           <span
             style={{
               fontSize: '11px',
               color: '#5f6368',
               fontWeight: 600,
-            }}>
+            }}
+          >
             vs. National GHG
           </span>
         </Box>
-        <Box display="flex" alignItems="baseline" style={{gap: '3px'}}>
-          <MetricValue
-            value={nationalGhgComparison}
-            isLoading={isLoading}
-            size="14px"
-          />
+        <Box display="flex" alignItems="baseline" style={{ gap: '3px' }}>
+          <MetricValue value={nationalGhgComparison} isLoading={isLoading} size="14px" />
           {!isLoading && (
-            <span style={{fontSize: '10.5px', color: '#80868b'}}>
-              of national GHG
-            </span>
+            <span style={{ fontSize: '10.5px', color: '#80868b' }}>of national GHG</span>
           )}
         </Box>
       </Box>
@@ -1156,7 +1123,8 @@ const CollapsedNationalGhgTile: React.FC<CollapsedNationalGhgTileProps> = ({
           color: '#5f6368',
           marginLeft: '2px',
           flexShrink: 0,
-        }}>
+        }}
+      >
         <path d="M7 10l5 5 5-5z" />
       </svg>
     </Box>
@@ -1181,7 +1149,8 @@ const FirMoreMetricsSection: React.FC<FirMoreMetricsSectionProps> = ({
         style={{
           marginTop: '2px',
           marginBottom: isExpanded ? '8px' : '0px',
-        }}>
+        }}
+      >
         <button
           onClick={(e) => {
             e.stopPropagation();
@@ -1203,12 +1172,9 @@ const FirMoreMetricsSection: React.FC<FirMoreMetricsSectionProps> = ({
             fontWeight: 500,
             transition: 'background-color 0.15s ease',
           }}
-          onMouseEnter={(e) =>
-            (e.currentTarget.style.backgroundColor = '#e8eaed')
-          }
-          onMouseLeave={(e) =>
-            (e.currentTarget.style.backgroundColor = 'transparent')
-          }>
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#e8eaed')}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+        >
           <svg
             width="14"
             height="14"
@@ -1217,7 +1183,8 @@ const FirMoreMetricsSection: React.FC<FirMoreMetricsSectionProps> = ({
             style={{
               transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
               transition: 'transform 0.2s ease',
-            }}>
+            }}
+          >
             <path d="M7 10l5 5 5-5z" />
           </svg>
           <span>{toggleLabel}</span>
@@ -1231,7 +1198,8 @@ const FirMoreMetricsSection: React.FC<FirMoreMetricsSectionProps> = ({
             gap: '20px',
             alignItems: 'flex-start',
             marginTop: '4px',
-          }}>
+          }}
+        >
           {optionalMetrics}
         </Box>
       )}
@@ -1243,9 +1211,7 @@ interface ExpandedNationalGhgCellProps {
   readonly metrics: HeroScopeMetrics;
   readonly isLoading: boolean;
   readonly onCollapse: () => void;
-  readonly onNationalGhgRankClick?: (
-    event: React.MouseEvent<HTMLElement>,
-  ) => void;
+  readonly onNationalGhgRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
 }
 
 const ExpandedNationalGhgCell: React.FC<ExpandedNationalGhgCellProps> = ({
@@ -1273,9 +1239,7 @@ const ExpandedNationalGhgCell: React.FC<ExpandedNationalGhgCellProps> = ({
         transition: 'background-color 0.15s ease',
       }}
       onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f1f3f4')}
-      onMouseLeave={(e) =>
-        (e.currentTarget.style.backgroundColor = 'transparent')
-      }
+      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
       title="Click to collapse"
       role="button"
       tabIndex={0}
@@ -1283,43 +1247,36 @@ const ExpandedNationalGhgCell: React.FC<ExpandedNationalGhgCellProps> = ({
         if (e.key === 'Enter' || e.key === ' ') {
           onCollapse();
         }
-      }}>
-      <Box
-        display="flex"
-        alignItems="center"
-        style={{gap: '5px', marginBottom: '2px'}}>
+      }}
+    >
+      <Box display="flex" alignItems="center" style={{ gap: '5px', marginBottom: '2px' }}>
         <FactoryIcon />
         <span
           style={{
             fontSize: '11.5px',
             color: '#5f6368',
             fontWeight: 600,
-          }}>
+          }}
+        >
           vs. National GHG
         </span>
       </Box>
-      <Box display="flex" alignItems="baseline" style={{gap: '4px'}}>
+      <Box display="flex" alignItems="baseline" style={{ gap: '4px' }}>
         <MetricValue
           value={nationalGhgComparison ?? NOT_AVAILABLE_LABEL}
           isLoading={isLoading}
           size="14.5px"
         />
-        {!isLoading && (
-          <span style={{fontSize: '11px', color: '#80868b'}}>
-            of national GHG
-          </span>
-        )}
+        {!isLoading && <span style={{ fontSize: '11px', color: '#80868b' }}>of national GHG</span>}
       </Box>
-      {!isLoading &&
-        hasDisplayValue(nationalGhgRank) &&
-        onNationalGhgRankClick && (
-          <RankClickableBadge
-            text={nationalGhgRank}
-            rankNum={nationalGhgRankNum}
-            totalCount={totalCount}
-            onClick={onNationalGhgRankClick}
-          />
-        )}
+      {!isLoading && hasDisplayValue(nationalGhgRank) && onNationalGhgRankClick && (
+        <RankClickableBadge
+          text={nationalGhgRank}
+          rankNum={nationalGhgRankNum}
+          totalCount={totalCount}
+          onClick={onNationalGhgRankClick}
+        />
+      )}
       {!isLoading && nationalGhgTotal && (
         <span
           style={{
@@ -1327,7 +1284,8 @@ const ExpandedNationalGhgCell: React.FC<ExpandedNationalGhgCellProps> = ({
             color: '#5f6368',
             display: 'block',
             marginTop: '2px',
-          }}>
+          }}
+        >
           ({nationalGhgTotal} national GHG)
         </span>
       )}
@@ -1338,9 +1296,7 @@ const ExpandedNationalGhgCell: React.FC<ExpandedNationalGhgCellProps> = ({
 interface ExpandedPerCapitaCellProps {
   readonly metrics: HeroScopeMetrics;
   readonly isLoading: boolean;
-  readonly onPerCapitaRankClick?: (
-    event: React.MouseEvent<HTMLElement>,
-  ) => void;
+  readonly onPerCapitaRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
 }
 
 const ExpandedPerCapitaCell: React.FC<ExpandedPerCapitaCellProps> = ({
@@ -1361,30 +1317,22 @@ const ExpandedPerCapitaCell: React.FC<ExpandedPerCapitaCellProps> = ({
   }
   const subtitle = perCapitaVsWorldAvg || populationFormatted;
   return (
-    <Box style={{minWidth: '130px'}}>
-      <Box
-        display="flex"
-        alignItems="center"
-        style={{gap: '5px', marginBottom: '2px'}}>
+    <Box style={{ minWidth: '130px' }}>
+      <Box display="flex" alignItems="center" style={{ gap: '5px', marginBottom: '2px' }}>
         <PersonIcon />
         <span
           style={{
             fontSize: '11.5px',
             color: '#5f6368',
             fontWeight: 600,
-          }}>
+          }}
+        >
           Per capita
         </span>
       </Box>
-      <Box display="flex" alignItems="baseline" style={{gap: '4px'}}>
-        <MetricValue
-          value={perCapitaValue}
-          isLoading={isLoading}
-          size="14.5px"
-        />
-        {!isLoading && (
-          <span style={{fontSize: '11px', color: '#80868b'}}>/ person</span>
-        )}
+      <Box display="flex" alignItems="baseline" style={{ gap: '4px' }}>
+        <MetricValue value={perCapitaValue} isLoading={isLoading} size="14.5px" />
+        {!isLoading && <span style={{ fontSize: '11px', color: '#80868b' }}>/ person</span>}
       </Box>
       {!isLoading && hasDisplayValue(perCapitaRank) && onPerCapitaRankClick && (
         <RankClickableBadge
@@ -1401,7 +1349,8 @@ const ExpandedPerCapitaCell: React.FC<ExpandedPerCapitaCellProps> = ({
             color: '#5f6368',
             display: 'block',
             marginTop: '2px',
-          }}>
+          }}
+        >
           ({subtitle})
         </span>
       ) : null}
@@ -1413,12 +1362,8 @@ interface ExpandedCountryMetricsCardProps {
   readonly metrics: HeroScopeMetrics;
   readonly isLoading: boolean;
   readonly onCollapse: () => void;
-  readonly onPerCapitaRankClick?: (
-    event: React.MouseEvent<HTMLElement>,
-  ) => void;
-  readonly onNationalGhgRankClick?: (
-    event: React.MouseEvent<HTMLElement>,
-  ) => void;
+  readonly onPerCapitaRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
+  readonly onNationalGhgRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
   readonly optionalMetrics?: React.ReactNode;
 }
 
@@ -1440,7 +1385,8 @@ const ExpandedCountryMetricsCard: React.FC<ExpandedCountryMetricsCardProps> = ({
       transition: 'all 0.15s ease',
       marginTop: '4px',
       marginBottom: '0px',
-    }}>
+    }}
+  >
     <button
       onClick={(e) => {
         e.stopPropagation();
@@ -1466,9 +1412,8 @@ const ExpandedCountryMetricsCard: React.FC<ExpandedCountryMetricsCardProps> = ({
         transition: 'background-color 0.15s ease',
       }}
       onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#e8eaed')}
-      onMouseLeave={(e) =>
-        (e.currentTarget.style.backgroundColor = 'transparent')
-      }>
+      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+    >
       <svg
         width="14"
         height="14"
@@ -1477,7 +1422,8 @@ const ExpandedCountryMetricsCard: React.FC<ExpandedCountryMetricsCardProps> = ({
         style={{
           transform: 'rotate(180deg)',
           transition: 'transform 0.2s ease',
-        }}>
+        }}
+      >
         <path d="M7 10l5 5 5-5z" />
       </svg>
     </button>
@@ -1488,7 +1434,8 @@ const ExpandedCountryMetricsCard: React.FC<ExpandedCountryMetricsCardProps> = ({
         gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
         gap: '12px',
         paddingRight: '22px',
-      }}>
+      }}
+    >
       <ExpandedNationalGhgCell
         metrics={metrics}
         isLoading={isLoading}
@@ -1542,7 +1489,8 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
         minWidth: '280px',
         display: 'flex',
         flexDirection: 'column',
-      }}>
+      }}
+    >
       <span
         style={{
           fontSize: '12px',
@@ -1550,7 +1498,8 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
           color: '#5f6368',
           display: 'block',
           marginBottom: '4px',
-        }}>
+        }}
+      >
         {title}
       </span>
 
@@ -1559,38 +1508,27 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
         alignItems="center"
         justifyContent="space-between"
         flexWrap="wrap"
-        style={{gap: '10px', marginBottom: isExpanded ? '6px' : '4px'}}>
-        <Box
-          display="flex"
-          alignItems="center"
-          flexWrap="wrap"
-          style={{gap: '8px'}}>
-          <MetricValue
-            value={absoluteValue}
-            isLoading={isLoading}
-            icon={heroIcon}
-            size="20px"
-          />
+        style={{ gap: '10px', marginBottom: isExpanded ? '6px' : '4px' }}
+      >
+        <Box display="flex" alignItems="center" flexWrap="wrap" style={{ gap: '8px' }}>
+          <MetricValue value={absoluteValue} isLoading={isLoading} icon={heroIcon} size="20px" />
           {(absoluteYoY || hasAbsoluteRank) && (
             <Box
               display="flex"
               flexDirection="column"
               alignItems="flex-start"
-              style={{gap: '2px'}}>
-              {absoluteYoY && (
-                <YoYBadge yoy={absoluteYoY} onClick={onYoYClick} />
+              style={{ gap: '2px' }}
+            >
+              {absoluteYoY && <YoYBadge yoy={absoluteYoY} onClick={onYoYClick} />}
+              {!isLoading && hasDisplayValue(absoluteRank) && onAbsoluteRankClick && (
+                <RankClickableBadge
+                  text={absoluteRank}
+                  rankNum={absoluteRankNum}
+                  totalCount={totalCount}
+                  onClick={onAbsoluteRankClick}
+                  style={{ marginTop: 0, marginBottom: 0 }}
+                />
               )}
-              {!isLoading &&
-                hasDisplayValue(absoluteRank) &&
-                onAbsoluteRankClick && (
-                  <RankClickableBadge
-                    text={absoluteRank}
-                    rankNum={absoluteRankNum}
-                    totalCount={totalCount}
-                    onClick={onAbsoluteRankClick}
-                    style={{marginTop: 0, marginBottom: 0}}
-                  />
-                )}
             </Box>
           )}
         </Box>
@@ -1646,7 +1584,7 @@ export declare interface FirIdentifiable {
 export function computeFirIndex(
   records: readonly FirIdentifiable[] | undefined | null,
   selectedFirIdx: number,
-  selectedFirId?: string | null,
+  selectedFirId?: string | null
 ): number {
   if (!records || records.length === 0) {
     return 0;
@@ -1662,7 +1600,7 @@ export function computeFirIndex(
       (r) =>
         String(r?.firId || '')
           .trim()
-          .toUpperCase() === selId,
+          .toUpperCase() === selId
     );
     if (idxById !== -1) {
       return idxById;
@@ -1678,10 +1616,7 @@ export function computeFirIndex(
  * cache notifications when a country record does not exist.
  * @visibleForTesting
  */
-export function resolveSettledLoadingState(
-  raw: CountryData,
-  fetchSettled: boolean,
-): CountryData {
+export function resolveSettledLoadingState(raw: CountryData, fetchSettled: boolean): CountryData {
   if (!fetchSettled || !raw.isLoading) return raw;
   return {
     ...raw,
