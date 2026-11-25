@@ -1,7 +1,7 @@
 import { Box, Typography } from '@mui/material';
 import * as React from 'react';
 import './MapControlsOverlay.scss';
-import { TimelineHeaderRowProps } from './MapControlsOverlay';
+import type { TimelineHeaderRowProps } from './MapControlsOverlay.types';
 
 export const TimelineHeaderRow: React.FC<TimelineHeaderRowProps> = (props) => {
   const { titleText, isBufferingSequence, isPlaying, onTogglePlaying } = props;

@@ -84,18 +84,19 @@ import {
   FIR_TYPE_DOMESTIC,
   FIR_TYPE_INTERNATIONAL,
 } from '../../utils/metric_formatters/metric_formatters';
-import { FilterState, RegionalFilterControls } from '../RegionalFilterDrawer/RegionalFilterDrawer';
+import { RegionalFilterControls } from '../RegionalFilterDrawer/index';
+import type { FilterState } from '../RegionalFilterDrawer/index';
 import { apiUrl } from '../../api/url';
 import { AppErrorBoundary } from './AppErrorBoundary';
 import {
-  RegionalDashboardViewProps,
-  reconcileFiltersWithCountryCache,
-  decodeResponseBuffer,
-  CLICKABLE_FIR_LAYER_IDS,
-  findNewCountrySelection,
-  showPointerCursorOnLayerEnter,
   clearMapCursor,
-} from './RegionalDashboard';
+  CLICKABLE_FIR_LAYER_IDS,
+  decodeResponseBuffer,
+  findNewCountrySelection,
+  reconcileFiltersWithCountryCache,
+  showPointerCursorOnLayerEnter,
+} from './utils/utils';
+import type { RegionalDashboardViewProps } from './RegionalDashboard.types';
 
 export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ initialYear }) => {
   // The initial country still awaiting the backend's country list: the

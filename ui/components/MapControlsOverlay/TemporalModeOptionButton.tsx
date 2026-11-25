@@ -1,6 +1,6 @@
 import * as React from 'react';
 import './MapControlsOverlay.scss';
-import { TemporalModeOptionButtonProps } from './MapControlsOverlay';
+import type { TemporalModeOptionButtonProps } from './MapControlsOverlay.types';
 
 export const TemporalModeOptionButton: React.FC<TemporalModeOptionButtonProps> = (props) => {
   const { modeKey, label, isSelected, isDisabled, onSelectPlaybackMode } = props;

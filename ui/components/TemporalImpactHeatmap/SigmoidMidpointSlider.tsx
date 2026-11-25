@@ -6,11 +6,8 @@ import {
 } from '../../utils/opportunity_scale/opportunity_scale';
 import { formatMidpointPercent } from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
 import './TemporalImpactHeatmap.scss';
-import {
-  SigmoidMidpointSliderProps,
-  SLIDER_INSET_LEFT,
-  SLIDER_TRACK_WIDTH,
-} from './TemporalImpactHeatmap';
+import { SigmoidMidpointSliderProps } from './TemporalImpactHeatmap.types';
+import { SLIDER_INSET_LEFT, SLIDER_TRACK_WIDTH } from './utils/utils';
 
 export const SigmoidMidpointSlider = React.memo(
   ({ label, ariaLabel, midpoint, direction, band, onChange }: SigmoidMidpointSliderProps) => {

@@ -11,7 +11,7 @@ import {
   parseSelectedYear,
   reconcileSelectedYear,
   resolveSelectedCountryName,
-} from './RegionalFilterDrawer';
+} from './index';
 
 describe('RegionalFilterDrawer Unit Tests', () => {
   beforeAll(() => {

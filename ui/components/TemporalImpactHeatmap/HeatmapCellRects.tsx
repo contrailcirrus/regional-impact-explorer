@@ -8,7 +8,7 @@ import {
   resolveHeatmapCellFill,
 } from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
 import './TemporalImpactHeatmap.scss';
-import { HeatmapCellRectsProps } from './TemporalImpactHeatmap';
+import type { HeatmapCellRectsProps } from './TemporalImpactHeatmap.types';
 
 export const HeatmapCellRects: React.FC<HeatmapCellRectsProps> = ({
   cells,

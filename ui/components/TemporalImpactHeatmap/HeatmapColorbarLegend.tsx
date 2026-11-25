@@ -4,7 +4,7 @@ import {
   HEATMAP_GRID_WIDTH,
 } from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
 import './TemporalImpactHeatmap.scss';
-import { HeatmapColorbarLegendProps } from './TemporalImpactHeatmap';
+import type { HeatmapColorbarLegendProps } from './TemporalImpactHeatmap.types';
 
 export const HeatmapColorbarLegend = React.memo(
   ({ gradientId, unitLabel, legendTicks, legendScale, formatFn }: HeatmapColorbarLegendProps) => {

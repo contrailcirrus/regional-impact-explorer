@@ -2,13 +2,13 @@ import { Box } from '@mui/material';
 import * as React from 'react';
 import { resolveCountryIdentifier } from '../../utils/country_metadata';
 import './RegionalFilterDrawer.scss';
+import type { SearchableCountryPickerProps } from './RegionalFilterDrawer.types';
 import {
-  SearchableCountryPickerProps,
   resolveSelectedCountryName,
   filterCountryOptions,
   COUNTRY_LIST_LOADING_TEXT,
   emptyCountryListMessage,
-} from './RegionalFilterDrawer';
+} from './utils/utils';
 
 export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = ({
   selectedCountry,

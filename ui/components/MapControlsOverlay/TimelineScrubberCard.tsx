@@ -5,7 +5,7 @@ import { MONTH_FULL_NAMES } from '../../utils/metric_formatters/metric_formatter
 import './MapControlsOverlay.scss';
 import { TimelineHeaderRow } from './TimelineHeaderRow';
 import { TimelineTrackGrid } from './TimelineTrackGrid';
-import { TimelineScrubberCardProps } from './MapControlsOverlay';
+import type { TimelineScrubberCardProps } from './MapControlsOverlay.types';
 
 export const TimelineScrubberCard: React.FC<TimelineScrubberCardProps> = (props) => {
   const isMonthly = props.playbackMode === 'monthly';

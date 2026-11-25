@@ -3,7 +3,7 @@ import * as React from 'react';
 import './MetricsPanelWidgets.scss';
 import { ExpandedNationalGhgCell } from './ExpandedNationalGhgCell';
 import { ExpandedPerCapitaCell } from './ExpandedPerCapitaCell';
-import { ExpandedCountryMetricsCardProps } from './MetricsPanelWidgets';
+import type { ExpandedCountryMetricsCardProps } from './MetricsPanelWidgets.types';
 
 export const ExpandedCountryMetricsCard: React.FC<ExpandedCountryMetricsCardProps> = ({
   metrics,

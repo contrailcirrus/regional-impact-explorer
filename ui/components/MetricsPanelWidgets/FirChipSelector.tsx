@@ -1,11 +1,8 @@
 import * as React from 'react';
 import { FIR_TYPE_INTERNATIONAL } from '../../utils/metric_formatters/metric_formatters';
 import './MetricsPanelWidgets.scss';
-import {
-  FirChipSelectorProps,
-  computeChipWidth,
-  computeDropdownWidth,
-} from './MetricsPanelWidgets';
+import type { FirChipSelectorProps } from './MetricsPanelWidgets.types';
+import { computeChipWidth, computeDropdownWidth } from './utils/utils';
 
 export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
   records,

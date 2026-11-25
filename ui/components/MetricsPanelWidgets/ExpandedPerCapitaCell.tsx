@@ -4,7 +4,8 @@ import './MetricsPanelWidgets.scss';
 import { PersonIcon } from './PersonIcon';
 import { MetricValue } from './MetricValue';
 import { RankClickableBadge } from './RankClickableBadge';
-import { ExpandedPerCapitaCellProps, hasDisplayValue } from './MetricsPanelWidgets';
+import type { ExpandedPerCapitaCellProps } from './MetricsPanelWidgets.types';
+import { hasDisplayValue } from './utils/utils';
 
 export const ExpandedPerCapitaCell: React.FC<ExpandedPerCapitaCellProps> = ({
   metrics,

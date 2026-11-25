@@ -3,7 +3,7 @@ import * as React from 'react';
 import { MAPLIBRE_NETWORK_ERROR_TEXT } from '../../utils/dashboard_geo/dashboard_geo_utils';
 import './MapControlsOverlay.scss';
 import { GridLoadingOverlay } from './GridLoadingOverlay';
-import { MapStatusBannersProps } from './MapControlsOverlay';
+import type { MapStatusBannersProps } from './MapControlsOverlay.types';
 
 export const MapStatusBanners: React.FC<MapStatusBannersProps> = (props) => {
   const { mapLibreStatus, gridStatus, isBufferingSequence, gridLoadProgress } = props;

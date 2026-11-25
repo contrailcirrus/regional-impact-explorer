@@ -1,7 +1,7 @@
 import { Box, Typography } from '@mui/material';
 import * as React from 'react';
 import './RegionalDashboard.scss';
-import { AppErrorBoundaryProps, AppErrorBoundaryState } from './RegionalDashboard';
+import type { AppErrorBoundaryProps, AppErrorBoundaryState } from './RegionalDashboard.types';
 
 export class AppErrorBoundary extends React.Component<
   AppErrorBoundaryProps,

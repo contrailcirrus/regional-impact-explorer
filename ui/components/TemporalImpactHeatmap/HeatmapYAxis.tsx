@@ -2,7 +2,7 @@ import * as React from 'react';
 import { parseNonNegativeInteger } from '../../utils/metric_formatters/metric_formatters';
 import { HEATMAP_GRID_HEIGHT } from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
 import './TemporalImpactHeatmap.scss';
-import { HeatmapYAxisProps } from './TemporalImpactHeatmap';
+import type { HeatmapYAxisProps } from './TemporalImpactHeatmap.types';
 
 export const HeatmapYAxis = React.memo(({ hourLabels, yScale, cellHeight }: HeatmapYAxisProps) => (
   <>

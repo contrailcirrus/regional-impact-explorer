@@ -1,11 +1,9 @@
 import { Box, CircularProgress, Typography } from '@mui/material';
 import * as React from 'react';
 import './MapControlsOverlay.scss';
-import { GridLoadProgress } from './MapControlsOverlay';
+import type { GridLoadingOverlayProps } from './MapControlsOverlay.types';
 
-export const GridLoadingOverlay: React.FC<{
-  readonly gridLoadProgress: GridLoadProgress;
-}> = ({ gridLoadProgress }) => {
+export const GridLoadingOverlay: React.FC<GridLoadingOverlayProps> = ({ gridLoadProgress }) => {
   const { loaded, total } = gridLoadProgress;
   const pct = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
   return (

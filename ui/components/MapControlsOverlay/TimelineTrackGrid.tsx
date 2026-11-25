@@ -7,7 +7,7 @@ import {
 } from '../../utils/metric_formatters/metric_formatters';
 import './MapControlsOverlay.scss';
 import { TimelineStepButton } from './TimelineStepButton';
-import { TimelineTrackGridProps } from './MapControlsOverlay';
+import type { TimelineTrackGridProps } from './MapControlsOverlay.types';
 
 export const TimelineTrackGrid: React.FC<TimelineTrackGridProps> = (props) => {
   const { isMonthly, currentMonthIdx, currentHourIdx, year } = props;

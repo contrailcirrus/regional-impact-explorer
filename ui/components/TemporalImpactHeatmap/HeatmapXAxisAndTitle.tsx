@@ -4,7 +4,7 @@ import {
   HEATMAP_GRID_WIDTH,
 } from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
 import './TemporalImpactHeatmap.scss';
-import { HeatmapXAxisAndTitleProps } from './TemporalImpactHeatmap';
+import type { HeatmapXAxisAndTitleProps } from './TemporalImpactHeatmap.types';
 
 export const HeatmapXAxisAndTitle = React.memo(
   ({ monthLabels, xScale, cellWidth, title }: HeatmapXAxisAndTitleProps) => (

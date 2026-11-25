@@ -47,7 +47,7 @@ import {
   RankClickableBadge,
   resolveSettledLoadingState,
 } from '../MetricsPanelWidgets/MetricsPanelWidgets';
-import { FilterState } from '../RegionalFilterDrawer/RegionalFilterDrawer';
+import type { FilterState } from '../RegionalFilterDrawer/index';
 import { TemporalImpactHeatmap } from '../TemporalImpactHeatmap/TemporalImpactHeatmap';
 import { YoYSeriesPopup } from '../YoYSeriesPopup/YoYSeriesPopup';
 

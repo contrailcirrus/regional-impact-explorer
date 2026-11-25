@@ -12,13 +12,13 @@ import { HeatmapGridOverlays } from './HeatmapGridOverlays';
 import { HeatmapXAxisAndTitle } from './HeatmapXAxisAndTitle';
 import { HeatmapYAxis } from './HeatmapYAxis';
 import { HeatmapColorbarLegend } from './HeatmapColorbarLegend';
+import type { HeatmapSvgGridProps } from './TemporalImpactHeatmap.types';
 import {
-  HeatmapSvgGridProps,
-  getD3Lib,
   buildHeatmapBandScales,
   buildHeatmapComputedGridModel,
+  getD3Lib,
   resolveLegendTickFormatter,
-} from './TemporalImpactHeatmap';
+} from './utils/utils';
 
 export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
   const {

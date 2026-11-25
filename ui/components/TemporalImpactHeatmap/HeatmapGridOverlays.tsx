@@ -6,15 +6,14 @@ import {
   THRESHOLD_STROKE_COLOR,
   THRESHOLD_STROKE_WIDTH,
 } from '../../utils/opportunity_scale/opportunity_scale';
-import { HeatmapCell } from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
 import './TemporalImpactHeatmap.scss';
-import { HeatmapGridScaleData } from './TemporalImpactHeatmap';
+import type { HeatmapGridOverlaysProps } from './TemporalImpactHeatmap.types';
 
-export const HeatmapGridOverlays: React.FC<{
-  readonly outlinePath: string;
-  readonly activeHoveredCell: HeatmapCell | undefined;
-  readonly scales: HeatmapGridScaleData;
-}> = ({ outlinePath, activeHoveredCell, scales }) => (
+export const HeatmapGridOverlays: React.FC<HeatmapGridOverlaysProps> = ({
+  outlinePath,
+  activeHoveredCell,
+  scales,
+}) => (
   <>
     {outlinePath !== '' && (
       <g className={`${THRESHOLD_OVERLAY_CLASS} temporal-heatmap__threshold-overlay`}>

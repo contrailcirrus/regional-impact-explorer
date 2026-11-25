@@ -5,7 +5,8 @@ import './MetricsPanelWidgets.scss';
 import { FactoryIcon } from './FactoryIcon';
 import { MetricValue } from './MetricValue';
 import { RankClickableBadge } from './RankClickableBadge';
-import { ExpandedNationalGhgCellProps, hasDisplayValue } from './MetricsPanelWidgets';
+import type { ExpandedNationalGhgCellProps } from './MetricsPanelWidgets.types';
+import { hasDisplayValue } from './utils/utils';
 
 export const ExpandedNationalGhgCell: React.FC<ExpandedNationalGhgCellProps> = ({
   metrics,

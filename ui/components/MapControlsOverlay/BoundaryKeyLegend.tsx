@@ -4,7 +4,8 @@ import { getCountryFirBoundaryInfo, getCountryNameFromIso2 } from '../../utils/c
 import { extractIcaoFromFirId } from '../../utils/metric_formatters/metric_formatters';
 import './MapControlsOverlay.scss';
 import { BoundaryLegendRow } from './BoundaryLegendRow';
-import { BoundaryKeyLegendProps, isSelectedFirInternational } from './MapControlsOverlay';
+import type { BoundaryKeyLegendProps } from './MapControlsOverlay.types';
+import { isSelectedFirInternational } from './utils/utils';
 
 export const BoundaryKeyLegend: React.FC<BoundaryKeyLegendProps> = ({
   country,

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { FIR_TYPE_INTERNATIONAL } from '../../utils/metric_formatters/metric_formatters';
 import './MetricsPanelWidgets.scss';
-import { getFirTypeDescription } from './MetricsPanelWidgets';
+import { getFirTypeDescription } from './utils/utils';
 
 export const FirTypeLabelWithModal: React.FC<{ readonly firType: string }> = ({ firType }) => {
   const [isHovered, setIsHovered] = React.useState(false);

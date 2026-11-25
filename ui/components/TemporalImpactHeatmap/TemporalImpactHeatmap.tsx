@@ -4,7 +4,6 @@
  * opportunity index.
  */
 
-import * as d3 from 'd3';
 import { Box, CircularProgress, Typography } from '@mui/material';
 import * as React from 'react';
 import {
@@ -30,11 +29,8 @@ import {
   IMPACT_SIGMOID_BAND,
   OR_RD_PALETTE,
   RD_YL_GN_PALETTE,
-  SigmoidAxisDirection,
 } from '../../utils/opportunity_scale/opportunity_scale';
-import { FilterState } from '../RegionalFilterDrawer/RegionalFilterDrawer';
 import {
-  buildHeatmapCells,
   buildTemporalApiUrl,
   buildTemporalCsvContent,
   buildTemporalCsvFilename,
@@ -47,10 +43,6 @@ import {
   getDaysInMonth,
   getOpportunityFootnoteText,
   getTemporalCacheEntry,
-  HEATMAP_GRID_HEIGHT,
-  HEATMAP_GRID_WIDTH,
-  HEATMAP_MARGIN,
-  HEATMAP_TOTAL_WIDTH,
   HeatmapCell,
   HoveredCellInfo,
   normalizeTemporalData,
@@ -67,211 +59,27 @@ import {
 import './TemporalImpactHeatmap.scss';
 import { SigmoidMidpointSlider } from './SigmoidMidpointSlider';
 import { HeatmapSvgGrid } from './HeatmapSvgGrid';
+import type { TemporalImpactHeatmapProps } from './TemporalImpactHeatmap.types';
+import { SLIDER_INSET_LEFT, SLIDER_TRACK_WIDTH } from './utils/utils';
 
-/** Props for the `TemporalImpactHeatmap` component. */
-export interface TemporalImpactHeatmapProps {
-  readonly filters: FilterState;
-  readonly selectedFirId?: string | null;
-  readonly embedded?: boolean;
-  readonly hideTitleFirName?: boolean;
-}
-
-/** Browser `Window` augmented with an optional global `d3` namespace. */
-interface D3Window extends Window {
-  readonly d3?: typeof d3;
-}
-
-export const SLIDER_INSET_LEFT = `${(HEATMAP_MARGIN.left / HEATMAP_TOTAL_WIDTH) * 100}%`;
-export const SLIDER_TRACK_WIDTH = `${(HEATMAP_GRID_WIDTH / HEATMAP_TOTAL_WIDTH) * 100}%`;
-
-/** Props for `SigmoidMidpointSlider`. */
-export interface SigmoidMidpointSliderProps {
-  readonly label: string;
-  readonly ariaLabel: string;
-  readonly midpoint: number;
-  readonly direction: SigmoidAxisDirection;
-  /**
-   * Transition half-width of this axis's sigmoid; see `IMPACT_SIGMOID_BAND`.
-   */
-  readonly band: number;
-  readonly onChange: (next: number) => void;
-}
-
-/** Resolves the D3 library from module import or global window fallback. */
-export function getD3Lib(): typeof d3 | undefined {
-  return d3 || (typeof window !== 'undefined' ? (window as D3Window).d3 : undefined);
-}
-
-/** Props for rendering a single declarative SVG heatmap column. */
-export interface HeatmapSvgGridProps {
-  readonly temporalData: TemporalDataResponse | null;
-  readonly matrix: ReadonlyArray<readonly number[]> | undefined;
-  readonly activeImpactMatrix?: ReadonlyArray<readonly number[]>;
-  readonly daysInMonths: readonly number[];
-  readonly monthLabels: readonly string[];
-  readonly hourLabels: readonly string[];
-  readonly title: string;
-  readonly unitLabel: string;
-  readonly gradientId: string;
-  readonly colorPalette: readonly string[];
-  readonly mode: 'opportunity' | 'impact' | 'count';
-  readonly scoreMatrix?: ReadonlyArray<readonly number[]>;
-  readonly congestionMatrix?: ReadonlyArray<readonly number[]>;
-  readonly normImpactMatrix?: ReadonlyArray<readonly number[]>;
-  readonly rawCongestionMatrix?: ReadonlyArray<readonly number[]>;
-  readonly impactPercentileMatrix?: ReadonlyArray<readonly number[]>;
-  /** When set, cells satisfying the rule get a thick outline. */
-  readonly highlightRule?: CellHighlightRule;
-  readonly hoveredCoord: {
-    readonly hourIdx: number;
-    readonly monthIdx: number;
-  } | null;
-  readonly onCellHover: (cell: HeatmapCell) => void;
-  readonly onCellLeave: () => void;
-}
-
-/** Builds the cell color scale function for the active heatmap mode. */
-function buildHeatmapColorScale(
-  d3Lib: typeof d3,
-  mode: 'opportunity' | 'impact' | 'count',
-  maxVal: number,
-  colorPalette: readonly string[]
-): (val: number) => string {
-  if (mode === 'opportunity') {
-    const rdYlGnInterpolator = d3Lib.interpolateRdYlGn;
-    if (rdYlGnInterpolator) {
-      const seq = d3Lib.scaleSequential(rdYlGnInterpolator).domain([0, 1.0]);
-      return (val: number) => seq(val) ?? colorPalette[0];
-    }
-    const quantize = d3Lib.scaleQuantize<string>().domain([0, 1.0]).range(colorPalette);
-    return (val: number) => quantize(val) ?? colorPalette[0];
-  }
-  const interpolator = d3Lib.interpolateOrRd || d3Lib.interpolateOranges;
-  if (interpolator) {
-    const seq = d3Lib.scaleSequential(interpolator).domain([0, maxVal]);
-    return (val: number) => seq(val) ?? colorPalette[0];
-  }
-  const quantize = d3Lib.scaleQuantize<string>().domain([0, maxVal]).range(colorPalette);
-  return (val: number) => quantize(val) ?? colorPalette[0];
-}
-
-/** Selects the D3 tick number formatter for a heatmap colorbar legend. */
-export function resolveLegendTickFormatter(
-  d3Lib: typeof d3,
-  mode: 'opportunity' | 'impact' | 'count',
-  maxVal: number
-): (val: number) => string {
-  if (mode === 'opportunity') return d3Lib.format('.1f');
-  if (maxVal >= 10000) return d3Lib.format('.1s');
-  if (maxVal < 1) return d3Lib.format('.2f');
-  if (maxVal < 10) return d3Lib.format('.1f');
-  return d3Lib.format('.0f');
-}
-
-export interface HeatmapCellRectsProps {
-  readonly cells: readonly HeatmapCell[];
-  readonly mode: 'opportunity' | 'impact' | 'count';
-  readonly colorScale: (val: number) => string;
-  readonly xScale: (monthStr: string) => number | undefined;
-  readonly yScale: (hourStr: string) => number | undefined;
-  readonly cellWidth: number;
-  readonly cellHeight: number;
-  readonly onCellHover: (cell: HeatmapCell) => void;
-  readonly onCellLeave: () => void;
-}
-
-export interface HeatmapXAxisAndTitleProps {
-  readonly monthLabels: readonly string[];
-  readonly xScale: (monthStr: string) => number | undefined;
-  readonly cellWidth: number;
-  readonly title: string;
-}
-
-export interface HeatmapYAxisProps {
-  readonly hourLabels: readonly string[];
-  readonly yScale: (hourStr: string) => number | undefined;
-  readonly cellHeight: number;
-}
-
-export interface HeatmapColorbarLegendProps {
-  readonly gradientId: string;
-  readonly unitLabel: string;
-  readonly legendTicks: readonly number[];
-  readonly legendScale: (tickVal: number) => number;
-  readonly formatFn: (tickVal: number) => string;
-}
-
-export interface HeatmapGridScaleData {
-  readonly xScale: (monthStr: string) => number | undefined;
-  readonly yScale: (hourStr: string) => number | undefined;
-  readonly cellWidth: number;
-  readonly cellHeight: number;
-}
-
-/** Computes band scales and cell dimensions for the 24x12 heatmap grid. */
-export function buildHeatmapBandScales(
-  d3Lib: typeof d3 | undefined,
-  monthLabels: readonly string[],
-  hourLabels: readonly string[]
-): HeatmapGridScaleData | null {
-  if (!d3Lib) return null;
-  const xBand = d3Lib.scaleBand().domain(monthLabels).range([0, HEATMAP_GRID_WIDTH]).padding(0.01);
-  const yBand = d3Lib.scaleBand().domain(hourLabels).range([0, HEATMAP_GRID_HEIGHT]).padding(0.01);
-  return {
-    xScale: (monthStr: string) => xBand(monthStr),
-    yScale: (hourStr: string) => yBand(hourStr),
-    cellWidth: xBand.bandwidth(),
-    cellHeight: yBand.bandwidth(),
-  };
-}
-
-interface HeatmapComputedGridModel {
-  readonly cells: readonly HeatmapCell[];
-  readonly colorScale: (val: number) => string;
-  readonly maxVal: number;
-}
-
-/** Computes normalized cells and color scale for a grid. */
-export function buildHeatmapComputedGridModel(
-  d3Lib: typeof d3 | undefined,
-  props: HeatmapSvgGridProps,
-  resolvedImpactMatrix: ReadonlyArray<readonly number[]> | undefined
-): HeatmapComputedGridModel | null {
-  const {
-    temporalData,
-    matrix,
-    daysInMonths,
-    monthLabels,
-    hourLabels,
-    colorPalette,
-    mode,
-    scoreMatrix,
-    congestionMatrix,
-    normImpactMatrix,
-    rawCongestionMatrix,
-    impactPercentileMatrix,
-  } = props;
-  if (!d3Lib || !temporalData || !matrix || !resolvedImpactMatrix) return null;
-  const { cells, maxVal } = buildHeatmapCells({
-    matrix,
-    activeImpactMatrix: resolvedImpactMatrix,
-    temporalData,
-    daysInMonths,
-    hourLabels,
-    monthLabels,
-    mode,
-    scoreMatrix,
-    congestionMatrix,
-    normImpactMatrix,
-    rawCongestionMatrix,
-    impactPercentileMatrix,
-  });
-  return {
-    cells,
-    colorScale: buildHeatmapColorScale(d3Lib, mode, maxVal, colorPalette),
-    maxVal,
-  };
-}
+export type {
+  HeatmapCellRectsProps,
+  HeatmapColorbarLegendProps,
+  HeatmapGridScaleData,
+  HeatmapSvgGridProps,
+  HeatmapXAxisAndTitleProps,
+  HeatmapYAxisProps,
+  SigmoidMidpointSliderProps,
+  TemporalImpactHeatmapProps,
+} from './TemporalImpactHeatmap.types';
+export {
+  buildHeatmapBandScales,
+  buildHeatmapComputedGridModel,
+  getD3Lib,
+  resolveLegendTickFormatter,
+  SLIDER_INSET_LEFT,
+  SLIDER_TRACK_WIDTH,
+} from './utils/utils';
 
 const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   filters,

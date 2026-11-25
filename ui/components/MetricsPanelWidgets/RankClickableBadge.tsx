@@ -3,7 +3,7 @@ import * as React from 'react';
 import { extractRankInfo } from '../../utils/metric_formatters/metric_formatters';
 import './MetricsPanelWidgets.scss';
 import { PopupIcon } from './PopupIcon';
-import { parseRankWithZeroDenominator, getRankBadgeColors } from './MetricsPanelWidgets';
+import { getRankBadgeColors, parseRankWithZeroDenominator } from './utils/utils';
 
 export const RankClickableBadge: React.FC<{
   readonly text: string;

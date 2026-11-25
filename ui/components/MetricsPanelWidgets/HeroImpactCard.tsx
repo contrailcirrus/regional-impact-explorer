@@ -8,7 +8,8 @@ import { RankClickableBadge } from './RankClickableBadge';
 import { CollapsedNationalGhgTile } from './CollapsedNationalGhgTile';
 import { FirMoreMetricsSection } from './FirMoreMetricsSection';
 import { ExpandedCountryMetricsCard } from './ExpandedCountryMetricsCard';
-import { HeroImpactCardProps, hasDisplayValue } from './MetricsPanelWidgets';
+import type { HeroImpactCardProps } from './MetricsPanelWidgets.types';
+import { hasDisplayValue } from './utils/utils';
 
 export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
   title,

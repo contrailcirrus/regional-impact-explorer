@@ -3,11 +3,8 @@ import * as React from 'react';
 import './MapControlsOverlay.scss';
 import { OverlayModeSwitch } from './OverlayModeSwitch';
 import { TemporalModeOptionButton } from './TemporalModeOptionButton';
-import {
-  MapModeToggleBarProps,
-  TEMPORAL_MODE_OPTIONS,
-  isTemporalOptionDisabled,
-} from './MapControlsOverlay';
+import type { MapModeToggleBarProps } from './MapControlsOverlay.types';
+import { isTemporalOptionDisabled, TEMPORAL_MODE_OPTIONS } from './utils/utils';
 
 const MapModeToggleBarInner: React.FC<MapModeToggleBarProps> = (props) => (
   <Box

@@ -3,7 +3,7 @@ import * as React from 'react';
 import './MetricsPanelWidgets.scss';
 import { FactoryIcon } from './FactoryIcon';
 import { MetricValue } from './MetricValue';
-import { CollapsedNationalGhgTileProps } from './MetricsPanelWidgets';
+import type { CollapsedNationalGhgTileProps } from './MetricsPanelWidgets.types';
 
 export const CollapsedNationalGhgTile: React.FC<CollapsedNationalGhgTileProps> = ({
   nationalGhgComparison,

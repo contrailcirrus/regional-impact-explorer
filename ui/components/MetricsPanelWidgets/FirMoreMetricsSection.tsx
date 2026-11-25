@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import * as React from 'react';
 import './MetricsPanelWidgets.scss';
-import { FirMoreMetricsSectionProps } from './MetricsPanelWidgets';
+import type { FirMoreMetricsSectionProps } from './MetricsPanelWidgets.types';
 
 export const FirMoreMetricsSection: React.FC<FirMoreMetricsSectionProps> = ({
   isExpanded,

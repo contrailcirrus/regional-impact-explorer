@@ -2,7 +2,8 @@ import { Box } from '@mui/material';
 import * as React from 'react';
 import './MetricsPanelWidgets.scss';
 import { ModalHeader } from './ModalHeader';
-import { ModalShellProps, useEscapeToClose } from './MetricsPanelWidgets';
+import type { ModalShellProps } from './MetricsPanelWidgets.types';
+import { useEscapeToClose } from './utils/utils';
 
 export const ModalShell: React.FC<ModalShellProps> = ({
   isOpen,
