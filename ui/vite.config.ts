@@ -38,6 +38,14 @@ export default defineConfig({
 
   plugins: [react()],
 
+  css: {
+    preprocessorOptions: {
+      scss: {
+        api: 'modern',
+      },
+    },
+  },
+
   server: {
     port: 3000,
     // Every backend route the frontend actually calls, verified against
