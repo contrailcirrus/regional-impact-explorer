@@ -21,6 +21,8 @@ import {
   subscribeToCountryCache,
 } from '../../utils/country_metadata';
 
+import './RegionalFilterDrawer.scss';
+
 /** Active country, year, and GWP horizon filter selections. */
 export interface FilterState {
   /**
@@ -235,7 +237,7 @@ const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = ({
   const selUpper = selectedCountry.trim().toUpperCase();
 
   return (
-    <div ref={containerRef} style={{ position: 'relative', minWidth: '240px' }}>
+    <div ref={containerRef} className="regional-filter-picker">
       <Box
         onClick={() => {
           setIsOpen(!isOpen);
@@ -250,51 +252,25 @@ const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = ({
         display="flex"
         alignItems="center"
         justifyContent="space-between"
-        style={{
-          height: '40px',
-          padding: '0 12px',
-          backgroundColor: '#ffffff',
-          border: isOpen ? '2px solid #1a73e8' : '1px solid #dadce0',
-          borderRadius: '6px',
-          cursor: 'pointer',
-          boxSizing: 'border-box',
-          fontSize: '15px',
-          color: '#202124',
-          userSelect: 'none',
-        }}
+        className={`regional-filter-picker__trigger${
+          isOpen ? ' regional-filter-picker__trigger--open' : ''
+        }`}
       >
         <span
-          style={{
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            color: selectedCountryName === COUNTRY_LIST_LOADING_TEXT ? '#5f6368' : undefined,
-          }}
+          className={`regional-filter-picker__selected${
+            selectedCountryName === COUNTRY_LIST_LOADING_TEXT
+              ? ' regional-filter-picker__selected--loading'
+              : ''
+          }`}
         >
           {selectedCountryName}
         </span>
-        <span style={{ fontSize: '10px', marginLeft: '8px', color: '#5f6368' }}>
-          {isOpen ? '▲' : '▼'}
-        </span>
+        <span className="regional-filter-picker__caret">{isOpen ? '▲' : '▼'}</span>
       </Box>
 
       {isOpen && (
-        <Box
-          style={{
-            position: 'absolute',
-            top: '44px',
-            left: 0,
-            width: '100%',
-            backgroundColor: '#ffffff',
-            border: '1px solid #dadce0',
-            borderRadius: '6px',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-            zIndex: 1500,
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          <Box style={{ padding: '8px', borderBottom: '1px solid #e8eaed' }}>
+        <Box className="regional-filter-picker__menu">
+          <Box className="regional-filter-picker__search-container">
             <input
               ref={inputRef}
               type="text"
@@ -304,30 +280,12 @@ const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = ({
                 setSearch(e.target.value);
               }}
               onKeyDown={handleKeyDown}
-              style={{
-                width: '100%',
-                boxSizing: 'border-box',
-                height: '32px',
-                padding: '0 8px',
-                fontSize: '14px',
-                border: '1px solid #dadce0',
-                borderRadius: '4px',
-                outline: 'none',
-              }}
+              className="regional-filter-picker__search"
             />
           </Box>
-          <Box style={{ maxHeight: '260px', overflowY: 'auto' }}>
+          <Box className="regional-filter-picker__list">
             {sortedCountries.length === 0 ? (
-              <Box
-                role="status"
-                aria-live="polite"
-                style={{
-                  padding: '10px',
-                  fontSize: '13px',
-                  color: '#5f6368',
-                  textAlign: 'center',
-                }}
-              >
+              <Box role="status" aria-live="polite" className="regional-filter-picker__empty">
                 {countryList.length === 0
                   ? emptyCountryListMessage(listStatus)
                   : emptyCountryListMessage('ready')}
@@ -349,20 +307,12 @@ const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = ({
                     onMouseEnter={() => {
                       setSelectedIndex(index);
                     }}
-                    style={{
-                      padding: '8px 12px',
-                      fontSize: '14px',
-                      color: isSelected ? '#1a73e8' : '#202124',
-                      fontWeight: isSelected ? 600 : 400,
-                      backgroundColor: isHighlighted ? '#f1f3f4' : 'transparent',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                    }}
+                    className={`regional-filter-picker__option${
+                      isSelected ? ' regional-filter-picker__option--selected' : ''
+                    }${isHighlighted ? ' regional-filter-picker__option--highlighted' : ''}`}
                   >
                     <span>{country.name}</span>
-                    {isSelected && <span style={{ fontSize: '12px' }}>✓</span>}
+                    {isSelected && <span className="regional-filter-picker__check">✓</span>}
                   </Box>
                 );
               })
@@ -441,19 +391,10 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, o
   };
 
   return (
-    <Box display="flex" alignItems="center" style={{ gap: '24px' }}>
+    <Box display="flex" alignItems="center" className="regional-filter-controls">
       {/* Country searchable dropdown */}
       <Box display="flex" flexDirection="column">
-        <span
-          style={{
-            fontSize: '13px',
-            fontWeight: 500,
-            color: '#5f6368',
-            marginBottom: '4px',
-          }}
-        >
-          country
-        </span>
+        <span className="regional-filter-controls__label">country</span>
         <SearchableCountryPicker
           selectedCountry={filters.country}
           countryList={countryList}
@@ -464,27 +405,12 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, o
 
       {/* Year dropdown */}
       <Box display="flex" flexDirection="column">
-        <span
-          style={{
-            fontSize: '13px',
-            fontWeight: 500,
-            color: '#5f6368',
-            marginBottom: '4px',
-          }}
-        >
-          year
-        </span>
+        <span className="regional-filter-controls__label">year</span>
         <Select
           variant="outlined"
           value={filters.year}
           onChange={handleYearChange}
-          style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '6px',
-            height: '40px',
-            fontSize: '15px',
-            minWidth: '120px',
-          }}
+          className="regional-filter-controls__select"
         >
           {[...availableYears]
             .sort((a, b) => b - a)
@@ -498,27 +424,12 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, o
 
       {/* GWP dropdown */}
       <Box display="flex" flexDirection="column">
-        <span
-          style={{
-            fontSize: '13px',
-            fontWeight: 500,
-            color: '#5f6368',
-            marginBottom: '4px',
-          }}
-        >
-          GWP version
-        </span>
+        <span className="regional-filter-controls__label">GWP version</span>
         <Select
           variant="outlined"
           value={filters.gwp ?? 'GWP50'}
           onChange={handleGwpChange}
-          style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '6px',
-            height: '40px',
-            fontSize: '15px',
-            minWidth: '120px',
-          }}
+          className="regional-filter-controls__select"
         >
           <MenuItem value="GWP20">GWP20</MenuItem>
           <MenuItem value="GWP50">GWP50</MenuItem>

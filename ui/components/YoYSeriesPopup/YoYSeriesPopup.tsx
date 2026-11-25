@@ -18,6 +18,8 @@ import {
 } from '../../utils/metric_formatters/metric_formatters';
 import { ModalShell } from '../MetricsPanelWidgets/MetricsPanelWidgets';
 
+import './YoYSeriesPopup.scss';
+
 /** Props for the `YoYSeriesPopup` component. */
 export interface YoYSeriesPopupProps {
   readonly isOpen: boolean;
@@ -342,32 +344,10 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
       height={popupHeight}
       headerContent={
         <>
-          <Box display="flex" alignItems="center" style={{ gap: '6px', marginBottom: '4px' }}>
-            <span
-              style={{
-                fontSize: '11px',
-                fontWeight: 600,
-                textTransform: 'uppercase',
-                color: '#1a73e8',
-                backgroundColor: '#e8f0fe',
-                padding: '2px 6px',
-                borderRadius: '4px',
-                letterSpacing: '0.4px',
-              }}
-            >
-              {categoryTitle}
-            </span>
+          <Box display="flex" alignItems="center" className="yoy-series-popup__header-badges">
+            <span className="yoy-series-popup__category">{categoryTitle}</span>
             {activePoint != null && hasFiniteValue(activePoint) && (
-              <span
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  color: '#3c4043',
-                  backgroundColor: '#f1f3f4',
-                  padding: '2px 6px',
-                  borderRadius: '4px',
-                }}
-              >
+              <span className="yoy-series-popup__active-point">
                 {activePoint.year}: {formatTick(activePoint.value)}
                 {activeYoY != null
                   ? ` (${activeYoY >= 0 ? '+' : ''}` + `${activeYoY.toFixed(1)}% YoY)`
@@ -375,42 +355,24 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
               </span>
             )}
           </Box>
-          <Typography
-            variant="h6"
-            style={{
-              fontSize: '15px',
-              fontWeight: 600,
-              color: '#202124',
-              lineHeight: 1.3,
-            }}
-          >
+          <Typography variant="h6" className="yoy-series-popup__title">
             {data?.metricTitle ?? metricTitle}
           </Typography>
         </>
       }
     >
       {/* Content Body */}
-      <Box
-        style={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          padding: '12px 16px',
-          backgroundColor: '#ffffff',
-          position: 'relative',
-        }}
-      >
+      <Box className="yoy-series-popup__body">
         {loading ? (
           <Box
             display="flex"
             flexDirection="column"
             alignItems="center"
             justifyContent="center"
-            style={{ height: '180px', gap: '12px' }}
+            className="yoy-series-popup__status"
           >
-            <CircularProgress size={32} style={{ color: '#1a73e8' }} />
-            <Typography style={{ fontSize: '13px', color: '#5f6368' }}>
+            <CircularProgress size={32} className="yoy-series-popup__spinner" />
+            <Typography className="yoy-series-popup__status-label">
               Loading multi-year time-series...
             </Typography>
           </Box>
@@ -419,20 +381,17 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
             display="flex"
             alignItems="center"
             justifyContent="center"
-            style={{ height: '180px' }}
+            className="yoy-series-popup__status"
           >
-            <Typography style={{ fontSize: '13px', color: '#80868b' }}>
+            <Typography className="yoy-series-popup__empty-label">
               No historical time-series data available.
             </Typography>
           </Box>
         ) : (
           <>
             {/* SVG Line Graph */}
-            <Box style={{ width: '100%', position: 'relative' }}>
-              <svg
-                viewBox={`0 0 ${svgW} ${svgH}`}
-                style={{ width: '100%', height: '175px', overflow: 'visible' }}
-              >
+            <Box className="yoy-series-popup__chart-container">
+              <svg viewBox={`0 0 ${svgW} ${svgH}`} className="yoy-series-popup__chart">
                 <defs>
                   <linearGradient id="yoyAreaGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#1a73e8" stopOpacity="0.22" />
@@ -502,7 +461,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                   return (
                     <g
                       key={`pt_${pt.p.year}`}
-                      style={{ cursor: 'pointer' }}
+                      className="yoy-series-popup__point"
                       onMouseEnter={() => {
                         setHoveredYear(pt.p.year);
                       }}

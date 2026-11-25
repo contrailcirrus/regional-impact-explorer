@@ -18,6 +18,8 @@ import {
   YoYIndicator,
 } from '../../utils/metric_formatters/metric_formatters';
 
+import './MetricsPanelWidgets.scss';
+
 /** Text, background, hover, and border colors for a rank badge. */
 export interface RankBadgeColors {
   readonly color: string;
@@ -92,67 +94,6 @@ export interface ModalShellProps {
   readonly children: React.ReactNode;
 }
 
-const MODAL_OVERLAY_STYLE: React.CSSProperties = {
-  position: 'fixed',
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-  zIndex: 1300,
-  pointerEvents: 'auto',
-};
-
-const MODAL_BACKDROP_STYLE: React.CSSProperties = {
-  position: 'absolute',
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-  backgroundColor: 'rgba(32, 33, 36, 0.25)',
-  backdropFilter: 'blur(2px)',
-};
-
-const MODAL_CARD_BASE_STYLE: React.CSSProperties = {
-  position: 'fixed',
-  maxHeight: 'calc(100vh - 40px)',
-  maxWidth: 'calc(100vw - 32px)',
-  backgroundColor: '#ffffff',
-  borderRadius: '12px',
-  boxShadow: '0 8px 32px rgba(0,0,0,0.22), 0 2px 8px rgba(0,0,0,0.12)',
-  border: '1px solid #dadce0',
-  display: 'flex',
-  flexDirection: 'column',
-  overflow: 'hidden',
-  animation: 'fadeInScale 0.18s ease-out',
-};
-
-const MODAL_HEADER_BASE_STYLE: React.CSSProperties = {
-  borderBottom: '1px solid #ebebeb',
-  backgroundColor: '#fafbfc',
-  display: 'flex',
-  alignItems: 'flex-start',
-  justifyContent: 'space-between',
-  gap: '12px',
-};
-
-const CLOSE_BUTTON_FILLED_STYLE: React.CSSProperties = {
-  color: '#5f6368',
-  padding: '4px',
-  marginTop: '-2px',
-  marginRight: '-4px',
-  backgroundColor: '#f1f3f4',
-  borderRadius: '50%',
-};
-
-const CLOSE_BUTTON_TRANSPARENT_STYLE: React.CSSProperties = {
-  color: '#5f6368',
-  padding: '6px',
-  marginTop: '-4px',
-  marginRight: '-6px',
-  backgroundColor: 'transparent',
-  borderRadius: '50%',
-};
-
 function useEscapeToClose(isOpen: boolean, onClose: () => void): void {
   React.useEffect(() => {
     if (!isOpen) return;
@@ -186,14 +127,14 @@ const ModalHeader: React.FC<{
   const isTransparent = closeButtonVariant === 'transparent';
   const iconSize = isTransparent ? 20 : 18;
   return (
-    <Box style={{ ...MODAL_HEADER_BASE_STYLE, padding: headerPadding }}>
-      <Box style={{ flex: 1, minWidth: 0 }}>{headerContent}</Box>
+    <Box className="mpw-modal-header" style={{ padding: headerPadding }}>
+      <Box className="mpw-modal-header-content">{headerContent}</Box>
       <IconButton
         onClick={onClose}
         size="small"
         title={closeButtonTitle}
         aria-label={closeButtonAriaLabel}
-        style={isTransparent ? CLOSE_BUTTON_TRANSPARENT_STYLE : CLOSE_BUTTON_FILLED_STYLE}
+        className={`mpw-close-button${isTransparent ? ' mpw-close-button--transparent' : ''}`}
       >
         <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="currentColor">
           <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
@@ -228,14 +169,14 @@ export const ModalShell: React.FC<ModalShellProps> = ({
   if (!isOpen) return null;
 
   return (
-    <Box style={MODAL_OVERLAY_STYLE} onClick={onClose}>
-      <Box style={MODAL_BACKDROP_STYLE} />
+    <Box className="mpw-modal-overlay" onClick={onClose}>
+      <Box className="mpw-modal-backdrop" />
       <div
         onClick={(e) => {
           e.stopPropagation();
         }}
+        className="mpw-modal-card"
         style={{
-          ...MODAL_CARD_BASE_STYLE,
           top: `${top}px`,
           left: `${left}px`,
           width: `${width}px`,
@@ -343,11 +284,7 @@ export const FirTypeLabelWithModal: React.FC<{ readonly firType: string }> = ({ 
 
   return (
     <span
-      style={{
-        position: 'relative',
-        display: 'inline-flex',
-        alignItems: 'center',
-      }}
+      className="mpw-fir-type"
       onMouseEnter={() => {
         setIsHovered(true);
       }}
@@ -364,44 +301,14 @@ export const FirTypeLabelWithModal: React.FC<{ readonly firType: string }> = ({ 
       <span
         tabIndex={0}
         aria-describedby={isHovered ? 'fir-type-info-modal' : undefined}
-        style={{
-          display: 'inline-block',
-          fontSize: '11px',
-          fontWeight: 600,
-          textTransform: 'uppercase',
-          padding: '2px 8px',
-          borderRadius: '4px',
-          backgroundColor: isInternational ? '#f8e8fc' : '#e0f7fa',
-          color: isInternational ? '#8e24aa' : '#00838f',
-          border: `1px solid ${isInternational ? '#ab47bc' : '#00bcd4'}`,
-          width: 'fit-content',
-          cursor: 'help',
-        }}
+        className={`mpw-fir-type__label ${
+          isInternational ? 'mpw-fir-type__label--international' : 'mpw-fir-type__label--domestic'
+        }`}
       >
         {firType}
       </span>
       {isHovered && (
-        <div
-          id="fir-type-info-modal"
-          role="tooltip"
-          style={{
-            position: 'absolute',
-            bottom: 'calc(100% + 6px)',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            backgroundColor: '#ffffff',
-            color: '#202124',
-            border: '1px solid #dadce0',
-            borderRadius: '6px',
-            padding: '6px 10px',
-            fontSize: '12px',
-            fontWeight: 500,
-            whiteSpace: 'nowrap',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
-            zIndex: 1000,
-            pointerEvents: 'none',
-          }}
-        >
+        <div id="fir-type-info-modal" role="tooltip" className="mpw-fir-type__tooltip">
           {description}
         </div>
       )}
@@ -506,20 +413,7 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
   const overflowCount = overflowFirs.length;
 
   return (
-    <div
-      ref={containerRef}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: `${GAP}px`,
-        marginBottom: '0px',
-        flexWrap: 'nowrap',
-        overflowX: 'hidden',
-        width: '100%',
-        maxWidth: '100%',
-        paddingBottom: '0px',
-      }}
-    >
+    <div ref={containerRef} className="mpw-fir-chip-list">
       {visibleFirs.map((fir, idx) => {
         const isSelected = idx === computedFirIdx;
         const isInt = fir.type === FIR_TYPE_INTERNATIONAL;
@@ -534,61 +428,18 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
               onSelectFir?.(fir.firId);
             }}
             title={displayName}
-            style={{
-              padding: '6px 12px',
-              borderRadius: '20px',
-              border: isSelected
-                ? isInt
-                  ? '2px solid #ab47bc'
-                  : '2px solid #00bcd4'
-                : '1px solid #dadce0',
-              backgroundColor: isSelected ? (isInt ? '#f8e8fc' : '#e0f7fa') : '#ffffff',
-              color: isSelected ? '#202124' : '#5f6368',
-              fontWeight: isSelected ? 600 : 500,
-              fontSize: '12px',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              whiteSpace: 'nowrap',
-              flexShrink: 1,
-              minWidth: 0,
-              transition: 'all 0.15s ease',
-            }}
+            className={`mpw-fir-chip${isSelected ? ' mpw-fir-chip--selected' : ''}${
+              isInt ? ' mpw-fir-chip--international' : ' mpw-fir-chip--domestic'
+            }`}
           >
-            <span
-              style={{
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-                minWidth: 0,
-              }}
-            >
-              {firLabel}
-            </span>
-            {percentStr && (
-              <span
-                style={{
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                  marginLeft: '4px',
-                }}
-              >
-                {percentStr.trim()}
-              </span>
-            )}
+            <span className="mpw-fir-chip__label">{firLabel}</span>
+            {percentStr && <span className="mpw-fir-chip__percentage">{percentStr.trim()}</span>}
           </button>
         );
       })}
 
       {hasOverflow && (
-        <div
-          style={{
-            position: 'relative',
-            display: 'inline-flex',
-            alignItems: 'center',
-            flexShrink: 0,
-          }}
-        >
+        <div className="mpw-fir-overflow">
           <select
             value={isOverflowSelected ? String(computedFirIdx) : ''}
             onChange={(e) => {
@@ -598,32 +449,13 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
                 onSelectFir?.(records[idx].firId);
               }
             }}
-            style={{
-              appearance: 'none',
-              WebkitAppearance: 'none',
-              padding: '6px 28px 6px 12px',
-              borderRadius: '20px',
-              border: isOverflowSelected
-                ? activeFir.type === FIR_TYPE_INTERNATIONAL
-                  ? '2px solid #ab47bc'
-                  : '2px solid #00bcd4'
-                : '1px solid #dadce0',
-              backgroundColor: isOverflowSelected
-                ? activeFir.type === FIR_TYPE_INTERNATIONAL
-                  ? '#f8e8fc'
-                  : '#e0f7fa'
-                : '#ffffff',
-              color: isOverflowSelected ? '#202124' : '#5f6368',
-              fontWeight: isOverflowSelected ? 600 : 500,
-              fontSize: '12px',
-              cursor: 'pointer',
-              outline: 'none',
-              fontFamily: 'inherit',
-              whiteSpace: 'nowrap',
-              maxWidth: '320px',
-              textOverflow: 'ellipsis',
-              transition: 'all 0.15s ease',
-            }}
+            className={`mpw-fir-overflow__select${
+              isOverflowSelected ? ' mpw-fir-overflow__select--selected' : ''
+            }${
+              activeFir.type === FIR_TYPE_INTERNATIONAL
+                ? ' mpw-fir-overflow__select--international'
+                : ' mpw-fir-overflow__select--domestic'
+            }`}
           >
             <option value="" disabled>
               {`(${overflowCount} more FIRs)`}
@@ -643,13 +475,9 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
             })}
           </select>
           <span
-            style={{
-              position: 'absolute',
-              right: '10px',
-              pointerEvents: 'none',
-              fontSize: '9px',
-              color: isOverflowSelected ? '#202124' : '#5f6368',
-            }}
+            className={`mpw-fir-overflow__caret${
+              isOverflowSelected ? ' mpw-fir-overflow__caret--selected' : ''
+            }`}
           >
             ▼
           </span>
@@ -675,24 +503,19 @@ export const MetricValue: React.FC<{
       <Box
         display="inline-flex"
         alignItems="center"
-        style={{ gap: '6px', height: '27px', ...style }}
+        className="mpw-metric-value-loading"
+        style={style}
       >
         {icon}
-        <CircularProgress size={14} style={{ color: '#1a73e8' }} />
-        <span style={{ fontSize: '13px', color: '#80868b', fontWeight: 400 }}>Loading...</span>
+        <CircularProgress size={14} className="mpw-loading-spinner" />
+        <span className="mpw-loading-label">Loading...</span>
       </Box>
     );
   }
   return (
     <span
-      style={{
-        fontSize: size,
-        fontWeight: 500,
-        color: '#202124',
-        display: icon ? 'inline-flex' : undefined,
-        alignItems: icon ? 'center' : undefined,
-        ...style,
-      }}
+      className={`mpw-metric-value${icon ? ' mpw-metric-value--with-icon' : ''}`}
+      style={{ fontSize: size, ...style }}
     >
       {icon}
       {value}
@@ -711,7 +534,7 @@ const PersonIcon: React.FC = () => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    style={{ verticalAlign: 'middle', marginRight: '6px' }}
+    className="mpw-metric-icon"
   >
     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
     <circle cx="12" cy="7" r="4" />
@@ -729,7 +552,7 @@ const FactoryIcon: React.FC = () => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    style={{ verticalAlign: 'middle', marginRight: '6px' }}
+    className="mpw-metric-icon"
   >
     <path d="M2 22h20M4 22V10l6 4V10l6 4V7l4-3v14" />
     <circle cx="18" cy="2.5" r="1.5" fill="#5f6368" stroke="none" />
@@ -748,7 +571,7 @@ export const AboveCountryIcon: React.FC = () => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    style={{ verticalAlign: 'middle', marginRight: '6px', flexShrink: 0 }}
+    className="mpw-metric-icon mpw-metric-icon--no-shrink"
   >
     <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7z" />
     <circle cx="12" cy="9" r="2.5" />
@@ -766,7 +589,7 @@ export const OutgoingIcon: React.FC = () => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    style={{ verticalAlign: 'middle', marginRight: '6px', flexShrink: 0 }}
+    className="mpw-metric-icon mpw-metric-icon--no-shrink"
   >
     <line x1="2" y1="18" x2="22" y2="18" strokeDasharray="3 3" />
     <path d="M 5 18 V 11 A 5 5 0 0 1 10 6 H 19" />
@@ -785,7 +608,7 @@ export const ControlledFirsIcon: React.FC = () => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    style={{ verticalAlign: 'middle', marginRight: '6px', flexShrink: 0 }}
+    className="mpw-metric-icon mpw-metric-icon--no-shrink"
   >
     <circle cx="12" cy="12" r="9" />
     <line x1="3" y1="12" x2="21" y2="12" />
@@ -804,7 +627,7 @@ export const OverflightIcon: React.FC = () => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    style={{ verticalAlign: 'middle', marginRight: '6px' }}
+    className="mpw-metric-icon"
   >
     <line x1="2" y1="18" x2="22" y2="18" strokeDasharray="3 3" />
     <line x1="3" y1="7" x2="20" y2="7" />
@@ -823,7 +646,7 @@ export const RadiativeForcingIcon: React.FC = () => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    style={{ verticalAlign: 'middle', marginRight: '6px' }}
+    className="mpw-metric-icon"
   >
     <circle cx="12" cy="12" r="4" />
     <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
@@ -844,7 +667,8 @@ export const PopupIcon: React.FC<{
     strokeWidth="2.5"
     strokeLinecap="round"
     strokeLinejoin="round"
-    style={{ opacity: 0.85, flexShrink: 0, ...style }}
+    className="mpw-popup-icon"
+    style={style}
   >
     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
     <polyline points="15 3 21 3 21 9" />
@@ -884,6 +708,7 @@ export const RankClickableBadge: React.FC<{
   readonly totalCount?: number;
   readonly onClick?: (event: React.MouseEvent<HTMLElement>) => void;
   readonly tooltip?: string;
+  readonly className?: string;
   readonly style?: React.CSSProperties;
 }> = ({
   text,
@@ -891,6 +716,7 @@ export const RankClickableBadge: React.FC<{
   totalCount,
   onClick,
   tooltip = 'Click to view full global ranking',
+  className,
   style,
 }) => {
   const displayText = text.replace(/^\(/, '').replace(/\)$/, '').trim();
@@ -911,22 +737,12 @@ export const RankClickableBadge: React.FC<{
         }
       }}
       title={tooltip}
+      className={`mpw-rank-badge${className ? ` ${className}` : ''}`}
       style={{
-        fontSize: '11px',
-        fontWeight: 600,
         color: colors.color,
         backgroundColor: colors.bgColor,
-        border: `1px solid ${colors.borderColor}`,
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '4px',
-        marginTop: '3px',
-        marginBottom: '1px',
+        borderColor: colors.borderColor,
         cursor: onClick ? 'pointer' : 'default',
-        textDecoration: 'none',
-        padding: '1.5px 6px',
-        borderRadius: '4px',
-        transition: 'background-color 0.15s ease, border-color 0.15s ease',
         ...style,
       }}
       onMouseEnter={(event) => {
@@ -949,7 +765,7 @@ export const RankClickableBadge: React.FC<{
             size={9}
             thickness={5}
             aria-label="Loading rank denominator"
-            style={{ color: 'currentColor', margin: '0 1px', flexShrink: 0 }}
+            className="mpw-inline-spinner"
           />
           <span>{zeroDenomParts.suffix}</span>
         </>
@@ -981,19 +797,11 @@ const YoYBadge: React.FC<{
     <span
       onClick={onClick}
       title={isClickable ? tooltip : undefined}
+      className="mpw-yoy-badge"
       style={{
-        fontSize: '11px',
-        fontWeight: 600,
         color: yoy.color,
         backgroundColor: bgColor,
-        padding: '2px 6px',
-        borderRadius: '4px',
         cursor: isClickable ? 'pointer' : 'default',
-        transition: 'background-color 0.15s ease',
-        userSelect: 'none',
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '3.5px',
         ...style,
       }}
       onMouseEnter={(event) => {
@@ -1052,37 +860,10 @@ const CollapsedNationalGhgTile: React.FC<CollapsedNationalGhgTileProps> = ({
   isLoading,
   onExpand,
 }) => (
-  <Box
-    style={{
-      flex: '1 1 auto',
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center',
-      minWidth: 'fit-content',
-    }}
-  >
+  <Box className="mpw-national-ghg-collapsed-container">
     <Box
       onClick={onExpand}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '6px',
-        padding: '4px 8px',
-        backgroundColor: '#f8f9fa',
-        borderRadius: '6px',
-        border: '1px solid #ebebeb',
-        cursor: 'pointer',
-        transition: 'all 0.15s ease',
-        flexShrink: 0,
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.backgroundColor = '#f1f3f4';
-        e.currentTarget.style.borderColor = '#dadce0';
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.backgroundColor = '#f8f9fa';
-        e.currentTarget.style.borderColor = '#ebebeb';
-      }}
+      className="mpw-national-ghg-collapsed"
       title="Expand more metrics"
       role="button"
       tabIndex={0}
@@ -1092,24 +873,14 @@ const CollapsedNationalGhgTile: React.FC<CollapsedNationalGhgTileProps> = ({
         }
       }}
     >
-      <Box style={{ display: 'flex', flexDirection: 'column' }}>
-        <Box display="flex" alignItems="center" style={{ gap: '4px', marginBottom: '1px' }}>
+      <Box className="mpw-national-ghg-content">
+        <Box display="flex" alignItems="center" className="mpw-national-ghg-heading">
           <FactoryIcon />
-          <span
-            style={{
-              fontSize: '11px',
-              color: '#5f6368',
-              fontWeight: 600,
-            }}
-          >
-            vs. National GHG
-          </span>
+          <span className="mpw-national-ghg-label">vs. National GHG</span>
         </Box>
-        <Box display="flex" alignItems="baseline" style={{ gap: '3px' }}>
+        <Box display="flex" alignItems="baseline" className="mpw-national-ghg-value">
           <MetricValue value={nationalGhgComparison} isLoading={isLoading} size="14px" />
-          {!isLoading && (
-            <span style={{ fontSize: '10.5px', color: '#80868b' }}>of national GHG</span>
-          )}
+          {!isLoading && <span className="mpw-national-ghg-comparison-label">of national GHG</span>}
         </Box>
       </Box>
       <svg
@@ -1117,11 +888,7 @@ const CollapsedNationalGhgTile: React.FC<CollapsedNationalGhgTileProps> = ({
         height="14"
         viewBox="0 0 24 24"
         fill="currentColor"
-        style={{
-          color: '#5f6368',
-          marginLeft: '2px',
-          flexShrink: 0,
-        }}
+        className="mpw-national-ghg-chevron"
       >
         <path d="M7 10l5 5 5-5z" />
       </svg>
@@ -1143,12 +910,7 @@ const FirMoreMetricsSection: React.FC<FirMoreMetricsSectionProps> = ({
   const toggleLabel = isExpanded ? 'Hide more metrics' : 'More metrics';
   return (
     <>
-      <Box
-        style={{
-          marginTop: '2px',
-          marginBottom: isExpanded ? '8px' : '0px',
-        }}
-      >
+      <Box className={`mpw-more-metrics${isExpanded ? ' mpw-more-metrics--expanded' : ''}`}>
         <button
           onClick={(e) => {
             e.stopPropagation();
@@ -1156,32 +918,16 @@ const FirMoreMetricsSection: React.FC<FirMoreMetricsSectionProps> = ({
           }}
           title={toggleLabel}
           aria-label={toggleLabel}
-          style={{
-            background: 'transparent',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            padding: '2px 4px',
-            color: '#5f6368',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '4px',
-            fontSize: '11px',
-            fontWeight: 500,
-            transition: 'background-color 0.15s ease',
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#e8eaed')}
-          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+          className="mpw-more-metrics__button"
         >
           <svg
             width="14"
             height="14"
             viewBox="0 0 24 24"
             fill="currentColor"
-            style={{
-              transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
-              transition: 'transform 0.2s ease',
-            }}
+            className={`mpw-more-metrics__chevron${
+              isExpanded ? ' mpw-more-metrics__chevron--expanded' : ''
+            }`}
           >
             <path d="M7 10l5 5 5-5z" />
           </svg>
@@ -1189,15 +935,7 @@ const FirMoreMetricsSection: React.FC<FirMoreMetricsSectionProps> = ({
         </button>
       </Box>
       {isExpanded && (
-        <Box
-          display="flex"
-          flexWrap="wrap"
-          style={{
-            gap: '20px',
-            alignItems: 'flex-start',
-            marginTop: '4px',
-          }}
-        >
+        <Box display="flex" flexWrap="wrap" className="mpw-optional-metrics">
           {optionalMetrics}
         </Box>
       )}
@@ -1228,16 +966,7 @@ const ExpandedNationalGhgCell: React.FC<ExpandedNationalGhgCellProps> = ({
   return (
     <Box
       onClick={onCollapse}
-      style={{
-        minWidth: '130px',
-        cursor: 'pointer',
-        borderRadius: '6px',
-        padding: '4px 6px',
-        margin: '-4px -6px',
-        transition: 'background-color 0.15s ease',
-      }}
-      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f1f3f4')}
-      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+      className="mpw-expanded-cell mpw-expanded-cell--interactive"
       title="Click to collapse"
       role="button"
       tabIndex={0}
@@ -1247,25 +976,17 @@ const ExpandedNationalGhgCell: React.FC<ExpandedNationalGhgCellProps> = ({
         }
       }}
     >
-      <Box display="flex" alignItems="center" style={{ gap: '5px', marginBottom: '2px' }}>
+      <Box display="flex" alignItems="center" className="mpw-expanded-cell__heading">
         <FactoryIcon />
-        <span
-          style={{
-            fontSize: '11.5px',
-            color: '#5f6368',
-            fontWeight: 600,
-          }}
-        >
-          vs. National GHG
-        </span>
+        <span className="mpw-expanded-cell__label">vs. National GHG</span>
       </Box>
-      <Box display="flex" alignItems="baseline" style={{ gap: '4px' }}>
+      <Box display="flex" alignItems="baseline" className="mpw-expanded-cell__value">
         <MetricValue
           value={nationalGhgComparison ?? NOT_AVAILABLE_LABEL}
           isLoading={isLoading}
           size="14.5px"
         />
-        {!isLoading && <span style={{ fontSize: '11px', color: '#80868b' }}>of national GHG</span>}
+        {!isLoading && <span className="mpw-expanded-cell__comparison">of national GHG</span>}
       </Box>
       {!isLoading && hasDisplayValue(nationalGhgRank) && onNationalGhgRankClick && (
         <RankClickableBadge
@@ -1276,16 +997,7 @@ const ExpandedNationalGhgCell: React.FC<ExpandedNationalGhgCellProps> = ({
         />
       )}
       {!isLoading && nationalGhgTotal && (
-        <span
-          style={{
-            fontSize: '11px',
-            color: '#5f6368',
-            display: 'block',
-            marginTop: '2px',
-          }}
-        >
-          ({nationalGhgTotal} national GHG)
-        </span>
+        <span className="mpw-expanded-cell__note">({nationalGhgTotal} national GHG)</span>
       )}
     </Box>
   );
@@ -1315,22 +1027,14 @@ const ExpandedPerCapitaCell: React.FC<ExpandedPerCapitaCellProps> = ({
   }
   const subtitle = perCapitaVsWorldAvg || populationFormatted;
   return (
-    <Box style={{ minWidth: '130px' }}>
-      <Box display="flex" alignItems="center" style={{ gap: '5px', marginBottom: '2px' }}>
+    <Box className="mpw-expanded-cell">
+      <Box display="flex" alignItems="center" className="mpw-expanded-cell__heading">
         <PersonIcon />
-        <span
-          style={{
-            fontSize: '11.5px',
-            color: '#5f6368',
-            fontWeight: 600,
-          }}
-        >
-          Per capita
-        </span>
+        <span className="mpw-expanded-cell__label">Per capita</span>
       </Box>
-      <Box display="flex" alignItems="baseline" style={{ gap: '4px' }}>
+      <Box display="flex" alignItems="baseline" className="mpw-expanded-cell__value">
         <MetricValue value={perCapitaValue} isLoading={isLoading} size="14.5px" />
-        {!isLoading && <span style={{ fontSize: '11px', color: '#80868b' }}>/ person</span>}
+        {!isLoading && <span className="mpw-expanded-cell__comparison">/ person</span>}
       </Box>
       {!isLoading && hasDisplayValue(perCapitaRank) && onPerCapitaRankClick && (
         <RankClickableBadge
@@ -1341,16 +1045,7 @@ const ExpandedPerCapitaCell: React.FC<ExpandedPerCapitaCellProps> = ({
         />
       )}
       {!isLoading && subtitle ? (
-        <span
-          style={{
-            fontSize: '11px',
-            color: '#5f6368',
-            display: 'block',
-            marginTop: '2px',
-          }}
-        >
-          ({subtitle})
-        </span>
+        <span className="mpw-expanded-cell__note">({subtitle})</span>
       ) : null}
     </Box>
   );
@@ -1373,18 +1068,7 @@ const ExpandedCountryMetricsCard: React.FC<ExpandedCountryMetricsCardProps> = ({
   onNationalGhgRankClick,
   optionalMetrics,
 }) => (
-  <Box
-    style={{
-      position: 'relative',
-      padding: '10px 14px',
-      backgroundColor: '#f8f9fa',
-      borderRadius: '8px',
-      border: '1px solid #dadce0',
-      transition: 'all 0.15s ease',
-      marginTop: '4px',
-      marginBottom: '0px',
-    }}
-  >
+  <Box className="mpw-expanded-country-card">
     <button
       onClick={(e) => {
         e.stopPropagation();
@@ -1392,48 +1076,20 @@ const ExpandedCountryMetricsCard: React.FC<ExpandedCountryMetricsCardProps> = ({
       }}
       title="Collapse metrics"
       aria-label="Collapse metrics"
-      style={{
-        position: 'absolute',
-        top: '6px',
-        right: '6px',
-        background: 'transparent',
-        border: 'none',
-        borderRadius: '4px',
-        cursor: 'pointer',
-        padding: '2px 4px',
-        color: '#5f6368',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '2px',
-        fontSize: '11px',
-        fontWeight: 500,
-        transition: 'background-color 0.15s ease',
-      }}
-      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#e8eaed')}
-      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+      className="mpw-expanded-country-card__collapse"
     >
       <svg
         width="14"
         height="14"
         viewBox="0 0 24 24"
         fill="currentColor"
-        style={{
-          transform: 'rotate(180deg)',
-          transition: 'transform 0.2s ease',
-        }}
+        className="mpw-expanded-country-card__chevron"
       >
         <path d="M7 10l5 5 5-5z" />
       </svg>
     </button>
 
-    <Box
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-        gap: '12px',
-        paddingRight: '22px',
-      }}
-    >
+    <Box className="mpw-expanded-country-card__grid">
       <ExpandedNationalGhgCell
         metrics={metrics}
         isLoading={isLoading}
@@ -1480,42 +1136,24 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
     !isLoading && hasDisplayValue(absoluteRank) && Boolean(onAbsoluteRankClick);
 
   return (
-    <Box
-      style={{
-        width: '100%',
-        maxWidth: '560px',
-        minWidth: '280px',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      <span
-        style={{
-          fontSize: '12px',
-          fontWeight: 600,
-          color: '#5f6368',
-          display: 'block',
-          marginBottom: '4px',
-        }}
-      >
-        {title}
-      </span>
+    <Box className="mpw-hero-card">
+      <span className="mpw-hero-card__title">{title}</span>
 
       <Box
         display="flex"
         alignItems="center"
         justifyContent="space-between"
         flexWrap="wrap"
-        style={{ gap: '10px', marginBottom: isExpanded ? '6px' : '4px' }}
+        className={`mpw-hero-card__primary${isExpanded ? ' mpw-hero-card__primary--expanded' : ''}`}
       >
-        <Box display="flex" alignItems="center" flexWrap="wrap" style={{ gap: '8px' }}>
+        <Box display="flex" alignItems="center" flexWrap="wrap" className="mpw-hero-card__metrics">
           <MetricValue value={absoluteValue} isLoading={isLoading} icon={heroIcon} size="20px" />
           {(absoluteYoY || hasAbsoluteRank) && (
             <Box
               display="flex"
               flexDirection="column"
               alignItems="flex-start"
-              style={{ gap: '2px' }}
+              className="mpw-hero-card__badges"
             >
               {absoluteYoY && <YoYBadge yoy={absoluteYoY} onClick={onYoYClick} />}
               {!isLoading && hasDisplayValue(absoluteRank) && onAbsoluteRankClick && (
@@ -1524,7 +1162,7 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
                   rankNum={absoluteRankNum}
                   totalCount={totalCount}
                   onClick={onAbsoluteRankClick}
-                  style={{ marginTop: 0, marginBottom: 0 }}
+                  className="mpw-rank-badge--compact"
                 />
               )}
             </Box>

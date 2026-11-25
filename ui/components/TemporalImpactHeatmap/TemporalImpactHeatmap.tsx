@@ -78,6 +78,8 @@ import {
   TemporalDataResponse,
 } from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
 
+import './TemporalImpactHeatmap.scss';
+
 /** Props for the `TemporalImpactHeatmap` component. */
 export interface TemporalImpactHeatmapProps {
   readonly filters: FilterState;
@@ -114,11 +116,8 @@ interface SigmoidMidpointSliderProps {
  * the current sigmoid, so the red-to-green transition slides with the midpoint
  * and shows the transfer function being edited. The two axes have different
  * transition widths, so the impact track's ramp is visibly wider than the
- * congestion track's. The native range input is held
- * at zero opacity over the track and a plain div is drawn as the thumb: the
- * dashboard has no stylesheet (all styling is inline style objects), and the
- * browser-default thumb can only be restyled through `::-webkit-slider-thumb`
- * and friends.
+ * congestion track's. The native range input is held at zero opacity over the
+ * track and a plain div is drawn as the thumb.
  */
 const SigmoidMidpointSlider = React.memo(
   ({ label, ariaLabel, midpoint, direction, band, onChange }: SigmoidMidpointSliderProps) => {
@@ -130,60 +129,20 @@ const SigmoidMidpointSlider = React.memo(
 
     return (
       <Box
-        style={{
-          marginLeft: SLIDER_INSET_LEFT,
-          width: SLIDER_TRACK_WIDTH,
-          marginTop: '2px',
-        }}
+        className="temporal-heatmap__slider"
+        style={{ marginLeft: SLIDER_INSET_LEFT, width: SLIDER_TRACK_WIDTH }}
       >
         <Box display="flex" justifyContent="space-between" alignItems="baseline">
-          <Typography style={{ fontSize: '11px', fontWeight: 500, color: '#5f6368' }}>
-            {label}
-          </Typography>
-          <Typography
-            style={{
-              fontSize: '11.5px',
-              fontWeight: 600,
-              color: '#202124',
-              fontFamily: 'monospace',
-            }}
-          >
+          <Typography className="temporal-heatmap__slider-label">{label}</Typography>
+          <Typography className="temporal-heatmap__slider-value">
             {formatMidpointPercent(clamped)}
           </Typography>
         </Box>
-        <div style={{ position: 'relative', height: '20px' }}>
+        <div className="temporal-heatmap__slider-track">
+          <div className="temporal-heatmap__slider-gradient" style={{ background: gradient }} />
           <div
-            style={{
-              position: 'absolute',
-              top: '6px',
-              left: 0,
-              right: 0,
-              height: '8px',
-              borderRadius: '4px',
-              border: '1px solid #dadce0',
-              boxSizing: 'border-box',
-              background: gradient,
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              top: '1px',
-              // The native input insets its (hidden) thumb by half a thumb
-              // width at each end, so the value-to-x mapping is over
-              // `100% - 12px`, not over the full track. Mirror that or the
-              // drawn thumb overhangs the track at 0% and 100% and drifts
-              // from the pointer.
-              left: `calc(6px + ${clamped} * (100% - 12px))`,
-              marginLeft: '-6px',
-              width: '12px',
-              height: '18px',
-              borderRadius: '3px',
-              backgroundColor: '#ffffff',
-              border: '2px solid #202124',
-              boxSizing: 'border-box',
-              pointerEvents: 'none',
-            }}
+            className="temporal-heatmap__slider-thumb"
+            style={{ left: `calc(6px + ${clamped} * (100% - 12px))` }}
           />
           <input
             type="range"
@@ -195,16 +154,7 @@ const SigmoidMidpointSlider = React.memo(
             onChange={(event) => {
               onChange(clampSigmoidMidpoint(Number(event.target.value)));
             }}
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              width: '100%',
-              height: '20px',
-              margin: 0,
-              opacity: 0,
-              cursor: 'pointer',
-            }}
+            className="temporal-heatmap__slider-input"
           />
         </div>
       </Box>
@@ -313,7 +263,7 @@ const HeatmapCellRects: React.FC<HeatmapCellRectsProps> = ({
       return (
         <rect
           key={`cell-h-${cell.hourIdx}-m-${cell.monthIdx}`}
-          className={getHeatmapCellClassName(cell.hourIdx, cell.monthIdx)}
+          className={`${getHeatmapCellClassName(cell.hourIdx, cell.monthIdx)} temporal-heatmap__cell`}
           data-cell-coord={`cell-h-${cell.hourIdx}-m-${cell.monthIdx}`}
           x={xScale(cell.monthStr) ?? 0}
           y={yScale(cell.hourStr) ?? 0}
@@ -322,7 +272,6 @@ const HeatmapCellRects: React.FC<HeatmapCellRectsProps> = ({
           fill={fill}
           stroke={CELL_STROKE_COLOR}
           strokeWidth={CELL_STROKE_WIDTH}
-          style={{ cursor: 'pointer' }}
           onMouseEnter={() => {
             onCellHover(cell);
           }}
@@ -355,12 +304,7 @@ const HeatmapXAxisAndTitle = React.memo(
                 x={9}
                 y={0}
                 dy=".35em"
-                style={{
-                  textAnchor: 'start',
-                  fontSize: '13.5px',
-                  fontWeight: 500,
-                  fill: '#5f6368',
-                }}
+                className="temporal-heatmap__x-tick"
               >
                 {monthStr}
               </text>
@@ -371,25 +315,11 @@ const HeatmapXAxisAndTitle = React.memo(
       <text
         x={HEATMAP_GRID_WIDTH / 2}
         y={HEATMAP_GRID_HEIGHT + 58}
-        style={{
-          textAnchor: 'middle',
-          fontSize: '14px',
-          fontWeight: 600,
-          fill: '#5f6368',
-        }}
+        className="temporal-heatmap__axis-title"
       >
         Month
       </text>
-      <text
-        x={HEATMAP_GRID_WIDTH / 2}
-        y={-16}
-        style={{
-          textAnchor: 'middle',
-          fontSize: '18px',
-          fontWeight: 600,
-          fill: '#202124',
-        }}
-      >
+      <text x={HEATMAP_GRID_WIDTH / 2} y={-16} className="temporal-heatmap__chart-title">
         {title}
       </text>
     </>
@@ -414,16 +344,7 @@ const HeatmapYAxis = React.memo(({ hourLabels, yScale, cellHeight }: HeatmapYAxi
           <g key={hourStr} transform={`translate(0, ${tickY})`}>
             <line x2={-3} stroke="currentColor" />
             {tickLabel !== '' && (
-              <text
-                x={-6}
-                dy="0.32em"
-                style={{
-                  textAnchor: 'end',
-                  fontSize: '13.5px',
-                  fontFamily: 'monospace',
-                  fill: '#5f6368',
-                }}
-              >
+              <text x={-6} dy="0.32em" className="temporal-heatmap__y-tick">
                 {tickLabel}
               </text>
             )}
@@ -435,12 +356,7 @@ const HeatmapYAxis = React.memo(({ hourLabels, yScale, cellHeight }: HeatmapYAxi
       transform="rotate(-90)"
       y={-42}
       x={-HEATMAP_GRID_HEIGHT / 2}
-      style={{
-        textAnchor: 'middle',
-        fontSize: '14px',
-        fontWeight: 600,
-        fill: '#5f6368',
-      }}
+      className="temporal-heatmap__axis-title"
     >
       Local Hour of Day
     </text>
@@ -469,26 +385,14 @@ const HeatmapColorbarLegend = React.memo(
           width={legendWidth}
           height={legendHeight}
           rx={2}
-          style={{
-            fill: `url(#${gradientId})`,
-            stroke: '#dadce0',
-            strokeWidth: '1px',
-          }}
+          className="temporal-heatmap__legend-gradient"
+          style={{ fill: `url(#${gradientId})` }}
         />
         <g transform={`translate(${legendX + legendWidth}, 0)`}>
           {legendTicks.map((tickVal) => (
             <g key={tickVal} transform={`translate(0, ${legendScale(tickVal)})`}>
               <line x2={6} stroke="currentColor" />
-              <text
-                x={9}
-                dy="0.32em"
-                style={{
-                  textAnchor: 'start',
-                  fontSize: '10.5px',
-                  fontFamily: 'monospace',
-                  fill: '#5f6368',
-                }}
-              >
+              <text x={9} dy="0.32em" className="temporal-heatmap__legend-tick">
                 {formatFn(tickVal)}
               </text>
             </g>
@@ -498,12 +402,7 @@ const HeatmapColorbarLegend = React.memo(
           transform="rotate(-90)"
           y={legendX + legendWidth + 46}
           x={-legendHeight / 2}
-          style={{
-            textAnchor: 'middle',
-            fontSize: '14px',
-            fontWeight: 600,
-            fill: '#5f6368',
-          }}
+          className="temporal-heatmap__axis-title"
         >
           {unitLabel}
         </text>
@@ -592,7 +491,7 @@ const HeatmapGridOverlays: React.FC<{
 }> = ({ outlinePath, activeHoveredCell, scales }) => (
   <>
     {outlinePath !== '' && (
-      <g className={THRESHOLD_OVERLAY_CLASS} style={{ pointerEvents: 'none' }}>
+      <g className={`${THRESHOLD_OVERLAY_CLASS} temporal-heatmap__threshold-overlay`}>
         <path
           d={outlinePath}
           fill="none"
@@ -611,7 +510,7 @@ const HeatmapGridOverlays: React.FC<{
         fill="none"
         stroke={HOVER_STROKE_COLOR}
         strokeWidth={HOVER_STROKE_WIDTH}
-        style={{ pointerEvents: 'none' }}
+        className="temporal-heatmap__hover-outline"
       />
     )}
   </>
@@ -726,14 +625,11 @@ const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
   );
 
   if (!scales || !gridModel || !legendProps) {
-    return <svg style={{ width: '100%', height: 'auto', display: 'block' }} />;
+    return <svg className="temporal-heatmap__svg" />;
   }
   const totalHeight = HEATMAP_GRID_HEIGHT + HEATMAP_MARGIN.top + HEATMAP_MARGIN.bottom;
   return (
-    <svg
-      viewBox={`0 0 ${HEATMAP_TOTAL_WIDTH} ${totalHeight}`}
-      style={{ width: '100%', height: 'auto', display: 'block' }}
-    >
+    <svg viewBox={`0 0 ${HEATMAP_TOTAL_WIDTH} ${totalHeight}`} className="temporal-heatmap__svg">
       <defs>
         <linearGradient id={gradientId} x1="0%" y1="100%" x2="0%" y2="0%">
           {colorPalette.map((col, idx) => (
@@ -1105,7 +1001,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     const link = document.createElement('a');
     link.href = objectUrl;
     link.download = filename;
-    link.style.display = 'none';
+    link.hidden = true;
     document.body?.appendChild(link);
     link.click();
     document.body?.removeChild(link);
@@ -1113,40 +1009,22 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   }, [temporalData, activeGwp, opportunityData.matrix, targetFir, selectedFirId, filters.year]);
 
   return (
-    <Box
-      style={{
-        backgroundColor: embedded ? 'transparent' : '#ffffff',
-        borderRadius: embedded ? '0' : '12px',
-        boxShadow: embedded ? 'none' : '0 1px 3px rgba(0,0,0,0.1)',
-        padding: embedded ? '0' : '20px 24px 24px 24px',
-        width: '100%',
-        boxSizing: 'border-box',
-        marginTop: '0px',
-        position: 'relative',
-      }}
-    >
+    <Box className={`temporal-heatmap${embedded ? ' temporal-heatmap--embedded' : ''}`}>
       {/* Header */}
       <Box
         display="flex"
         justifyContent="space-between"
         alignItems="flex-start"
         flexWrap="wrap"
-        style={{ marginBottom: '16px', gap: '12px' }}
+        className="temporal-heatmap__header"
       >
-        <Box display="flex" flexDirection="column" style={{ flex: '1 1 auto', minWidth: '280px' }}>
-          <Typography
-            style={{
-              fontSize: '18px',
-              fontWeight: 600,
-              color: '#202124',
-              letterSpacing: '-0.2px',
-            }}
-          >
+        <Box display="flex" flexDirection="column" className="temporal-heatmap__heading">
+          <Typography className="temporal-heatmap__title">
             {hideTitleFirName
               ? 'Contrail avoidance opportunity'
               : `${displayTitle}: Contrail avoidance opportunity`}
           </Typography>
-          <Typography style={{ fontSize: '13px', color: '#5f6368', marginTop: '3px' }}>
+          <Typography className="temporal-heatmap__description">
             {'Explore the contrail avoidance opportunities by month and ' +
               `hour for ${firName}. A high opportunity score is assigned ` +
               'for windows above the contrail impact percentile midpoint ' +
@@ -1158,50 +1036,35 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
 
         {/* Hover Info Badge */}
         <Box
-          style={{
-            minHeight: '32px',
-            height: 'auto',
-            padding: '4px 14px',
-            backgroundColor: hoveredCell ? '#f1f3f4' : 'transparent',
-            borderRadius: '6px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'flex-end',
-            flexWrap: 'wrap',
-            gap: '4px 8px',
-          }}
+          className={`temporal-heatmap__hover-info${
+            hoveredCell ? ' temporal-heatmap__hover-info--active' : ''
+          }`}
         >
           {hoveredCell ? (
-            <span style={{ fontSize: '12.5px', fontWeight: 500, color: '#202124' }}>
-              <strong style={{ color: '#5f6368', fontWeight: 400 }}>
+            <span className="temporal-heatmap__hover-info-text">
+              <strong className="temporal-heatmap__hover-info-label">
                 {hoveredCell.month} @ {hoveredCell.hour}:
               </strong>{' '}
               <span
-                style={{
-                  color: getOpportunityScoreColor(hoveredCell.score ?? 0),
-                  fontWeight: 600,
-                }}
+                className="temporal-heatmap__hover-opportunity"
+                style={{ color: getOpportunityScoreColor(hoveredCell.score ?? 0) }}
               >
                 Opportunity: {(hoveredCell.score ?? 0).toFixed(2)}
               </span>{' '}
-              <span style={{ color: '#5f6368', fontSize: '11.5px', fontWeight: 400 }}>
+              <span className="temporal-heatmap__hover-detail">
                 (
                 <span
                   title="Airspace Traffic Ratio (lower is better for avoidance)"
-                  style={{
-                    color: getCongestionColor(hoveredCell.congestion ?? 0),
-                    fontWeight: 600,
-                  }}
+                  className="temporal-heatmap__hover-data"
+                  style={{ color: getCongestionColor(hoveredCell.congestion ?? 0) }}
                 >
                   Traffic: {(hoveredCell.congestion ?? 0).toFixed(2)}
                 </span>
                 {', '}
                 <span
                   title={'Normalized Contrail Warming Impact ' + '(higher is better for avoidance)'}
-                  style={{
-                    color: getImpactColor(hoveredCell.normImpact ?? 0),
-                    fontWeight: 600,
-                  }}
+                  className="temporal-heatmap__hover-data"
+                  style={{ color: getImpactColor(hoveredCell.normImpact ?? 0) }}
                 >
                   Impact: {(hoveredCell.normImpact ?? 0).toFixed(2)}
                 </span>
@@ -1212,7 +1075,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               {formatBadgeFlightText(hoveredCell.dailyFlightDistanceKm, hoveredCell.rawCongestion)}
             </span>
           ) : (
-            <span style={{ fontSize: '12px', color: '#80868b', fontStyle: 'italic' }}>
+            <span className="temporal-heatmap__hover-hint">
               Hover over any cell to cross-inspect opportunity, impact & traffic
             </span>
           )}
@@ -1221,23 +1084,9 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
 
       {/* Loading Overlay */}
       {loading && (
-        <Box
-          style={{
-            position: 'absolute',
-            top: '70px',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(255, 255, 255, 0.85)',
-            zIndex: 10,
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            borderRadius: '0 0 12px 12px',
-          }}
-        >
-          <CircularProgress size={28} style={{ color: '#1a73e8', marginRight: '12px' }} />
-          <Typography style={{ fontSize: '14px', color: '#5f6368', fontWeight: 500 }}>
+        <Box className="temporal-heatmap__overlay temporal-heatmap__overlay--loading">
+          <CircularProgress size={28} className="temporal-heatmap__loading-spinner" />
+          <Typography className="temporal-heatmap__loading-label">
             Loading temporal dataset for {filters.country}...
           </Typography>
         </Box>
@@ -1245,33 +1094,11 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
 
       {/* No Data Overlay for years without exported temporal dataset */}
       {!loading && !hasData && (
-        <Box
-          style={{
-            position: 'absolute',
-            top: '70px',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(255, 255, 255, 0.94)',
-            zIndex: 10,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-            borderRadius: '0 0 12px 12px',
-          }}
-        >
-          <Typography
-            style={{
-              fontSize: '15px',
-              fontWeight: 600,
-              color: '#3c4043',
-              marginBottom: '4px',
-            }}
-          >
+        <Box className="temporal-heatmap__overlay temporal-heatmap__overlay--no-data">
+          <Typography className="temporal-heatmap__no-data-title">
             No Temporal Data Available for {filters.year}
           </Typography>
-          <Typography style={{ fontSize: '13px', color: '#5f6368' }}>
+          <Typography className="temporal-heatmap__no-data-message">
             {formatTemporalNoDataText(filters.year)}
           </Typography>
         </Box>
@@ -1279,19 +1106,8 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
 
       {/* 3-column SVG heatmaps, left to right: Contrail Impact, Airspace
          Traffic, Contrail Avoidance Opportunity */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          width: '100%',
-          gap: '12px',
-          minHeight: '340px',
-          overflowX: 'auto',
-          paddingBottom: '6px',
-        }}
-      >
-        <Box style={{ flex: '1 1 300px', minWidth: '270px', maxWidth: '380px' }}>
+      <div className="temporal-heatmap__charts">
+        <Box className="temporal-heatmap__chart-column">
           <HeatmapSvgGrid
             temporalData={temporalData}
             matrix={activeImpactMatrix}
@@ -1318,7 +1134,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
             onChange={setImpactMidpoint}
           />
         </Box>
-        <Box style={{ flex: '1 1 300px', minWidth: '270px', maxWidth: '380px' }}>
+        <Box className="temporal-heatmap__chart-column">
           <HeatmapSvgGrid
             temporalData={temporalData}
             matrix={temporalData?.totalFlightDistanceKm}
@@ -1346,7 +1162,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
             onChange={setCongestionMidpoint}
           />
         </Box>
-        <Box style={{ flex: '1 1 300px', minWidth: '270px', maxWidth: '380px' }}>
+        <Box className="temporal-heatmap__chart-column">
           <HeatmapSvgGrid
             temporalData={temporalData}
             matrix={activeImpactMatrix}
@@ -1368,15 +1184,8 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
             onCellLeave={handleCellLeave}
           />
           <Box
-            style={{
-              marginLeft: SLIDER_INSET_LEFT,
-              width: SLIDER_TRACK_WIDTH,
-              marginTop: '2px',
-              minHeight: '36px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+            className="temporal-heatmap__export-container"
+            style={{ marginLeft: SLIDER_INSET_LEFT, width: SLIDER_TRACK_WIDTH }}
           >
             <button
               type="button"
@@ -1384,32 +1193,11 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               disabled={loading || !hasData || !temporalData}
               title={'Export contrail impact, airspace traffic, and ' + 'opportunity index as CSV'}
               aria-label="Export CSV"
-              style={{
-                padding: '5px 14px',
-                borderRadius: '6px',
-                border: '1px solid #dadce0',
-                backgroundColor: loading || !hasData || !temporalData ? '#f1f3f4' : '#ffffff',
-                color: loading || !hasData || !temporalData ? '#9aa0a6' : '#3c4043',
-                fontSize: '12px',
-                fontWeight: 500,
-                cursor: loading || !hasData || !temporalData ? 'not-allowed' : 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                transition: 'background-color 0.15s ease, border-color 0.15s ease',
-              }}
-              onMouseEnter={(e) => {
-                if (!loading && hasData && temporalData) {
-                  e.currentTarget.style.backgroundColor = '#f8f9fa';
-                  e.currentTarget.style.borderColor = '#bdc1c6';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!loading && hasData && temporalData) {
-                  e.currentTarget.style.backgroundColor = '#ffffff';
-                  e.currentTarget.style.borderColor = '#dadce0';
-                }
-              }}
+              className={`temporal-heatmap__export-button${
+                loading || !hasData || !temporalData
+                  ? ' temporal-heatmap__export-button--disabled'
+                  : ''
+              }`}
             >
               <svg
                 width="14"
@@ -1427,17 +1215,8 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
       </div>
 
       {/* Informational Footnotes */}
-      <Box
-        style={{
-          marginTop: '12px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '3px',
-        }}
-      >
-        <Typography style={{ fontSize: '11.5px', color: '#5f6368', fontStyle: 'italic' }}>
-          {opportunityFootnoteText}
-        </Typography>
+      <Box className="temporal-heatmap__footnotes">
+        <Typography className="temporal-heatmap__footnote">{opportunityFootnoteText}</Typography>
       </Box>
     </Box>
   );

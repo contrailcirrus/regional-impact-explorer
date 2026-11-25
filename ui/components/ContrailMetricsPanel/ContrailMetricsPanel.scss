@@ -1,0 +1,240 @@
+.contrail-metrics-panel {
+  padding-bottom: 0;
+  width: 100%;
+
+  &__heading {
+    gap: 10px;
+    margin-bottom: 12px;
+
+    &--fir {
+      margin-bottom: 12px;
+      margin-top: 24px;
+    }
+  }
+
+  &__heading-marker {
+    background-color: #1a73e8;
+    border-radius: 4px;
+    flex-shrink: 0;
+    height: 24px;
+    width: 8px;
+  }
+
+  & &__heading-title {
+    color: #202124;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  &__tile {
+    background-color: #ffffff;
+    border: 1px solid #dadce0;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    margin-bottom: 0;
+    padding: 20px;
+
+    &--multiple-firs {
+      padding: 20px 20px 16px;
+    }
+  }
+
+  &__row {
+    align-items: flex-start;
+    gap: 24px;
+    justify-content: space-between;
+  }
+
+  &__description {
+    flex: 1 1 240px;
+    min-width: 200px;
+
+    .contrail-metrics-panel__description-title {
+      color: #202124;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .contrail-metrics-panel__description-copy {
+      color: #5f6368;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+  }
+
+  &__hero-column {
+    flex: 1 1 380px;
+    max-width: 560px;
+    min-width: 280px;
+  }
+
+  &__metric {
+    min-width: 130px;
+  }
+
+  &__metric-heading {
+    gap: 5px;
+    margin-bottom: 2px;
+  }
+
+  &__metric-label {
+    color: #5f6368;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  &__metric-value {
+    gap: 4px;
+  }
+
+  &__divider {
+    background-color: #ebebeb;
+    height: 1px;
+    margin-bottom: 16px;
+    margin-top: 20px;
+    width: 100%;
+
+    &--selected-fir {
+      margin-bottom: 20px;
+    }
+  }
+
+  &__external-link {
+    color: #1a73e8;
+    text-decoration: underline;
+  }
+
+  &__explore-link {
+    align-items: center;
+    color: #1a73e8;
+    display: inline-flex;
+    font-size: 13px;
+    font-weight: 500;
+    gap: 4px;
+    text-decoration: none;
+
+    .mpw-popup-icon {
+      margin-left: 2px;
+    }
+  }
+
+  &__loading {
+    gap: 10px;
+    padding: 16px 0;
+  }
+
+  &__loading-spinner {
+    color: #00bcd4;
+  }
+
+  &__loading-label {
+    color: #5f6368;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  &__empty-firs {
+    color: #5f6368;
+    font-size: 14px;
+    font-weight: 500;
+    height: 100%;
+    min-height: 80px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  &__fir-selector {
+    margin-top: 16px;
+  }
+
+  &__fir-metadata {
+    display: flex;
+    flex: 1 1 240px;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 200px;
+    padding-top: 2px;
+  }
+
+  &__fir-field {
+    gap: 8px;
+  }
+
+  &__fir-field-label {
+    color: #5f6368;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  &__fir-code {
+    color: #202124;
+    font-family: monospace;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  &__country-chip {
+    align-items: center;
+    background-color: #ffffff;
+    border: 1px solid #dadce0;
+    border-radius: 20px;
+    color: #5f6368;
+    cursor: default;
+    display: inline-flex;
+    flex-shrink: 1;
+    font-size: 12px;
+    font-weight: 500;
+    min-width: 0;
+    padding: 6px 12px;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+
+    &--selected {
+      background-color: #e0f7fa;
+      border: 2px solid #00bcd4;
+      color: #202124;
+      font-weight: 600;
+    }
+
+    &--clickable {
+      cursor: pointer;
+    }
+  }
+
+  &__selected-fir-hero {
+    display: flex;
+    flex: 1 1 380px;
+    flex-direction: column;
+    max-width: 560px;
+    min-width: 280px;
+  }
+
+  &__selected-fir-metric {
+    flex: 1 1 180px;
+    min-width: 180px;
+  }
+
+  &__selected-fir-label {
+    color: #5f6368;
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  &__density-value .mpw-metric-value {
+    display: block;
+  }
+
+  &__density-rank {
+    margin-top: 2px;
+  }
+
+  &__selected-fir-note {
+    color: #5f6368;
+    display: block;
+    font-size: 12px;
+    margin-top: 2px;
+  }
+}

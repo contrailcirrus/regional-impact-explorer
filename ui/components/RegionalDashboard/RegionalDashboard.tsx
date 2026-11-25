@@ -76,6 +76,8 @@ import {
   YEARS_ERROR_TEXT,
   YEARS_LOADING_TEXT,
 } from '../../utils/dashboard_geo/dashboard_geo_utils';
+
+import './RegionalDashboard.scss';
 import {
   getLodForZoom,
   GridRenderParams,
@@ -228,20 +230,11 @@ class AppErrorBoundary extends React.Component<AppErrorBoundaryProps, AppErrorBo
   override render(): React.ReactNode {
     if (this.state.hasError) {
       return (
-        <Box
-          padding="16px"
-          margin="12px 0"
-          style={{
-            backgroundColor: '#fce8e6',
-            border: '1px solid #ea4335',
-            borderRadius: '8px',
-            color: '#c5221f',
-          }}
-        >
-          <Typography variant="subtitle1" style={{ fontWeight: 600 }}>
+        <Box padding="16px" margin="12px 0" className="regional-dashboard-error">
+          <Typography variant="subtitle1" className="regional-dashboard-error__title">
             Error rendering metrics panel
           </Typography>
-          <pre style={{ fontSize: '11px', whiteSpace: 'pre-wrap' }}>
+          <pre className="regional-dashboard-error__message">
             {this.state.error?.message || String(this.state.error)}
           </pre>
         </Box>
@@ -298,14 +291,12 @@ export const RegionalDashboard: React.FC = () => {
       flexDirection="column"
       alignItems="center"
       justifyContent="center"
-      style={{
-        height: '100vh',
-        gap: '12px',
-        fontFamily: 'Roboto, Helvetica, Arial, sans-serif',
-      }}
+      className="regional-dashboard-gate"
     >
-      {gate.kind === 'loading' && <CircularProgress size={28} style={{ color: '#1a73e8' }} />}
-      <Typography style={{ fontSize: '15px', color: '#5f6368' }}>{message}</Typography>
+      {gate.kind === 'loading' && (
+        <CircularProgress size={28} className="regional-dashboard-gate__spinner" />
+      )}
+      <Typography className="regional-dashboard-gate__message">{message}</Typography>
       {gate.kind === 'error' && (
         <button type="button" onClick={loadYears}>
           Retry
@@ -1693,46 +1684,17 @@ const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ initialYe
   }, []);
 
   return (
-    <Box
-      style={{
-        backgroundColor: '#f8f9fa',
-        height: '100vh',
-        width: '100vw',
-        display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden',
-        boxSizing: 'border-box',
-      }}
-    >
+    <Box className="regional-dashboard">
       {/* Top Header Row (Fixed at top) */}
-      <Box
-        style={{
-          flex: '0 0 auto',
-          width: '100%',
-          backgroundColor: '#f8f9fa',
-          borderBottom: '1px solid #e0e0e0',
-          padding: '14px 28px',
-          boxSizing: 'border-box',
-          zIndex: 100,
-        }}
-      >
+      <Box className="regional-dashboard__header">
         <Box
           display="flex"
           alignItems="center"
           justifyContent="space-between"
           flexWrap="wrap"
-          style={{ width: '100%', gap: '16px' }}
+          className="regional-dashboard__header-content"
         >
-          <Typography
-            style={{
-              fontSize: '24px',
-              fontWeight: 500,
-              color: '#202124',
-              letterSpacing: '-0.3px',
-            }}
-          >
-            Regional contrail impact
-          </Typography>
+          <Typography className="regional-dashboard__title">Regional contrail impact</Typography>
 
           <RegionalFilterControls filters={filters} onChange={handleFilterChange} />
         </Box>
@@ -1740,39 +1702,10 @@ const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ initialYe
 
       {/* Main Content Area: Fixed Map on Left (fills to bottom), Scrolling
          Metrics on Right */}
-      <Box
-        style={{
-          flex: '1 1 auto',
-          minHeight: 0,
-          width: '100%',
-          display: 'flex',
-          overflow: 'hidden',
-        }}
-      >
-        <Box
-          display="flex"
-          style={{
-            width: '100%',
-            height: '100%',
-            padding: '16px 0px 20px 28px',
-            boxSizing: 'border-box',
-            gap: '24px',
-            alignItems: 'stretch',
-            minHeight: 0,
-          }}
-        >
+      <Box className="regional-dashboard__main">
+        <Box display="flex" className="regional-dashboard__columns">
           {/* LEFT COLUMN: Map Controls & WebGL Map */}
-          <Box
-            style={{
-              flex: '0 0 38%',
-              maxWidth: '40%',
-              minWidth: '380px',
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              minHeight: 0,
-            }}
-          >
+          <Box className="regional-dashboard__map-column">
             <MapModeToggleBar
               overlayMode={overlayMode}
               onToggleOverlayMode={handleToggleOverlayMode}
@@ -1782,22 +1715,8 @@ const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ initialYe
             />
 
             {/* Map Container (WebGL MapLibre container) */}
-            <Box
-              display="flex"
-              justifyContent="center"
-              style={{
-                position: 'relative',
-                width: '100%',
-                flex: '1 1 auto',
-                minHeight: 0,
-                backgroundColor: '#ffffff',
-                borderRadius: '12px',
-                boxShadow: '0 2px 6px rgba(0,0,0,0.1)',
-                border: '1px solid #ebebeb',
-                overflow: 'hidden',
-              }}
-            >
-              <div ref={mapContainerRef} style={{ width: '100%', height: '100%' }} />
+            <Box display="flex" justifyContent="center" className="regional-dashboard__map-shell">
+              <div ref={mapContainerRef} className="regional-dashboard__map" />
 
               <MapControlsOverlay
                 playbackMode={playbackMode}
@@ -1825,19 +1744,7 @@ const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ initialYe
 
           {/* RIGHT COLUMN: Metrics & Temporal Analysis (Independently
              Scrollable) */}
-          <Box
-            style={{
-              flex: '1 1 60%',
-              minWidth: '450px',
-              height: '100%',
-              overflowY: 'auto',
-              minHeight: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '20px',
-              paddingRight: '28px',
-            }}
-          >
+          <Box className="regional-dashboard__metrics-column">
             {/* Metrics, Explanatory Text and Country Summary */}
             <AppErrorBoundary>
               <ContrailMetricsPanel
@@ -1849,7 +1756,7 @@ const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ initialYe
             </AppErrorBoundary>
 
             {/* Extra spacing at the bottom of the scrollable metrics */}
-            <Box style={{ height: '30px', flexShrink: 0 }} />
+            <Box className="regional-dashboard__bottom-spacer" />
           </Box>
         </Box>
       </Box>

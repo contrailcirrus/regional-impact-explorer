@@ -394,7 +394,7 @@ describe('MetricsPanelWidgets', () => {
       expect(json).toContain('16px 20px 12px 20px');
       expect(json).toContain('Close rankings');
       expect(json).toContain('"width":20,"height":20');
-      expect(json).toContain('"backgroundColor":"transparent"');
+      expect(json).toContain('"className":"mpw-close-button mpw-close-button--transparent"');
     });
 
     it('invokes onClose on backdrop click and stops propagation on card click', () => {

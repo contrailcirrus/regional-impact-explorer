@@ -24,6 +24,8 @@ import {
 } from '../../utils/metric_formatters/metric_formatters';
 import { getRankBadgeColors, ModalShell } from '../MetricsPanelWidgets/MetricsPanelWidgets';
 
+import './CountryRankingsPopup.scss';
+
 /**
  * Returns the popup subtitle, naming the entity count only when it is known.
  *
@@ -372,6 +374,7 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
             : `${resolveCountryIdentifier(item.isoA2, item.name)}_${rank}`
         }
         ref={selected ? selectedRowRef : undefined}
+        className={`country-rankings-popup__row${selected ? ' country-rankings-popup__row--selected' : ''}`}
         onClick={() => {
           if (isFirRanking) {
             const alreadyInSelected = isRankingItemSelected({
@@ -395,100 +398,48 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
           onSelectCountry(resolveCountryIdentifier(item.isoA2, item.name));
           onClose();
         }}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '10px 16px',
-          boxSizing: 'border-box',
-          borderLeft: selected ? '4px solid #1a73e8' : '4px solid transparent',
-          borderRight: 'none',
-          borderTop: selected ? '1px solid #c2dbfe' : 'none',
-          borderBottom: selected ? '1px solid #c2dbfe' : '1px solid #f1f3f4',
-          backgroundColor: selected ? '#e8f0fe' : '#ffffff',
-          cursor: 'pointer',
-          transition: 'background-color 0.12s ease',
-          position: selected ? 'sticky' : undefined,
-          top: selected ? 0 : undefined,
-          bottom: selected ? 0 : undefined,
-          zIndex: selected ? 2 : undefined,
-          flexShrink: 0,
-        }}
-        onMouseEnter={(e) => {
-          if (!selected) {
-            e.currentTarget.style.backgroundColor = '#f8f9fa';
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!selected) {
-            e.currentTarget.style.backgroundColor = '#ffffff';
-          }
-        }}
       >
         {/* Left: Rank badge + Name/Badges */}
-        <Box display="flex" alignItems="center" style={{ gap: '10px', minWidth: 0, flex: 1 }}>
+        <Box display="flex" alignItems="center" className="country-rankings-popup__row-content">
           {/* Rank Badge */}
           <span
+            className="country-rankings-popup__rank-badge"
             style={{
-              minWidth: '32px',
-              height: '24px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: '4px',
-              fontSize: '11px',
-              fontWeight: 700,
               backgroundColor: selected ? '#d2e3fc' : rankColors.bgColor,
               color: selected ? '#1a73e8' : rankColors.color,
-              border: `1px solid ${selected ? '#1a73e8' : rankColors.borderColor}`,
-              padding: '0 4px',
-              flexShrink: 0,
+              borderColor: selected ? '#1a73e8' : rankColors.borderColor,
             }}
           >
             {rankLabel}
           </span>
 
           {/* Name & Metadata Badges */}
-          <Box style={{ minWidth: 0 }}>
-            <Box display="flex" alignItems="center" flexWrap="wrap" style={{ gap: '6px' }}>
+          <Box className="country-rankings-popup__metadata">
+            <Box
+              display="flex"
+              alignItems="center"
+              flexWrap="wrap"
+              className="country-rankings-popup__metadata-items"
+            >
               <span
-                style={{
-                  fontSize: '13.5px',
-                  fontWeight: selected ? 700 : 500,
-                  color: selected ? '#1a73e8' : '#202124',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
+                className={`country-rankings-popup__name${selected ? ' country-rankings-popup__name--selected' : ''}`}
               >
                 {item.name}
               </span>
               {isFirRanking && item.firIcao && (
                 <span
-                  style={{
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    fontFamily: 'monospace',
-                    color: selected ? '#1a73e8' : '#202124',
-                    backgroundColor: selected ? '#d2e3fc' : '#f1f3f4',
-                    padding: '1px 5px',
-                    borderRadius: '3px',
-                  }}
+                  className={`country-rankings-popup__fir-icao${selected ? ' country-rankings-popup__fir-icao--selected' : ''}`}
                 >
                   {item.firIcao}
                 </span>
               )}
               {isFirRanking && item.type && (
                 <span
-                  style={{
-                    fontSize: '9.5px',
-                    fontWeight: 600,
-                    textTransform: 'uppercase',
-                    padding: '1px 5px',
-                    borderRadius: '3px',
-                    backgroundColor: item.type === FIR_TYPE_INTERNATIONAL ? '#f8e8fc' : '#e0f7fa',
-                    color: item.type === FIR_TYPE_INTERNATIONAL ? '#8e24aa' : '#00838f',
-                  }}
+                  className={`country-rankings-popup__fir-type ${
+                    item.type === FIR_TYPE_INTERNATIONAL
+                      ? 'country-rankings-popup__fir-type--international'
+                      : 'country-rankings-popup__fir-type--domestic'
+                  }`}
                 >
                   {item.type}
                 </span>
@@ -500,7 +451,7 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
                   display="inline-flex"
                   alignItems="center"
                   flexWrap="wrap"
-                  style={{ gap: '4px' }}
+                  className="country-rankings-popup__country-tags"
                 >
                   {item.countries.map((c) => {
                     const countryKey = resolveCountryIdentifier(c.isoA2, c.name);
@@ -528,38 +479,13 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
                             ? `Open ${c.name} (${c.isoA2}) for ${item.name}`
                             : `Open ${c.name} for ${item.name}`
                         }
-                        style={{
-                          fontSize: '11px',
-                          fontWeight: 600,
-                          color: isCountryActive ? '#ffffff' : '#1a73e8',
-                          backgroundColor: isCountryActive ? '#1a73e8' : '#e8f0fe',
-                          border: `1px solid ${isCountryActive ? '#1a73e8' : '#c2dbfe'}`,
-                          padding: '1.5px 7px',
-                          borderRadius: '12px',
-                          cursor: 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '3px',
-                          transition: 'all 0.15s ease',
-                          outline: 'none',
-                          fontFamily: 'inherit',
-                        }}
-                        onMouseEnter={(e) => {
-                          if (!isCountryActive) {
-                            e.currentTarget.style.backgroundColor = '#d2e3fc';
-                            e.currentTarget.style.borderColor = '#1a73e8';
-                          }
-                        }}
-                        onMouseLeave={(e) => {
-                          if (!isCountryActive) {
-                            e.currentTarget.style.backgroundColor = '#e8f0fe';
-                            e.currentTarget.style.borderColor = '#c2dbfe';
-                          }
-                        }}
+                        className={`country-rankings-popup__country-tag${isCountryActive ? ' country-rankings-popup__country-tag--active' : ''}`}
                       >
                         <span>{c.name}</span>
                         {isValidCountryIso2(c.isoA2) && (
-                          <span style={{ fontSize: '9px', opacity: 0.85 }}>({c.isoA2})</span>
+                          <span className="country-rankings-popup__country-tag-iso">
+                            ({c.isoA2})
+                          </span>
                         )}
                       </button>
                     );
@@ -569,33 +495,14 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
 
               {!isFirRanking && (
                 <span
-                  style={{
-                    fontSize: '10.5px',
-                    fontWeight: 600,
-                    color: selected ? '#1a73e8' : '#80868b',
-                    backgroundColor: selected ? '#d2e3fc' : '#f1f3f4',
-                    padding: '1px 4px',
-                    borderRadius: '3px',
-                  }}
+                  className={`country-rankings-popup__country-iso${selected ? ' country-rankings-popup__country-iso--selected' : ''}`}
                 >
                   {item.isoA2}
                 </span>
               )}
 
               {!isFirRanking && selected && (
-                <span
-                  style={{
-                    fontSize: '10px',
-                    fontWeight: 600,
-                    color: '#1a73e8',
-                    backgroundColor: '#ffffff',
-                    border: '1px solid #1a73e8',
-                    padding: '0 4px',
-                    borderRadius: '3px',
-                  }}
-                >
-                  ACTIVE
-                </span>
+                <span className="country-rankings-popup__active-label">ACTIVE</span>
               )}
             </Box>
           </Box>
@@ -603,30 +510,16 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
 
         {/* Right: Value, formatted in the user's locale from the raw
            number. */}
-        <Box style={{ textAlign: 'right', marginLeft: '12px', flexShrink: 0 }}>
+        <Box className="country-rankings-popup__value-container">
           <span
-            style={{
-              fontSize: '13px',
-              fontWeight: selected ? 700 : 600,
-              color: selected ? '#1a73e8' : '#202124',
-              display: 'block',
-            }}
+            className={`country-rankings-popup__value${selected ? ' country-rankings-popup__value--selected' : ''}`}
           >
             {item.value == null || !Number.isFinite(item.value)
               ? NOT_AVAILABLE_LABEL
               : formatMetricValue(item.value, data?.unit)}
           </span>
           {!isFirRanking && secondaryText && (
-            <span
-              style={{
-                fontSize: '11px',
-                color: '#5f6368',
-                display: 'block',
-                marginTop: '1px',
-              }}
-            >
-              {secondaryText}
-            </span>
+            <span className="country-rankings-popup__secondary-value">{secondaryText}</span>
           )}
         </Box>
       </div>
@@ -647,30 +540,16 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
       closeButtonAriaLabel="Close rankings"
       headerContent={
         <>
-          <Typography
-            style={{
-              fontSize: '16px',
-              fontWeight: 600,
-              color: '#202124',
-              lineHeight: 1.3,
-              wordBreak: 'break-word',
-            }}
-          >
+          <Typography className="country-rankings-popup__title">
             {data?.title || metricTitle}
           </Typography>
-          <Typography style={{ fontSize: '12px', color: '#5f6368', marginTop: '2px' }}>
+          <Typography className="country-rankings-popup__subtitle">
             {formatRankingSubtitle(totalRankedCount, isFirRanking ? 'global FIRs' : 'countries')}
           </Typography>
         </>
       }
       headerControls={
-        <Box
-          style={{
-            padding: '10px 16px',
-            borderBottom: '1px solid #f1f3f4',
-            backgroundColor: '#ffffff',
-          }}
-        >
+        <Box className="country-rankings-popup__search-container">
           <input
             type="text"
             placeholder={
@@ -682,51 +561,18 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
             onChange={(e) => {
               setSearchQuery(e.target.value);
             }}
-            style={{
-              width: '100%',
-              boxSizing: 'border-box',
-              height: '36px',
-              padding: '0 12px',
-              fontSize: '13px',
-              borderRadius: '6px',
-              border: '1px solid #dadce0',
-              outline: 'none',
-              backgroundColor: '#f8f9fa',
-              color: '#202124',
-              fontFamily: 'inherit',
-            }}
-            onFocus={(e) => {
-              e.currentTarget.style.borderColor = '#1a73e8';
-              e.currentTarget.style.backgroundColor = '#ffffff';
-              e.currentTarget.style.boxShadow = '0 0 0 2px rgba(26,115,232,0.2)';
-            }}
-            onBlur={(e) => {
-              e.currentTarget.style.borderColor = '#dadce0';
-              e.currentTarget.style.backgroundColor = '#f8f9fa';
-              e.currentTarget.style.boxShadow = 'none';
-            }}
+            className="country-rankings-popup__search"
           />
         </Box>
       }
       footer={
-        <Box
-          style={{
-            padding: '8px 16px',
-            backgroundColor: '#fafbfc',
-            borderTop: '1px solid #ebebeb',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            fontSize: '11.5px',
-            color: '#5f6368',
-          }}
-        >
+        <Box className="country-rankings-popup__footer">
           <span>
             {isFirRanking
               ? 'Click a row or country tag to open that country and ' + 'view this FIR'
               : 'Click any country to switch view'}
           </span>
-          <span style={{ fontWeight: 500 }}>
+          <span className="country-rankings-popup__selection">
             {isFirRanking && (selectedItem || selectedFirId)
               ? `Selected FIR: ${selectedItem?.name || selectedFirId}`
               : selectedCountry
@@ -737,25 +583,17 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
       }
     >
       {/* Scrollable list */}
-      <div
-        ref={listContainerRef}
-        style={{
-          flex: 1,
-          overflowY: 'auto',
-          position: 'relative',
-          backgroundColor: '#ffffff',
-        }}
-      >
+      <div ref={listContainerRef} className="country-rankings-popup__list">
         {loading ? (
           <Box
             display="flex"
             flexDirection="column"
             alignItems="center"
             justifyContent="center"
-            style={{ height: '240px', gap: '12px' }}
+            className="country-rankings-popup__loading"
           >
-            <CircularProgress size={28} style={{ color: '#1a73e8' }} />
-            <Typography style={{ fontSize: '13px', color: '#5f6368', fontWeight: 500 }}>
+            <CircularProgress size={28} className="country-rankings-popup__spinner" />
+            <Typography className="country-rankings-popup__loading-label">
               {isFirRanking
                 ? 'Loading full global FIR ranking...'
                 : 'Loading full global ranking...'}
@@ -766,7 +604,7 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
             display="flex"
             alignItems="center"
             justifyContent="center"
-            style={{ height: '200px', color: '#5f6368', fontSize: '13px' }}
+            className="country-rankings-popup__empty"
           >
             {!searchQuery.trim()
               ? 'No ranking data available.'

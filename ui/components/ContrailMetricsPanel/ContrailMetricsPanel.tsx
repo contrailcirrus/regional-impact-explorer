@@ -51,6 +51,8 @@ import { FilterState } from '../RegionalFilterDrawer/RegionalFilterDrawer';
 import { TemporalImpactHeatmap } from '../TemporalImpactHeatmap/TemporalImpactHeatmap';
 import { YoYSeriesPopup } from '../YoYSeriesPopup/YoYSeriesPopup';
 
+import './ContrailMetricsPanel.scss';
+
 /** Props for the ContrailMetricsPanel component. */
 export interface ContrailMetricsPanelProps {
   readonly filters: FilterState;
@@ -299,19 +301,11 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
   const firHeadingTitle = activeFir ? formatFirDisplayName(activeFir.firName) : selectedFirId || '';
 
   return (
-    <Box style={{ width: '100%', paddingBottom: '0px' }}>
+    <Box className="contrail-metrics-panel">
       {/* Country Heading just above the first tile */}
-      <Box display="flex" alignItems="center" style={{ gap: '10px', marginBottom: '12px' }}>
-        <span
-          style={{
-            width: '8px',
-            height: '24px',
-            backgroundColor: '#1a73e8',
-            borderRadius: '4px',
-            flexShrink: 0,
-          }}
-        />
-        <Typography style={{ fontSize: '18px', fontWeight: 600, color: '#202124' }}>
+      <Box display="flex" alignItems="center" className="contrail-metrics-panel__heading">
+        <span className="contrail-metrics-panel__heading-marker" />
+        <Typography className="contrail-metrics-panel__heading-title">
           {countryDisplayName}
         </Typography>
       </Box>
@@ -319,42 +313,22 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
       {/* Consolidated Metrics Tile (Above country, All outgoing flights, All
          controlled FIRs) */}
       <Box
-        style={{
-          backgroundColor: '#ffffff',
-          borderRadius: '10px',
-          border: '1px solid #dadce0',
-          padding:
-            data.controlledFirRecords && data.controlledFirRecords.length > 1 && activeFir
-              ? '20px 20px 16px 20px'
-              : '20px',
-          marginBottom: '0px',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-        }}
+        className={`contrail-metrics-panel__tile${
+          data.controlledFirRecords && data.controlledFirRecords.length > 1 && activeFir
+            ? ' contrail-metrics-panel__tile--multiple-firs'
+            : ''
+        }`}
       >
-        <Box
-          display="flex"
-          flexWrap="wrap"
-          style={{
-            gap: '24px',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-          }}
-        >
+        <Box display="flex" flexWrap="wrap" className="contrail-metrics-panel__row">
           {/* Column 1: Header and text */}
-          <Box style={{ flex: '1 1 240px', minWidth: '200px' }}>
+          <Box className="contrail-metrics-panel__description">
             <Box display="flex" alignItems="center">
               <AboveCountryIcon />
-              <Typography
-                style={{
-                  fontSize: '16px',
-                  fontWeight: 600,
-                  color: '#202124',
-                }}
-              >
+              <Typography className="contrail-metrics-panel__description-title">
                 Above country
               </Typography>
             </Box>
-            <Typography style={{ fontSize: '13px', color: '#5f6368', marginTop: '6px' }}>
+            <Typography className="contrail-metrics-panel__description-copy">
               Total contrail impact happening directly above {countryDisplayName}. Compared to other
               GHGs warming effects from contrails are short lived and hence have more regional
               impact. Explore below how the regional warming could be mitigated.
@@ -363,7 +337,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
 
           {/* Column 2: Non-optional metrics (HeroImpactCard with optional
              metrics toggle) */}
-          <Box style={{ flex: '1 1 380px', minWidth: '280px', maxWidth: '560px' }}>
+          <Box className="contrail-metrics-panel__hero-column">
             {/* Consolidated Hero Metric: Total contrail impact + Per capita +
                vs National GHG */}
             <HeroImpactCard
@@ -398,24 +372,22 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
               optionalMetrics={
                 <>
                   {/* Metric 3: Contrail mean radiative forcing value & rank */}
-                  <Box style={{ minWidth: '130px' }}>
+                  <Box className="contrail-metrics-panel__metric">
                     <Box
                       display="flex"
                       alignItems="center"
-                      style={{ gap: '5px', marginBottom: '2px' }}
+                      className="contrail-metrics-panel__metric-heading"
                     >
                       <RadiativeForcingIcon />
-                      <span
-                        style={{
-                          fontSize: '11.5px',
-                          color: '#5f6368',
-                          fontWeight: 600,
-                        }}
-                      >
+                      <span className="contrail-metrics-panel__metric-label">
                         Contrail mean radiative forcing
                       </span>
                     </Box>
-                    <Box display="flex" alignItems="baseline" style={{ gap: '4px' }}>
+                    <Box
+                      display="flex"
+                      alignItems="baseline"
+                      className="contrail-metrics-panel__metric-value"
+                    >
                       <MetricValue
                         value={data.impactDensity}
                         isLoading={Boolean(data.isLoading)}
@@ -435,24 +407,22 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
                   </Box>
 
                   {/* Metric 4: Overflight fraction */}
-                  <Box style={{ minWidth: '130px' }}>
+                  <Box className="contrail-metrics-panel__metric">
                     <Box
                       display="flex"
                       alignItems="center"
-                      style={{ gap: '5px', marginBottom: '2px' }}
+                      className="contrail-metrics-panel__metric-heading"
                     >
                       <OverflightIcon />
-                      <span
-                        style={{
-                          fontSize: '11.5px',
-                          color: '#5f6368',
-                          fontWeight: 600,
-                        }}
-                      >
+                      <span className="contrail-metrics-panel__metric-label">
                         Contrail impact from overflight
                       </span>
                     </Box>
-                    <Box display="flex" alignItems="baseline" style={{ gap: '4px' }}>
+                    <Box
+                      display="flex"
+                      alignItems="baseline"
+                      className="contrail-metrics-panel__metric-value"
+                    >
                       <MetricValue
                         value={data.overflightFraction}
                         isLoading={Boolean(data.isLoading)}
@@ -468,40 +438,18 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
 
         {/* Horizontal Divider Line separating national territory vs outgoing
            flights */}
-        <Box
-          style={{
-            height: '1px',
-            backgroundColor: '#ebebeb',
-            width: '100%',
-            marginTop: '20px',
-            marginBottom: '16px',
-          }}
-        />
+        <Box className="contrail-metrics-panel__divider" />
 
-        <Box
-          display="flex"
-          flexWrap="wrap"
-          style={{
-            gap: '24px',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-          }}
-        >
+        <Box display="flex" flexWrap="wrap" className="contrail-metrics-panel__row">
           {/* Column 1: Header and text */}
-          <Box style={{ flex: '1 1 240px', minWidth: '200px' }}>
+          <Box className="contrail-metrics-panel__description">
             <Box display="flex" alignItems="center">
               <OutgoingIcon />
-              <Typography
-                style={{
-                  fontSize: '16px',
-                  fontWeight: 600,
-                  color: '#202124',
-                }}
-              >
+              <Typography className="contrail-metrics-panel__description-title">
                 All outgoing flights
               </Typography>
             </Box>
-            <Typography style={{ fontSize: '13px', color: '#5f6368', marginTop: '6px' }}>
+            <Typography className="contrail-metrics-panel__description-copy">
               Flight plans needed before departure can incorporate contrail avoidance. Without such
               avoidance plans the global contrail impact from{' '}
               {outgoingExplorerUrl ? (
@@ -509,10 +457,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
                   href={outgoingExplorerUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{
-                    color: '#1a73e8',
-                    textDecoration: 'underline',
-                  }}
+                  className="contrail-metrics-panel__external-link"
                 >
                   departing flights
                 </a>
@@ -525,7 +470,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
 
           {/* Column 2: Non-optional metrics (HeroImpactCard with optional
              metrics toggle) */}
-          <Box style={{ flex: '1 1 380px', minWidth: '280px', maxWidth: '560px' }}>
+          <Box className="contrail-metrics-panel__hero-column">
             {/* Consolidated Hero Metric: Total contrail impact + Per capita +
                vs National GHG */}
             <HeroImpactCard
@@ -563,46 +508,32 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
               }}
               optionalMetrics={
                 outgoingExplorerUrl ? (
-                  <Box style={{ minWidth: '130px' }}>
+                  <Box className="contrail-metrics-panel__metric">
                     <Box
                       display="flex"
                       alignItems="center"
-                      style={{ gap: '5px', marginBottom: '2px' }}
+                      className="contrail-metrics-panel__metric-heading"
                     >
                       <OutgoingIcon />
-                      <span
-                        style={{
-                          fontSize: '11.5px',
-                          color: '#5f6368',
-                          fontWeight: 600,
-                        }}
-                      >
+                      <span className="contrail-metrics-panel__metric-label">
                         Highest impact outgoing flights
                       </span>
                     </Box>
                     <Box
                       display="flex"
                       alignItems="baseline"
-                      style={{ gap: '4px', marginTop: '2px' }}
+                      className="contrail-metrics-panel__metric-value"
                     >
                       <a
                         href={outgoingExplorerUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{
-                          fontSize: '13px',
-                          fontWeight: 500,
-                          color: '#1a73e8',
-                          textDecoration: 'none',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                        }}
+                        className="contrail-metrics-panel__explore-link"
                         onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')}
                         onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}
                       >
                         Explore flights
-                        <PopupIcon size={11} style={{ marginLeft: '2px' }} />
+                        <PopupIcon size={11} />
                       </a>
                     </Box>
                   </Box>
@@ -614,41 +545,19 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
 
         {/* Horizontal Divider Line separating outgoing flights vs controlled
            FIRs */}
-        <Box
-          style={{
-            height: '1px',
-            backgroundColor: '#ebebeb',
-            width: '100%',
-            marginTop: '20px',
-            marginBottom: '16px',
-          }}
-        />
+        <Box className="contrail-metrics-panel__divider" />
 
         {/* Metric Group 3: Metrics for All Associated FIR Borders */}
-        <Box
-          display="flex"
-          flexWrap="wrap"
-          style={{
-            gap: '24px',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-          }}
-        >
+        <Box display="flex" flexWrap="wrap" className="contrail-metrics-panel__row">
           {/* Column 1: Header and text */}
-          <Box style={{ flex: '1 1 240px', minWidth: '200px' }}>
+          <Box className="contrail-metrics-panel__description">
             <Box display="flex" alignItems="center">
               <ControlledFirsIcon />
-              <Typography
-                style={{
-                  fontSize: '16px',
-                  fontWeight: 600,
-                  color: '#202124',
-                }}
-              >
+              <Typography className="contrail-metrics-panel__description-title">
                 All controlled FIRs
               </Typography>
             </Box>
-            <Typography style={{ fontSize: '13px', color: '#5f6368', marginTop: '6px' }}>
+            <Typography className="contrail-metrics-panel__description-copy">
               The contrail impact within controlled international and domestic Flight Information
               Regions (FIRs) can be addressed via targeted contrail avoidance regulatory
               requirements.
@@ -657,11 +566,11 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
 
           {/* Column 2: Non-optional metrics (HeroImpactCard with optional
              metrics toggle) */}
-          <Box style={{ flex: '1 1 380px', minWidth: '280px', maxWidth: '560px' }}>
+          <Box className="contrail-metrics-panel__hero-column">
             {data.isLoading ? (
-              <Box display="flex" alignItems="center" style={{ gap: '10px', padding: '16px 0' }}>
-                <CircularProgress size={20} style={{ color: '#00bcd4' }} />
-                <Typography style={{ fontSize: '14px', color: '#5f6368', fontWeight: 500 }}>
+              <Box display="flex" alignItems="center" className="contrail-metrics-panel__loading">
+                <CircularProgress size={20} className="contrail-metrics-panel__loading-spinner" />
+                <Typography className="contrail-metrics-panel__loading-label">
                   Loading FIR metrics...
                 </Typography>
               </Box>
@@ -702,24 +611,22 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
                 optionalMetrics={
                   <>
                     {/* Metric 3: FIRs average mean radiative forcing */}
-                    <Box style={{ minWidth: '130px' }}>
+                    <Box className="contrail-metrics-panel__metric">
                       <Box
                         display="flex"
                         alignItems="center"
-                        style={{ gap: '5px', marginBottom: '2px' }}
+                        className="contrail-metrics-panel__metric-heading"
                       >
                         <RadiativeForcingIcon />
-                        <span
-                          style={{
-                            fontSize: '11.5px',
-                            color: '#5f6368',
-                            fontWeight: 600,
-                          }}
-                        >
+                        <span className="contrail-metrics-panel__metric-label">
                           Contrail mean radiative forcing
                         </span>
                       </Box>
-                      <Box display="flex" alignItems="baseline" style={{ gap: '4px' }}>
+                      <Box
+                        display="flex"
+                        alignItems="baseline"
+                        className="contrail-metrics-panel__metric-value"
+                      >
                         <MetricValue
                           value={data.firDensity}
                           isLoading={Boolean(data.isLoading)}
@@ -747,24 +654,22 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
                        international FIR impact) */}
                     {data.hasInternationalFir && (
                       <>
-                        <Box style={{ minWidth: '130px' }}>
+                        <Box className="contrail-metrics-panel__metric">
                           <Box
                             display="flex"
                             alignItems="center"
-                            style={{ gap: '5px', marginBottom: '2px' }}
+                            className="contrail-metrics-panel__metric-heading"
                           >
                             <ControlledFirsIcon />
-                            <span
-                              style={{
-                                fontSize: '11.5px',
-                                color: '#5f6368',
-                                fontWeight: 600,
-                              }}
-                            >
+                            <span className="contrail-metrics-panel__metric-label">
                               Domestic FIRs impact ({gwpLabel})
                             </span>
                           </Box>
-                          <Box display="flex" alignItems="baseline" style={{ gap: '4px' }}>
+                          <Box
+                            display="flex"
+                            alignItems="baseline"
+                            className="contrail-metrics-panel__metric-value"
+                          >
                             <MetricValue
                               value={data.firDomImpact}
                               isLoading={Boolean(data.isLoading)}
@@ -773,24 +678,22 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
                           </Box>
                         </Box>
 
-                        <Box style={{ minWidth: '130px' }}>
+                        <Box className="contrail-metrics-panel__metric">
                           <Box
                             display="flex"
                             alignItems="center"
-                            style={{ gap: '5px', marginBottom: '2px' }}
+                            className="contrail-metrics-panel__metric-heading"
                           >
                             <ControlledFirsIcon />
-                            <span
-                              style={{
-                                fontSize: '11.5px',
-                                color: '#5f6368',
-                                fontWeight: 600,
-                              }}
-                            >
+                            <span className="contrail-metrics-panel__metric-label">
                               International FIRs impact ({gwpLabel})
                             </span>
                           </Box>
-                          <Box display="flex" alignItems="baseline" style={{ gap: '4px' }}>
+                          <Box
+                            display="flex"
+                            alignItems="baseline"
+                            className="contrail-metrics-panel__metric-value"
+                          >
                             <MetricValue
                               value={data.firIntImpact}
                               isLoading={Boolean(data.isLoading)}
@@ -808,15 +711,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
                 display="flex"
                 alignItems="center"
                 justifyContent="center"
-                style={{
-                  height: '100%',
-                  minHeight: '80px',
-                  padding: '16px',
-                  color: '#5f6368',
-                  fontSize: '14px',
-                  fontWeight: 500,
-                  textAlign: 'center',
-                }}
+                className="contrail-metrics-panel__empty-firs"
               >
                 No FIRs found for {countryDisplayName}.
               </Box>
@@ -827,7 +722,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
         {/* FIR Selector Buttons (shown in Tile 1 as part of the "All controlled
            FIRs" section) */}
         {data.controlledFirRecords && data.controlledFirRecords.length > 1 && activeFir && (
-          <Box style={{ marginTop: '16px' }}>
+          <Box className="contrail-metrics-panel__fir-selector">
             <FirChipSelector
               records={data.controlledFirRecords}
               computedFirIdx={computedFirIdx}
@@ -848,89 +743,38 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
           <Box
             display="flex"
             alignItems="center"
-            style={{ gap: '10px', marginTop: '24px', marginBottom: '12px' }}
+            className="contrail-metrics-panel__heading contrail-metrics-panel__heading--fir"
           >
-            <span
-              style={{
-                width: '8px',
-                height: '24px',
-                backgroundColor: '#1a73e8',
-                borderRadius: '4px',
-                flexShrink: 0,
-              }}
-            />
-            <Typography style={{ fontSize: '18px', fontWeight: 600, color: '#202124' }}>
+            <span className="contrail-metrics-panel__heading-marker" />
+            <Typography className="contrail-metrics-panel__heading-title">
               {firHeadingTitle}
             </Typography>
           </Box>
 
           {/* New Selected FIR Tile */}
-          <Box
-            style={{
-              backgroundColor: '#ffffff',
-              borderRadius: '10px',
-              border: '1px solid #dadce0',
-              padding: '20px',
-              marginBottom: '0px',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-            }}
-          >
+          <Box className="contrail-metrics-panel__tile">
             {/* Section 1: All Individual FIR Metrics */}
-            <Box
-              display="flex"
-              flexWrap="wrap"
-              style={{
-                gap: '24px',
-                alignItems: 'flex-start',
-                justifyContent: 'space-between',
-              }}
-            >
+            <Box display="flex" flexWrap="wrap" className="contrail-metrics-panel__row">
               {/* Column 1: FIR Metadata (ICAO, type, controlled by with values
                  to the right of the label) */}
-              <Box
-                style={{
-                  flex: '1 1 240px',
-                  minWidth: '200px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '10px',
-                  paddingTop: '2px',
-                }}
-              >
+              <Box className="contrail-metrics-panel__fir-metadata">
                 {/* Field 1: ICAO */}
-                <Box display="flex" alignItems="center" style={{ gap: '8px' }}>
-                  <span
-                    style={{
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      color: '#5f6368',
-                    }}
-                  >
-                    ICAO
-                  </span>
-                  <span
-                    style={{
-                      fontSize: '13px',
-                      fontWeight: 600,
-                      color: '#202124',
-                      fontFamily: 'monospace',
-                    }}
-                  >
-                    {activeFir.firIcao}
-                  </span>
+                <Box
+                  display="flex"
+                  alignItems="center"
+                  className="contrail-metrics-panel__fir-field"
+                >
+                  <span className="contrail-metrics-panel__fir-field-label">ICAO</span>
+                  <span className="contrail-metrics-panel__fir-code">{activeFir.firIcao}</span>
                 </Box>
 
                 {/* Field 2: type */}
-                <Box display="flex" alignItems="center" style={{ gap: '8px' }}>
-                  <span
-                    style={{
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      color: '#5f6368',
-                    }}
-                  >
-                    type
-                  </span>
+                <Box
+                  display="flex"
+                  alignItems="center"
+                  className="contrail-metrics-panel__fir-field"
+                >
+                  <span className="contrail-metrics-panel__fir-field-label">type</span>
                   <FirTypeLabelWithModal firType={activeFir.type} />
                 </Box>
 
@@ -939,17 +783,13 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
                   const managingCountries = getManagingCountriesForFir(activeFir, filters.year);
                   if (managingCountries.length === 0) return null;
                   return (
-                    <Box display="flex" alignItems="center" flexWrap="wrap" style={{ gap: '8px' }}>
-                      <span
-                        style={{
-                          fontSize: '12px',
-                          fontWeight: 600,
-                          color: '#5f6368',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        Controlled by
-                      </span>
+                    <Box
+                      display="flex"
+                      alignItems="center"
+                      flexWrap="wrap"
+                      className="contrail-metrics-panel__fir-field"
+                    >
+                      <span className="contrail-metrics-panel__fir-field-label">Controlled by</span>
                       {managingCountries.map((c: FirManagingCountry) => {
                         const countryKey = resolveCountryIdentifier(c.isoA2, c.name);
                         const isCurrentCountry = isCountrySelectionMatch({
@@ -971,21 +811,15 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
                                 ? `Select ${c.name} (${c.isoA2})`
                                 : `Select ${c.name}`
                             }
-                            style={{
-                              padding: '6px 12px',
-                              borderRadius: '20px',
-                              border: isCurrentCountry ? '2px solid #00bcd4' : '1px solid #dadce0',
-                              backgroundColor: isCurrentCountry ? '#e0f7fa' : '#ffffff',
-                              color: isCurrentCountry ? '#202124' : '#5f6368',
-                              fontWeight: isCurrentCountry ? 600 : 500,
-                              fontSize: '12px',
-                              cursor: onSelectCountry && !isCurrentCountry ? 'pointer' : 'default',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              whiteSpace: 'nowrap',
-                              minWidth: 0,
-                              transition: 'all 0.15s ease',
-                            }}
+                            className={`contrail-metrics-panel__country-chip${
+                              isCurrentCountry
+                                ? ' contrail-metrics-panel__country-chip--selected'
+                                : ''
+                            }${
+                              onSelectCountry && !isCurrentCountry
+                                ? ' contrail-metrics-panel__country-chip--clickable'
+                                : ''
+                            }`}
                           >
                             {c.name}
                           </button>
@@ -998,15 +832,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
 
               {/* Column 2: Total contrail impact + More metrics expandable
                  section */}
-              <Box
-                style={{
-                  flex: '1 1 380px',
-                  minWidth: '280px',
-                  maxWidth: '560px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                }}
-              >
+              <Box className="contrail-metrics-panel__selected-fir-hero">
                 <HeroImpactCard
                   title={`Total contrail impact (${gwpLabel})`}
                   variant="fir"
@@ -1041,40 +867,23 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
                     <>
                       {/* Metric 1 (First): Standalone X% of controlled FIRs
                          impact */}
-                      <Box style={{ flex: '1 1 180px', minWidth: '180px' }}>
-                        <span
-                          style={{
-                            fontSize: '12px',
-                            fontWeight: 600,
-                            color: '#5f6368',
-                            display: 'block',
-                            marginBottom: '4px',
-                          }}
-                        >
+                      <Box className="contrail-metrics-panel__selected-fir-metric">
+                        <span className="contrail-metrics-panel__selected-fir-label">
                           Contrail impact of controlled FIRs
                         </span>
                         <MetricValue value={activeFir.percentOfFirTotal || '100%'} />
                       </Box>
 
                       {/* Metric 2 (Second): Contrail mean radiative forcing */}
-                      <Box style={{ flex: '1 1 180px', minWidth: '180px' }}>
-                        <span
-                          style={{
-                            fontSize: '12px',
-                            fontWeight: 600,
-                            color: '#5f6368',
-                            display: 'block',
-                            marginBottom: '4px',
-                          }}
-                        >
+                      <Box className="contrail-metrics-panel__selected-fir-metric">
+                        <span className="contrail-metrics-panel__selected-fir-label">
                           Contrail mean radiative forcing
                         </span>
-                        <MetricValue
-                          value={formatMwPerSqM(activeFir.meanRfMwPerSqM)}
-                          style={{ display: 'block' }}
-                        />
+                        <div className="contrail-metrics-panel__density-value">
+                          <MetricValue value={formatMwPerSqM(activeFir.meanRfMwPerSqM)} />
+                        </div>
                         {activeFir.impactDensityRank != null && (
-                          <Box style={{ marginTop: '2px' }}>
+                          <Box className="contrail-metrics-panel__density-rank">
                             <RankClickableBadge
                               text={formatRankLabel(
                                 activeFir.impactDensityRank,
@@ -1094,14 +903,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
                             />
                           </Box>
                         )}
-                        <span
-                          style={{
-                            fontSize: '12px',
-                            color: '#5f6368',
-                            display: 'block',
-                            marginTop: '2px',
-                          }}
-                        >
+                        <span className="contrail-metrics-panel__selected-fir-note">
                           (area:{' '}
                           {activeFir.areaSqKm && activeFir.areaSqKm > 0
                             ? Math.round(activeFir.areaSqKm).toLocaleString() + ' km²'
@@ -1116,15 +918,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
             </Box>
 
             {/* Horizontal Divider Line between Section 1 and Section 2 */}
-            <Box
-              style={{
-                height: '1px',
-                backgroundColor: '#ebebeb',
-                width: '100%',
-                marginTop: '20px',
-                marginBottom: '20px',
-              }}
-            />
+            <Box className="contrail-metrics-panel__divider contrail-metrics-panel__divider--selected-fir" />
 
             {/* Section 2: Temporal Analysis (dropping the FIR name from the
                title) */}
