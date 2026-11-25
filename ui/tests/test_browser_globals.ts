@@ -170,8 +170,8 @@ let nodeEsmShimsRegistered = false;
 /**
  * In standalone Node ES module test runs (`npm test` via `tsx`), registers
  * synchronous module loader hooks so bare `react`, `react/jsx-runtime`, and
- * `@mui/material` imports resolve to the light test stubs on `globalThis`
- * (mirroring the global shims the in-repo build provides).
+ * `@mui/material` imports resolve to the light test stubs on `globalThis` and
+ * stylesheet imports resolve to an empty module.
  */
 function registerNodeEsmShimsIfAvailable(): void {
   if (nodeEsmShimsRegistered) {
@@ -199,6 +199,9 @@ function registerNodeEsmShimsIfAvailable(): void {
       if (specifier === '@mui/material') {
         return { url: 'contrails-test-shim:mui/material', shortCircuit: true };
       }
+      if (specifier.endsWith('.scss')) {
+        return { url: 'contrails-test-shim:scss', shortCircuit: true };
+      }
       return nextResolve(specifier, context);
     },
     load(url, context, nextLoad) {
@@ -221,6 +224,13 @@ function registerNodeEsmShimsIfAvailable(): void {
           format: 'module',
           shortCircuit: true,
           source: MATERIAL_UI_ESM_SHIM_SOURCE,
+        };
+      }
+      if (url === 'contrails-test-shim:scss') {
+        return {
+          format: 'module',
+          shortCircuit: true,
+          source: '',
         };
       }
       return nextLoad(url, context);
