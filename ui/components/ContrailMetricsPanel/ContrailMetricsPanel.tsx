@@ -24,15 +24,15 @@ import {
   previousAvailableYear,
   resolveCountryIdentifier,
   subscribeToCountryCache,
-} from './CountryMetadata';
-import {CountryRankingsPopup} from './CountryRankingsPopup';
+} from '../../utils/country_metadata';
+import {CountryRankingsPopup} from '../CountryRankingsPopup/CountryRankingsPopup';
 import {
   formatFirDisplayName,
   formatMwPerSqM,
   formatRankLabel,
   formatTonnesCo2e,
   NOT_AVAILABLE_LABEL,
-} from './metric_formatters';
+} from '../../utils/metric_formatters/metric_formatters';
 import {
   AboveCountryIcon,
   computeFirIndex,
@@ -48,10 +48,10 @@ import {
   RadiativeForcingIcon,
   RankClickableBadge,
   resolveSettledLoadingState,
-} from './metrics_panel_widgets';
-import {FilterState} from './RegionalFilterDrawer';
-import {TemporalImpactHeatmap} from './TemporalImpactHeatmap';
-import {YoYSeriesPopup} from './YoYSeriesPopup';
+} from '../MetricsPanelWidgets/MetricsPanelWidgets';
+import {FilterState} from '../RegionalFilterDrawer/RegionalFilterDrawer';
+import {TemporalImpactHeatmap} from '../TemporalImpactHeatmap/TemporalImpactHeatmap';
+import {YoYSeriesPopup} from '../YoYSeriesPopup/YoYSeriesPopup';
 
 /** Props for the ContrailMetricsPanel component. */
 export interface ContrailMetricsPanelProps {

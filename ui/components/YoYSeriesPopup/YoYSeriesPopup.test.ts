@@ -1,11 +1,11 @@
 import {
   installBrowserGlobalStubs,
   restoreBrowserGlobals,
-} from './test_browser_globals';
+} from '../../tests/test_browser_globals';
 
 // Load browser global stubs above before importing modules under test.
 import 'jasmine';
-import {TimeSeriesPoint} from './CountryMetadata';
+import {TimeSeriesPoint} from '../../utils/country_metadata';
 import {
   buildSeriesSvgPaths,
   computeSeriesScale,

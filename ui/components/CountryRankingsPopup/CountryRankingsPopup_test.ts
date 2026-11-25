@@ -1,11 +1,11 @@
 import {
   installBrowserGlobalStubs,
   restoreBrowserGlobals,
-} from './test_browser_globals';
+} from '../../tests/test_browser_globals';
 
 // Load browser global stubs above before importing modules under test.
 import 'jasmine';
-import {RankingItem} from './CountryMetadata';
+import {RankingItem} from '../../utils/country_metadata';
 import {
   calculateTargetScroll,
   countRankedItems,
@@ -15,7 +15,7 @@ import {
   isRankingItemSelected,
   resolveRankingTotalCount,
 } from './CountryRankingsPopup';
-import {getRankBadgeColors} from './metrics_panel_widgets';
+import {getRankBadgeColors} from '../MetricsPanelWidgets/MetricsPanelWidgets';
 
 describe('CountryRankingsPopup Logic Unit Tests', () => {
   beforeAll(() => {

@@ -20,7 +20,7 @@ import {
   isValidYear,
   resolveCountryIdentifier,
   subscribeToCountryCache,
-} from './CountryMetadata';
+} from '../../utils/country_metadata';
 
 /** Active country, year, and GWP horizon filter selections. */
 export interface FilterState {

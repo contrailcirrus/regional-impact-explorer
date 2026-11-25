@@ -14,12 +14,12 @@ import {
   getIso2FromCountry,
   requireYear,
   subscribeToCountryCache,
-} from './CountryMetadata';
+} from '../../utils/country_metadata';
 import {
   formatTonnesCo2e,
   MONTH_SHORT_NAMES,
   parseNonNegativeInteger,
-} from './metric_formatters';
+} from '../../utils/metric_formatters/metric_formatters';
 import {
   buildSigmoidTrackGradient,
   CELL_STROKE_COLOR,
@@ -42,8 +42,8 @@ import {
   THRESHOLD_OVERLAY_CLASS,
   THRESHOLD_STROKE_COLOR,
   THRESHOLD_STROKE_WIDTH,
-} from './opportunity_scale';
-import {FilterState} from './RegionalFilterDrawer';
+} from '../../utils/opportunity_scale/opportunity_scale';
+import {FilterState} from '../RegionalFilterDrawer/RegionalFilterDrawer';
 import {
   buildHeatmapCells,
   buildTemporalApiUrl,
@@ -78,7 +78,7 @@ import {
   resolveTemporalImpactMatrix,
   TargetFir,
   TemporalDataResponse,
-} from './temporal_heatmap_model';
+} from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
 
 /** Props for the `TemporalImpactHeatmap` component. */
 export interface TemporalImpactHeatmapProps {

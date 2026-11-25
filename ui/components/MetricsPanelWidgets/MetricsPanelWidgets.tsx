@@ -12,13 +12,13 @@ import {
   FirRecord,
   HeroScopeMetrics,
   setBoundedCacheEntry,
-} from './CountryMetadata';
+} from '../../utils/country_metadata';
 import {
   extractRankInfo,
   FIR_TYPE_INTERNATIONAL,
   NOT_AVAILABLE_LABEL,
   YoYIndicator,
-} from './metric_formatters';
+} from '../../utils/metric_formatters/metric_formatters';
 
 /** Text, background, hover, and border colors for a rank badge. */
 export interface RankBadgeColors {

@@ -11,12 +11,12 @@ import * as React from 'react';
 import {
   getCountryFirBoundaryInfo,
   getCountryNameFromIso2,
-} from './CountryMetadata';
+} from '../../utils/country_metadata';
 import {
   GridAvailability,
   HOUR_CODES,
   MAPLIBRE_NETWORK_ERROR_TEXT,
-} from './dashboard_geo_utils';
+} from '../../utils/dashboard_geo/dashboard_geo_utils';
 import {
   DENSITY_COLORBAR_GRADIENT,
   densityLegendTickValues,
@@ -27,13 +27,13 @@ import {
   impactLegendTickValues,
   impactLegendTitle,
   toGwpHorizonKey,
-} from './geo_raster_utils';
+} from '../../utils/geo_raster/geo_raster_utils';
 import {
   extractIcaoFromFirId,
   MONTH_FULL_NAMES,
   MONTH_SHORT_NAMES,
-} from './metric_formatters';
-import {FilterState} from './RegionalFilterDrawer';
+} from '../../utils/metric_formatters/metric_formatters';
+import {FilterState} from '../RegionalFilterDrawer/RegionalFilterDrawer';
 
 /** Active raster metric overlay mode on the map. */
 export type OverlayMode = 'impact' | 'density';

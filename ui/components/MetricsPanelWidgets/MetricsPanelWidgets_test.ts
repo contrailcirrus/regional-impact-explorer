@@ -1,7 +1,7 @@
 import {
   installBrowserGlobalStubs,
   restoreBrowserGlobals,
-} from './test_browser_globals';
+} from '../../tests/test_browser_globals';
 
 // Load browser global stubs above before importing modules under test.
 import 'jasmine';
@@ -10,7 +10,7 @@ import {
   FirRecord,
   getCountryMetrics,
   HeroScopeMetrics,
-} from './CountryMetadata';
+} from '../../utils/country_metadata';
 import {
   computeChipWidth,
   computeDropdownWidth,
@@ -23,7 +23,7 @@ import {
   RankClickableBadge,
   resetTextMeasureCacheForTesting,
   resolveSettledLoadingState,
-} from './metrics_panel_widgets';
+} from './MetricsPanelWidgets';
 
 let mockUseStateValue = false;
 const effectCleanups: Array<() => void> = [];
@@ -82,7 +82,7 @@ function configureWidgetTestGlobals(): void {
   });
 }
 
-describe('metrics_panel_widgets', () => {
+describe('MetricsPanelWidgets', () => {
   beforeAll(() => {
     configureWidgetTestGlobals();
   });

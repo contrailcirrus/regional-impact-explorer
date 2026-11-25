@@ -9,7 +9,7 @@
 import * as d3 from 'd3';
 import {Box, CircularProgress, Typography} from 'material-ui';
 import * as React from 'react';
-import {ContrailMetricsPanel} from './ContrailMetricsPanel';
+import {ContrailMetricsPanel} from '../ContrailMetricsPanel/ContrailMetricsPanel';
 import {
   fetchAvailableYearsFromBackend,
   findCountryFeaturesForSelection,
@@ -26,7 +26,7 @@ import {
   setBoundedCacheEntry,
   subscribeToCountryCache,
   YearListStatus,
-} from './CountryMetadata';
+} from '../../utils/country_metadata';
 import {
   abortAndClearInFlightGrids,
   CachedGridItem,
@@ -77,7 +77,7 @@ import {
   YEARS_EMPTY_TEXT,
   YEARS_ERROR_TEXT,
   YEARS_LOADING_TEXT,
-} from './dashboard_geo_utils';
+} from '../../utils/dashboard_geo/dashboard_geo_utils';
 import {
   getLodForZoom,
   GridRenderParams,
@@ -88,7 +88,7 @@ import {
   renderGridOnCpu,
   sameGwpTonnesPerMj,
   sharedGridGpuRenderer,
-} from './geo_raster_utils';
+} from '../../utils/geo_raster/geo_raster_utils';
 import {
   GridDimensions,
   GridLoadProgress,
@@ -99,14 +99,14 @@ import {
   OverlayMode,
   PlaybackMode,
   reconcilePlaybackModeWithAvailability,
-} from './MapControlsOverlay';
-import {FIR_TYPE_DOMESTIC, FIR_TYPE_INTERNATIONAL} from './metric_formatters';
+} from '../MapControlsOverlay/MapControlsOverlay';
+import {FIR_TYPE_DOMESTIC, FIR_TYPE_INTERNATIONAL} from '../../utils/metric_formatters/metric_formatters';
 import {
   FilterState,
   reconcileSelectedYear,
   RegionalFilterControls,
-} from './RegionalFilterDrawer';
-import {apiUrl} from './api_url';
+} from '../RegionalFilterDrawer/RegionalFilterDrawer';
+import {apiUrl} from '../../api/url';
 
 /**
  * Applies an initial-country `resolution` and snaps the selected year to one

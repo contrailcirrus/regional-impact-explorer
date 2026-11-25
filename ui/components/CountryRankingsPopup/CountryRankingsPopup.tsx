@@ -17,14 +17,14 @@ import {
   RankingItem,
   RankingsData,
   resolveCountryIdentifier,
-} from './CountryMetadata';
+} from '../../utils/country_metadata';
 import {
   FIR_TYPE_INTERNATIONAL,
   formatMetricValue,
   formatSecondaryValue,
   NOT_AVAILABLE_LABEL,
-} from './metric_formatters';
-import {getRankBadgeColors, ModalShell} from './metrics_panel_widgets';
+} from '../../utils/metric_formatters/metric_formatters';
+import {getRankBadgeColors, ModalShell} from '../MetricsPanelWidgets/MetricsPanelWidgets';
 
 /**
  * Returns the popup subtitle, naming the entity count only when it is known.

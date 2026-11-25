@@ -124,7 +124,7 @@ executes the Jasmine unit test suite (`*_test.ts`) and requires **Node.js
 | `MapControlsOverlay.tsx` | Map overlay controls, playback timeline scrubber, boundary legend, status/loading banners, and vertical colorbar legend. |
 | `RegionalFilterDrawer.tsx` | Filter bar controls for selecting the active year, searchable country/region, and GWP horizon (`FilterState`). |
 | `ContrailMetricsPanel.tsx` | Side panel displaying selected country or FIR climate impact metrics, airspace attribution breakdowns, outgoing flight emissions, and ranking badges, embedding `TemporalImpactHeatmap`, and managing `CountryRankingsPopup` and `YoYSeriesPopup`. |
-| `metrics_panel_widgets.tsx` | Reusable hero cards, metric rows, FIR chip selector, `ModalShell`, SVG icons, and rank/YoY badges shared by `ContrailMetricsPanel` and both popups. |
+| `MetricsPanelWidgets.tsx` | Reusable hero cards, metric rows, FIR chip selector, `ModalShell`, SVG icons, and rank/YoY badges shared by `ContrailMetricsPanel` and both popups. |
 | `CountryRankingsPopup.tsx` | Modal leaderboard comparing countries and FIRs across absolute, density, per-capita, and national-GHG-ratio metrics. |
 | `YoYSeriesPopup.tsx` | Multi-year time-series chart modal rendering year-over-year trends and deltas fetched from `GET /series/{metric}`. |
 | `TemporalImpactHeatmap.tsx` | Interactive 24-hour by 12-month heatmap component visualizing diurnal and seasonal daily CO2e impact (`tCO2e/day`), flight distance (`km/day`), and contrail avoidance opportunity index. |

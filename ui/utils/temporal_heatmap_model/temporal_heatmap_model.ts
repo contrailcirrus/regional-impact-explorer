@@ -11,8 +11,8 @@ import {
   isValidYear,
   requireYear,
   setBoundedCacheEntry,
-} from './CountryMetadata';
-import {extractIcaoFromFirId, formatFirDisplayName} from './metric_formatters';
+} from '../country_metadata';
+import {extractIcaoFromFirId, formatFirDisplayName} from '../metric_formatters/metric_formatters';
 import {
   clampSigmoidMidpoint,
   computePercentileRanks,
@@ -24,8 +24,8 @@ import {
   IMPACT_SIGMOID_BAND,
   MAX_SIGMOID_MIDPOINT,
   MIN_SIGMOID_MIDPOINT,
-} from './opportunity_scale';
-import {apiUrl} from './api_url';
+} from '../opportunity_scale/opportunity_scale';
+import {apiUrl} from '../../api/url';
 
 /**
  * Backend response shape from `/temporal/{year}` containing 24x12 month-hour

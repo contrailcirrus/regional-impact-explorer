@@ -20,14 +20,14 @@ import {
   resolveCountryIdentifier,
   topCountryByCo2eRank,
   YearListStatus,
-} from './CountryMetadata';
+} from '../country_metadata/country_metadata';
 import {
   parseGridValueMax,
   parseGwpTonnesPerMj,
   RasterMetadata,
-} from './geo_raster_utils';
-import {FIR_TYPE_DOMESTIC} from './metric_formatters';
-import {apiUrl} from './api_url';
+} from '../geo_raster/geo_raster_utils';
+import {FIR_TYPE_DOMESTIC} from '../metric_formatters/metric_formatters';
+import {apiUrl} from '../../api/url';
 
 /** Minimal MapLibre event shape. */
 export interface MapLibreEvent {

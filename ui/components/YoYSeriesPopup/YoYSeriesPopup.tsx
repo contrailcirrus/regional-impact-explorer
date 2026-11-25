@@ -11,14 +11,14 @@ import {
   fetchTimeSeriesFromBackend,
   TimeSeriesData,
   TimeSeriesPoint,
-} from './CountryMetadata';
+} from '../../utils/country_metadata';
 import {
   UNIT_MILLIWATTS_PER_SQ_M,
   UNIT_RATIO_OF_NATIONAL_GHG,
   UNIT_RATIO_OF_WORLD_AVG_GHG_PER_CAPITA,
   unitDisplayLabel,
-} from './metric_formatters';
-import {ModalShell} from './metrics_panel_widgets';
+} from '../../utils/metric_formatters/metric_formatters';
+import {ModalShell} from '../MetricsPanelWidgets/MetricsPanelWidgets';
 
 /** Props for the `YoYSeriesPopup` component. */
 export interface YoYSeriesPopupProps {

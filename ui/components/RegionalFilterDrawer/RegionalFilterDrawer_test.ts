@@ -1,11 +1,11 @@
 import {
   installBrowserGlobalStubs,
   restoreBrowserGlobals,
-} from './test_browser_globals';
+} from '../../tests/test_browser_globals';
 
 // Load browser global stubs above before importing modules under test.
 import 'jasmine';
-import {CountryOption, clearCountryDataCache} from './CountryMetadata';
+import {CountryOption, clearCountryDataCache} from '../../utils/country_metadata';
 import {
   COUNTRY_LIST_ERROR_TEXT,
   COUNTRY_LIST_LOADING_TEXT,

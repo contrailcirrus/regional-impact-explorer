@@ -1,7 +1,7 @@
 import {
   installBrowserGlobalStubs,
   restoreBrowserGlobals,
-} from './test_browser_globals';
+} from '../../tests/test_browser_globals';
 
 // Load browser global stubs above before importing modules under test.
 import 'jasmine';
@@ -9,7 +9,7 @@ import {
   clearCountryDataCache,
   CountryOption,
   setAllCountriesForTesting,
-} from './CountryMetadata';
+} from '../country_metadata';
 import {
   abortAndClearInFlightGrids,
   boundaryGeoJsonUrl,
@@ -60,7 +60,7 @@ import {
 import {
   isSelectedFirInternational,
   reconcilePlaybackModeWithAvailability,
-} from './MapControlsOverlay';
+} from '../../components/MapControlsOverlay/MapControlsOverlay';
 
 describe('dashboard_geo_utils', () => {
   beforeAll(() => {

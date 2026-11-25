@@ -49,14 +49,14 @@ import {
   setFirDataWithoutInvalidationForTesting,
   subscribeToCountryCache,
   topCountryByCo2eRank,
-} from './CountryMetadata';
+} from './country_metadata';
 import {
   extractRankInfo,
   formatMwPerSqM,
   NOT_AVAILABLE_LABEL,
   UNIT_MILLIWATTS_PER_SQ_M,
   UNIT_TONNES_CO2E,
-} from './metric_formatters';
+} from '../metric_formatters';
 
 describe('CountryMetadata Unit Tests', () => {
   afterEach(() => {

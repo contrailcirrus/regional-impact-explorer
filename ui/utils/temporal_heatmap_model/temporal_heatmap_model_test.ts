@@ -3,8 +3,8 @@ import {
   clearCountryDataCache,
   setAllCountriesForTesting,
   setCountryDataInCache,
-} from './CountryMetadata';
-import {MONTH_SHORT_NAMES} from './metric_formatters';
+} from '../country_metadata';
+import {MONTH_SHORT_NAMES} from '../metric_formatters/metric_formatters';
 import {
   CONGESTION_SIGMOID_BAND,
   DEFAULT_CONGESTION_MIDPOINT,
@@ -13,7 +13,7 @@ import {
   IMPACT_SIGMOID_BAND,
   MAX_SIGMOID_MIDPOINT,
   MIN_SIGMOID_MIDPOINT,
-} from './opportunity_scale';
+} from '../opportunity_scale/opportunity_scale';
 import {
   buildHeatmapCells,
   buildTemporalApiUrl,

@@ -19,8 +19,8 @@ import {
   getRecordField,
   NOT_AVAILABLE_LABEL,
   YoYIndicator,
-} from './metric_formatters';
-import {apiUrl} from './api_url';
+} from '../metric_formatters';
+import {apiUrl} from '../../api/url';
 
 /**
  * Options for `fetchBackendJson`.
