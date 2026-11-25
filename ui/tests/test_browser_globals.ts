@@ -150,12 +150,27 @@ const MATERIAL_UI_ESM_SHIM_SOURCE = [
   'export default getMui();',
 ].join('\n');
 
+const REACT_JSX_RUNTIME_ESM_SHIM_SOURCE = [
+  'const getReact = () => globalThis.React || {};',
+  "export const Fragment = 'React.Fragment';",
+  'const createElement = (type, props, key) => {',
+  '  const { children, ...rest } = props ?? {};',
+  '  const elementProps = key === undefined ? rest : { ...rest, key };',
+  '  const childArgs = children === undefined',
+  '    ? []',
+  '    : Array.isArray(children) ? children : [children];',
+  '  return getReact().createElement(type, elementProps, ...childArgs);',
+  '};',
+  'export const jsx = createElement;',
+  'export const jsxs = createElement;',
+].join('\n');
+
 let nodeEsmShimsRegistered = false;
 
 /**
  * In standalone Node ES module test runs (`npm test` via `tsx`), registers
- * synchronous module loader hooks so bare `react`, `material-ui`, and
- * `@material-ui/core` imports resolve to the light test stubs on `globalThis`
+ * synchronous module loader hooks so bare `react`, `react/jsx-runtime`, and
+ * `@mui/material` imports resolve to the light test stubs on `globalThis`
  * (mirroring the global shims the in-repo build provides).
  */
 function registerNodeEsmShimsIfAvailable(): void {
@@ -178,8 +193,11 @@ function registerNodeEsmShimsIfAvailable(): void {
       if (specifier === 'react') {
         return { url: 'contrails-test-shim:react', shortCircuit: true };
       }
-      if (specifier === 'material-ui' || specifier === '@material-ui/core') {
-        return { url: 'contrails-test-shim:material-ui', shortCircuit: true };
+      if (specifier === 'react/jsx-runtime') {
+        return { url: 'contrails-test-shim:react/jsx-runtime', shortCircuit: true };
+      }
+      if (specifier === '@mui/material') {
+        return { url: 'contrails-test-shim:mui/material', shortCircuit: true };
       }
       return nextResolve(specifier, context);
     },
@@ -191,7 +209,14 @@ function registerNodeEsmShimsIfAvailable(): void {
           source: REACT_ESM_SHIM_SOURCE,
         };
       }
-      if (url === 'contrails-test-shim:material-ui') {
+      if (url === 'contrails-test-shim:react/jsx-runtime') {
+        return {
+          format: 'module',
+          shortCircuit: true,
+          source: REACT_JSX_RUNTIME_ESM_SHIM_SOURCE,
+        };
+      }
+      if (url === 'contrails-test-shim:mui/material') {
         return {
           format: 'module',
           shortCircuit: true,

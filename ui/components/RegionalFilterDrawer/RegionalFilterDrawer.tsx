@@ -3,7 +3,8 @@
  * reconciliation helpers, and the regional filter toolbar component.
  */
 
-import { Box, MenuItem, Select } from 'material-ui';
+import { Box, MenuItem, Select } from '@mui/material';
+import type { SelectChangeEvent } from '@mui/material/Select';
 import * as React from 'react';
 import {
   CountryListStatus,
@@ -425,14 +426,14 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, o
     onChange({ ...filters, country: newCountry });
   };
 
-  const handleYearChange = (event: React.ChangeEvent<{ value: unknown }>) => {
+  const handleYearChange = (event: SelectChangeEvent<number>) => {
     const selectedYear = parseSelectedYear(event.target.value);
     if (selectedYear !== null) {
       onChange({ ...filters, year: selectedYear });
     }
   };
 
-  const handleGwpChange = (event: React.ChangeEvent<{ value: unknown }>) => {
+  const handleGwpChange = (event: SelectChangeEvent<GwpHorizon>) => {
     const selectedGwp = event.target.value;
     if (selectedGwp === 'GWP20' || selectedGwp === 'GWP50' || selectedGwp === 'GWP100') {
       onChange({ ...filters, gwp: selectedGwp });

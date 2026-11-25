@@ -3,7 +3,7 @@
  * and FIR selection helpers for the contrail metrics panel.
  */
 
-import { Box, CircularProgress, IconButton } from 'material-ui';
+import { Box, CircularProgress, IconButton } from '@mui/material';
 import * as React from 'react';
 import {
   CountryData,

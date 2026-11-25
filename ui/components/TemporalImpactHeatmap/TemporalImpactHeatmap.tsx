@@ -5,7 +5,7 @@
  */
 
 import * as d3 from 'd3';
-import { Box, CircularProgress, Typography } from 'material-ui';
+import { Box, CircularProgress, Typography } from '@mui/material';
 import * as React from 'react';
 import {
   getFirRecordsForCountry,

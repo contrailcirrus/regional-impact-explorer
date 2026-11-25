@@ -4,7 +4,7 @@
  * Regional Contrails Dashboard.
  */
 
-import { Box, CircularProgress, Typography } from 'material-ui';
+import { Box, CircularProgress, Typography } from '@mui/material';
 import * as React from 'react';
 import { getCountryFirBoundaryInfo, getCountryNameFromIso2 } from '../../utils/country_metadata';
 import {

@@ -36,22 +36,7 @@ export default defineConfig({
     'import.meta.env.VITE_API_BASE_URL': JSON.stringify(apiBaseUrl()),
   },
 
-  // The sources use the classic runtime (`"jsx": "react"` in `tsconfig.json`);
-  // the plugin defaults to "automatic".
-  plugins: [react({ jsxRuntime: 'classic' })],
-
-  /**
-   * Maps the bare specifier `'material-ui'` used in the TypeScript sources to
-   * `@material-ui/core`. Keep in sync with `compilerOptions.paths` in
-   * `tsconfig.json`: that entry satisfies `tsc`, this one satisfies the dev
-   * server and the bundler.
-   *
-   * The regex is anchored so it cannot prefix-match other `material-ui*`
-   * specifiers.
-   */
-  resolve: {
-    alias: [{ find: /^material-ui$/, replacement: '@material-ui/core' }],
-  },
+  plugins: [react()],
 
   server: {
     port: 3000,

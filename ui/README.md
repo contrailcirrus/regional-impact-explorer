@@ -12,25 +12,19 @@ The frontend is built with Vite and TypeScript (`index.html` &rarr; `dist/`):
 | Development | `index.html`                        | `npm run dev` (Vite dev server on port `3000`)                                                                                                             |
 | Production  | `dist/index.html` + `dist/assets/*` | `server/static_assets.py` (FastAPI), or a static file server that also proxies the API routes listed in `vite.config.ts` to the backend on the same origin |
 
-### Bare specifier aliases
+### UI module resolution
 
-The source files import `'material-ui'` as a bare specifier, which is mapped to
-`@material-ui/core` via configuration:
-
-- `tsconfig.json` &rarr; `compilerOptions.paths` (satisfies `tsc`)
-- `vite.config.ts` &rarr; `resolve.alias` (satisfies the Vite dev server and
-  Rollup bundler)
+The source imports React, React DOM, and Material UI directly from npm packages.
+Vite and TypeScript use React's automatic JSX runtime.
 
 In the standalone `npm test` run, `test_browser_globals.ts` registers a
 `node:module` hook (`registerHooks`, requiring **Node.js 22.15+**) that
-short-circuits both `'material-ui'` and `'@material-ui/core'` (as well as
-`'react'`) to an in-memory ESM stub (`contrails-test-shim:material-ui`)
+short-circuits `'@mui/material'`, `'react'`, and `'react/jsx-runtime'` to
+in-memory ESM stubs
 exporting string tag names for a fixed list of components (`Box`,
 `CircularProgress`, `IconButton`, `MenuItem`, `Select`, `Typography`). Importing
-any additional `@material-ui/core` component requires adding its named export to
-`materialUiStub` and `MATERIAL_UI_ESM_SHIM_SOURCE` in `test_browser_globals.ts`.
-The Vite alias is an anchored regex on purpose, so it cannot prefix-match other
-`material-ui*` specifiers.
+any additional MUI component requires adding its named export to `materialUiStub`
+and `MATERIAL_UI_ESM_SHIM_SOURCE` in `test_browser_globals.ts`.
 
 ### Runtime library loading
 

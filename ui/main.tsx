@@ -2,11 +2,10 @@
  * @fileoverview Browser entry point mounting `RegionalDashboard` into `#root`.
  */
 
-import * as React from 'react';
-import * as reactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { RegionalDashboard } from './components/RegionalDashboard';
 
 const rootElement = document.getElementById('root');
 if (rootElement) {
-  reactDOM.render(<RegionalDashboard />, rootElement);
+  createRoot(rootElement).render(<RegionalDashboard />);
 }

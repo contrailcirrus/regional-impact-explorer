@@ -4,7 +4,7 @@
  * positioning helpers.
  */
 
-import { Box, CircularProgress, Typography } from 'material-ui';
+import { Box, CircularProgress, Typography } from '@mui/material';
 import * as React from 'react';
 import {
   fetchRankingsFromBackend,
