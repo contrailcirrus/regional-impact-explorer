@@ -2,8 +2,6 @@
  * @fileoverview Map overlay controls, playback timeline scrubber, boundary
  * legend, status/loading banners, and vertical colorbar legend for the
  * Regional Contrails Dashboard.
- * @jsx React.createElement
- * @jsxFrag React.Fragment
  */
 
 import { Box, CircularProgress, Typography } from 'material-ui';

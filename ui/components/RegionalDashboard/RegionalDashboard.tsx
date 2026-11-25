@@ -2,8 +2,6 @@
  * @fileoverview Top-level Regional Contrails Dashboard view orchestrating the
  * interactive MapLibre GL JS globe/map, raster grid overlays, boundary
  * highlights, regional filter toolbar, and contrail metrics panel.
- * @jsx React.createElement
- * @jsxFrag React.Fragment
  */
 
 import * as d3 from 'd3';

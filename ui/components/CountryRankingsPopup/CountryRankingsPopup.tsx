@@ -2,8 +2,6 @@
  * @fileoverview Searchable global country and Flight Information Region (FIR)
  * rankings modal dialog, row search filtering, selection matching, and scroll
  * positioning helpers.
- * @jsx React.createElement
- * @jsxFrag React.Fragment
  */
 
 import { Box, CircularProgress, Typography } from 'material-ui';

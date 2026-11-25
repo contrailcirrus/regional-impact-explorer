@@ -2,8 +2,6 @@
  * @fileoverview Interactive 24x12 hour-by-month heatmap panel visualizing
  * contrail warming impact, airspace flight distance, and the contrail avoidance
  * opportunity index.
- * @jsx React.createElement
- * @jsxFrag React.Fragment
  */
 
 import * as d3 from 'd3';

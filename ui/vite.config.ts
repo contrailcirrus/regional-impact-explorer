@@ -36,8 +36,8 @@ export default defineConfig({
     'import.meta.env.VITE_API_BASE_URL': JSON.stringify(apiBaseUrl()),
   },
 
-  // The sources use the classic runtime (`@jsx React.createElement` pragmas,
-  // `"jsx": "react"` in `tsconfig.json`); the plugin defaults to "automatic".
+  // The sources use the classic runtime (`"jsx": "react"` in `tsconfig.json`);
+  // the plugin defaults to "automatic".
   plugins: [react({ jsxRuntime: 'classic' })],
 
   /**

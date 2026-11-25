@@ -1,8 +1,6 @@
 /**
  * @fileoverview Reusable UI widgets, SVG icons, text-width measurement helpers,
  * and FIR selection helpers for the contrail metrics panel.
- * @jsx React.createElement
- * @jsxFrag React.Fragment
  */
 
 import { Box, CircularProgress, IconButton } from 'material-ui';

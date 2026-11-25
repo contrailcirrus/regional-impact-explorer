@@ -1,7 +1,5 @@
 /**
  * @fileoverview Browser entry point mounting `RegionalDashboard` into `#root`.
- * @jsx React.createElement
- * @jsxFrag React.Fragment
  */
 
 import * as React from 'react';

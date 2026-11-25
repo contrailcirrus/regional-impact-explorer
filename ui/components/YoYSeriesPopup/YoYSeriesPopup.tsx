@@ -1,8 +1,6 @@
 /**
  * @fileoverview Multi-year contrail metric time-series modal dialog and SVG
  * axis scale, coordinate mapping, and path construction helpers.
- * @jsx React.createElement
- * @jsxFrag React.Fragment
  */
 
 import { Box, CircularProgress, Typography } from 'material-ui';

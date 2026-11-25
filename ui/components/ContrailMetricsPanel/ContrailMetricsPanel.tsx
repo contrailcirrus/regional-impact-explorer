@@ -2,8 +2,6 @@
  * @fileoverview Country, outgoing-flight, and Flight Information Region (FIR)
  * contrail impact metrics panel, FIR chip selector integration, and ranking and
  * time-series modal triggers.
- * @jsx React.createElement
- * @jsxFrag React.Fragment
  */
 
 import { Box, CircularProgress, Typography } from 'material-ui';

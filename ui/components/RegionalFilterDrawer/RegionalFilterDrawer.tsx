@@ -1,8 +1,6 @@
 /**
  * @fileoverview Filter state contract (`FilterState`), year and country option
  * reconciliation helpers, and the regional filter toolbar component.
- * @jsx React.createElement
- * @jsxFrag React.Fragment
  */
 
 import { Box, MenuItem, Select } from 'material-ui';
