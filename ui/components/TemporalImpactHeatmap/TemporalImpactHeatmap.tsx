@@ -19,10 +19,6 @@ import {
   parseNonNegativeInteger,
 } from '../../utils/metric_formatters/metric_formatters';
 import {
-  buildSigmoidTrackGradient,
-  CELL_STROKE_COLOR,
-  CELL_STROKE_WIDTH,
-  clampSigmoidMidpoint,
   CONGESTION_DIAGRAM_LABELS,
   CONGESTION_SIGMOID_BAND,
   DEFAULT_CONGESTION_MIDPOINT,
@@ -31,15 +27,10 @@ import {
   getCongestionColor,
   getImpactColor,
   getOpportunityScoreColor,
-  HOVER_STROKE_COLOR,
-  HOVER_STROKE_WIDTH,
   IMPACT_SIGMOID_BAND,
   OR_RD_PALETTE,
   RD_YL_GN_PALETTE,
   SigmoidAxisDirection,
-  THRESHOLD_OVERLAY_CLASS,
-  THRESHOLD_STROKE_COLOR,
-  THRESHOLD_STROKE_WIDTH,
 } from '../../utils/opportunity_scale/opportunity_scale';
 import { FilterState } from '../RegionalFilterDrawer/RegionalFilterDrawer';
 import {
@@ -47,17 +38,13 @@ import {
   buildTemporalApiUrl,
   buildTemporalCsvContent,
   buildTemporalCsvFilename,
-  buildThresholdOutlinePath,
   cacheTemporalResponse,
   CellHighlightRule,
   computeHasTemporalData,
-  computeHighlightBoundaryEdges,
   computeOpportunityData,
   formatHourOfDay,
-  formatMidpointPercent,
   formatTemporalNoDataText,
   getDaysInMonth,
-  getHeatmapCellClassName,
   getOpportunityFootnoteText,
   getTemporalCacheEntry,
   HEATMAP_GRID_HEIGHT,
@@ -68,7 +55,6 @@ import {
   HoveredCellInfo,
   normalizeTemporalData,
   resolveDisplayTitle,
-  resolveHeatmapCellFill,
   resolveHourLabels,
   resolveTargetFir,
   resolveTemporalCsvFilenameOptions,
@@ -79,6 +65,8 @@ import {
 } from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
 
 import './TemporalImpactHeatmap.scss';
+import { SigmoidMidpointSlider } from './SigmoidMidpointSlider';
+import { HeatmapSvgGrid } from './HeatmapSvgGrid';
 
 /** Props for the `TemporalImpactHeatmap` component. */
 export interface TemporalImpactHeatmapProps {
@@ -93,11 +81,11 @@ interface D3Window extends Window {
   readonly d3?: typeof d3;
 }
 
-const SLIDER_INSET_LEFT = `${(HEATMAP_MARGIN.left / HEATMAP_TOTAL_WIDTH) * 100}%`;
-const SLIDER_TRACK_WIDTH = `${(HEATMAP_GRID_WIDTH / HEATMAP_TOTAL_WIDTH) * 100}%`;
+export const SLIDER_INSET_LEFT = `${(HEATMAP_MARGIN.left / HEATMAP_TOTAL_WIDTH) * 100}%`;
+export const SLIDER_TRACK_WIDTH = `${(HEATMAP_GRID_WIDTH / HEATMAP_TOTAL_WIDTH) * 100}%`;
 
 /** Props for `SigmoidMidpointSlider`. */
-interface SigmoidMidpointSliderProps {
+export interface SigmoidMidpointSliderProps {
   readonly label: string;
   readonly ariaLabel: string;
   readonly midpoint: number;
@@ -109,66 +97,13 @@ interface SigmoidMidpointSliderProps {
   readonly onChange: (next: number) => void;
 }
 
-/**
- * Midpoint control for one of the two input sigmoids.
- *
- * The track is painted with the opportunity colour scale evaluated *through*
- * the current sigmoid, so the red-to-green transition slides with the midpoint
- * and shows the transfer function being edited. The two axes have different
- * transition widths, so the impact track's ramp is visibly wider than the
- * congestion track's. The native range input is held at zero opacity over the
- * track and a plain div is drawn as the thumb.
- */
-const SigmoidMidpointSlider = React.memo(
-  ({ label, ariaLabel, midpoint, direction, band, onChange }: SigmoidMidpointSliderProps) => {
-    const clamped = clampSigmoidMidpoint(midpoint);
-    const gradient = React.useMemo(
-      () => buildSigmoidTrackGradient(clamped, direction, band),
-      [clamped, direction, band]
-    );
-
-    return (
-      <Box
-        className="temporal-heatmap__slider"
-        style={{ marginLeft: SLIDER_INSET_LEFT, width: SLIDER_TRACK_WIDTH }}
-      >
-        <Box display="flex" justifyContent="space-between" alignItems="baseline">
-          <Typography className="temporal-heatmap__slider-label">{label}</Typography>
-          <Typography className="temporal-heatmap__slider-value">
-            {formatMidpointPercent(clamped)}
-          </Typography>
-        </Box>
-        <div className="temporal-heatmap__slider-track">
-          <div className="temporal-heatmap__slider-gradient" style={{ background: gradient }} />
-          <div
-            className="temporal-heatmap__slider-thumb"
-            style={{ left: `calc(6px + ${clamped} * (100% - 12px))` }}
-          />
-          <input
-            type="range"
-            aria-label={ariaLabel}
-            min={0}
-            max={1}
-            step={0.01}
-            value={clamped}
-            onChange={(event) => {
-              onChange(clampSigmoidMidpoint(Number(event.target.value)));
-            }}
-            className="temporal-heatmap__slider-input"
-          />
-        </div>
-      </Box>
-    );
-  }
-);
-
 /** Resolves the D3 library from module import or global window fallback. */
-function getD3Lib(): typeof d3 | undefined {
+export function getD3Lib(): typeof d3 | undefined {
   return d3 || (typeof window !== 'undefined' ? (window as D3Window).d3 : undefined);
 }
 
 /** Props for rendering a single declarative SVG heatmap column. */
-interface HeatmapSvgGridProps {
+export interface HeatmapSvgGridProps {
   readonly temporalData: TemporalDataResponse | null;
   readonly matrix: ReadonlyArray<readonly number[]> | undefined;
   readonly activeImpactMatrix?: ReadonlyArray<readonly number[]>;
@@ -221,7 +156,7 @@ function buildHeatmapColorScale(
 }
 
 /** Selects the D3 tick number formatter for a heatmap colorbar legend. */
-function resolveLegendTickFormatter(
+export function resolveLegendTickFormatter(
   d3Lib: typeof d3,
   mode: 'opportunity' | 'impact' | 'count',
   maxVal: number
@@ -233,7 +168,7 @@ function resolveLegendTickFormatter(
   return d3Lib.format('.0f');
 }
 
-interface HeatmapCellRectsProps {
+export interface HeatmapCellRectsProps {
   readonly cells: readonly HeatmapCell[];
   readonly mode: 'opportunity' | 'impact' | 'count';
   readonly colorScale: (val: number) => string;
@@ -245,125 +180,20 @@ interface HeatmapCellRectsProps {
   readonly onCellLeave: () => void;
 }
 
-/** Renders the 288 interactive `<rect>` cells of a single heatmap grid. */
-const HeatmapCellRects: React.FC<HeatmapCellRectsProps> = ({
-  cells,
-  mode,
-  colorScale,
-  xScale,
-  yScale,
-  cellWidth,
-  cellHeight,
-  onCellHover,
-  onCellLeave,
-}) => (
-  <>
-    {cells.map((cell) => {
-      const fill = resolveHeatmapCellFill(cell, mode, colorScale);
-      return (
-        <rect
-          key={`cell-h-${cell.hourIdx}-m-${cell.monthIdx}`}
-          className={`${getHeatmapCellClassName(cell.hourIdx, cell.monthIdx)} temporal-heatmap__cell`}
-          data-cell-coord={`cell-h-${cell.hourIdx}-m-${cell.monthIdx}`}
-          x={xScale(cell.monthStr) ?? 0}
-          y={yScale(cell.hourStr) ?? 0}
-          width={cellWidth}
-          height={cellHeight}
-          fill={fill}
-          stroke={CELL_STROKE_COLOR}
-          strokeWidth={CELL_STROKE_WIDTH}
-          onMouseEnter={() => {
-            onCellHover(cell);
-          }}
-          onMouseLeave={onCellLeave}
-        />
-      );
-    })}
-  </>
-);
-
-interface HeatmapXAxisAndTitleProps {
+export interface HeatmapXAxisAndTitleProps {
   readonly monthLabels: readonly string[];
   readonly xScale: (monthStr: string) => number | undefined;
   readonly cellWidth: number;
   readonly title: string;
 }
 
-/** Renders the month X-axis ticks/label and grid title. */
-const HeatmapXAxisAndTitle = React.memo(
-  ({ monthLabels, xScale, cellWidth, title }: HeatmapXAxisAndTitleProps) => (
-    <>
-      <g transform={`translate(0, ${HEATMAP_GRID_HEIGHT})`}>
-        {monthLabels.map((monthStr) => {
-          const tickX = (xScale(monthStr) ?? 0) + cellWidth / 2;
-          return (
-            <g key={monthStr} transform={`translate(${tickX}, 0)`}>
-              <line y2={3} stroke="currentColor" />
-              <text
-                transform="rotate(90)"
-                x={9}
-                y={0}
-                dy=".35em"
-                className="temporal-heatmap__x-tick"
-              >
-                {monthStr}
-              </text>
-            </g>
-          );
-        })}
-      </g>
-      <text
-        x={HEATMAP_GRID_WIDTH / 2}
-        y={HEATMAP_GRID_HEIGHT + 58}
-        className="temporal-heatmap__axis-title"
-      >
-        Month
-      </text>
-      <text x={HEATMAP_GRID_WIDTH / 2} y={-16} className="temporal-heatmap__chart-title">
-        {title}
-      </text>
-    </>
-  )
-);
-
-interface HeatmapYAxisProps {
+export interface HeatmapYAxisProps {
   readonly hourLabels: readonly string[];
   readonly yScale: (hourStr: string) => number | undefined;
   readonly cellHeight: number;
 }
 
-/** Renders the 24-hour Y-axis ticks and vertical axis label. */
-const HeatmapYAxis = React.memo(({ hourLabels, yScale, cellHeight }: HeatmapYAxisProps) => (
-  <>
-    <g>
-      {hourLabels.map((hourStr) => {
-        const tickY = (yScale(hourStr) ?? 0) + cellHeight / 2;
-        const hourNum = parseNonNegativeInteger(hourStr);
-        const tickLabel = hourNum !== null && hourNum % 2 === 0 ? hourStr : '';
-        return (
-          <g key={hourStr} transform={`translate(0, ${tickY})`}>
-            <line x2={-3} stroke="currentColor" />
-            {tickLabel !== '' && (
-              <text x={-6} dy="0.32em" className="temporal-heatmap__y-tick">
-                {tickLabel}
-              </text>
-            )}
-          </g>
-        );
-      })}
-    </g>
-    <text
-      transform="rotate(-90)"
-      y={-42}
-      x={-HEATMAP_GRID_HEIGHT / 2}
-      className="temporal-heatmap__axis-title"
-    >
-      Local Hour of Day
-    </text>
-  </>
-));
-
-interface HeatmapColorbarLegendProps {
+export interface HeatmapColorbarLegendProps {
   readonly gradientId: string;
   readonly unitLabel: string;
   readonly legendTicks: readonly number[];
@@ -371,47 +201,7 @@ interface HeatmapColorbarLegendProps {
   readonly formatFn: (tickVal: number) => string;
 }
 
-/** Renders the vertical SVG colorbar `<rect>`, tick marks, and unit title. */
-const HeatmapColorbarLegend = React.memo(
-  ({ gradientId, unitLabel, legendTicks, legendScale, formatFn }: HeatmapColorbarLegendProps) => {
-    const legendX = HEATMAP_GRID_WIDTH + 12;
-    const legendWidth = 10;
-    const legendHeight = HEATMAP_GRID_HEIGHT;
-    return (
-      <>
-        <rect
-          x={legendX}
-          y={0}
-          width={legendWidth}
-          height={legendHeight}
-          rx={2}
-          className="temporal-heatmap__legend-gradient"
-          style={{ fill: `url(#${gradientId})` }}
-        />
-        <g transform={`translate(${legendX + legendWidth}, 0)`}>
-          {legendTicks.map((tickVal) => (
-            <g key={tickVal} transform={`translate(0, ${legendScale(tickVal)})`}>
-              <line x2={6} stroke="currentColor" />
-              <text x={9} dy="0.32em" className="temporal-heatmap__legend-tick">
-                {formatFn(tickVal)}
-              </text>
-            </g>
-          ))}
-        </g>
-        <text
-          transform="rotate(-90)"
-          y={legendX + legendWidth + 46}
-          x={-legendHeight / 2}
-          className="temporal-heatmap__axis-title"
-        >
-          {unitLabel}
-        </text>
-      </>
-    );
-  }
-);
-
-interface HeatmapGridScaleData {
+export interface HeatmapGridScaleData {
   readonly xScale: (monthStr: string) => number | undefined;
   readonly yScale: (hourStr: string) => number | undefined;
   readonly cellWidth: number;
@@ -419,7 +209,7 @@ interface HeatmapGridScaleData {
 }
 
 /** Computes band scales and cell dimensions for the 24x12 heatmap grid. */
-function buildHeatmapBandScales(
+export function buildHeatmapBandScales(
   d3Lib: typeof d3 | undefined,
   monthLabels: readonly string[],
   hourLabels: readonly string[]
@@ -442,7 +232,7 @@ interface HeatmapComputedGridModel {
 }
 
 /** Computes normalized cells and color scale for a grid. */
-function buildHeatmapComputedGridModel(
+export function buildHeatmapComputedGridModel(
   d3Lib: typeof d3 | undefined,
   props: HeatmapSvgGridProps,
   resolvedImpactMatrix: ReadonlyArray<readonly number[]> | undefined
@@ -482,197 +272,6 @@ function buildHeatmapComputedGridModel(
     maxVal,
   };
 }
-
-/** Renders the threshold-outline `<path>` and hovered-cell `<rect>` overlay. */
-const HeatmapGridOverlays: React.FC<{
-  readonly outlinePath: string;
-  readonly activeHoveredCell: HeatmapCell | undefined;
-  readonly scales: HeatmapGridScaleData;
-}> = ({ outlinePath, activeHoveredCell, scales }) => (
-  <>
-    {outlinePath !== '' && (
-      <g className={`${THRESHOLD_OVERLAY_CLASS} temporal-heatmap__threshold-overlay`}>
-        <path
-          d={outlinePath}
-          fill="none"
-          stroke={THRESHOLD_STROKE_COLOR}
-          strokeWidth={THRESHOLD_STROKE_WIDTH}
-          strokeLinecap="square"
-        />
-      </g>
-    )}
-    {activeHoveredCell && (
-      <rect
-        x={scales.xScale(activeHoveredCell.monthStr) ?? 0}
-        y={scales.yScale(activeHoveredCell.hourStr) ?? 0}
-        width={scales.cellWidth}
-        height={scales.cellHeight}
-        fill="none"
-        stroke={HOVER_STROKE_COLOR}
-        strokeWidth={HOVER_STROKE_WIDTH}
-        className="temporal-heatmap__hover-outline"
-      />
-    )}
-  </>
-);
-
-/**
- * Declarative SVG heatmap column that uses D3 strictly for scale, color, and
- * tick math while delegating all DOM construction and updates to React JSX.
- */
-const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
-  const {
-    temporalData,
-    matrix,
-    activeImpactMatrix,
-    daysInMonths,
-    monthLabels,
-    hourLabels,
-    title,
-    unitLabel,
-    gradientId,
-    colorPalette,
-    mode,
-    scoreMatrix,
-    congestionMatrix,
-    normImpactMatrix,
-    rawCongestionMatrix,
-    impactPercentileMatrix,
-    highlightRule,
-    hoveredCoord,
-    onCellHover,
-    onCellLeave,
-  } = props;
-  const d3Lib = getD3Lib();
-  const resolvedImpactMatrix = activeImpactMatrix ?? matrix;
-  const scales = React.useMemo(
-    () => buildHeatmapBandScales(d3Lib, monthLabels, hourLabels),
-    [d3Lib, monthLabels, hourLabels]
-  );
-  const gridModel = React.useMemo(
-    () => buildHeatmapComputedGridModel(d3Lib, props, resolvedImpactMatrix),
-    [
-      d3Lib,
-      temporalData,
-      matrix,
-      resolvedImpactMatrix,
-      daysInMonths,
-      hourLabels,
-      monthLabels,
-      mode,
-      scoreMatrix,
-      congestionMatrix,
-      normImpactMatrix,
-      rawCongestionMatrix,
-      impactPercentileMatrix,
-      colorPalette,
-    ]
-  );
-  const legendProps = React.useMemo(() => {
-    if (!d3Lib || !gridModel) return null;
-    const legendDomainMax = mode === 'opportunity' ? 1.0 : gridModel.maxVal;
-    const linearLegend = d3Lib
-      .scaleLinear()
-      .domain([0, legendDomainMax])
-      .range([HEATMAP_GRID_HEIGHT, 0]);
-    return {
-      legendScale: (tickVal: number) => linearLegend(tickVal) ?? 0,
-      formatFn: resolveLegendTickFormatter(d3Lib, mode, gridModel.maxVal),
-      legendTicks: linearLegend.ticks(5),
-    };
-  }, [d3Lib, mode, gridModel?.maxVal]);
-  const outlinePath = React.useMemo(() => {
-    if (!gridModel || !scales) return '';
-    const edges = computeHighlightBoundaryEdges(gridModel.cells, highlightRule);
-    return edges.length > 0
-      ? buildThresholdOutlinePath(
-          edges,
-          scales.xScale,
-          scales.yScale,
-          scales.cellWidth,
-          scales.cellHeight
-        )
-      : '';
-  }, [gridModel, scales, highlightRule]);
-  const activeHoveredCell = React.useMemo(
-    () =>
-      hoveredCoord &&
-      gridModel &&
-      hoveredCoord.hourIdx >= 0 &&
-      hoveredCoord.hourIdx < 24 &&
-      hoveredCoord.monthIdx >= 0 &&
-      hoveredCoord.monthIdx < 12
-        ? gridModel.cells[hoveredCoord.hourIdx * 12 + hoveredCoord.monthIdx]
-        : undefined,
-    [gridModel, hoveredCoord]
-  );
-  const cellRectsNode = React.useMemo(
-    () =>
-      scales && gridModel ? (
-        <HeatmapCellRects
-          cells={gridModel.cells}
-          mode={mode}
-          colorScale={gridModel.colorScale}
-          xScale={scales.xScale}
-          yScale={scales.yScale}
-          cellWidth={scales.cellWidth}
-          cellHeight={scales.cellHeight}
-          onCellHover={onCellHover}
-          onCellLeave={onCellLeave}
-        />
-      ) : null,
-    [gridModel, mode, scales, onCellHover, onCellLeave]
-  );
-
-  if (!scales || !gridModel || !legendProps) {
-    return <svg className="temporal-heatmap__svg" />;
-  }
-  const totalHeight = HEATMAP_GRID_HEIGHT + HEATMAP_MARGIN.top + HEATMAP_MARGIN.bottom;
-  return (
-    <svg viewBox={`0 0 ${HEATMAP_TOTAL_WIDTH} ${totalHeight}`} className="temporal-heatmap__svg">
-      <defs>
-        <linearGradient id={gradientId} x1="0%" y1="100%" x2="0%" y2="0%">
-          {colorPalette.map((col, idx) => (
-            <stop
-              key={col}
-              offset={`${(idx / (colorPalette.length - 1)) * 100}%`}
-              stopColor={col}
-            />
-          ))}
-        </linearGradient>
-      </defs>
-      <g
-        className="heatmap-grid-group"
-        transform={`translate(${HEATMAP_MARGIN.left}, ${HEATMAP_MARGIN.top})`}
-      >
-        {cellRectsNode}
-        <HeatmapGridOverlays
-          outlinePath={outlinePath}
-          activeHoveredCell={activeHoveredCell}
-          scales={scales}
-        />
-        <HeatmapXAxisAndTitle
-          monthLabels={monthLabels}
-          xScale={scales.xScale}
-          cellWidth={scales.cellWidth}
-          title={title}
-        />
-        <HeatmapYAxis
-          hourLabels={hourLabels}
-          yScale={scales.yScale}
-          cellHeight={scales.cellHeight}
-        />
-        <HeatmapColorbarLegend
-          gradientId={gradientId}
-          unitLabel={unitLabel}
-          legendTicks={legendProps.legendTicks}
-          legendScale={legendProps.legendScale}
-          formatFn={legendProps.formatFn}
-        />
-      </g>
-    </svg>
-  );
-});
 
 const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   filters,

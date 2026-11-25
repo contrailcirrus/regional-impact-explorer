@@ -1,0 +1,47 @@
+import * as React from 'react';
+import {
+  CELL_STROKE_COLOR,
+  CELL_STROKE_WIDTH,
+} from '../../utils/opportunity_scale/opportunity_scale';
+import {
+  getHeatmapCellClassName,
+  resolveHeatmapCellFill,
+} from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
+import './TemporalImpactHeatmap.scss';
+import { HeatmapCellRectsProps } from './TemporalImpactHeatmap';
+
+export const HeatmapCellRects: React.FC<HeatmapCellRectsProps> = ({
+  cells,
+  mode,
+  colorScale,
+  xScale,
+  yScale,
+  cellWidth,
+  cellHeight,
+  onCellHover,
+  onCellLeave,
+}) => (
+  <>
+    {cells.map((cell) => {
+      const fill = resolveHeatmapCellFill(cell, mode, colorScale);
+      return (
+        <rect
+          key={`cell-h-${cell.hourIdx}-m-${cell.monthIdx}`}
+          className={`${getHeatmapCellClassName(cell.hourIdx, cell.monthIdx)} temporal-heatmap__cell`}
+          data-cell-coord={`cell-h-${cell.hourIdx}-m-${cell.monthIdx}`}
+          x={xScale(cell.monthStr) ?? 0}
+          y={yScale(cell.hourStr) ?? 0}
+          width={cellWidth}
+          height={cellHeight}
+          fill={fill}
+          stroke={CELL_STROKE_COLOR}
+          strokeWidth={CELL_STROKE_WIDTH}
+          onMouseEnter={() => {
+            onCellHover(cell);
+          }}
+          onMouseLeave={onCellLeave}
+        />
+      );
+    })}
+  </>
+);

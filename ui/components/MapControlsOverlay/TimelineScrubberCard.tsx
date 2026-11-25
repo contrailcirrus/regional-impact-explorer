@@ -1,0 +1,33 @@
+import { Box } from '@mui/material';
+import * as React from 'react';
+import { HOUR_CODES } from '../../utils/dashboard_geo/dashboard_geo_utils';
+import { MONTH_FULL_NAMES } from '../../utils/metric_formatters/metric_formatters';
+import './MapControlsOverlay.scss';
+import { TimelineHeaderRow } from './TimelineHeaderRow';
+import { TimelineTrackGrid } from './TimelineTrackGrid';
+import { TimelineScrubberCardProps } from './MapControlsOverlay';
+
+export const TimelineScrubberCard: React.FC<TimelineScrubberCardProps> = (props) => {
+  const isMonthly = props.playbackMode === 'monthly';
+  const titleText = isMonthly
+    ? `${MONTH_FULL_NAMES[props.currentMonthIdx]} ${props.year}`
+    : `Local Hour ${HOUR_CODES[props.currentHourIdx]}:00`;
+  return (
+    <Box className="map-controls__timeline-card">
+      <TimelineHeaderRow
+        titleText={titleText}
+        isBufferingSequence={props.isBufferingSequence}
+        isPlaying={props.isPlaying}
+        onTogglePlaying={props.onTogglePlaying}
+      />
+      <TimelineTrackGrid
+        isMonthly={isMonthly}
+        currentMonthIdx={props.currentMonthIdx}
+        currentHourIdx={props.currentHourIdx}
+        year={props.year}
+        onSelectMonthIdx={props.onSelectMonthIdx}
+        onSelectHourIdx={props.onSelectHourIdx}
+      />
+    </Box>
+  );
+};
