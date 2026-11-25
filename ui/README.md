@@ -110,9 +110,9 @@ npm run typecheck
 npm test
 ```
 
-`npm run typecheck` runs `tsc --noEmit` across all application and `*_test.ts`
+`npm run typecheck` runs `tsc --noEmit` across all application and `*.test.ts`
 files with strict unused-local and unused-parameter checks enabled. `npm test`
-executes the Jasmine unit test suite (`*_test.ts`) and requires **Node.js
+executes the Jasmine unit test suite (`*.test.ts`) and requires **Node.js
 22.15+** for `module.registerHooks`.
 
 ## Module overview

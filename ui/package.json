@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "NODE_OPTIONS='--import tsx --import ./tests/test_browser_globals.ts' jasmine '**/*_test.ts'",
+    "test": "NODE_OPTIONS='--import tsx --import ./tests/test_browser_globals.ts' jasmine '**/*.test.ts'",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
