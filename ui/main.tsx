@@ -1,11 +1,10 @@
-/**
- * @fileoverview Browser entry point mounting `RegionalDashboard` into `#root`.
- */
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
 
-import { createRoot } from 'react-dom/client';
 import { RegionalDashboard } from './components/RegionalDashboard';
 
-const rootElement = document.getElementById('root');
-if (rootElement) {
-  createRoot(rootElement).render(<RegionalDashboard />);
-}
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <RegionalDashboard />
+  </StrictMode>
+)
