@@ -2179,18 +2179,6 @@ app.add_api_route(
     response_class=fastapi.responses.FileResponse,
 )
 app.add_api_route(
-    "/favicon.ico",
-    static_assets.serve_favicon,
-    methods=["GET"],
-    response_class=fastapi.responses.FileResponse,
-)
-app.add_api_route(
-    "/favicon.svg",
-    static_assets.serve_favicon_svg,
-    methods=["GET"],
-    response_class=fastapi.responses.FileResponse,
-)
-app.add_api_route(
     "/assets/{asset_path:path}",
     static_assets.serve_vite_asset,
     methods=["GET"],
