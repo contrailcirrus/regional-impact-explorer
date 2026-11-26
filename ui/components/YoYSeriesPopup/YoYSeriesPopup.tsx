@@ -4,7 +4,7 @@
  */
 
 import { Box, CircularProgress, Typography } from '@mui/material';
-import * as React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   fetchTimeSeriesFromBackend,
   TimeSeriesData,
@@ -211,12 +211,12 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
   gwp = 'GWP50',
   anchorRect,
 }) => {
-  const [data, setData] = React.useState<TimeSeriesData | null>(null);
-  const [loading, setLoading] = React.useState<boolean>(true);
-  const [hoveredYear, setHoveredYear] = React.useState<number | null>(null);
+  const [data, setData] = useState<TimeSeriesData | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [hoveredYear, setHoveredYear] = useState<number | null>(null);
 
   // Fetch multi-year data series on open or prop changes
-  React.useEffect(() => {
+  useEffect(() => {
     if (!isOpen) {
       setData(null);
       setHoveredYear(null);

@@ -1,6 +1,6 @@
 import * as d3 from 'd3';
 import { Box, Typography } from '@mui/material';
-import * as React from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ContrailMetricsPanel } from '../ContrailMetricsPanel/ContrailMetricsPanel';
 import {
   findCountryFeaturesForSelection,
@@ -106,8 +106,8 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   // rank in the latest published year's country list (see
   // `takeInitialCountryResolution`). Null once resolved or after the user
   // picked a country, so the fallback never re-runs on year or GWP changes.
-  const pendingCountryRef = React.useRef<string | null>(null);
-  const [filters, setFilters] = React.useState<FilterState>(() => {
+  const pendingCountryRef = useRef<string | null>(null);
+  const [filters, setFilters] = useState<FilterState>(() => {
     const initialCountry = guessUserCountry() ?? '';
     pendingCountryRef.current = initialCountry;
     return {
@@ -116,13 +116,13 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
       gwp: 'GWP50',
     };
   });
-  const gwpRef = React.useRef<GwpHorizon>(filters.gwp ?? 'GWP50');
-  React.useEffect(() => {
+  const gwpRef = useRef<GwpHorizon>(filters.gwp ?? 'GWP50');
+  useEffect(() => {
     gwpRef.current = filters.gwp ?? 'GWP50';
   }, [filters.gwp]);
 
-  const [countryCacheTick, setCountryCacheTick] = React.useState<number>(0);
-  React.useEffect(() => {
+  const [countryCacheTick, setCountryCacheTick] = useState<number>(0);
+  useEffect(() => {
     return subscribeToCountryCache(() => {
       setCountryCacheTick((prev) => prev + 1);
       const pendingCountry = pendingCountryRef.current;
@@ -131,17 +131,17 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     });
   }, []);
 
-  const [selectedFirId, setSelectedFirId] = React.useState<string | null>(
+  const [selectedFirId, setSelectedFirId] = useState<string | null>(
     () => getFirRecordsForCountry(filters.country, filters.year, filters.gwp)[0]?.firId ?? null
   );
 
-  const selectedFirIdRef = React.useRef<string | null>(selectedFirId);
+  const selectedFirIdRef = useRef<string | null>(selectedFirId);
   selectedFirIdRef.current = selectedFirId;
 
-  const currentCountryRef = React.useRef(filters.country);
+  const currentCountryRef = useRef(filters.country);
   currentCountryRef.current = filters.country;
-  const prevCountryForFirSyncRef = React.useRef(filters.country);
-  React.useEffect(() => {
+  const prevCountryForFirSyncRef = useRef(filters.country);
+  useEffect(() => {
     const countryChanged = prevCountryForFirSyncRef.current !== filters.country;
     prevCountryForFirSyncRef.current = filters.country;
     currentCountryRef.current = filters.country;
@@ -162,28 +162,28 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     setSelectedFirId((prev) => (prev === nextFirId ? prev : nextFirId));
   }, [filters.country, filters.year, filters.gwp, countryCacheTick, selectedFirId]);
 
-  const [overlayMode, setOverlayMode] = React.useState<OverlayMode>('impact');
-  const [playbackMode, setPlaybackMode] = React.useState<PlaybackMode>('all');
-  const [isPlaying, setIsPlaying] = React.useState<boolean>(true);
-  const [isBufferingSequence, setIsBufferingSequence] = React.useState<boolean>(false);
-  const [gridLoadProgress, setGridLoadProgress] = React.useState<GridLoadProgress>({
+  const [overlayMode, setOverlayMode] = useState<OverlayMode>('impact');
+  const [playbackMode, setPlaybackMode] = useState<PlaybackMode>('all');
+  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isBufferingSequence, setIsBufferingSequence] = useState<boolean>(false);
+  const [gridLoadProgress, setGridLoadProgress] = useState<GridLoadProgress>({
     loaded: 0,
     total: 1,
   });
-  const [activeGridDimensions, setActiveGridDimensions] = React.useState<GridDimensions>({
+  const [activeGridDimensions, setActiveGridDimensions] = useState<GridDimensions>({
     width: 1200,
     height: 600,
   });
   // MJ -> t CO2e factors from the displayed grid's metadata. Undefined for runs
   // published before grid_meta carried them; the legend then stays in MJ.
-  const [gridGwpFactors, setGridGwpFactors] = React.useState<GwpTonnesPerMj | undefined>(undefined);
+  const [gridGwpFactors, setGridGwpFactors] = useState<GwpTonnesPerMj | undefined>(undefined);
   // Colour-scale maximum of the displayed grid, read from its metadata. The
   // legend ticks are derived from it; undefined until a grid is applied.
-  const [gridValueMax, setGridValueMax] = React.useState<number | undefined>(undefined);
-  const [currentMonthIdx, setCurrentMonthIdx] = React.useState<number>(0);
-  const [currentHourIdx, setCurrentHourIdx] = React.useState<number>(0);
+  const [gridValueMax, setGridValueMax] = useState<number | undefined>(undefined);
+  const [currentMonthIdx, setCurrentMonthIdx] = useState<number>(0);
+  const [currentHourIdx, setCurrentHourIdx] = useState<number>(0);
 
-  const [gridAvailability, setGridAvailability] = React.useState<GridAvailability>({
+  const [gridAvailability, setGridAvailability] = useState<GridAvailability>({
     hasTotal: true,
     hasMonthly: false,
     hasHourly: false,
@@ -193,15 +193,15 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
 
   // Bumped on every MapLibre WebGL context restore so the grid effect re-adds
   // the raster layer whose texture was lost with the old context.
-  const [webglRestoreCount, setWebglRestoreCount] = React.useState(0);
-  const [mapLibreStatus, setMapLibreStatus] = React.useState<MapLibreStatus>('loading');
-  const [gridStatus, setGridStatus] = React.useState<GridStatus>('loading');
+  const [webglRestoreCount, setWebglRestoreCount] = useState(0);
+  const [mapLibreStatus, setMapLibreStatus] = useState<MapLibreStatus>('loading');
+  const [gridStatus, setGridStatus] = useState<GridStatus>('loading');
 
-  const handleSelectFir = React.useCallback((firId: string | null) => {
+  const handleSelectFir = useCallback((firId: string | null) => {
     setSelectedFirId(firId);
   }, []);
 
-  const handleFilterChange = React.useCallback((newFilters: FilterState) => {
+  const handleFilterChange = useCallback((newFilters: FilterState) => {
     if (newFilters.country !== pendingCountryRef.current) {
       pendingCountryRef.current = null;
     }
@@ -212,7 +212,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     setFilters(newFilters);
   }, []);
 
-  const handleSelectCountry = React.useCallback((countryName: string) => {
+  const handleSelectCountry = useCallback((countryName: string) => {
     pendingCountryRef.current = null;
     if (currentCountryRef.current.toUpperCase() !== countryName.toUpperCase()) {
       currentCountryRef.current = countryName;
@@ -221,7 +221,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     setFilters((prev) => ({ ...prev, country: countryName }));
   }, []);
 
-  const [globalFirData, setGlobalFirData] = React.useState<FirFeatureCollection | null>(
+  const [globalFirData, setGlobalFirData] = useState<FirFeatureCollection | null>(
     () =>
       getWorldFirsGeoJson() ?? {
         type: 'FeatureCollection',
@@ -232,7 +232,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   // Every year is drawn with the most recent year's FIR boundaries (the initial
   // year is the most recent one), so they are downloaded once per page load.
   // A failed request is retried on the next year change.
-  React.useEffect(() => {
+  useEffect(() => {
     let active = true;
     void loadWorldFirsGeoJson(initialYear).then((data) => {
       if (active && data) {
@@ -245,11 +245,11 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   }, [initialYear, filters.year]);
 
   const [worldCountriesGeoJson, setWorldCountriesGeoJson] =
-    React.useState<WorldCountriesGeoJson | null>(getWorldCountriesGeoJson);
+    useState<WorldCountriesGeoJson | null>(getWorldCountriesGeoJson);
 
   // Every year is drawn with the most recent year's country boundaries, loaded
   // once per page load; a failed request is retried on the next year change.
-  React.useEffect(() => {
+  useEffect(() => {
     let active = true;
     void loadWorldCountriesGeoJson(initialYear).then((data) => {
       if (active && data) {
@@ -262,7 +262,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   }, [initialYear, filters.year]);
 
   // Fetch grid availability from backend when year changes
-  React.useEffect(() => {
+  useEffect(() => {
     const abortController = new AbortController();
     const fetchGridAvailability = async (): Promise<void> => {
       try {
@@ -289,7 +289,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
 
   // Animation timer for monthly / hourly playback (waits for buffering to
   // complete)
-  React.useEffect(() => {
+  useEffect(() => {
     if (playbackMode === 'all' || !isPlaying || isBufferingSequence) return;
 
     const delay = playbackMode === 'hourly' ? 600 : 1000;
@@ -308,7 +308,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
 
   // Keyboard navigation shortcuts: Left/Right arrows step & pause, Spacebar
   // toggles Play/Pause
-  React.useEffect(() => {
+  useEffect(() => {
     if (playbackMode === 'all') return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -350,20 +350,20 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     };
   }, [playbackMode]);
 
-  const mapContainerRef = React.useRef<HTMLDivElement | null>(null);
-  const mapInstanceRef = React.useRef<MapInstance | null>(null);
-  const gridCacheRef = React.useRef<Map<string, CachedGridItem>>(new Map());
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const mapInstanceRef = useRef<MapInstance | null>(null);
+  const gridCacheRef = useRef<Map<string, CachedGridItem>>(new Map());
   // Caches parsed RasterMetadata by (year, prefix, lod). Both 'impact' and
   // 'density' overlay modes share identical grid metadata for a given
   // (year, prefix, lod), so consulting metaCacheRef avoids re-parsing the
   // X-Grid-Meta header or re-fetching /meta when toggling overlay modes.
-  const metaCacheRef = React.useRef<Map<string, RasterMetadata>>(new Map());
-  const inFlightGridPromisesRef = React.useRef<Map<string, InFlightGridEntry>>(new Map());
-  const isMountedRef = React.useRef<boolean>(true);
+  const metaCacheRef = useRef<Map<string, RasterMetadata>>(new Map());
+  const inFlightGridPromisesRef = useRef<Map<string, InFlightGridEntry>>(new Map());
+  const isMountedRef = useRef<boolean>(true);
 
   // Helper function to fetch & render Float16 grid into cache with in-flight
   // deduplication
-  const fetchAndRenderGridData = React.useCallback(
+  const fetchAndRenderGridData = useCallback(
     (
       year: number,
       prefix: string,
@@ -537,11 +537,11 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     []
   );
 
-  const lastAppliedGridUrlRef = React.useRef<string | null>(null);
-  const latestRequestedGridKeyRef = React.useRef<string>('');
-  const currentUpdateGridAbortRef = React.useRef<AbortController | null>(null);
+  const lastAppliedGridUrlRef = useRef<string | null>(null);
+  const latestRequestedGridKeyRef = useRef<string>('');
+  const currentUpdateGridAbortRef = useRef<AbortController | null>(null);
 
-  const revokeUrlIfUnreferenced = React.useCallback((url: string | null) => {
+  const revokeUrlIfUnreferenced = useCallback((url: string | null) => {
     if (!url) return;
     for (const entry of gridCacheRef.current.values()) {
       if (entry.dataUrl === url) {
@@ -551,7 +551,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     revokeBlobUrlIfSafe(url, lastAppliedGridUrlRef.current);
   }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     return () => {
       currentUpdateGridAbortRef.current?.abort();
       const prevUrl = lastAppliedGridUrlRef.current;
@@ -560,8 +560,8 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     };
   }, [revokeUrlIfUnreferenced]);
 
-  const lastRenderedLodRef = React.useRef<number>(0);
-  const inFlightLodRef = React.useRef<number>(0);
+  const lastRenderedLodRef = useRef<number>(0);
+  const inFlightLodRef = useRef<number>(0);
 
   interface UpdateGridLayerOptions {
     readonly map: MapInstance | null;
@@ -571,7 +571,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   }
 
   // Helper function to update the MapLibre grid image layer for the active LOD.
-  const updateGridLayer = React.useCallback(
+  const updateGridLayer = useCallback(
     async (options: UpdateGridLayerOptions) => {
       const { map, year, prefix, mode } = options;
 
@@ -720,14 +720,14 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     [fetchAndRenderGridData, revokeUrlIfUnreferenced, playbackMode, isPlaying]
   );
 
-  const activeCountryFirInfo = React.useMemo(
+  const activeCountryFirInfo = useMemo(
     () => (filters.country ? getCountryFirBoundaryInfo(filters.country, filters.year) : undefined),
     [filters.country, filters.year, countryCacheTick]
   );
   const activeDomFirIds = activeCountryFirInfo?.firDomFirId;
   const activeIntFirIds = activeCountryFirInfo?.firIntFirId;
 
-  const getSelectedFirGeoJson = React.useCallback(
+  const getSelectedFirGeoJson = useCallback(
     (
       countryNameOrIso: string,
       year: number
@@ -758,12 +758,12 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     [globalFirData]
   );
 
-  const selectedFirGeoJsons = React.useMemo(
+  const selectedFirGeoJsons = useMemo(
     () => getSelectedFirGeoJson(filters.country, filters.year),
     [getSelectedFirGeoJson, filters.country, filters.year, activeDomFirIds, activeIntFirIds]
   );
 
-  const getSelectedIndividualFirGeoJson = React.useCallback(
+  const getSelectedIndividualFirGeoJson = useCallback(
     (
       targetFirId: string | null | undefined,
       countryNameOrIso: string,
@@ -788,7 +788,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
 
   // Initialize MapLibre GL JS with the inline basemap and GeoJSON boundary
   // layers.
-  React.useEffect(() => {
+  useEffect(() => {
     isMountedRef.current = true;
     if (!mapContainerRef.current) return;
 
@@ -1039,7 +1039,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
         map.on('click', handleMapClick);
 
         // Note: the initial grid layer load is triggered by the
-        // `mapLibreStatus === 'ready'` React.useEffect.
+        // `mapLibreStatus === 'ready'` useEffect.
       });
 
       map.on('error', (err: unknown) => {
@@ -1092,14 +1092,14 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   }, []);
 
   // Push the country boundaries into the map once both are available.
-  React.useEffect(() => {
+  useEffect(() => {
     if (!mapInstanceRef.current || mapLibreStatus !== 'ready' || !worldCountriesGeoJson) {
       return;
     }
     mapInstanceRef.current.getSource('world-countries-src')?.setData?.(worldCountriesGeoJson);
   }, [mapLibreStatus, worldCountriesGeoJson]);
 
-  const selectedCountryFeatures = React.useMemo(
+  const selectedCountryFeatures = useMemo(
     () =>
       worldCountriesGeoJson
         ? findCountryFeaturesForSelection(worldCountriesGeoJson.features, filters.country)
@@ -1109,7 +1109,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
 
   // Handle Selected Country Outline updates only when country or map status
   // changes
-  React.useEffect(() => {
+  useEffect(() => {
     if (!mapInstanceRef.current || mapLibreStatus !== 'ready') return;
     const map = mapInstanceRef.current;
     const selectedCountryGeoJson = {
@@ -1123,7 +1123,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   }, [mapLibreStatus, selectedCountryFeatures]);
 
   // Handle Controlled FIRs Outline updates when FIR polygons change
-  React.useEffect(() => {
+  useEffect(() => {
     if (!mapInstanceRef.current || mapLibreStatus !== 'ready') return;
     const map = mapInstanceRef.current;
     if (map && typeof map.getSource === 'function') {
@@ -1138,7 +1138,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
 
   // Handle Individual Selected FIR Highlight updates when FIR chip or map
   // selection changes
-  React.useEffect(() => {
+  useEffect(() => {
     if (!mapInstanceRef.current || mapLibreStatus !== 'ready') return;
     const map = mapInstanceRef.current;
     if (map && typeof map.getSource === 'function' && map.getSource('selected-fir-highlight-src')) {
@@ -1158,7 +1158,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   ]);
 
   // Preload all months or hours in parallel BEFORE playing the sequence
-  React.useEffect(() => {
+  useEffect(() => {
     if (playbackMode === 'all') {
       setIsBufferingSequence(false);
       return;
@@ -1247,7 +1247,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
 
   // Handle grid layer updates when selected year, overlay mode, or playback
   // frame changes
-  React.useEffect(() => {
+  useEffect(() => {
     if (!mapInstanceRef.current || mapLibreStatus !== 'ready') return;
     // Wait until all months / hours are loaded in parallel before rendering
     // first frame
@@ -1280,8 +1280,8 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
 
   // Dynamically upgrade grid LOD when map zoom crosses LOD thresholds
   // (0 -> 1 -> 2)
-  const checkAndUpgradeLodRef = React.useRef<() => void>(() => {});
-  React.useEffect(() => {
+  const checkAndUpgradeLodRef = useRef<() => void>(() => {});
+  useEffect(() => {
     checkAndUpgradeLodRef.current = () => {
       const map = mapInstanceRef.current;
       if (!map || mapLibreStatus !== 'ready' || isBufferingSequence) return;
@@ -1321,7 +1321,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     updateGridLayer,
   ]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!mapInstanceRef.current || mapLibreStatus !== 'ready') return;
     const map = mapInstanceRef.current;
     const handleMapLodCheck = () => {
@@ -1343,7 +1343,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
 
   // When in "Yearly data" view and active grid is ready, silently preload the
   // single other "Yearly data" grid (e.g. Flight density) in the background
-  React.useEffect(() => {
+  useEffect(() => {
     if (mapLibreStatus !== 'ready' || playbackMode !== 'all' || gridStatus !== 'ready') {
       return;
     }
@@ -1385,8 +1385,8 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   }, [mapLibreStatus, playbackMode, gridStatus, filters.year, overlayMode, fetchAndRenderGridData]);
 
   // Handle Camera Transitions (Zoom to Country/FIR) for MapLibre
-  const lastFlownTargetKeyRef = React.useRef<string>('');
-  React.useEffect(() => {
+  const lastFlownTargetKeyRef = useRef<string>('');
+  useEffect(() => {
     if (!mapInstanceRef.current || mapLibreStatus !== 'ready') return;
 
     const map = mapInstanceRef.current;
@@ -1440,11 +1440,11 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     }
   }, [filters.country, mapLibreStatus, selectedCountryFeatures, selectedFirGeoJsons]);
 
-  const handleToggleOverlayMode = React.useCallback(() => {
+  const handleToggleOverlayMode = useCallback(() => {
     setOverlayMode((prev) => (prev === 'impact' ? 'density' : 'impact'));
   }, []);
 
-  const handleSelectPlaybackMode = React.useCallback((mode: PlaybackMode) => {
+  const handleSelectPlaybackMode = useCallback((mode: PlaybackMode) => {
     setPlaybackMode(mode);
     setIsPlaying(mode !== 'all');
     if (mode === 'monthly') {
@@ -1454,16 +1454,16 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     }
   }, []);
 
-  const handleTogglePlaying = React.useCallback(() => {
+  const handleTogglePlaying = useCallback(() => {
     setIsPlaying((prev) => !prev);
   }, []);
 
-  const handleSelectMonthIdx = React.useCallback((idx: number) => {
+  const handleSelectMonthIdx = useCallback((idx: number) => {
     setIsPlaying(false);
     setCurrentMonthIdx(idx);
   }, []);
 
-  const handleSelectHourIdx = React.useCallback((idx: number) => {
+  const handleSelectHourIdx = useCallback((idx: number) => {
     setIsPlaying(false);
     setCurrentHourIdx(idx);
   }, []);

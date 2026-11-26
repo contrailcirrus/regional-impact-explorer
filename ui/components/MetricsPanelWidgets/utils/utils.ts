@@ -1,4 +1,4 @@
-import * as React from 'react';
+import { useEffect } from 'react';
 import { CountryData, FirRecord, setBoundedCacheEntry } from '../../../utils/country_metadata';
 import {
   FIR_TYPE_INTERNATIONAL,
@@ -55,7 +55,7 @@ export function getRankBadgeColors(
 }
 
 export function useEscapeToClose(isOpen: boolean, onClose: () => void): void {
-  React.useEffect(() => {
+  useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {

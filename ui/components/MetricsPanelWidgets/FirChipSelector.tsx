@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FIR_TYPE_INTERNATIONAL } from '../../utils/metric_formatters/metric_formatters';
 import './MetricsPanelWidgets.scss';
 import type { FirChipSelectorProps } from './MetricsPanelWidgets.types';
@@ -11,10 +11,10 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
   onSelectFir,
   onSelectIdx,
 }) => {
-  const containerRef = React.useRef<HTMLDivElement>(null);
-  const [containerWidth, setContainerWidth] = React.useState<number>(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [containerWidth, setContainerWidth] = useState<number>(0);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!containerRef.current) return;
     const el = containerRef.current;
     setContainerWidth(el.clientWidth);
@@ -33,7 +33,7 @@ export const FirChipSelector: React.FC<FirChipSelectorProps> = ({
   const totalRecords = records.length;
   const GAP = 8;
 
-  const { visibleLimit, hasOverflow } = React.useMemo(() => {
+  const { visibleLimit, hasOverflow } = useMemo(() => {
     if (totalRecords <= 1) {
       return { visibleLimit: totalRecords, hasOverflow: false };
     }

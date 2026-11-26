@@ -5,7 +5,7 @@
  */
 
 import { Box, CircularProgress, Typography } from '@mui/material';
-import * as React from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   fetchRankingsFromBackend,
   getTotalCountryCount,
@@ -203,15 +203,15 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
   onSelectCountry,
   onSelectFir,
 }) => {
-  const [data, setData] = React.useState<RankingsData | null>(null);
-  const [loading, setLoading] = React.useState<boolean>(true);
-  const [searchQuery, setSearchQuery] = React.useState<string>('');
+  const [data, setData] = useState<RankingsData | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
-  const listContainerRef = React.useRef<HTMLDivElement | null>(null);
-  const selectedRowRef = React.useRef<HTMLDivElement | null>(null);
+  const listContainerRef = useRef<HTMLDivElement | null>(null);
+  const selectedRowRef = useRef<HTMLDivElement | null>(null);
 
   // Fetch rankings whenever the popup is opened or parameters change
-  React.useEffect(() => {
+  useEffect(() => {
     if (!isOpen) {
       setData(null);
       setSearchQuery('');
@@ -247,19 +247,19 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
   }, [isOpen, metricKey, year, gwp]);
 
   // Filter items by search query
-  const filteredItems = React.useMemo(() => {
+  const filteredItems = useMemo(() => {
     if (!data?.items) return [];
     return filterRankingItems(data.items, searchQuery);
   }, [data?.items, searchQuery]);
 
   const isFirRanking = Boolean(data?.isFirRanking);
 
-  const totalRankedCount = React.useMemo(
+  const totalRankedCount = useMemo(
     () => resolveRankingTotalCount(data?.items, isFirRanking, year),
     [data?.items, isFirRanking, year]
   );
 
-  const isSelected = React.useCallback(
+  const isSelected = useCallback(
     (item: RankingItem) =>
       isRankingItemSelected({
         item,
@@ -270,15 +270,15 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
     [isFirRanking, selectedFirId, selectedCountry]
   );
 
-  const selectedItem = React.useMemo(() => {
+  const selectedItem = useMemo(() => {
     if (!filteredItems || filteredItems.length === 0) return null;
     return filteredItems.find(isSelected) ?? null;
   }, [filteredItems, isSelected]);
 
-  const [, setWindowResizeEpoch] = React.useState<number>(0);
+  const [, setWindowResizeEpoch] = useState<number>(0);
 
   // Recompute popup coordinates when the window resizes
-  React.useEffect(() => {
+  useEffect(() => {
     if (!isOpen) return;
     let resizeRaf: number | null = null;
     const handleResize = () => {
@@ -303,7 +303,7 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
   }, [isOpen]);
 
   // Auto-scroll so selected country/FIR is in the middle of the popup list
-  React.useLayoutEffect(() => {
+  useLayoutEffect(() => {
     if (!isOpen || loading || !data) return;
 
     const timer = setTimeout(() => {

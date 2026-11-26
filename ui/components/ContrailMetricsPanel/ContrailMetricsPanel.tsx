@@ -5,7 +5,7 @@
  */
 
 import { Box, CircularProgress, Typography } from '@mui/material';
-import * as React from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CountryData,
   fetchCountryRecordFromBackend,
@@ -69,13 +69,13 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
 }) => {
   const gwpLabel = filters.gwp || 'GWP50';
 
-  const [data, setData] = React.useState<CountryData>(() =>
+  const [data, setData] = useState<CountryData>(() =>
     getCountryMetrics(filters.country, filters.year, gwpLabel)
   );
-  const [isFirListLoading, setIsFirListLoading] = React.useState<boolean>(true);
-  const [selectedFirIdx, setSelectedFirIdx] = React.useState<number>(0);
+  const [isFirListLoading, setIsFirListLoading] = useState<boolean>(true);
+  const [selectedFirIdx, setSelectedFirIdx] = useState<number>(0);
 
-  const [activeRanking, setActiveRanking] = React.useState<{
+  const [activeRanking, setActiveRanking] = useState<{
     readonly metricKey: string;
     readonly metricTitle: string;
     readonly selectedFirId?: string | null;
@@ -87,7 +87,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
    * `e.currentTarget`. Omitting `firId` opens a country-scoped ranking without
    * highlighting the active FIR.
    */
-  const openRanking = React.useCallback(
+  const openRanking = useCallback(
     (
       metricKey: string,
       metricTitle: string,
@@ -106,11 +106,11 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
     []
   );
 
-  const closeRanking = React.useCallback(() => {
+  const closeRanking = useCallback(() => {
     setActiveRanking(null);
   }, []);
 
-  const handleRankingSelectCountry = React.useCallback(
+  const handleRankingSelectCountry = useCallback(
     (country: string) => {
       if (onSelectCountry) {
         onSelectCountry(country);
@@ -119,7 +119,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
     [onSelectCountry]
   );
 
-  const [activeYoYSeries, setActiveYoYSeries] = React.useState<{
+  const [activeYoYSeries, setActiveYoYSeries] = useState<{
     readonly metricKey: string;
     readonly metricTitle: string;
     readonly categoryTitle: string;
@@ -127,7 +127,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
     readonly anchorRect: DOMRect | null;
   } | null>(null);
 
-  const openYoYSeries = React.useCallback(
+  const openYoYSeries = useCallback(
     (
       metricKey: string,
       metricTitle: string,
@@ -150,31 +150,31 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
     []
   );
 
-  const closeYoYSeries = React.useCallback(() => {
+  const closeYoYSeries = useCallback(() => {
     setActiveYoYSeries(null);
   }, []);
 
-  const computedFirIdx = React.useMemo(() => {
+  const computedFirIdx = useMemo(() => {
     return computeFirIndex(data.controlledFirRecords, selectedFirIdx, selectedFirId);
   }, [selectedFirId, selectedFirIdx, data.controlledFirRecords]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (computedFirIdx !== selectedFirIdx) {
       setSelectedFirIdx(computedFirIdx);
     }
   }, [computedFirIdx, selectedFirIdx]);
 
-  const selectedFirIdxRef = React.useRef(selectedFirIdx);
-  React.useEffect(() => {
+  const selectedFirIdxRef = useRef(selectedFirIdx);
+  useEffect(() => {
     selectedFirIdxRef.current = selectedFirIdx;
   }, [selectedFirIdx]);
 
-  const selectedFirIdRef = React.useRef(selectedFirId);
-  React.useEffect(() => {
+  const selectedFirIdRef = useRef(selectedFirId);
+  useEffect(() => {
     selectedFirIdRef.current = selectedFirId;
   }, [selectedFirId]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     let active = true;
     let isFetchSettled = false;
     const currentIsoOrName = filters.country;
@@ -278,7 +278,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
     ''
   ).toUpperCase();
   const gwpParam = (filters.gwp || 'GWP50').toLowerCase();
-  const outgoingExplorerUrl = React.useMemo(() => {
+  const outgoingExplorerUrl = useMemo(() => {
     if (!isoCode) return '';
     const explorerUrl = new URL('https://explore.contrails.org/explorer');
     explorerUrl.search = new URLSearchParams({

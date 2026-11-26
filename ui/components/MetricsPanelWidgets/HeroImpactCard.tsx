@@ -1,5 +1,5 @@
 import { Box } from '@mui/material';
-import * as React from 'react';
+import React, { useState } from 'react';
 import { NOT_AVAILABLE_LABEL } from '../../utils/metric_formatters/metric_formatters';
 import './MetricsPanelWidgets.scss';
 import { MetricValue } from './MetricValue';
@@ -23,7 +23,7 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
   heroIcon,
   optionalMetrics,
 }) => {
-  const [isExpanded, setIsExpanded] = React.useState<boolean>(false);
+  const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const {
     absoluteValue,
     absoluteYoY,

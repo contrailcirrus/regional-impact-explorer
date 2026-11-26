@@ -1,5 +1,5 @@
 import { Box } from '@mui/material';
-import * as React from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { resolveCountryIdentifier } from '../../utils/country_metadata';
 import './RegionalFilterDrawer.scss';
 import type { SearchableCountryPickerProps } from './RegionalFilterDrawer.types';
@@ -16,28 +16,28 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
   listStatus,
   onSelect,
 }) => {
-  const [isOpen, setIsOpen] = React.useState(false);
-  const [search, setSearch] = React.useState('');
-  const [selectedIndex, setSelectedIndex] = React.useState(0);
-  const containerRef = React.useRef<HTMLDivElement>(null);
-  const inputRef = React.useRef<HTMLInputElement>(null);
-  const focusTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const selectedCountryName = React.useMemo(
+  const selectedCountryName = useMemo(
     () => resolveSelectedCountryName(selectedCountry, countryList, listStatus),
     [countryList, selectedCountry, listStatus]
   );
 
-  const sortedCountries = React.useMemo(
+  const sortedCountries = useMemo(
     () => filterCountryOptions(countryList, search),
     [countryList, search]
   );
 
-  React.useEffect(() => {
+  useEffect(() => {
     setSelectedIndex(0);
   }, [search, isOpen]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     return () => {
       if (focusTimerRef.current !== null) {
         clearTimeout(focusTimerRef.current);
@@ -45,7 +45,7 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
     };
   }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
       if (
         containerRef.current &&

@@ -5,7 +5,7 @@
 
 import { Box, MenuItem, Select } from '@mui/material';
 import type { SelectChangeEvent } from '@mui/material/Select';
-import * as React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CountryListStatus,
   CountryOption,
@@ -23,13 +23,13 @@ import type { RegionalFilterProps } from './RegionalFilterDrawer.types';
 import { parseSelectedYear, reconcileSelectedYear } from './utils/utils';
 
 const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, onChange }) => {
-  const [countryList, setCountryList] = React.useState<readonly CountryOption[]>(getAllCountries());
-  const [listStatus, setListStatus] = React.useState<CountryListStatus>(getCountryListStatus);
-  const [availableYears, setAvailableYears] = React.useState<readonly number[]>(() =>
+  const [countryList, setCountryList] = useState<readonly CountryOption[]>(getAllCountries());
+  const [listStatus, setListStatus] = useState<CountryListStatus>(getCountryListStatus);
+  const [availableYears, setAvailableYears] = useState<readonly number[]>(() =>
     getAvailableYears()
   );
 
-  React.useEffect(() => {
+  useEffect(() => {
     let active = true;
     // The year list is fetched by the dashboard before these controls mount;
     // follow the shared cache for later refreshes.
@@ -46,14 +46,14 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, o
     };
   }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const reconciled = reconcileSelectedYear(filters.year, availableYears);
     if (reconciled !== null && reconciled !== filters.year) {
       onChange({ ...filters, year: reconciled });
     }
   }, [availableYears, filters, onChange]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!filters.year) return;
     let active = true;
     void fetchCountriesFromBackend(filters.year)

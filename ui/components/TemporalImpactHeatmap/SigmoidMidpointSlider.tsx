@@ -1,5 +1,5 @@
 import { Box, Typography } from '@mui/material';
-import * as React from 'react';
+import React, { useMemo } from 'react';
 import {
   buildSigmoidTrackGradient,
   clampSigmoidMidpoint,
@@ -12,7 +12,7 @@ import { SLIDER_INSET_LEFT, SLIDER_TRACK_WIDTH } from './utils/utils';
 export const SigmoidMidpointSlider = React.memo(
   ({ label, ariaLabel, midpoint, direction, band, onChange }: SigmoidMidpointSliderProps) => {
     const clamped = clampSigmoidMidpoint(midpoint);
-    const gradient = React.useMemo(
+    const gradient = useMemo(
       () => buildSigmoidTrackGradient(clamped, direction, band),
       [clamped, direction, band]
     );

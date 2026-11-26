@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React, { useMemo } from 'react';
 import {
   buildThresholdOutlinePath,
   computeHighlightBoundaryEdges,
@@ -45,11 +45,11 @@ export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
   } = props;
   const d3Lib = getD3Lib();
   const resolvedImpactMatrix = activeImpactMatrix ?? matrix;
-  const scales = React.useMemo(
+  const scales = useMemo(
     () => buildHeatmapBandScales(d3Lib, monthLabels, hourLabels),
     [d3Lib, monthLabels, hourLabels]
   );
-  const gridModel = React.useMemo(
+  const gridModel = useMemo(
     () => buildHeatmapComputedGridModel(d3Lib, props, resolvedImpactMatrix),
     [
       d3Lib,
@@ -68,7 +68,7 @@ export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
       colorPalette,
     ]
   );
-  const legendProps = React.useMemo(() => {
+  const legendProps = useMemo(() => {
     if (!d3Lib || !gridModel) return null;
     const legendDomainMax = mode === 'opportunity' ? 1.0 : gridModel.maxVal;
     const linearLegend = d3Lib
@@ -81,7 +81,7 @@ export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
       legendTicks: linearLegend.ticks(5),
     };
   }, [d3Lib, mode, gridModel?.maxVal]);
-  const outlinePath = React.useMemo(() => {
+  const outlinePath = useMemo(() => {
     if (!gridModel || !scales) return '';
     const edges = computeHighlightBoundaryEdges(gridModel.cells, highlightRule);
     return edges.length > 0
@@ -94,7 +94,7 @@ export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
         )
       : '';
   }, [gridModel, scales, highlightRule]);
-  const activeHoveredCell = React.useMemo(
+  const activeHoveredCell = useMemo(
     () =>
       hoveredCoord &&
       gridModel &&
@@ -106,7 +106,7 @@ export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
         : undefined,
     [gridModel, hoveredCoord]
   );
-  const cellRectsNode = React.useMemo(
+  const cellRectsNode = useMemo(
     () =>
       scales && gridModel ? (
         <HeatmapCellRects

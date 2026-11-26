@@ -5,7 +5,7 @@
  */
 
 import { Box, CircularProgress, Typography } from '@mui/material';
-import * as React from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getFirRecordsForCountry,
   getIso2FromCountry,
@@ -87,9 +87,9 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   embedded = false,
   hideTitleFirName = false,
 }) => {
-  const [temporalData, setTemporalData] = React.useState<TemporalDataResponse | null>(null);
-  const [loading, setLoading] = React.useState<boolean>(true);
-  const [hoveredCoord, setHoveredCoord] = React.useState<{
+  const [temporalData, setTemporalData] = useState<TemporalDataResponse | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [hoveredCoord, setHoveredCoord] = useState<{
     readonly hourIdx: number;
     readonly monthIdx: number;
   } | null>(null);
@@ -97,19 +97,19 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   // Sigmoid inflection points, driven by the sliders under the contrail impact
   // and airspace traffic grids. Purely client-side: changing them re-derives
   // the opportunity index from the already-fetched matrices with no refetch.
-  const [congestionMidpoint, setCongestionMidpoint] = React.useState<number>(
+  const [congestionMidpoint, setCongestionMidpoint] = useState<number>(
     DEFAULT_CONGESTION_MIDPOINT
   );
-  const [impactMidpoint, setImpactMidpoint] = React.useState<number>(
+  const [impactMidpoint, setImpactMidpoint] = useState<number>(
     DEFAULT_IMPACT_PERCENTILE_MIDPOINT
   );
 
-  const hoverClearRafRef = React.useRef<number | null>(null);
+  const hoverClearRafRef = useRef<number | null>(null);
 
   const activeGwp = filters.gwp || 'GWP50';
 
-  const [cacheVersion, setCacheVersion] = React.useState(0);
-  React.useEffect(() => {
+  const [cacheVersion, setCacheVersion] = useState(0);
+  useEffect(() => {
     return subscribeToCountryCache(() => {
       setCacheVersion((v) => v + 1);
     });
@@ -117,13 +117,13 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
 
   // Determine the target FIR: matching selectedFirId, or defaulting to #1 FIR
   // for the selected country
-  const targetFir = React.useMemo<TargetFir | null>(() => {
+  const targetFir = useMemo<TargetFir | null>(() => {
     const firRecords = getFirRecordsForCountry(filters.country, filters.year, activeGwp);
     return resolveTargetFir(selectedFirId, firRecords);
   }, [filters.country, filters.year, activeGwp, selectedFirId, cacheVersion]);
 
   // Fetch real temporal data from backend API
-  React.useEffect(() => {
+  useEffect(() => {
     // `/temporal` serves one country or FIR. Until either is known (the
     // country list is still loading), keep the loading state.
     if (!filters.country && !targetFir) return;
@@ -211,7 +211,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     };
   }, [filters.year, filters.country, targetFir]);
 
-  const monthLabels = React.useMemo(() => {
+  const monthLabels = useMemo(() => {
     if (temporalData?.months && temporalData.months.length === 12) {
       return temporalData.months.map((mStr) => {
         const mNum = parseNonNegativeInteger(mStr.slice(-2));
@@ -222,17 +222,17 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     return MONTH_SHORT_NAMES;
   }, [temporalData]);
 
-  const hourLabels = React.useMemo(() => resolveHourLabels(temporalData), [temporalData]);
+  const hourLabels = useMemo(() => resolveHourLabels(temporalData), [temporalData]);
 
   // Compute Contrail Avoidance Opportunity Index matrix: (1 - Congestion) *
   // Normalized Impact. Because GWP20/50/100 matrices are positive scalar
   // multiples of energy forcing (EF), the impact percentile ranking - and
   // therefore the index - is invariant to GWP choice.
-  const baselineOpportunityData = React.useMemo(
+  const baselineOpportunityData = useMemo(
     () => computeOpportunityData(temporalData, 'GWP50'),
     [temporalData]
   );
-  const opportunityData = React.useMemo(
+  const opportunityData = useMemo(
     () =>
       congestionMidpoint === DEFAULT_CONGESTION_MIDPOINT &&
       impactMidpoint === DEFAULT_IMPACT_PERCENTILE_MIDPOINT
@@ -246,18 +246,18 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     [temporalData, congestionMidpoint, impactMidpoint, baselineOpportunityData]
   );
 
-  const activeImpactMatrix = React.useMemo(
+  const activeImpactMatrix = useMemo(
     () => (temporalData ? resolveTemporalImpactMatrix(temporalData, activeGwp) : undefined),
     [temporalData, activeGwp]
   );
 
-  const daysInMonths = React.useMemo(() => {
+  const daysInMonths = useMemo(() => {
     if (!temporalData) return [];
     const yearNum = requireYear(temporalData.year, 'TemporalImpactHeatmap');
     return Array.from({ length: 12 }, (_, m) => getDaysInMonth(yearNum, m));
   }, [temporalData]);
 
-  const hoveredCell = React.useMemo<HoveredCellInfo | null>(() => {
+  const hoveredCell = useMemo<HoveredCellInfo | null>(() => {
     if (
       !hoveredCoord ||
       !temporalData ||
@@ -298,7 +298,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     hourLabels,
   ]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     return () => {
       if (hoverClearRafRef.current != null && typeof cancelAnimationFrame !== 'undefined') {
         cancelAnimationFrame(hoverClearRafRef.current);
@@ -307,7 +307,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     };
   }, []);
 
-  const handleCellHover = React.useCallback((d: HeatmapCell) => {
+  const handleCellHover = useCallback((d: HeatmapCell) => {
     if (hoverClearRafRef.current != null && typeof cancelAnimationFrame !== 'undefined') {
       cancelAnimationFrame(hoverClearRafRef.current);
       hoverClearRafRef.current = null;
@@ -319,7 +319,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     );
   }, []);
 
-  const handleCellLeave = React.useCallback(() => {
+  const handleCellLeave = useCallback(() => {
     const clearHover = () => {
       setHoveredCoord(null);
     };
@@ -333,7 +333,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     }
   }, []);
 
-  const impactHighlightRule = React.useMemo<CellHighlightRule>(
+  const impactHighlightRule = useMemo<CellHighlightRule>(
     () => ({
       source: 'impactPercentile',
       comparison: 'above',
@@ -341,7 +341,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     }),
     [impactMidpoint]
   );
-  const countHighlightRule = React.useMemo<CellHighlightRule>(
+  const countHighlightRule = useMemo<CellHighlightRule>(
     () => ({
       source: 'rawCongestion',
       comparison: 'below',
@@ -350,7 +350,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     [congestionMidpoint]
   );
 
-  const displayTitle = React.useMemo(
+  const displayTitle = useMemo(
     () =>
       resolveDisplayTitle({
         temporalDataName: temporalData?.name,
@@ -360,7 +360,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
       }),
     [temporalData?.name, temporalData?.isFir, targetFir, filters.country]
   );
-  const firName = React.useMemo(
+  const firName = useMemo(
     () =>
       resolveTemporalEntityLabel({
         temporalData,
@@ -371,17 +371,17 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     [temporalData, targetFir, selectedFirId, filters.country]
   );
 
-  const hasData = React.useMemo(
+  const hasData = useMemo(
     () => computeHasTemporalData(temporalData, activeGwp),
     [temporalData, activeGwp]
   );
 
-  const opportunityFootnoteText = React.useMemo(
+  const opportunityFootnoteText = useMemo(
     () => getOpportunityFootnoteText(congestionMidpoint, impactMidpoint),
     [congestionMidpoint, impactMidpoint]
   );
 
-  const handleExportCsv = React.useCallback(() => {
+  const handleExportCsv = useCallback(() => {
     if (!temporalData) return;
     const csvContent = buildTemporalCsvContent({
       temporalData,

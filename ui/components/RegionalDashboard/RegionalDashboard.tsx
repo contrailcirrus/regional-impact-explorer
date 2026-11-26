@@ -1,5 +1,5 @@
 import { Box, CircularProgress, Typography } from '@mui/material';
-import * as React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   fetchAvailableYearsFromBackend,
   getAvailableYears,
@@ -23,18 +23,18 @@ import { RegionalDashboardView } from './RegionalDashboardView';
  * so no downstream request is ever issued without a year.
  */
 export const RegionalDashboard: React.FC = () => {
-  const [yearState, setYearState] = React.useState<{
+  const [yearState, setYearState] = useState<{
     readonly status: YearListStatus;
     readonly years: readonly number[];
   }>(() => ({ status: getYearListStatus(), years: getAvailableYears() }));
 
-  const loadYears = React.useCallback(() => {
+  const loadYears = useCallback(() => {
     // Fire-and-forget: the fetcher never rejects (failures set the year list
     // status to `error`), and the result arrives via subscribeToCountryCache.
     void fetchAvailableYearsFromBackend();
   }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const unsubscribe = subscribeToCountryCache(() => {
       const status = getYearListStatus();
       const years = getAvailableYears();
@@ -49,9 +49,11 @@ export const RegionalDashboard: React.FC = () => {
   }, [loadYears]);
 
   const gate = resolveYearGate(yearState.status, yearState.years);
+
   if (gate.kind === 'ready') {
     return <RegionalDashboardView initialYear={gate.initialYear} />;
   }
+
   const message =
     gate.kind === 'loading'
       ? YEARS_LOADING_TEXT
