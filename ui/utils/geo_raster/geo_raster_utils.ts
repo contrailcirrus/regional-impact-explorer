@@ -335,7 +335,7 @@ const canvasToUrl = async (
       if (blob) {
         return URL.createObjectURL(blob);
       }
-    } catch (e: unknown) {
+    } catch (_e: unknown) {
       // Fallback to synchronous data URL below
     }
   }

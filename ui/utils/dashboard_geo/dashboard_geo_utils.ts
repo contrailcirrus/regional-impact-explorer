@@ -124,7 +124,7 @@ export function mapHasLayer(map: MapInstance | null | undefined, id: string): bo
   try {
     return Boolean(map.getLayer(id));
   } catch (e: unknown) {
-    console.debug(`getLayer('${id}') threw during style teardown:`, e);
+    console.error(`getLayer('${id}') threw during style teardown:`, e);
     return false;
   }
 }
@@ -139,7 +139,7 @@ export function mapHasSource(map: MapInstance | null | undefined, id: string): b
   try {
     return Boolean(map.getSource(id));
   } catch (e: unknown) {
-    console.debug(`getSource('${id}') threw during style teardown:`, e);
+    console.error(`getSource('${id}') threw during style teardown:`, e);
     return false;
   }
 }
@@ -156,14 +156,14 @@ export function removeGridLayerAndSource(map: MapInstance): void {
     try {
       map.removeLayer(GRID_LAYER_ID);
     } catch (e: unknown) {
-      console.debug('Failed to remove grid layer:', e);
+      console.error('Failed to remove grid layer:', e);
     }
   }
   if (mapHasSource(map, GRID_SOURCE_ID)) {
     try {
       map.removeSource(GRID_SOURCE_ID);
     } catch (e: unknown) {
-      console.debug('Failed to remove grid source:', e);
+      console.error('Failed to remove grid source:', e);
     }
   }
 }

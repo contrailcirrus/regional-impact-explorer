@@ -54,7 +54,7 @@ import {
 import {
   isSelectedFirInternational,
   reconcilePlaybackModeWithAvailability,
-} from '../../components/MapControlsOverlay/MapControlsOverlay';
+} from '../../components/MapControlsOverlay';
 
 describe('dashboard_geo_utils', () => {
   describe('normalizeRasterMetadata & parseGridMetaHeader', () => {
@@ -1182,7 +1182,7 @@ describe('dashboard_geo_utils', () => {
     }
 
     beforeEach(() => {
-      vi.spyOn(console, 'debug').mockImplementation(() => undefined);
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
     });
 
     it('reports layers and sources as absent when the style is not loaded', () => {
@@ -1202,7 +1202,7 @@ describe('dashboard_geo_utils', () => {
       });
 
       expect(mapHasLayer(asMap(fake), 'impact-grid-layer')).toBe(false);
-      expect(console.debug).toHaveBeenCalledTimes(1);
+      expect(console.error).toHaveBeenCalledTimes(1);
     });
 
     it('removes both the grid layer and its source when present', () => {
@@ -1223,7 +1223,7 @@ describe('dashboard_geo_utils', () => {
       removeGridLayerAndSource(asMap(fake));
 
       expect(fake.removeSource).toHaveBeenCalledExactlyOnceWith('impact-grid-src');
-      expect(console.debug).toHaveBeenCalledTimes(1);
+      expect(console.error).toHaveBeenCalledTimes(1);
     });
 
     it('skips removal for absent layers and sources', () => {
