@@ -215,6 +215,10 @@ intermediate commit passes `npm test`.
      slider now use structural `div`s and antd `Flex`; overlay and chart-column
      layouts remain SCSS-driven. Typecheck, formatting and all 431 Jasmine
      specs pass.
+   - **Directory complete (2026-11-27):** `ContrailMetricsPanel` now uses
+     structural `div`s and antd `Flex` for layout props. Existing BEM rules keep
+     alignment, spacing, and sizing. Typecheck, formatting and all 431 Jasmine
+     specs pass.
 
 ### 4. Remove MUI
 
