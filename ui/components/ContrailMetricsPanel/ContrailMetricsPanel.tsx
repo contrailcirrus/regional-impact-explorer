@@ -4,7 +4,8 @@
  * time-series modal triggers.
  */
 
-import { Box, CircularProgress, Typography } from '@mui/material';
+import { Spin } from 'antd';
+import { Box, Typography } from '@mui/material';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CountryData,
@@ -569,7 +570,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
           <Box className="contrail-metrics-panel__hero-column">
             {data.isLoading ? (
               <Box display="flex" alignItems="center" className="contrail-metrics-panel__loading">
-                <CircularProgress size={20} className="contrail-metrics-panel__loading-spinner" />
+                <Spin size="medium" className="contrail-metrics-panel__loading-spinner" />
                 <Typography className="contrail-metrics-panel__loading-label">
                   Loading FIR metrics...
                 </Typography>

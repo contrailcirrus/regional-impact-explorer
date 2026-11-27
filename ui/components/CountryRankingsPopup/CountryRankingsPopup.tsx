@@ -4,7 +4,8 @@
  * positioning helpers.
  */
 
-import { Box, CircularProgress, Typography } from '@mui/material';
+import { Spin } from 'antd';
+import { Box, Typography } from '@mui/material';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   fetchRankingsFromBackend,
@@ -592,7 +593,7 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
             justifyContent="center"
             className="country-rankings-popup__loading"
           >
-            <CircularProgress size={28} className="country-rankings-popup__spinner" />
+            <Spin size="large" className="country-rankings-popup__spinner" />
             <Typography className="country-rankings-popup__loading-label">
               {isFirRanking
                 ? 'Loading full global FIR ranking...'

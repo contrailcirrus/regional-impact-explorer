@@ -1,4 +1,4 @@
-import { CircularProgress } from '@mui/material';
+import { Spin } from 'antd';
 import * as React from 'react';
 import { extractRankInfo } from '../../utils/metric_formatters/metric_formatters';
 import './MetricsPanelWidgets.scss';
@@ -64,12 +64,7 @@ export const RankClickableBadge: React.FC<{
       {zeroDenomParts ? (
         <>
           <span>{zeroDenomParts.prefix}</span>
-          <CircularProgress
-            size={9}
-            thickness={5}
-            aria-label="Loading rank denominator"
-            className="mpw-inline-spinner"
-          />
+          <Spin size="small" aria-label="Loading rank denominator" className="mpw-inline-spinner" />
           <span>{zeroDenomParts.suffix}</span>
         </>
       ) : (

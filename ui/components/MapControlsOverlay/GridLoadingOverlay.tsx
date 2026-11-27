@@ -1,4 +1,5 @@
-import { Box, CircularProgress, Typography } from '@mui/material';
+import { Spin } from 'antd';
+import { Box, Typography } from '@mui/material';
 import * as React from 'react';
 import './MapControlsOverlay.scss';
 import type { GridLoadingOverlayProps } from './MapControlsOverlay.types';
@@ -13,7 +14,7 @@ export const GridLoadingOverlay: React.FC<GridLoadingOverlayProps> = ({ gridLoad
       }`}
     >
       <Box display="flex" alignItems="center" className="map-controls__grid-loading-message">
-        <CircularProgress size={22} className="map-controls__grid-loading-spinner" />
+        <Spin size="medium" className="map-controls__grid-loading-spinner" />
         <Typography className="map-controls__grid-loading-label">
           Loading heatmap grid...
         </Typography>

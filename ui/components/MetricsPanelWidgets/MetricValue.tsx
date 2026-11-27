@@ -1,4 +1,5 @@
-import { Box, CircularProgress } from '@mui/material';
+import { Spin } from 'antd';
+import { Box } from '@mui/material';
 import * as React from 'react';
 import './MetricsPanelWidgets.scss';
 
@@ -18,7 +19,7 @@ export const MetricValue: React.FC<{
         style={style}
       >
         {icon}
-        <CircularProgress size={14} className="mpw-loading-spinner" />
+        <Spin size="small" className="mpw-loading-spinner" />
         <span className="mpw-loading-label">Loading...</span>
       </Box>
     );

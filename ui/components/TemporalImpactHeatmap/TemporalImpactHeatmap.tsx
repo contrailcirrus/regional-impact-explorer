@@ -4,7 +4,8 @@
  * opportunity index.
  */
 
-import { Box, CircularProgress, Typography } from '@mui/material';
+import { Spin } from 'antd';
+import { Box, Typography } from '@mui/material';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getFirRecordsForCountry,
@@ -97,12 +98,8 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   // Sigmoid inflection points, driven by the sliders under the contrail impact
   // and airspace traffic grids. Purely client-side: changing them re-derives
   // the opportunity index from the already-fetched matrices with no refetch.
-  const [congestionMidpoint, setCongestionMidpoint] = useState<number>(
-    DEFAULT_CONGESTION_MIDPOINT
-  );
-  const [impactMidpoint, setImpactMidpoint] = useState<number>(
-    DEFAULT_IMPACT_PERCENTILE_MIDPOINT
-  );
+  const [congestionMidpoint, setCongestionMidpoint] = useState<number>(DEFAULT_CONGESTION_MIDPOINT);
+  const [impactMidpoint, setImpactMidpoint] = useState<number>(DEFAULT_IMPACT_PERCENTILE_MIDPOINT);
 
   const hoverClearRafRef = useRef<number | null>(null);
 
@@ -492,7 +489,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
       {/* Loading Overlay */}
       {loading && (
         <Box className="temporal-heatmap__overlay temporal-heatmap__overlay--loading">
-          <CircularProgress size={28} className="temporal-heatmap__loading-spinner" />
+          <Spin size="large" className="temporal-heatmap__loading-spinner" />
           <Typography className="temporal-heatmap__loading-label">
             Loading temporal dataset for {filters.country}...
           </Typography>

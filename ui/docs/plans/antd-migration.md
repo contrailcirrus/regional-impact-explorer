@@ -150,6 +150,11 @@ intermediate commit passes `npm test`.
    keep only the badge's `currentColor`, `flex-shrink` and margin rules. Check
    that the rank badge's `aria-label` survives and that the 14px badge spinner
    does not break that badge's line box.
+   - **Complete (2026-11-27):** all eight sites now use antd `Spin` sizes and
+     preserve the rank badge label. Spinner color overrides (including a
+     non-default cyan) were removed so antd owns spinner color. Typecheck,
+     lint, formatting and all 431 Jasmine specs pass; visual line-box behavior
+     remains part of the maintainer's browser smoke test.
 2. **Close button:** `ModalHeader` per decision 6, forwarding `title`,
    `aria-label` and `onClick`; keep the inline SVG. Delete the
    `.mpw-modal-overlay .mpw-close-button` rules (including `--transparent`).

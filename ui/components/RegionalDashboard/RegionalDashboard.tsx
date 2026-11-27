@@ -1,4 +1,5 @@
-import { Box, CircularProgress, Typography } from '@mui/material';
+import { Spin } from 'antd';
+import { Box, Typography } from '@mui/material';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   fetchAvailableYearsFromBackend,
@@ -69,7 +70,7 @@ export const RegionalDashboard: React.FC = () => {
       className="regional-dashboard-gate"
     >
       {gate.kind === 'loading' && (
-        <CircularProgress size={28} className="regional-dashboard-gate__spinner" />
+        <Spin size="large" className="regional-dashboard-gate__spinner" />
       )}
       <Typography className="regional-dashboard-gate__message">{message}</Typography>
       {gate.kind === 'error' && (

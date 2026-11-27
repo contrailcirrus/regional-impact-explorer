@@ -3,7 +3,8 @@
  * axis scale, coordinate mapping, and path construction helpers.
  */
 
-import { Box, CircularProgress, Typography } from '@mui/material';
+import { Spin } from 'antd';
+import { Box, Typography } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import {
   fetchTimeSeriesFromBackend,
@@ -371,7 +372,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
             justifyContent="center"
             className="yoy-series-popup__status"
           >
-            <CircularProgress size={32} className="yoy-series-popup__spinner" />
+            <Spin size="large" className="yoy-series-popup__spinner" />
             <Typography className="yoy-series-popup__status-label">
               Loading multi-year time-series...
             </Typography>
