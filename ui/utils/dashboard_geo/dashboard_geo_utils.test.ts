@@ -1,7 +1,5 @@
-import { installBrowserGlobalStubs, restoreBrowserGlobals } from '../../tests/test_browser_globals';
-
-// Load browser global stubs above before importing modules under test.
-import 'jasmine';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mock } from 'vitest';
 import {
   clearCountryDataCache,
   CountryOption,
@@ -60,14 +58,6 @@ import {
 } from '../../components/MapControlsOverlay/MapControlsOverlay';
 
 describe('dashboard_geo_utils', () => {
-  beforeAll(() => {
-    installBrowserGlobalStubs({ react: true, antd: true });
-  });
-
-  afterAll(() => {
-    restoreBrowserGlobals();
-  });
-
   describe('normalizeRasterMetadata & parseGridMetaHeader', () => {
     it('validates well-formed RasterMetadata objects', () => {
       expect(normalizeRasterMetadata({ width: 1200, height: 600 })).toEqual({
@@ -222,7 +212,7 @@ describe('dashboard_geo_utils', () => {
     it('evicts the least-recently-used entry when maxEntries is exceeded and revokes blob URLs', () => {
       const cache = new Map<string, CachedGridItem>();
       const revokedUrls: string[] = [];
-      spyOn(URL, 'revokeObjectURL').and.callFake((url: string) => {
+      vi.spyOn(URL, 'revokeObjectURL').mockImplementation((url: string) => {
         revokedUrls.push(url);
       });
 
@@ -375,8 +365,8 @@ describe('dashboard_geo_utils', () => {
       expect(extractFirIcao(feat)).toBe('EGTT');
       expect(extractFirName(feat)).toBe('LONDON');
       expect(extractFirArea(feat)).toBe(250000);
-      expect(isMatchingFirSelection(feat, 'EGTT_LONDON')).toBeTrue();
-      expect(isMatchingFirSelection(feat, 'EGPX_SCOTTISH')).toBeFalse();
+      expect(isMatchingFirSelection(feat, 'EGTT_LONDON')).toBe(true);
+      expect(isMatchingFirSelection(feat, 'EGPX_SCOTTISH')).toBe(false);
       const clicked = selectClickedFirFeature([feat], 'EGPX_SCOTTISH');
       expect(clicked?.firId).toBe('EGTT_LONDON');
       expect(clicked?.icao).toBe('EGTT');
@@ -408,7 +398,7 @@ describe('dashboard_geo_utils', () => {
     it('revokes all blob URLs in the cache and clears all entries', () => {
       const cache = new Map<string, CachedGridItem>();
       const revokedUrls: string[] = [];
-      spyOn(URL, 'revokeObjectURL').and.callFake((url: string) => {
+      vi.spyOn(URL, 'revokeObjectURL').mockImplementation((url: string) => {
         revokedUrls.push(url);
       });
 
@@ -495,9 +485,10 @@ describe('dashboard_geo_utils', () => {
         ],
       };
 
-      const mockD3Centroid = jasmine
-        .createSpy('d3GeoCentroid')
-        .and.returnValue([8.2, 46.8] as [number, number]);
+      const mockD3Centroid = vi
+        .fn()
+        .mockName('d3GeoCentroid')
+        .mockReturnValue([8.2, 46.8] as [number, number]);
       const centroid = computeAntimeridianSafeCentroid(standardCollection, mockD3Centroid);
       expect(mockD3Centroid).toHaveBeenCalledTimes(1);
       expect(centroid).toEqual([8.2, 46.8]);
@@ -516,9 +507,10 @@ describe('dashboard_geo_utils', () => {
           ],
         ],
       };
-      const mockD3Centroid = jasmine
-        .createSpy('d3GeoCentroid')
-        .and.returnValue([179.5, -17] as [number, number]);
+      const mockD3Centroid = vi
+        .fn()
+        .mockName('d3GeoCentroid')
+        .mockReturnValue([179.5, -17] as [number, number]);
       expect(computeAntimeridianSafeCentroid(crossing, mockD3Centroid)).toEqual([179.5, -17]);
       expect(mockD3Centroid).toHaveBeenCalledTimes(1);
     });
@@ -548,9 +540,10 @@ describe('dashboard_geo_utils', () => {
         ],
       };
       // A counter-clockwise ring makes d3 return a point near the antipode.
-      const antipodalCentroid = jasmine
-        .createSpy('d3GeoCentroid')
-        .and.returnValue([-0.5, 17] as [number, number]);
+      const antipodalCentroid = vi
+        .fn()
+        .mockName('d3GeoCentroid')
+        .mockReturnValue([-0.5, 17] as [number, number]);
       const centroid = computeAntimeridianSafeCentroid(fijiLike, antipodalCentroid);
       expect(Math.abs(centroid![0])).toBeGreaterThan(175);
       expect(centroid![1]).toBeCloseTo(-17, 0);
@@ -569,9 +562,10 @@ describe('dashboard_geo_utils', () => {
           ],
         ],
       };
-      const insideCentroid = jasmine
-        .createSpy('d3GeoCentroid')
-        .and.returnValue([-179.5, -17] as [number, number]);
+      const insideCentroid = vi
+        .fn()
+        .mockName('d3GeoCentroid')
+        .mockReturnValue([-179.5, -17] as [number, number]);
       expect(computeAntimeridianSafeCentroid(fijiLike, insideCentroid)).toEqual([-179.5, -17]);
     });
 
@@ -597,9 +591,10 @@ describe('dashboard_geo_utils', () => {
           ],
         ],
       };
-      const nanCentroid = jasmine
-        .createSpy('d3GeoCentroid')
-        .and.returnValue([NaN, NaN] as [number, number]);
+      const nanCentroid = vi
+        .fn()
+        .mockName('d3GeoCentroid')
+        .mockReturnValue([NaN, NaN] as [number, number]);
       const centroid = computeAntimeridianSafeCentroid(crossing, nanCentroid);
       expect(Math.abs(centroid![0])).toBeCloseTo(180, 6);
       expect(centroid![1]).toBeCloseTo(-17, 1);
@@ -626,9 +621,9 @@ describe('dashboard_geo_utils', () => {
 
   describe('isFirFeatureCollection & normalizeGridAvailability', () => {
     it('validates FirFeatureCollection and GridAvailability objects', () => {
-      expect(isFirFeatureCollection({ type: 'FeatureCollection', features: [] })).toBeTrue();
-      expect(isFirFeatureCollection(null)).toBeFalse();
-      expect(isFirFeatureCollection({ type: 'FeatureCollection' })).toBeFalse();
+      expect(isFirFeatureCollection({ type: 'FeatureCollection', features: [] })).toBe(true);
+      expect(isFirFeatureCollection(null)).toBe(false);
+      expect(isFirFeatureCollection({ type: 'FeatureCollection' })).toBe(false);
 
       expect(
         normalizeGridAvailability({
@@ -671,7 +666,7 @@ describe('dashboard_geo_utils', () => {
     });
 
     it("fetches the requested year's /countries/{year}.json once and shares the result", async () => {
-      const fetchSpy = spyOn(globalThis, 'fetch').and.resolveTo({
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
         ok: true,
         json: async () => countries,
       } as unknown as Response);
@@ -683,7 +678,7 @@ describe('dashboard_geo_utils', () => {
       ]);
       const third = await loadWorldCountriesGeoJson(2036);
 
-      expect(fetchSpy).toHaveBeenCalledOnceWith('/countries/2037.json');
+      expect(fetchSpy).toHaveBeenCalledExactlyOnceWith('/countries/2037.json');
       expect(first).toEqual(countries as unknown as typeof first);
       expect(second).toBe(first);
       expect(third).toBe(first);
@@ -691,14 +686,16 @@ describe('dashboard_geo_utils', () => {
     });
 
     it('returns null on failure and retries on the next call', async () => {
-      spyOn(console, 'warn');
-      const fetchSpy = spyOn(globalThis, 'fetch').and.returnValues(
-        Promise.resolve({ ok: false, status: 404 } as unknown as Response),
-        Promise.resolve({
-          ok: true,
-          json: async () => countries,
-        } as unknown as Response)
-      );
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const fetchSpy = vi
+        .spyOn(globalThis, 'fetch')
+        .mockReturnValueOnce(Promise.resolve({ ok: false, status: 404 } as unknown as Response))
+        .mockReturnValueOnce(
+          Promise.resolve({
+            ok: true,
+            json: async () => countries,
+          } as unknown as Response)
+        );
 
       expect(await loadWorldCountriesGeoJson(2037)).toBeNull();
       expect(getWorldCountriesGeoJson()).toBeNull();
@@ -707,14 +704,16 @@ describe('dashboard_geo_utils', () => {
     });
 
     it('rejects payloads that are not a FeatureCollection', () => {
-      expect(isWorldCountriesGeoJson(countries)).toBeTrue();
-      expect(isWorldCountriesGeoJson({ type: 'Topology', objects: {} })).toBeFalse();
-      expect(isWorldCountriesGeoJson(null)).toBeFalse();
+      expect(isWorldCountriesGeoJson(countries)).toBe(true);
+      expect(isWorldCountriesGeoJson({ type: 'Topology', objects: {} })).toBe(false);
+      expect(isWorldCountriesGeoJson(null)).toBe(false);
     });
 
     it('refuses to fetch without a valid year', () => {
-      const fetchSpy = spyOn(globalThis, 'fetch');
-      expect(() => loadWorldCountriesGeoJson(0)).toThrowError(/a year is required/);
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+        throw new Error('fetch should not be called');
+      });
+      expect(() => loadWorldCountriesGeoJson(0)).toThrow(/a year is required/);
       expect(fetchSpy).not.toHaveBeenCalled();
     });
   });
@@ -744,14 +743,16 @@ describe('dashboard_geo_utils', () => {
     });
 
     it('fetches /firs/{year}.json once, validates HTTP status, and retries on a subsequent year change after failure', async () => {
-      spyOn(console, 'warn');
-      const fetchSpy = spyOn(globalThis, 'fetch').and.returnValues(
-        Promise.resolve({ ok: false, status: 503 } as unknown as Response),
-        Promise.resolve({
-          ok: true,
-          json: async () => firs,
-        } as unknown as Response)
-      );
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const fetchSpy = vi
+        .spyOn(globalThis, 'fetch')
+        .mockReturnValueOnce(Promise.resolve({ ok: false, status: 503 } as unknown as Response))
+        .mockReturnValueOnce(
+          Promise.resolve({
+            ok: true,
+            json: async () => firs,
+          } as unknown as Response)
+        );
 
       expect(getWorldFirsGeoJson()).toBeNull();
       expect(await loadWorldFirsGeoJson(2024)).toBeNull();
@@ -761,7 +762,7 @@ describe('dashboard_geo_utils', () => {
       const loaded = await loadWorldFirsGeoJson(2025);
       expect(loaded).toEqual(firs as unknown as typeof loaded);
       expect(getWorldFirsGeoJson()).toBe(loaded);
-      expect(fetchSpy.calls.allArgs()).toEqual([['/firs/2024.json'], ['/firs/2025.json']]);
+      expect(fetchSpy.mock.calls).toEqual([['/firs/2024.json'], ['/firs/2025.json']]);
 
       // Subsequent calls reuse the cached FeatureCollection without re-fetching
       expect(await loadWorldFirsGeoJson(2026)).toBe(loaded);
@@ -776,7 +777,7 @@ describe('dashboard_geo_utils', () => {
     });
 
     it('throws without a valid year', () => {
-      expect(() => boundaryGeoJsonUrl('firs', 0)).toThrowError(/a year is required/);
+      expect(() => boundaryGeoJsonUrl('firs', 0)).toThrow(/a year is required/);
     });
   });
 
@@ -964,14 +965,14 @@ describe('dashboard_geo_utils', () => {
 
       abortAndClearInFlightGrids(inFlightMap);
 
-      expect(c1.signal.aborted).toBeTrue();
-      expect(c2.signal.aborted).toBeTrue();
+      expect(c1.signal.aborted).toBe(true);
+      expect(c2.signal.aborted).toBe(true);
       expect(inFlightMap.size).toBe(0);
     });
 
     it('revokes post-unmount blob URLs instead of inserting into gridCache via cacheOrRevokeGridResult', () => {
       const cache = new Map<string, CachedGridItem>();
-      const revokeSpy = spyOn(URL, 'revokeObjectURL');
+      const revokeSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
 
       const mountedResult = cacheOrRevokeGridResult(
         cache,
@@ -994,8 +995,8 @@ describe('dashboard_geo_utils', () => {
         false
       );
       expect(unmountedResult).toBeNull();
-      expect(cache.has('2024_total_density_lod2')).toBeFalse();
-      expect(revokeSpy).toHaveBeenCalledOnceWith('blob:http://localhost/post-unmount-leak');
+      expect(cache.has('2024_total_density_lod2')).toBe(false);
+      expect(revokeSpy).toHaveBeenCalledExactlyOnceWith('blob:http://localhost/post-unmount-leak');
     });
   });
 
@@ -1061,7 +1062,7 @@ describe('dashboard_geo_utils', () => {
     });
 
     it('logs instead of throwing when the style is mid-reload', () => {
-      const warnSpy = spyOn(console, 'warn');
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       const throwingMap = {
         getLayer: () => {
           throw new Error('Style is not done loading');
@@ -1075,7 +1076,7 @@ describe('dashboard_geo_utils', () => {
       }).not.toThrow();
       expect(warnSpy).toHaveBeenCalledWith(
         'Failed to detach grid layer after WebGL context restore:',
-        jasmine.any(Error)
+        expect.any(Error)
       );
     });
   });
@@ -1142,38 +1143,38 @@ describe('dashboard_geo_utils', () => {
 
   describe('isAbortMapError', () => {
     it('detects a nested AbortError by name', () => {
-      expect(isAbortMapError({ error: { name: 'AbortError' } })).toBeTrue();
+      expect(isAbortMapError({ error: { name: 'AbortError' } })).toBe(true);
     });
 
     it('detects AbortError mentioned in the nested or top-level message', () => {
-      expect(isAbortMapError({ error: { message: 'AbortError: tile cancelled' } })).toBeTrue();
-      expect(isAbortMapError({ message: 'Fetch AbortError' })).toBeTrue();
+      expect(isAbortMapError({ error: { message: 'AbortError: tile cancelled' } })).toBe(true);
+      expect(isAbortMapError({ message: 'Fetch AbortError' })).toBe(true);
     });
 
     it('returns false for real errors and non-object payloads', () => {
-      expect(isAbortMapError({ error: { name: 'TypeError', message: 'bad style' } })).toBeFalse();
-      expect(isAbortMapError({ error: 'AbortError' })).toBeFalse();
-      expect(isAbortMapError('AbortError')).toBeFalse();
-      expect(isAbortMapError(null)).toBeFalse();
+      expect(isAbortMapError({ error: { name: 'TypeError', message: 'bad style' } })).toBe(false);
+      expect(isAbortMapError({ error: 'AbortError' })).toBe(false);
+      expect(isAbortMapError('AbortError')).toBe(false);
+      expect(isAbortMapError(null)).toBe(false);
     });
   });
 
   describe('MapLibre grid layer helpers', () => {
     interface FakeMap {
       style?: unknown;
-      getLayer: jasmine.Spy;
-      getSource: jasmine.Spy;
-      removeLayer: jasmine.Spy;
-      removeSource: jasmine.Spy;
+      getLayer: Mock;
+      getSource: Mock;
+      removeLayer: Mock;
+      removeSource: Mock;
     }
 
     function createFakeMap(): FakeMap {
       return {
         style: {},
-        getLayer: jasmine.createSpy('getLayer').and.returnValue({}),
-        getSource: jasmine.createSpy('getSource').and.returnValue({}),
-        removeLayer: jasmine.createSpy('removeLayer'),
-        removeSource: jasmine.createSpy('removeSource'),
+        getLayer: vi.fn().mockName('getLayer').mockReturnValue({}),
+        getSource: vi.fn().mockName('getSource').mockReturnValue({}),
+        removeLayer: vi.fn().mockName('removeLayer'),
+        removeSource: vi.fn().mockName('removeSource'),
       };
     }
 
@@ -1182,24 +1183,26 @@ describe('dashboard_geo_utils', () => {
     }
 
     beforeEach(() => {
-      spyOn(console, 'debug');
+      vi.spyOn(console, 'debug').mockImplementation(() => undefined);
     });
 
     it('reports layers and sources as absent when the style is not loaded', () => {
       const fake = createFakeMap();
       fake.style = undefined;
 
-      expect(mapHasLayer(asMap(fake), 'any')).toBeFalse();
-      expect(mapHasSource(asMap(fake), 'any')).toBeFalse();
-      expect(mapHasLayer(null, 'any')).toBeFalse();
+      expect(mapHasLayer(asMap(fake), 'any')).toBe(false);
+      expect(mapHasSource(asMap(fake), 'any')).toBe(false);
+      expect(mapHasLayer(null, 'any')).toBe(false);
       expect(fake.getLayer).not.toHaveBeenCalled();
     });
 
     it('treats a throwing lookup as absent and logs it at debug level', () => {
       const fake = createFakeMap();
-      fake.getLayer.and.throwError('style torn down');
+      fake.getLayer.mockImplementation(() => {
+        throw new Error('style torn down');
+      });
 
-      expect(mapHasLayer(asMap(fake), 'impact-grid-layer')).toBeFalse();
+      expect(mapHasLayer(asMap(fake), 'impact-grid-layer')).toBe(false);
       expect(console.debug).toHaveBeenCalledTimes(1);
     });
 
@@ -1208,24 +1211,26 @@ describe('dashboard_geo_utils', () => {
 
       removeGridLayerAndSource(asMap(fake));
 
-      expect(fake.removeLayer).toHaveBeenCalledOnceWith('impact-grid-layer');
-      expect(fake.removeSource).toHaveBeenCalledOnceWith('impact-grid-src');
+      expect(fake.removeLayer).toHaveBeenCalledExactlyOnceWith('impact-grid-layer');
+      expect(fake.removeSource).toHaveBeenCalledExactlyOnceWith('impact-grid-src');
     });
 
     it('still removes the source when removing the layer throws', () => {
       const fake = createFakeMap();
-      fake.removeLayer.and.throwError('busy');
+      fake.removeLayer.mockImplementation(() => {
+        throw new Error('busy');
+      });
 
       removeGridLayerAndSource(asMap(fake));
 
-      expect(fake.removeSource).toHaveBeenCalledOnceWith('impact-grid-src');
+      expect(fake.removeSource).toHaveBeenCalledExactlyOnceWith('impact-grid-src');
       expect(console.debug).toHaveBeenCalledTimes(1);
     });
 
     it('skips removal for absent layers and sources', () => {
       const fake = createFakeMap();
-      fake.getLayer.and.returnValue(undefined);
-      fake.getSource.and.returnValue(undefined);
+      fake.getLayer.mockReturnValue(undefined);
+      fake.getSource.mockReturnValue(undefined);
 
       removeGridLayerAndSource(asMap(fake));
 
@@ -1479,7 +1484,7 @@ describe('dashboard_geo_utils', () => {
   describe('revokeBlobUrlIfSafe', () => {
     it('revokes only unprotected blob: URLs and ignores protected or non-blob URLs', () => {
       const revokedUrls: string[] = [];
-      spyOn(URL, 'revokeObjectURL').and.callFake((url: string) => {
+      vi.spyOn(URL, 'revokeObjectURL').mockImplementation((url: string) => {
         revokedUrls.push(url);
       });
 

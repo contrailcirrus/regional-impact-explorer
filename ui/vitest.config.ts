@@ -15,6 +15,7 @@ export default defineConfig({
       'components/RegionalFilterDrawer/RegionalFilterDrawer.test.ts',
       'components/YoYSeriesPopup/YoYSeriesPopup.test.ts',
       'components/CountryRankingsPopup/CountryRankingsPopup.test.ts',
+      'utils/dashboard_geo/dashboard_geo_utils.test.ts',
     ],
     passWithNoTests: true,
     restoreMocks: true,

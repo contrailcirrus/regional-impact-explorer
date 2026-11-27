@@ -15,6 +15,9 @@
 - Commit 4: migrated the three component-logic test files and removed their
   browser stubs. All 191 Vitest specs and the remaining Jasmine suite pass;
   `npm run check-all` passes. Ready to commit.
+- Commit 5: migrated `dashboard_geo_utils`, including explicit no-op spies and
+  Vitest mock types. All 270 Vitest specs, the remaining Jasmine suite and
+  `npm run check-all` pass. Ready to commit.
 
 ## Goal and scope
 
