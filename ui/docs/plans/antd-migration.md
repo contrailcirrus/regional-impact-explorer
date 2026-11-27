@@ -203,6 +203,10 @@ intermediate commit passes `npm test`.
    - **Directory complete (2026-11-27):** `CountryRankingsPopup` now uses
      structural `div`s and antd `Flex`; the inline-flex country tags use their
      BEM class for layout. Typecheck, formatting and all 431 Jasmine specs pass.
+   - **Directory complete (2026-11-27):** `RegionalDashboard` now uses
+     structural `div`s and antd `Flex`; the error fallback's spacing props were
+     moved into its BEM style. Typecheck, formatting and all 431 Jasmine specs
+     pass.
 
 ### 4. Remove MUI
 

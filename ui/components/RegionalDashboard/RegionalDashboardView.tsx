@@ -1,5 +1,5 @@
+import { Flex } from 'antd';
 import * as d3 from 'd3';
-import { Box } from '@mui/material';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ContrailMetricsPanel } from '../ContrailMetricsPanel/ContrailMetricsPanel';
 import {
@@ -1470,28 +1470,27 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   }, []);
 
   return (
-    <Box className="regional-dashboard">
+    <div className="regional-dashboard">
       {/* Top Header Row (Fixed at top) */}
-      <Box className="regional-dashboard__header">
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="space-between"
-          flexWrap="wrap"
+      <div className="regional-dashboard__header">
+        <Flex
+          align="center"
+          justify="space-between"
+          wrap="wrap"
           className="regional-dashboard__header-content"
         >
           <div className="regional-dashboard__title">Regional contrail impact</div>
 
           <RegionalFilterControls filters={filters} onChange={handleFilterChange} />
-        </Box>
-      </Box>
+        </Flex>
+      </div>
 
       {/* Main Content Area: Fixed Map on Left (fills to bottom), Scrolling
          Metrics on Right */}
-      <Box className="regional-dashboard__main">
-        <Box display="flex" className="regional-dashboard__columns">
+      <div className="regional-dashboard__main">
+        <Flex className="regional-dashboard__columns">
           {/* LEFT COLUMN: Map Controls & WebGL Map */}
-          <Box className="regional-dashboard__map-column">
+          <div className="regional-dashboard__map-column">
             <MapModeToggleBar
               overlayMode={overlayMode}
               onToggleOverlayMode={handleToggleOverlayMode}
@@ -1501,7 +1500,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
             />
 
             {/* Map Container (WebGL MapLibre container) */}
-            <Box display="flex" justifyContent="center" className="regional-dashboard__map-shell">
+            <Flex justify="center" className="regional-dashboard__map-shell">
               <div ref={mapContainerRef} className="regional-dashboard__map" />
 
               <MapControlsOverlay
@@ -1525,12 +1524,12 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
                 gridGwpFactors={gridGwpFactors}
                 activeGridDimensions={activeGridDimensions}
               />
-            </Box>
-          </Box>
+            </Flex>
+          </div>
 
           {/* RIGHT COLUMN: Metrics & Temporal Analysis (Independently
              Scrollable) */}
-          <Box className="regional-dashboard__metrics-column">
+          <div className="regional-dashboard__metrics-column">
             {/* Metrics, Explanatory Text and Country Summary */}
             <AppErrorBoundary>
               <ContrailMetricsPanel
@@ -1542,10 +1541,10 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
             </AppErrorBoundary>
 
             {/* Extra spacing at the bottom of the scrollable metrics */}
-            <Box className="regional-dashboard__bottom-spacer" />
-          </Box>
-        </Box>
-      </Box>
-    </Box>
+            <div className="regional-dashboard__bottom-spacer" />
+          </div>
+        </Flex>
+      </div>
+    </div>
   );
 };

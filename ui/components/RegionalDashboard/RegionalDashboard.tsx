@@ -1,5 +1,4 @@
-import { Spin } from 'antd';
-import { Box } from '@mui/material';
+import { Flex, Spin } from 'antd';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   fetchAvailableYearsFromBackend,
@@ -62,13 +61,7 @@ export const RegionalDashboard: React.FC = () => {
         ? YEARS_ERROR_TEXT
         : YEARS_EMPTY_TEXT;
   return (
-    <Box
-      display="flex"
-      flexDirection="column"
-      alignItems="center"
-      justifyContent="center"
-      className="regional-dashboard-gate"
-    >
+    <Flex vertical align="center" justify="center" className="regional-dashboard-gate">
       {gate.kind === 'loading' && (
         <Spin size="large" className="regional-dashboard-gate__spinner" />
       )}
@@ -78,6 +71,6 @@ export const RegionalDashboard: React.FC = () => {
           Retry
         </button>
       )}
-    </Box>
+    </Flex>
   );
 };
