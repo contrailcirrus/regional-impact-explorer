@@ -1,7 +1,4 @@
-import { installBrowserGlobalStubs, restoreBrowserGlobals } from '../../tests/test_browser_globals';
-
-// Load browser global stubs above before importing modules under test.
-import 'jasmine';
+import { describe, expect, it } from 'vitest';
 import { RankingItem } from '../../utils/country_metadata';
 import {
   calculateTargetScroll,
@@ -15,14 +12,6 @@ import {
 import { getRankBadgeColors } from '../MetricsPanelWidgets/MetricsPanelWidgets';
 
 describe('CountryRankingsPopup Logic Unit Tests', () => {
-  beforeAll(() => {
-    installBrowserGlobalStubs({ react: true, antd: true });
-  });
-
-  afterAll(() => {
-    restoreBrowserGlobals();
-  });
-
   const sampleItems: RankingItem[] = [
     { rank: 1, name: 'Switzerland', isoA2: 'CH', value: 50.2 },
     { rank: 2, name: 'Germany', isoA2: 'DE', value: 45.1 },
@@ -282,7 +271,7 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
           selectedCountry: 'US',
           selectedFirId: 'KZAK_OAKLAND_OCEANIC_WEST',
         })
-      ).toBeTrue();
+      ).toBe(true);
 
       expect(
         isRankingItemSelected({
@@ -291,7 +280,7 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
           selectedCountry: 'US',
           selectedFirId: 'KZAK_OAKLAND_OCEANIC_WEST',
         })
-      ).toBeFalse();
+      ).toBe(false);
     });
 
     it('matches sentinel "-99" territories strictly by name without highlighting other "-99" rows', () => {
@@ -314,7 +303,7 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
           isFirRanking: false,
           selectedCountry: 'Kosovo',
         })
-      ).toBeTrue();
+      ).toBe(true);
 
       expect(
         isRankingItemSelected({
@@ -322,7 +311,7 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
           isFirRanking: false,
           selectedCountry: 'Kosovo',
         })
-      ).toBeFalse();
+      ).toBe(false);
 
       expect(
         isRankingItemSelected({
@@ -330,7 +319,7 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
           isFirRanking: false,
           selectedCountry: '-99',
         })
-      ).toBeFalse();
+      ).toBe(false);
     });
 
     it('matches FIR ranking rows by managing country without -99 collisions', () => {
@@ -351,21 +340,21 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
           isFirRanking: true,
           selectedCountry: '-99',
         })
-      ).toBeFalse();
+      ).toBe(false);
       expect(
         isRankingItemSelected({
           item: somalilandFir,
           isFirRanking: true,
           selectedCountry: 'Kosovo',
         })
-      ).toBeFalse();
+      ).toBe(false);
       expect(
         isRankingItemSelected({
           item: somalilandFir,
           isFirRanking: true,
           selectedCountry: 'Somaliland',
         })
-      ).toBeTrue();
+      ).toBe(true);
     });
   });
 
@@ -412,7 +401,7 @@ describe('CountryRankingsPopup Logic Unit Tests', () => {
           selectedCountry: 'United States',
           selectedFirId: null,
         })
-      ).toBeTrue();
+      ).toBe(true);
     });
   });
 });

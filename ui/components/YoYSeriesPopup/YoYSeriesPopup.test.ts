@@ -1,7 +1,4 @@
-import { installBrowserGlobalStubs, restoreBrowserGlobals } from '../../tests/test_browser_globals';
-
-// Load browser global stubs above before importing modules under test.
-import 'jasmine';
+import { describe, expect, it } from 'vitest';
 import { TimeSeriesPoint } from '../../utils/country_metadata';
 import {
   buildSeriesSvgPaths,
@@ -13,14 +10,6 @@ import {
 } from './YoYSeriesPopup';
 
 describe('YoYSeriesPopup Logic Unit Tests', () => {
-  beforeAll(() => {
-    installBrowserGlobalStubs({ react: true, antd: true });
-  });
-
-  afterAll(() => {
-    restoreBrowserGlobals();
-  });
-
   const samplePoints: TimeSeriesPoint[] = [
     { year: 2022, value: 1631769.2 },
     { year: 2023, value: 1545125.0 },

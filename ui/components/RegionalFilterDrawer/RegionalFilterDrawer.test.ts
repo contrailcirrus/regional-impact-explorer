@@ -1,7 +1,4 @@
-import { installBrowserGlobalStubs, restoreBrowserGlobals } from '../../tests/test_browser_globals';
-
-// Load browser global stubs above before importing modules under test.
-import 'jasmine';
+import { afterEach, describe, expect, it } from 'vitest';
 import { CountryOption, clearCountryDataCache } from '../../utils/country_metadata';
 import {
   COUNTRY_LIST_ERROR_TEXT,
@@ -14,14 +11,6 @@ import {
 } from './index';
 
 describe('RegionalFilterDrawer Unit Tests', () => {
-  beforeAll(() => {
-    installBrowserGlobalStubs({ react: true, antd: true });
-  });
-
-  afterAll(() => {
-    restoreBrowserGlobals();
-  });
-
   afterEach(() => {
     clearCountryDataCache();
   });
