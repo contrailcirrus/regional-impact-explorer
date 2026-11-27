@@ -1,4 +1,4 @@
-import { RankingItem } from '../../utils/country_metadata';
+import type { RankingItem } from '../../../utils/country_metadata';
 import {
   calculateTargetScroll,
   countRankedItems,
@@ -7,10 +7,10 @@ import {
   formatRankingSubtitle,
   isRankingItemSelected,
   resolveRankingTotalCount,
-} from './CountryRankingsPopup';
-import { getRankBadgeColors } from '../MetricsPanelWidgets/MetricsPanelWidgets';
+} from './utils';
+import { getRankBadgeColors } from '../../MetricsPanelWidgets/MetricsPanelWidgets';
 
-describe('CountryRankingsPopup Logic Unit Tests', () => {
+describe('CountryRankingsPopup utilities', () => {
   const sampleItems: RankingItem[] = [
     { rank: 1, name: 'Switzerland', isoA2: 'CH', value: 50.2 },
     { rank: 2, name: 'Germany', isoA2: 'DE', value: 45.1 },
