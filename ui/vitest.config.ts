@@ -16,6 +16,7 @@ export default defineConfig({
       'components/YoYSeriesPopup/YoYSeriesPopup.test.ts',
       'components/CountryRankingsPopup/CountryRankingsPopup.test.ts',
       'utils/dashboard_geo/dashboard_geo_utils.test.ts',
+      'utils/country_metadata/country_metadata.test.ts',
     ],
     passWithNoTests: true,
     restoreMocks: true,

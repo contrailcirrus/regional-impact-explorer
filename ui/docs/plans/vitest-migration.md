@@ -18,6 +18,10 @@
 - Commit 5: migrated `dashboard_geo_utils`, including explicit no-op spies and
   Vitest mock types. All 270 Vitest specs, the remaining Jasmine suite and
   `npm run check-all` pass. Ready to commit.
+- Commit 6: migrated `country_metadata`, including async rejection assertions,
+  fetch-call inspection, and strict deep equality to preserve Jasmine's handling
+  of explicit undefined keys. All 404 Vitest specs and 27 remaining Jasmine
+  specs pass; `npm run check-all` passes. Ready to commit.
 
 ## Goal and scope
 

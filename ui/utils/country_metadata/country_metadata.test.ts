@@ -1,4 +1,4 @@
-import 'jasmine';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   buildHeroScopeMetrics,
   clearCountryDataCache,
@@ -145,17 +145,17 @@ describe('CountryMetadata Unit Tests', () => {
       const populatedRef = getAllCountries();
       expect(getCountryListStatus()).toBe('ready');
       expect(populatedRef).not.toBe(initialRef);
-      expect(populatedRef).toEqual([{ name: 'Switzerland', isoA2: 'CH' }]);
+      expect(populatedRef).toStrictEqual([{ name: 'Switzerland', isoA2: 'CH' }]);
       clearCountryDataCache();
       const clearedRef = getAllCountries();
       expect(getCountryListStatus()).toBe('loading');
       expect(clearedRef).not.toBe(populatedRef);
-      expect(clearedRef).toEqual([]);
+      expect(clearedRef).toStrictEqual([]);
     });
 
     it('becomes error when every /countries request fails', async () => {
       clearCountryDataCache();
-      spyOn(globalThis, 'fetch').and.rejectWith(new Error('offline'));
+      vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
       await fetchCountriesFromBackend(2025);
       expect(getAllCountries().length).toBe(0);
       expect(getCountryListStatus()).toBe('error');
@@ -163,9 +163,9 @@ describe('CountryMetadata Unit Tests', () => {
 
     it('fetches the same-origin API without forcing credentials', async () => {
       clearCountryDataCache();
-      const fetchSpy = spyOn(globalThis, 'fetch').and.rejectWith(new Error('offline'));
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
       await fetchCountriesFromBackend(2025);
-      const init = fetchSpy.calls.mostRecent().args[1];
+      const init = fetchSpy.mock.lastCall?.[1];
       expect(init?.credentials).toBeUndefined();
     });
 
@@ -178,56 +178,59 @@ describe('CountryMetadata Unit Tests', () => {
           json: async () => body,
         }) as unknown as Response;
       const resolvers = new Map<string, (r: Response) => void>();
-      const fetchSpy = spyOn(globalThis, 'fetch').and.callFake((input: RequestInfo | URL) => {
-        const url = String(input);
-        if (!url.startsWith('/countries')) {
-          return Promise.resolve({
-            ok: false,
-            status: 404,
-          } as unknown as Response);
-        }
-        return new Promise<Response>((resolve) => {
-          resolvers.set(url, resolve);
+      const fetchSpy = vi
+        .spyOn(globalThis, 'fetch')
+        .mockImplementation((input: RequestInfo | URL) => {
+          const url = String(input);
+          if (!url.startsWith('/countries')) {
+            return Promise.resolve({
+              ok: false,
+              status: 404,
+            } as unknown as Response);
+          }
+          return new Promise<Response>((resolve) => {
+            resolvers.set(url, resolve);
+          });
         });
-      });
 
       // 2025 -> 2024 -> back to 2025 before the first 2025 response arrives.
       const first2025 = fetchCountriesFromBackend(2025);
       const only2024 = fetchCountriesFromBackend(2024);
       const repeat2025 = fetchCountriesFromBackend(2025);
-      const countryUrls = fetchSpy.calls
-        .allArgs()
+      const countryUrls = fetchSpy.mock.calls
         .map((args) => String(args[0]))
         .filter((u) => u.startsWith('/countries'));
       // The repeat reuses the in-flight request.
-      expect(countryUrls).toEqual(['/countries/2025', '/countries/2024']);
+      expect(countryUrls).toStrictEqual(['/countries/2025', '/countries/2024']);
 
       resolvers.get('/countries/2025')!(okJson([{ name: 'France', iso_a2: 'FR' }]));
       await Promise.all([first2025, repeat2025]);
-      expect(getAllCountries().map((c) => c.isoA2)).toEqual(['FR']);
+      expect(getAllCountries().map((c) => c.isoA2)).toStrictEqual(['FR']);
       expect(getCountryListStatus()).toBe('ready');
 
       // The stale 2024 response must not overwrite the 2025 list.
       resolvers.get('/countries/2024')!(okJson([{ name: 'Germany', iso_a2: 'DE' }]));
-      expect((await only2024).map((c) => c.isoA2)).toEqual(['DE']);
-      expect(getAllCountries().map((c) => c.isoA2)).toEqual(['FR']);
+      expect((await only2024).map((c) => c.isoA2)).toStrictEqual(['DE']);
+      expect(getAllCountries().map((c) => c.isoA2)).toStrictEqual(['FR']);
     });
 
     it('shares one /countries request between the total and the picker', async () => {
       clearCountryDataCache();
       clearTotalCountryCounts();
       let resolve2025: ((r: Response) => void) | undefined;
-      const fetchSpy = spyOn(globalThis, 'fetch').and.callFake((input: RequestInfo | URL) => {
-        if (String(input) !== '/countries/2025') {
-          return Promise.resolve({
-            ok: false,
-            status: 404,
-          } as unknown as Response);
-        }
-        return new Promise<Response>((resolve) => {
-          resolve2025 = resolve;
+      const fetchSpy = vi
+        .spyOn(globalThis, 'fetch')
+        .mockImplementation((input: RequestInfo | URL) => {
+          if (String(input) !== '/countries/2025') {
+            return Promise.resolve({
+              ok: false,
+              status: 404,
+            } as unknown as Response);
+          }
+          return new Promise<Response>((resolve) => {
+            resolve2025 = resolve;
+          });
         });
-      });
 
       // The metrics panel asks for the total before the picker loads the list.
       const total = fetchCountryTotalFromBackend(2025);
@@ -239,29 +242,31 @@ describe('CountryMetadata Unit Tests', () => {
       } as unknown as Response);
       await Promise.all([total, picker]);
 
-      const countryCalls = fetchSpy.calls
-        .allArgs()
-        .filter((args) => String(args[0]) === '/countries/2025');
+      const countryCalls = fetchSpy.mock.calls.filter(
+        (args) => String(args[0]) === '/countries/2025'
+      );
       expect(countryCalls.length).toBe(1);
       // The picker still publishes the list from the shared request.
-      expect(getAllCountries().map((c) => c.isoA2)).toEqual(['FR']);
+      expect(getAllCountries().map((c) => c.isoA2)).toStrictEqual(['FR']);
     });
 
     it('keeps a newer in-flight request when an older one settles after a cache clear', async () => {
       clearCountryDataCache();
       clearTotalCountryCounts();
       const resolvers: Array<(r: Response) => void> = [];
-      const fetchSpy = spyOn(globalThis, 'fetch').and.callFake((input: RequestInfo | URL) => {
-        if (String(input) !== '/countries/2025') {
-          return Promise.resolve({
-            ok: false,
-            status: 404,
-          } as unknown as Response);
-        }
-        return new Promise<Response>((resolve) => {
-          resolvers.push(resolve);
+      const fetchSpy = vi
+        .spyOn(globalThis, 'fetch')
+        .mockImplementation((input: RequestInfo | URL) => {
+          if (String(input) !== '/countries/2025') {
+            return Promise.resolve({
+              ok: false,
+              status: 404,
+            } as unknown as Response);
+          }
+          return new Promise<Response>((resolve) => {
+            resolvers.push(resolve);
+          });
         });
-      });
       const franceResponse = () =>
         ({
           ok: true,
@@ -269,7 +274,7 @@ describe('CountryMetadata Unit Tests', () => {
           json: async () => [{ name: 'France', iso_a2: 'FR' }],
         }) as unknown as Response;
       const countryCallCount = () =>
-        fetchSpy.calls.allArgs().filter((args) => String(args[0]) === '/countries/2025').length;
+        fetchSpy.mock.calls.filter((args) => String(args[0]) === '/countries/2025').length;
 
       const stale = fetchCountriesFromBackend(2025);
       clearCountryDataCache();
@@ -285,15 +290,15 @@ describe('CountryMetadata Unit Tests', () => {
 
       resolvers[1](franceResponse());
       await Promise.all([fresh, sharer]);
-      expect(getAllCountries().map((c) => c.isoA2)).toEqual(['FR']);
+      expect(getAllCountries().map((c) => c.isoA2)).toStrictEqual(['FR']);
     });
 
     it('reports one error when a shared /countries request fails', async () => {
       clearCountryDataCache();
       clearTotalCountryCounts();
-      spyOn(console, 'warn');
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       let reject2025: ((err: Error) => void) | undefined;
-      spyOn(globalThis, 'fetch').and.callFake((input: RequestInfo | URL) => {
+      vi.spyOn(globalThis, 'fetch').mockImplementation((input: RequestInfo | URL) => {
         if (String(input) !== '/countries/2025') {
           return Promise.resolve({
             ok: false,
@@ -304,7 +309,7 @@ describe('CountryMetadata Unit Tests', () => {
           reject2025 = reject;
         });
       });
-      const listener = jasmine.createSpy<() => void>('countryCacheListener');
+      const listener = vi.fn<() => void>().mockName('countryCacheListener');
       const unsubscribe = subscribeToCountryCache(listener);
 
       const total = fetchCountryTotalFromBackend(2025);
@@ -314,7 +319,7 @@ describe('CountryMetadata Unit Tests', () => {
       unsubscribe();
 
       expect(getCountryListStatus()).toBe('error');
-      expect(getAllCountries()).toEqual([]);
+      expect(getAllCountries()).toStrictEqual([]);
       expect(listener).toHaveBeenCalledTimes(1);
     });
   });
@@ -385,35 +390,35 @@ describe('CountryMetadata Unit Tests', () => {
           name: 'Somaliland',
           selectedCountry: 'Somaliland',
         })
-      ).toBeTrue();
+      ).toBe(true);
       expect(
         isCountrySelectionMatch({
           isoA2: '-99',
           name: 'N. Cyprus',
           selectedCountry: 'Somaliland',
         })
-      ).toBeFalse();
+      ).toBe(false);
       expect(
         isCountrySelectionMatch({
           isoA2: '-99',
           name: 'Somaliland',
           selectedCountry: '-99',
         })
-      ).toBeFalse();
+      ).toBe(false);
       expect(
         isCountrySelectionMatch({
           isoA2: 'CH',
           name: 'Switzerland',
           selectedCountry: 'CH',
         })
-      ).toBeTrue();
+      ).toBe(true);
       expect(
         isCountrySelectionMatch({
           isoA2: 'CH',
           name: 'Switzerland',
           selectedCountry: 'Switzerland',
         })
-      ).toBeTrue();
+      ).toBe(true);
     });
   });
 
@@ -441,22 +446,22 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('finds records by key with case insensitivity', () => {
-      expect(getCountryRecord('CH', 2025)).toEqual({
+      expect(getCountryRecord('CH', 2025)).toStrictEqual({
         name: 'Switzerland',
         iso_a2: 'CH',
         year: 2025,
       });
-      expect(getCountryRecord('ch', 2025)).toEqual({
+      expect(getCountryRecord('ch', 2025)).toStrictEqual({
         name: 'Switzerland',
         iso_a2: 'CH',
         year: 2025,
       });
-      expect(getCountryRecord('DE', 2024)).toEqual({
+      expect(getCountryRecord('DE', 2024)).toStrictEqual({
         name: 'Germany',
         iso_a2: 'DE',
         year: 2024,
       });
-      expect(getCountryRecord('FR', 2025)).toEqual({
+      expect(getCountryRecord('FR', 2025)).toStrictEqual({
         name: 'France',
         iso_a2: 'FR',
         year: 2025,
@@ -471,7 +476,7 @@ describe('CountryMetadata Unit Tests', () => {
   describe('getCountryMetrics', () => {
     it('returns loading state when country record is not in PER_COUNTRY_DATA_MAP', () => {
       const metrics = getCountryMetrics('NonExistent_Country_XYZ', 2025);
-      expect(metrics.isLoading).toBeTrue();
+      expect(metrics.isLoading).toBe(true);
       expect(metrics.impactDensity).toBe(NOT_AVAILABLE_LABEL);
       expect(metrics.impactDensityRank).toBe(NOT_AVAILABLE_LABEL);
       expect(metrics.aboveCountryHero.absoluteValue).toBe(NOT_AVAILABLE_LABEL);
@@ -517,8 +522,8 @@ describe('CountryMetadata Unit Tests', () => {
 
       const metrics = getCountryMetrics('CH', 2025, 'GWP50');
 
-      expect(metrics).toEqual(
-        jasmine.objectContaining({
+      expect(metrics).toStrictEqual(
+        expect.objectContaining({
           isoA2: 'CH',
           // /countries has not loaded, so the total is unknown and omitted.
           impactDensityRank: '#5',
@@ -528,8 +533,8 @@ describe('CountryMetadata Unit Tests', () => {
           hasInternationalFir: true,
         })
       );
-      expect(metrics.aboveCountryHero).toEqual(
-        jasmine.objectContaining({
+      expect(metrics.aboveCountryHero).toStrictEqual(
+        expect.objectContaining({
           absoluteValue: '1.5 Mt CO₂e',
           absoluteRank: '#12',
           nationalGhgComparison: '3.50%',
@@ -537,14 +542,14 @@ describe('CountryMetadata Unit Tests', () => {
           populationFormatted: '8.7M population',
         })
       );
-      expect(metrics.outgoingHero).toEqual(
-        jasmine.objectContaining({
+      expect(metrics.outgoingHero).toStrictEqual(
+        expect.objectContaining({
           absoluteValue: '600.0 Kt CO₂e',
           absoluteRank: '#8',
         })
       );
-      expect(metrics.firTotalHero).toEqual(
-        jasmine.objectContaining({
+      expect(metrics.firTotalHero).toStrictEqual(
+        expect.objectContaining({
           absoluteValue: '2.0 Mt CO₂e',
           absoluteRank: '#10',
         })
@@ -605,14 +610,14 @@ describe('CountryMetadata Unit Tests', () => {
       const metrics = getCountryMetrics('DE', 2025, 'GWP50');
 
       // Absolute impact increased from 2.5M to 3.0M (+20%)
-      expect(metrics.aboveCountryHero.absoluteYoY).toEqual({
+      expect(metrics.aboveCountryHero.absoluteYoY).toStrictEqual({
         text: '▲ +20.0% YoY',
         direction: 'up',
         color: '#d93025',
       });
 
       // Outgoing impact increased from 1.0M to 1.2M (+20%)
-      expect(metrics.outgoingHero.absoluteYoY).toEqual({
+      expect(metrics.outgoingHero.absoluteYoY).toStrictEqual({
         text: '▲ +20.0% YoY',
         direction: 'up',
         color: '#d93025',
@@ -647,7 +652,7 @@ describe('CountryMetadata Unit Tests', () => {
         defaultNotAvailableRank: true,
       });
 
-      expect(firScope).toEqual({
+      expect(firScope).toStrictEqual({
         absoluteValue: '0.00 t CO₂e',
         absoluteYoY: {
           text: '▼ -100.0% YoY',
@@ -672,7 +677,7 @@ describe('CountryMetadata Unit Tests', () => {
 
   describe('fetchRankingsFromBackend without a reachable backend', () => {
     it('returns null instead of ranking the locally cached records', async () => {
-      spyOn(globalThis, 'fetch').and.rejectWith(new Error('Network offline'));
+      vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Network offline'));
       setAllCountriesForTesting([
         { name: 'Austria', isoA2: 'AT' },
         { name: 'Belgium', isoA2: 'BE' },
@@ -704,11 +709,11 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('logs the HTTP status and returns null on a non-2xx response', async () => {
-      spyOn(globalThis, 'fetch').and.resolveTo({
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue({
         ok: false,
         status: 404,
       } as unknown as Response);
-      const warnSpy = spyOn(console, 'warn');
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
       const rankings = await fetchRankingsFromBackend({
         metric: 'unknown_metric',
@@ -722,12 +727,12 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('logs and returns null when the body is not a rankings payload', async () => {
-      spyOn(globalThis, 'fetch').and.resolveTo({
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue({
         ok: true,
         status: 200,
         json: async () => ({ unexpected: true }),
       } as unknown as Response);
-      const warnSpy = spyOn(console, 'warn');
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
       const rankings = await fetchRankingsFromBackend({
         metric: 'co2e_tonnes',
@@ -742,11 +747,11 @@ describe('CountryMetadata Unit Tests', () => {
 
     it('does not log when the caller aborts the request', async () => {
       const controller = new AbortController();
-      spyOn(globalThis, 'fetch').and.callFake(async () => {
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
         controller.abort();
         throw new DOMException('Aborted', 'AbortError');
       });
-      const warnSpy = spyOn(console, 'warn');
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
       const rankings = await fetchRankingsFromBackend({
         metric: 'co2e_tonnes',
@@ -765,7 +770,7 @@ describe('CountryMetadata Unit Tests', () => {
 
     describe('year list state', () => {
       it('starts empty and loading, with no latest year', () => {
-        expect(getAvailableYears()).toEqual([]);
+        expect(getAvailableYears()).toStrictEqual([]);
         expect(getYearListStatus()).toBe('loading');
         expect(getLatestYear()).toBeNull();
       });
@@ -773,32 +778,32 @@ describe('CountryMetadata Unit Tests', () => {
       it('returns to empty and loading when the cache is cleared', () => {
         setAvailableYearsForTesting([2030]);
         clearCountryDataCache();
-        expect(getAvailableYears()).toEqual([]);
+        expect(getAvailableYears()).toStrictEqual([]);
         expect(getYearListStatus()).toBe('loading');
         expect(getLatestYear()).toBeNull();
       });
 
       it('takes any 4-digit year the backend reports, sorted ascending', () => {
         setAvailableYearsForTesting([1990, 2099, 2050]);
-        expect(getAvailableYears()).toEqual([1990, 2050, 2099]);
+        expect(getAvailableYears()).toStrictEqual([1990, 2050, 2099]);
         expect(getLatestYear()).toBe(2099);
       });
 
       it('marks an empty list set for testing as ready, without inventing a year', () => {
         setAvailableYearsForTesting([]);
         expect(getYearListStatus()).toBe('ready');
-        expect(getAvailableYears()).toEqual([]);
+        expect(getAvailableYears()).toStrictEqual([]);
         expect(getLatestYear()).toBeNull();
       });
     });
 
     describe('parseYearsResponse', () => {
       it('sorts and de-duplicates years', () => {
-        expect(parseYearsResponse({ years: [2031, 2030, 2031] })).toEqual([2030, 2031]);
+        expect(parseYearsResponse({ years: [2031, 2030, 2031] })).toStrictEqual([2030, 2031]);
       });
 
       it('accepts an empty list', () => {
-        expect(parseYearsResponse({ years: [] })).toEqual([]);
+        expect(parseYearsResponse({ years: [] })).toStrictEqual([]);
       });
 
       it('rejects non-object bodies or non-array years fields', () => {
@@ -816,72 +821,76 @@ describe('CountryMetadata Unit Tests', () => {
       });
 
       it('ignores extra fields such as a legacy default_year', () => {
-        expect(parseYearsResponse({ years: [2030], default_year: 1999 })).toEqual([2030]);
+        expect(parseYearsResponse({ years: [2030], default_year: 1999 })).toStrictEqual([2030]);
       });
     });
 
     describe('fetchAvailableYearsFromBackend', () => {
       it('treats an empty list as ready with no years', async () => {
-        spyOn(globalThis, 'fetch').and.resolveTo(okJson({ years: [] }));
-        expect(await fetchAvailableYearsFromBackend()).toEqual([]);
+        vi.spyOn(globalThis, 'fetch').mockResolvedValue(okJson({ years: [] }));
+        expect(await fetchAvailableYearsFromBackend()).toStrictEqual([]);
         expect(getYearListStatus()).toBe('ready');
         expect(getLatestYear()).toBeNull();
       });
 
       it('marks the list as errored on an HTTP error', async () => {
-        spyOn(globalThis, 'fetch').and.resolveTo({
+        vi.spyOn(globalThis, 'fetch').mockResolvedValue({
           ok: false,
           status: 503,
         } as unknown as Response);
-        expect(await fetchAvailableYearsFromBackend()).toEqual([]);
+        expect(await fetchAvailableYearsFromBackend()).toStrictEqual([]);
         expect(getYearListStatus()).toBe('error');
       });
 
       it('marks the list as errored on a network failure', async () => {
-        spyOn(globalThis, 'fetch').and.rejectWith(new Error('offline'));
+        vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
         await fetchAvailableYearsFromBackend();
         expect(getYearListStatus()).toBe('error');
       });
 
       it('marks the list as errored on a malformed body', async () => {
-        spyOn(globalThis, 'fetch').and.resolveTo(okJson({ years: ['2030'] }));
+        vi.spyOn(globalThis, 'fetch').mockResolvedValue(okJson({ years: ['2030'] }));
         await fetchAvailableYearsFromBackend();
         expect(getYearListStatus()).toBe('error');
-        expect(getAvailableYears()).toEqual([]);
+        expect(getAvailableYears()).toStrictEqual([]);
       });
 
       it('recovers from an error on retry', async () => {
-        const fetchSpy = spyOn(globalThis, 'fetch');
-        fetchSpy.and.rejectWith(new Error('offline'));
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+          throw new Error('fetch should not be called');
+        });
+        fetchSpy.mockRejectedValue(new Error('offline'));
         await fetchAvailableYearsFromBackend();
         expect(getYearListStatus()).toBe('error');
-        fetchSpy.and.resolveTo(okJson({ years: [2030] }));
-        expect(await fetchAvailableYearsFromBackend()).toEqual([2030]);
+        fetchSpy.mockResolvedValue(okJson({ years: [2030] }));
+        expect(await fetchAvailableYearsFromBackend()).toStrictEqual([2030]);
         expect(getYearListStatus()).toBe('ready');
       });
 
       it('keeps loaded years when a later refresh fails', async () => {
-        const fetchSpy = spyOn(globalThis, 'fetch');
-        fetchSpy.and.resolveTo(okJson({ years: [2030, 2031] }));
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+          throw new Error('fetch should not be called');
+        });
+        fetchSpy.mockResolvedValue(okJson({ years: [2030, 2031] }));
         await fetchAvailableYearsFromBackend();
-        fetchSpy.and.rejectWith(new Error('offline'));
-        expect(await fetchAvailableYearsFromBackend()).toEqual([2030, 2031]);
+        fetchSpy.mockRejectedValue(new Error('offline'));
+        expect(await fetchAvailableYearsFromBackend()).toStrictEqual([2030, 2031]);
         expect(getYearListStatus()).toBe('ready');
       });
 
       it('shares one request between concurrent callers', async () => {
-        const fetchSpy = spyOn(globalThis, 'fetch').and.resolveTo(okJson({ years: [2030] }));
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(okJson({ years: [2030] }));
         const [a, b] = await Promise.all([
           fetchAvailableYearsFromBackend(),
           fetchAvailableYearsFromBackend(),
         ]);
-        expect(a).toEqual([2030]);
-        expect(b).toEqual([2030]);
+        expect(a).toStrictEqual([2030]);
+        expect(b).toStrictEqual([2030]);
         expect(fetchSpy).toHaveBeenCalledTimes(1);
       });
 
       it('does not notify listeners when nothing changed', async () => {
-        spyOn(globalThis, 'fetch').and.resolveTo(okJson({ years: [2030] }));
+        vi.spyOn(globalThis, 'fetch').mockResolvedValue(okJson({ years: [2030] }));
         await fetchAvailableYearsFromBackend();
         let notified = 0;
         const unsubscribe = subscribeToCountryCache(() => {
@@ -920,60 +929,66 @@ describe('CountryMetadata Unit Tests', () => {
       });
 
       it('throws on an invalid or missing year', () => {
-        expect(() => requireYear(0, 'myCaller')).toThrowError(/myCaller: a year is required/);
-        expect(() => requireYear(Number.NaN, 'myCaller')).toThrowError(
-          /myCaller: a year is required/
-        );
-        expect(() => requireYear(undefined, 'myCaller')).toThrowError(
-          /myCaller: a year is required/
-        );
-        expect(() => requireYear(null, 'myCaller')).toThrowError(/myCaller: a year is required/);
+        expect(() => requireYear(0, 'myCaller')).toThrow(/myCaller: a year is required/);
+        expect(() => requireYear(Number.NaN, 'myCaller')).toThrow(/myCaller: a year is required/);
+        expect(() => requireYear(undefined, 'myCaller')).toThrow(/myCaller: a year is required/);
+        expect(() => requireYear(null, 'myCaller')).toThrow(/myCaller: a year is required/);
       });
     });
 
     describe('fetchers never fall back to a year', () => {
       it('fetchCountriesFromBackend rejects an invalid year without calling the backend', async () => {
-        const fetchSpy = spyOn(globalThis, 'fetch');
-        await expectAsync(fetchCountriesFromBackend(0)).toBeRejectedWithError(
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+          throw new Error('fetch should not be called');
+        });
+        await expect(fetchCountriesFromBackend(0)).rejects.toThrow(
           /fetchCountriesFromBackend: a year is required/
         );
         expect(fetchSpy).not.toHaveBeenCalled();
       });
 
       it('fetchFirsFromBackend rejects an invalid year without calling the backend', async () => {
-        const fetchSpy = spyOn(globalThis, 'fetch');
-        await expectAsync(fetchFirsFromBackend(Number.NaN)).toBeRejectedWithError(
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+          throw new Error('fetch should not be called');
+        });
+        await expect(fetchFirsFromBackend(Number.NaN)).rejects.toThrow(
           /fetchFirsFromBackend: a year is required/
         );
         expect(fetchSpy).not.toHaveBeenCalled();
       });
 
       it('fetchCountryTotalFromBackend rejects an invalid year without calling the backend', async () => {
-        const fetchSpy = spyOn(globalThis, 'fetch');
-        await expectAsync(fetchCountryTotalFromBackend(0)).toBeRejectedWithError(
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+          throw new Error('fetch should not be called');
+        });
+        await expect(fetchCountryTotalFromBackend(0)).rejects.toThrow(
           /fetchCountryTotalFromBackend: a year is required/
         );
         expect(fetchSpy).not.toHaveBeenCalled();
       });
 
       it('fetchCountryRecordFromBackend rejects an invalid year without calling the backend', async () => {
-        const fetchSpy = spyOn(globalThis, 'fetch');
-        await expectAsync(fetchCountryRecordFromBackend('CH', 0)).toBeRejectedWithError(
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+          throw new Error('fetch should not be called');
+        });
+        await expect(fetchCountryRecordFromBackend('CH', 0)).rejects.toThrow(
           /fetchCountryRecordFromBackend: a year is required/
         );
         expect(fetchSpy).not.toHaveBeenCalled();
       });
 
       it('fetchRankingsFromBackend rejects an invalid year without calling the backend', async () => {
-        const fetchSpy = spyOn(globalThis, 'fetch');
-        await expectAsync(
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+          throw new Error('fetch should not be called');
+        });
+        await expect(
           fetchRankingsFromBackend({ metric: 'co2e_gwp_tonnes', year: 0 })
-        ).toBeRejectedWithError(/fetchRankingsFromBackend: a year is required/);
+        ).rejects.toThrow(/fetchRankingsFromBackend: a year is required/);
         expect(fetchSpy).not.toHaveBeenCalled();
       });
 
       it('puts the requested year in every request URL', async () => {
-        const fetchSpy = spyOn(globalThis, 'fetch').and.resolveTo({
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
           ok: false,
           status: 404,
         } as unknown as Response);
@@ -984,8 +999,8 @@ describe('CountryMetadata Unit Tests', () => {
           metric: 'co2e_gwp_tonnes',
           year: 2037,
         });
-        const urls = fetchSpy.calls.allArgs().map((args) => String(args[0]));
-        expect(urls).toEqual([
+        const urls = fetchSpy.mock.calls.map((args) => String(args[0]));
+        expect(urls).toStrictEqual([
           '/countries/2037',
           '/firs/2037',
           '/country/2037/CH',
@@ -994,20 +1009,20 @@ describe('CountryMetadata Unit Tests', () => {
       });
 
       it('also fetches the previous year only when the backend lists it', async () => {
-        const fetchSpy = spyOn(globalThis, 'fetch').and.resolveTo({
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
           ok: false,
           status: 404,
         } as unknown as Response);
         setAvailableYearsForTesting([2036, 2037]);
         await fetchCountriesFromBackend(2037);
-        let urls = fetchSpy.calls.allArgs().map((args) => String(args[0]));
+        let urls = fetchSpy.mock.calls.map((args) => String(args[0]));
         expect(urls).toContain('/countries/2036');
 
-        fetchSpy.calls.reset();
+        fetchSpy.mockClear();
         setAvailableYearsForTesting([2035, 2037]);
         await fetchCountriesFromBackend(2037);
-        urls = fetchSpy.calls.allArgs().map((args) => String(args[0]));
-        expect(urls.every((u) => u.endsWith('/2037'))).toBeTrue();
+        urls = fetchSpy.mock.calls.map((args) => String(args[0]));
+        expect(urls.every((u) => u.endsWith('/2037'))).toBe(true);
       });
     });
 
@@ -1020,7 +1035,7 @@ describe('CountryMetadata Unit Tests', () => {
       });
 
       it('return no FIRs instead of assuming a year', () => {
-        expect(getFirRecordsForCountry('CH', 0)).toEqual([]);
+        expect(getFirRecordsForCountry('CH', 0)).toStrictEqual([]);
       });
     });
   });
@@ -1028,14 +1043,14 @@ describe('CountryMetadata Unit Tests', () => {
   describe('Async Backend Fetchers', () => {
     describe('fetchAvailableYearsFromBackend', () => {
       it('fetches the available years from /years', async () => {
-        spyOn(globalThis, 'fetch').and.resolveTo({
+        vi.spyOn(globalThis, 'fetch').mockResolvedValue({
           ok: true,
           json: async () => ({ years: [2022, 2023, 2024, 2025] }),
         } as unknown as Response);
 
         const years = await fetchAvailableYearsFromBackend();
-        expect(years).toEqual([2022, 2023, 2024, 2025]);
-        expect(getAvailableYears()).toEqual([2022, 2023, 2024, 2025]);
+        expect(years).toStrictEqual([2022, 2023, 2024, 2025]);
+        expect(getAvailableYears()).toStrictEqual([2022, 2023, 2024, 2025]);
         expect(getYearListStatus()).toBe('ready');
         expect(getLatestYear()).toBe(2025);
       });
@@ -1047,22 +1062,22 @@ describe('CountryMetadata Unit Tests', () => {
           { name: 'France', iso_a2: 'FR', co2e_gwp50_tonnes_rank: 1 },
           { name: 'Spain', iso_a2: 'ES', co2e_gwp50_tonnes_rank: 2 },
         ];
-        spyOn(globalThis, 'fetch').and.resolveTo({
+        vi.spyOn(globalThis, 'fetch').mockResolvedValue({
           ok: true,
           json: async () => mockRows,
         } as unknown as Response);
 
         const res = await fetchCountriesFromBackend(2025);
         expect(res.length).toBeGreaterThanOrEqual(2);
-        expect(getCountryDataFromCache('FR_2025')).toEqual(mockRows[0]);
-        expect(getCountryDataFromCache('ES_2025')).toEqual(mockRows[1]);
+        expect(getCountryDataFromCache('FR_2025')).toStrictEqual(mockRows[0]);
+        expect(getCountryDataFromCache('ES_2025')).toStrictEqual(mockRows[1]);
       });
 
       it('returns empty array on network failure', async () => {
-        spyOn(globalThis, 'fetch').and.rejectWith(new Error('Network offline'));
+        vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Network offline'));
 
         const res = await fetchCountriesFromBackend(2025);
-        expect(res).toEqual([]);
+        expect(res).toStrictEqual([]);
       });
     });
 
@@ -1073,18 +1088,18 @@ describe('CountryMetadata Unit Tests', () => {
           iso_a2: 'IT',
           mean_rf_mw_per_sq_m: 22.0,
         };
-        spyOn(globalThis, 'fetch').and.resolveTo({
+        vi.spyOn(globalThis, 'fetch').mockResolvedValue({
           ok: true,
           json: async () => mockRecord,
         } as unknown as Response);
 
         const res = await fetchCountryRecordFromBackend('IT', 2025);
-        expect(res).toEqual(mockRecord);
-        expect(getCountryDataFromCache('IT_2025')).toEqual(mockRecord);
+        expect(res).toStrictEqual(mockRecord);
+        expect(getCountryDataFromCache('IT_2025')).toStrictEqual(mockRecord);
       });
 
       it('returns null on 404 or network failure', async () => {
-        spyOn(globalThis, 'fetch').and.resolveTo({
+        vi.spyOn(globalThis, 'fetch').mockResolvedValue({
           ok: false,
           status: 404,
         } as unknown as Response);
@@ -1104,7 +1119,7 @@ describe('CountryMetadata Unit Tests', () => {
           unit: UNIT_MILLIWATTS_PER_SQ_M,
           items: [{ rank: 1, name: 'Switzerland', iso_a2: 'CH', value: 50.0 }],
         };
-        spyOn(globalThis, 'fetch').and.resolveTo({
+        vi.spyOn(globalThis, 'fetch').mockResolvedValue({
           ok: true,
           json: async () => mockRankings,
         } as unknown as Response);
@@ -1114,7 +1129,7 @@ describe('CountryMetadata Unit Tests', () => {
           year: 2025,
           gwp: 'GWP50',
         });
-        expect(res).toEqual({
+        expect(res).toStrictEqual({
           metric: 'mean_rf_mw_per_sq_m',
           title: 'Mean RF',
           year: 2025,
@@ -1125,7 +1140,7 @@ describe('CountryMetadata Unit Tests', () => {
       });
 
       it('rejects rankings payloads with a missing or invalid year', async () => {
-        const fetchSpy = spyOn(globalThis, 'fetch').and.resolveTo({
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
           ok: true,
           status: 200,
           json: async () => ({
@@ -1136,7 +1151,7 @@ describe('CountryMetadata Unit Tests', () => {
             items: [{ rank: 1, name: 'Switzerland', iso_a2: 'CH', value: 50.0 }],
           }),
         } as unknown as Response);
-        spyOn(console, 'warn');
+        vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
         expect(
           await fetchRankingsFromBackend({
@@ -1265,19 +1280,19 @@ describe('CountryMetadata Unit Tests', () => {
       // YoY needs the backend to list the previous year.
       setAvailableYearsForTesting([2024, 2025]);
       const metrics = getCountryMetrics('CH', 2025, 'GWP50');
-      expect(metrics.aboveCountryHero.absoluteYoY).toEqual({
+      expect(metrics.aboveCountryHero.absoluteYoY).toStrictEqual({
         text: '▼ -12.5% YoY',
         direction: 'down',
         color: '#188038',
       });
 
-      expect(metrics.outgoingHero.absoluteYoY).toEqual({
+      expect(metrics.outgoingHero.absoluteYoY).toStrictEqual({
         text: '▼ -5.7% YoY',
         direction: 'down',
         color: '#188038',
       });
 
-      expect(metrics.firTotalHero.absoluteYoY).toEqual({
+      expect(metrics.firTotalHero.absoluteYoY).toStrictEqual({
         text: '▼ -10.3% YoY',
         direction: 'down',
         color: '#188038',
@@ -1293,7 +1308,7 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('derives the country total from the loaded /countries/{year} list', async () => {
-      spyOn(globalThis, 'fetch').and.resolveTo(
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(
         okJson([
           { name: 'France', iso_a2: 'FR', co2e_gwp50_tonnes_rank: 1 },
           // A rank beyond the row count means some ranked rows are absent.
@@ -1306,10 +1321,12 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('keeps the country total per year', async () => {
-      const fetchSpy = spyOn(globalThis, 'fetch');
-      fetchSpy.and.resolveTo(okJson([{ name: 'France', iso_a2: 'FR' }]));
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+        throw new Error('fetch should not be called');
+      });
+      fetchSpy.mockResolvedValue(okJson([{ name: 'France', iso_a2: 'FR' }]));
       await fetchCountryTotalFromBackend(2024);
-      fetchSpy.and.resolveTo(
+      fetchSpy.mockResolvedValue(
         okJson([
           { name: 'France', iso_a2: 'FR' },
           { name: 'Spain', iso_a2: 'ES' },
@@ -1321,25 +1338,25 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('fetchCountryTotalFromBackend requests /countries/{year} once per year', async () => {
-      const fetchSpy = spyOn(globalThis, 'fetch').and.resolveTo(
-        okJson([{ name: 'France', iso_a2: 'FR', mean_rf_mw_per_sq_m_rank: 3 }])
-      );
+      const fetchSpy = vi
+        .spyOn(globalThis, 'fetch')
+        .mockResolvedValue(okJson([{ name: 'France', iso_a2: 'FR', mean_rf_mw_per_sq_m_rank: 3 }]));
       expect(await fetchCountryTotalFromBackend(2025)).toBe(3);
       expect(await fetchCountryTotalFromBackend(2025)).toBe(3);
-      const urls = fetchSpy.calls.allArgs().map((args) => String(args[0]));
-      expect(urls).toEqual(['/countries/2025']);
+      const urls = fetchSpy.mock.calls.map((args) => String(args[0]));
+      expect(urls).toStrictEqual(['/countries/2025']);
     });
 
     it('fetchCountryTotalFromBackend does not change the country picker list', async () => {
-      spyOn(globalThis, 'fetch').and.resolveTo(okJson([{ name: 'France', iso_a2: 'FR' }]));
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(okJson([{ name: 'France', iso_a2: 'FR' }]));
       await fetchCountryTotalFromBackend(2025);
-      expect(getAllCountries()).toEqual([]);
+      expect(getAllCountries()).toStrictEqual([]);
       expect(getCountryListStatus()).toBe('loading');
     });
 
     it('fetchCountryTotalFromBackend reuses the picker request in flight', async () => {
       let resolveFetch: (r: Response) => void = () => {};
-      const fetchSpy = spyOn(globalThis, 'fetch').and.returnValue(
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockReturnValue(
         new Promise<Response>((resolve) => {
           resolveFetch = resolve;
         })
@@ -1349,24 +1366,23 @@ describe('CountryMetadata Unit Tests', () => {
       resolveFetch(okJson([{ name: 'France', iso_a2: 'FR' }]));
       await picker;
       expect(await total).toBe(1);
-      const countryUrls = fetchSpy.calls
-        .allArgs()
+      const countryUrls = fetchSpy.mock.calls
         .map((args) => String(args[0]))
         .filter((u) => u.startsWith('/countries'));
-      expect(countryUrls).toEqual(['/countries/2025']);
+      expect(countryUrls).toStrictEqual(['/countries/2025']);
       // The picker's own request still populates the picker.
       expect(getCountryListStatus()).toBe('ready');
     });
 
     it('returns null, not a made-up total, when /countries/{year} fails', async () => {
-      spyOn(globalThis, 'fetch').and.rejectWith(new Error('Network error'));
+      vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Network error'));
       expect(await fetchCountryTotalFromBackend(2025)).toBeNull();
       expect(getTotalCountryCount(2025)).toBeNull();
     });
 
     it('has no FIR total until /firs/{year} has loaded, then derives it', async () => {
       expect(getTotalFirCount(2025)).toBeNull();
-      spyOn(globalThis, 'fetch').and.resolveTo(
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(
         okJson([
           { fir_id: 'AAAA_ONE', co2e_gwp50_tonnes_rank: 1 },
           { fir_id: 'BBBB_TWO', mean_rf_mw_per_sq_m_rank: 5 },
@@ -1387,13 +1403,13 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('returns a null FIR total when /firs/{year} fails', async () => {
-      spyOn(globalThis, 'fetch').and.rejectWith(new Error('Network error'));
+      vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Network error'));
       await fetchFirsFromBackend(2025);
       expect(getTotalFirCount(2025)).toBeNull();
     });
 
     it('rank labels show the total once /countries/{year} has loaded', async () => {
-      spyOn(globalThis, 'fetch').and.resolveTo(
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(
         okJson([
           {
             name: 'Switzerland',
@@ -1409,7 +1425,7 @@ describe('CountryMetadata Unit Tests', () => {
       expect(metrics.totalCountryCount).toBe(180);
       expect(metrics.impactDensityRank).toBe('#5 / 180 countries');
       expect(metrics.aboveCountryHero.absoluteRank).toBe('#12 / 180 countries');
-      expect(extractRankInfo(metrics.impactDensityRank)).toEqual({
+      expect(extractRankInfo(metrics.impactDensityRank)).toStrictEqual({
         rankNum: 5,
         totalCount: 180,
       });
@@ -1417,22 +1433,22 @@ describe('CountryMetadata Unit Tests', () => {
 
     it('loading country data has unknown totals', () => {
       const loading = getCountryMetrics('CH', 2025, 'GWP50');
-      expect(loading.isLoading).toBeTrue();
+      expect(loading.isLoading).toBe(true);
       expect(loading.totalCountryCount).toBeNull();
       expect(loading.totalFirCount).toBeNull();
     });
 
     it('never requests the removed meta endpoints', async () => {
-      const fetchSpy = spyOn(globalThis, 'fetch').and.resolveTo(
-        okJson([{ name: 'France', iso_a2: 'FR', fir_id: 'A' }])
-      );
+      const fetchSpy = vi
+        .spyOn(globalThis, 'fetch')
+        .mockResolvedValue(okJson([{ name: 'France', iso_a2: 'FR', fir_id: 'A' }]));
       setAvailableYearsForTesting([2024, 2025]);
       await fetchCountriesFromBackend(2025);
       await fetchCountryTotalFromBackend(2025);
       await fetchFirsFromBackend(2025);
-      const urls = fetchSpy.calls.allArgs().map((args) => String(args[0]));
+      const urls = fetchSpy.mock.calls.map((args) => String(args[0]));
       expect(urls.length).toBeGreaterThan(0);
-      expect(urls.some((u) => u.includes('_meta'))).toBeFalse();
+      expect(urls.some((u) => u.includes('_meta'))).toBe(false);
     });
   });
 
@@ -1454,16 +1470,18 @@ describe('CountryMetadata Unit Tests', () => {
       setFirDataForTesting(2020, [{ fir_id: 'FIR_2020' }]);
       setFirDataForTesting(2021, [{ fir_id: 'FIR_2021' }]);
 
-      expect(getCachedYearsForTesting()).toEqual([2016, 2017, 2018, 2019, 2020, 2021]);
+      expect(getCachedYearsForTesting()).toStrictEqual([2016, 2017, 2018, 2019, 2020, 2021]);
       expect(getFirDataForTesting(2015)).toBeUndefined();
       expect(getTotalFirCount(2015)).toBeNull();
-      expect(getFirDataForTesting(2016)).toEqual([{ fir_id: 'FIR_2016' }]);
+      expect(getFirDataForTesting(2016)).toStrictEqual([{ fir_id: 'FIR_2016' }]);
     });
 
     it('keeps a year that was served from cache before the limit was hit', async () => {
       setFirDataForTesting(2015, [{ fir_id: 'STILL_ON_SCREEN' }]);
       setFirDataForTesting(2016, [{ fir_id: 'EVICTED' }]);
-      const fetchSpy = spyOn(globalThis, 'fetch');
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+        throw new Error('fetch should not be called');
+      });
 
       await fetchFirsFromBackend(2015);
       setFirDataForTesting(2017, [{ fir_id: 'FIR_2017' }]);
@@ -1473,12 +1491,12 @@ describe('CountryMetadata Unit Tests', () => {
       setFirDataForTesting(2021, [{ fir_id: 'FIR_2021' }]);
 
       expect(fetchSpy).not.toHaveBeenCalled();
-      expect(getFirDataForTesting(2015)).toEqual([{ fir_id: 'STILL_ON_SCREEN' }]);
+      expect(getFirDataForTesting(2015)).toStrictEqual([{ fir_id: 'STILL_ON_SCREEN' }]);
       expect(getFirDataForTesting(2016)).toBeUndefined();
     });
 
     it('evicts country records and ranked totals of the evicted year', async () => {
-      spyOn(globalThis, 'fetch').and.callFake(async (input) =>
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) =>
         jsonResponse([
           {
             iso_a2: 'CH',
@@ -1508,7 +1526,7 @@ describe('CountryMetadata Unit Tests', () => {
 
       clearCountryDataCache();
 
-      expect(getCachedYearsForTesting()).toEqual([]);
+      expect(getCachedYearsForTesting()).toStrictEqual([]);
     });
   });
 
@@ -1682,7 +1700,7 @@ describe('CountryMetadata Unit Tests', () => {
       expect(firs[1].percentOfFirTotal).toBe('0%');
 
       const metrics = getCountryMetrics('NO', 2025, 'GWP50');
-      expect(metrics.hasInternationalFir).toBeTrue();
+      expect(metrics.hasInternationalFir).toBe(true);
     });
 
     it('clamps overflightFraction to [0, 100] when in_country_impact is negative or > 1', () => {
@@ -1734,7 +1752,7 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('returns null from both backend fetchers when the backend is unreachable', async () => {
-      spyOn(globalThis, 'fetch').and.rejectWith(new Error('Offline'));
+      vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Offline'));
       setCountryDataInCache('CH_2025', {
         name: 'Switzerland',
         iso_a2: 'CH',
@@ -1795,7 +1813,7 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('fetchFirsFromBackend loads and indexes FIR records from /firs/{year}', async () => {
-      spyOn(globalThis, 'fetch').and.resolveTo({
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue({
         ok: true,
         json: async () => [
           {
@@ -1834,7 +1852,7 @@ describe('CountryMetadata Unit Tests', () => {
 
     it('does not cache backend failures and recovers once the backend returns', async () => {
       let shouldFail = true;
-      spyOn(globalThis, 'fetch').and.callFake(async () => {
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
         if (shouldFail) {
           throw new Error('Temporary 503');
         }
@@ -1917,13 +1935,13 @@ describe('CountryMetadata Unit Tests', () => {
       setBoundedCacheEntry(map, 'b', 2, 2);
       setBoundedCacheEntry(map, 'c', 3, 2);
       expect(map.size).toBe(2);
-      expect(map.has('a')).toBeFalse();
+      expect(map.has('a')).toBe(false);
       expect(map.get('b')).toBe(2);
       expect(map.get('c')).toBe(3);
     });
 
     it('fetches available years from /years and notifies cache listeners', async () => {
-      spyOn(globalThis, 'fetch').and.resolveTo({
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue({
         ok: true,
         json: async () => ({ years: [2024, 2025] }),
       } as unknown as Response);
@@ -1935,12 +1953,12 @@ describe('CountryMetadata Unit Tests', () => {
       const years = await fetchAvailableYearsFromBackend();
       unsubscribe();
       expect(notified).toBeGreaterThan(0);
-      expect(years).toEqual([2024, 2025]);
-      expect(getAvailableYears()).toEqual([2024, 2025]);
+      expect(years).toStrictEqual([2024, 2025]);
+      expect(getAvailableYears()).toStrictEqual([2024, 2025]);
       expect(getLatestYear()).toBe(2025);
 
       setAvailableYearsForTesting([2025]);
-      expect(getAvailableYears()).toEqual([2025]);
+      expect(getAvailableYears()).toStrictEqual([2025]);
       expect(getLatestYear()).toBe(2025);
     });
 
@@ -2173,21 +2191,21 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('finds the features for ISO codes, names, and sentinel names', () => {
-      expect(findCountryFeaturesForSelection(features, 'de')).toEqual([germany]);
-      expect(findCountryFeaturesForSelection(features, 'Germany')).toEqual([germany]);
-      expect(findCountryFeaturesForSelection(features, 'Kosovo')).toEqual([kosovo]);
-      expect(findCountryFeaturesForSelection(features, 'N. Cyprus')).toEqual([northCyprus]);
-      expect(findCountryFeaturesForSelection(features, 'MK')).toEqual([northMacedonia]);
-      expect(findCountryFeaturesForSelection(features, 'CY')).toEqual([cyprus]);
-      expect(findCountryFeaturesForSelection(features, '')).toEqual([]);
+      expect(findCountryFeaturesForSelection(features, 'de')).toStrictEqual([germany]);
+      expect(findCountryFeaturesForSelection(features, 'Germany')).toStrictEqual([germany]);
+      expect(findCountryFeaturesForSelection(features, 'Kosovo')).toStrictEqual([kosovo]);
+      expect(findCountryFeaturesForSelection(features, 'N. Cyprus')).toStrictEqual([northCyprus]);
+      expect(findCountryFeaturesForSelection(features, 'MK')).toStrictEqual([northMacedonia]);
+      expect(findCountryFeaturesForSelection(features, 'CY')).toStrictEqual([cyprus]);
+      expect(findCountryFeaturesForSelection(features, '')).toStrictEqual([]);
     });
 
     it('validates ISO alpha-2 codes and resolves canonical country identifiers', () => {
-      expect(isValidCountryIso2('CH')).toBeTrue();
-      expect(isValidCountryIso2('de')).toBeTrue();
-      expect(isValidCountryIso2('-99')).toBeFalse();
-      expect(isValidCountryIso2('')).toBeFalse();
-      expect(isValidCountryIso2(null)).toBeFalse();
+      expect(isValidCountryIso2('CH')).toBe(true);
+      expect(isValidCountryIso2('de')).toBe(true);
+      expect(isValidCountryIso2('-99')).toBe(false);
+      expect(isValidCountryIso2('')).toBe(false);
+      expect(isValidCountryIso2(null)).toBe(false);
 
       expect(resolveCountryIdentifier('ch', 'Switzerland')).toBe('CH');
       expect(resolveCountryIdentifier('-99', 'Kosovo')).toBe('Kosovo');
@@ -2196,7 +2214,7 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('caches multiple "-99" territories by name without colliding on "-99"', async () => {
-      spyOn(globalThis, 'fetch').and.resolveTo({
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue({
         ok: true,
         status: 200,
         json: async () => [
@@ -2226,7 +2244,9 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('skips /country/{year}/{iso} requests for empty, "-99", and non-ISO territory names', async () => {
-      const fetchSpy = spyOn(globalThis, 'fetch');
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+        throw new Error('fetch should not be called');
+      });
 
       expect(await fetchCountryRecordFromBackend('', 2025)).toBeNull();
       expect(await fetchCountryRecordFromBackend('-99', 2025)).toBeNull();
@@ -2243,7 +2263,7 @@ describe('CountryMetadata Unit Tests', () => {
       expect(getIso2FromCountry('France')).toBe('FR');
       expect(getIso2FromCountry('Kosovo')).toBe('');
 
-      const fetchSpy = spyOn(globalThis, 'fetch').and.callFake(async (url) => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
         expect(String(url)).toContain('/countries/2025');
         return {
           ok: true,
@@ -2294,7 +2314,7 @@ describe('CountryMetadata Unit Tests', () => {
       const beforePrevYear = getFirRecordsForCountry('CH', 2025, 'GWP50');
       expect(beforePrevYear.length).toBe(1);
       expect(beforePrevYear[0].absoluteYoY).toBeUndefined();
-      expect(beforePrevYear[0].countries).toEqual([{ isoA2: 'CH', name: 'CH' }]);
+      expect(beforePrevYear[0].countries).toStrictEqual([{ isoA2: 'CH', name: 'CH' }]);
 
       // Populating FIR rows for 2024 without calling
       // setFirDataForTesting tests that memoKey itself distinguishes
@@ -2314,7 +2334,7 @@ describe('CountryMetadata Unit Tests', () => {
       ]);
 
       const afterPrevYear = getFirRecordsForCountry('CH', 2025, 'GWP50');
-      expect(afterPrevYear[0].absoluteYoY).toEqual({
+      expect(afterPrevYear[0].absoluteYoY).toStrictEqual({
         text: '▲ +20.0% YoY',
         direction: 'up',
         color: '#d93025',
@@ -2322,19 +2342,21 @@ describe('CountryMetadata Unit Tests', () => {
 
       setAllCountriesForTesting([{ name: 'Switzerland', isoA2: 'CH' }]);
       const afterCountriesLoaded = getFirRecordsForCountry('CH', 2025, 'GWP50');
-      expect(afterCountriesLoaded[0].countries).toEqual([{ isoA2: 'CH', name: 'Switzerland' }]);
+      expect(afterCountriesLoaded[0].countries).toStrictEqual([
+        { isoA2: 'CH', name: 'Switzerland' },
+      ]);
 
       // Also verify that a country with 0 FIRs in a loaded year returns the
       // memoized empty array reference on repeat calls.
       const zeroFirsFirst = getFirRecordsForCountry('LI', 2025, 'GWP50');
       const zeroFirsSecond = getFirRecordsForCountry('LI', 2025, 'GWP50');
-      expect(zeroFirsFirst).toEqual([]);
+      expect(zeroFirsFirst).toStrictEqual([]);
       expect(zeroFirsSecond).toBe(zeroFirsFirst);
     });
 
     it('coalesces subscribeToCountryCache notifications across current and previous year country and FIR batch loads in fetchCountriesFromBackend', async () => {
       setAvailableYearsForTesting([2024, 2025]);
-      spyOn(globalThis, 'fetch').and.callFake(async (input: RequestInfo | URL) => {
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
         const url = String(input);
         if (url.endsWith('/countries/2025')) {
           return {
@@ -2380,7 +2402,7 @@ describe('CountryMetadata Unit Tests', () => {
         return { ok: false, status: 404 } as unknown as Response;
       });
 
-      const listener = jasmine.createSpy<() => void>('cacheListener');
+      const listener = vi.fn<() => void>().mockName('cacheListener');
       const unsubscribe = subscribeToCountryCache(listener);
       try {
         const options = await fetchCountriesFromBackend(2025);
@@ -2411,16 +2433,16 @@ describe('CountryMetadata Unit Tests', () => {
 
     it('returns empty FIR array for countries without associated FIRs like Cameroon', () => {
       const cmRecords = getFirRecordsForCountry('Cameroon', 2025);
-      expect(cmRecords).toEqual([]);
+      expect(cmRecords).toStrictEqual([]);
 
       const cmIsoRecords = getFirRecordsForCountry('CM', 2025);
-      expect(cmIsoRecords).toEqual([]);
+      expect(cmIsoRecords).toStrictEqual([]);
     });
 
     it('returns populated FIR records for countries with associated FIRs', () => {
       const swissRecords = getFirRecordsForCountry('Switzerland', 2025);
-      expect(swissRecords).toEqual([
-        jasmine.objectContaining({
+      expect(swissRecords).toStrictEqual([
+        expect.objectContaining({
           firId: 'LSAS_SWITZERLAND',
           firIcao: 'LSAS',
           firName: 'SWITZERLAND',
@@ -2454,7 +2476,7 @@ describe('CountryMetadata Unit Tests', () => {
         percentOfFirTotal: '100%',
       };
       const countries = getManagingCountriesForFir(mockFir);
-      expect(countries).toEqual([{ isoA2: 'CH', name: 'Switzerland' }]);
+      expect(countries).toStrictEqual([{ isoA2: 'CH', name: 'Switzerland' }]);
     });
 
     it('resolves countries from the fir_to_country_iso2s list when countries array is missing', () => {
@@ -2466,8 +2488,8 @@ describe('CountryMetadata Unit Tests', () => {
         fir_to_country_iso2s: ['BE', 'DE', 'LU', 'NL'],
       };
       const countries = getManagingCountriesForFir(mockFir);
-      expect(countries.map((c) => c.isoA2)).toEqual(['BE', 'DE', 'LU', 'NL']);
-      expect(countries.map((c) => c.name)).toEqual([
+      expect(countries.map((c) => c.isoA2)).toStrictEqual(['BE', 'DE', 'LU', 'NL']);
+      expect(countries.map((c) => c.name)).toStrictEqual([
         'Belgium',
         'Germany',
         'Luxembourg',
@@ -2476,8 +2498,8 @@ describe('CountryMetadata Unit Tests', () => {
     });
 
     it('returns empty array for null or undefined FIR', () => {
-      expect(getManagingCountriesForFir(null)).toEqual([]);
-      expect(getManagingCountriesForFir(undefined)).toEqual([]);
+      expect(getManagingCountriesForFir(null)).toStrictEqual([]);
+      expect(getManagingCountriesForFir(undefined)).toStrictEqual([]);
     });
 
     it('upgrades fallback ISO names on pre-populated fir.countries using year-scoped records while preserving custom names', () => {
@@ -2500,7 +2522,7 @@ describe('CountryMetadata Unit Tests', () => {
         areaSqKm: 1000,
         percentOfFirTotal: '100%',
       };
-      expect(getManagingCountriesForFir(mockFir, 2025)).toEqual([
+      expect(getManagingCountriesForFir(mockFir, 2025)).toStrictEqual([
         { isoA2: 'CH', name: 'Switzerland (2025)' },
         { isoA2: 'FR', name: 'Custom France Label' },
       ]);
@@ -2529,24 +2551,24 @@ describe('CountryMetadata Unit Tests', () => {
         },
       ]);
       setCountryDataInCache('CH_2023', { name: 'Switzerland', iso_a2: 'CH' });
-      expect(getCachedYearsForTesting()).toEqual([2023, 2024, 2025]);
+      expect(getCachedYearsForTesting()).toStrictEqual([2023, 2024, 2025]);
 
       // Synchronous read of 2023 moves 2023 to the most-recently-used end.
       expect(getCountryRecord('CH', 2023)).not.toBeNull();
-      expect(getCachedYearsForTesting()).toEqual([2024, 2025, 2023]);
+      expect(getCachedYearsForTesting()).toStrictEqual([2024, 2025, 2023]);
 
       // Synchronous FIR read for 2025 (with prevYear 2024) touches both 2024 and 2025 on memo miss.
       const firs = getFirRecordsForCountry('CH', 2025, 'GWP50');
       expect(firs.length).toBe(1);
-      expect(getCachedYearsForTesting()).toEqual([2023, 2024, 2025]);
+      expect(getCachedYearsForTesting()).toStrictEqual([2023, 2024, 2025]);
 
       // Move 2023 back to most-recently-used, then verify a memoized hit for
       // 2025 still refreshes 2024 and 2025 in CACHED_YEARS_LRU.
       expect(getCountryRecord('CH', 2023)).not.toBeNull();
-      expect(getCachedYearsForTesting()).toEqual([2024, 2025, 2023]);
+      expect(getCachedYearsForTesting()).toStrictEqual([2024, 2025, 2023]);
       const memoizedFirs = getFirRecordsForCountry('CH', 2025, 'GWP50');
       expect(memoizedFirs).toBe(firs);
-      expect(getCachedYearsForTesting()).toEqual([2023, 2024, 2025]);
+      expect(getCachedYearsForTesting()).toStrictEqual([2023, 2024, 2025]);
     });
   });
 
@@ -2554,7 +2576,7 @@ describe('CountryMetadata Unit Tests', () => {
     it('returns isLoading true and NOT_AVAILABLE_LABEL placeholders when country is not cached', () => {
       clearCountryDataCache();
       const data = getCountryMetrics('NonExistentCountry', 2025);
-      expect(data.isLoading).toBeTrue();
+      expect(data.isLoading).toBe(true);
       expect(data.aboveCountryHero.absoluteValue).toBe(NOT_AVAILABLE_LABEL);
       expect(data.firTotalHero.absoluteValue).toBe(NOT_AVAILABLE_LABEL);
       expect(data.firDensityRank).toBeUndefined();
