@@ -38,6 +38,9 @@
 - Commit 11: enabled Vitest globals and their TypeScript/ESLint declarations,
   removed explicit Vitest runtime imports from test files, and retained the
   `Mock` type import. All 426 specs and `npm run check-all` pass. Ready to commit.
+- Commit 12: updated both READMEs for Node.js 24 and Vitest's watch, one-shot,
+  and UI commands, and corrected the API URL documentation. `npm run check-all`
+  passes. Ready to commit.
 
 ## Goal and scope
 

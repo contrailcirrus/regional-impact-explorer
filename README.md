@@ -45,9 +45,8 @@ in `data_extraction/README.md`.
 ## Getting Started
 
 **Prerequisites:** **Python 3.11+** (for the data extraction pipeline and
-FastAPI backend server) and **Node.js 22.15+** with `npm` (for building,
-serving, and testing the React + Vite frontend; `npm test` uses
-`module.registerHooks`, introduced in Node.js 22.15.0).
+FastAPI backend server) and **Node.js 24** with `npm` (for building, serving,
+and testing the React + Vite frontend; see `ui/.nvmrc`).
 
 ### 1. Install Python Dependencies
 
@@ -162,7 +161,7 @@ To run the frontend TypeScript unit test suite:
 
 ```sh
 cd ui
-npm test
+npm run test:run
 ```
 
 ## License

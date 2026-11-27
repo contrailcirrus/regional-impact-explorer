@@ -6,8 +6,7 @@
  *
  * Set at build time by `vite.config.ts`. Empty for local builds and the dev
  * server, so requests stay same-origin and go through the dev proxy. Read
- * defensively because the unit tests run outside Vite, where `import.meta.env`
- * is undefined.
+ * defensively so builds without an explicit API base URL use the same origin.
  */
 export const API_BASE_URL: string = (
   (import.meta.env?.['VITE_API_BASE_URL'] as string | undefined) ?? ''

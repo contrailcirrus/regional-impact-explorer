@@ -17,14 +17,6 @@ The frontend is built with Vite and TypeScript (`index.html` &rarr; `dist/`):
 The source imports React, React DOM, and Ant Design directly from npm packages.
 Vite and TypeScript use React's automatic JSX runtime.
 
-In the standalone `npm test` run, `test_browser_globals.ts` registers a
-`node:module` hook (`registerHooks`, requiring **Node.js 22.15+**) that
-short-circuits `'antd'`, `'react'`, and `'react/jsx-runtime'` to in-memory ESM
-stubs exporting string tag names for a fixed list of components (`Button`,
-`ConfigProvider`, `Flex`, `Select`, `Spin`). Importing any additional Ant Design
-component requires adding its named export to `antdStub` and
-`ANTD_ESM_SHIM_SOURCE` in `test_browser_globals.ts`.
-
 ### Runtime library loading
 
 d3, React and Ant Design are bundled from npm by Vite. The sources still read
@@ -101,14 +93,18 @@ Preview URL. The API must allow those origins in its CORS policy.
 ```bash
 npm run typecheck
 npm test
+npm run test:run
+npm run test:ui
 npm run lint
 npm run format:check
 ```
 
 `npm run typecheck` runs `tsc --noEmit` across all application and `*.test.ts`
-files with strict unused-local and unused-parameter checks enabled. `npm test`
-executes the Jasmine unit test suite (`*.test.ts`) and requires **Node.js
-22.15+** for `module.registerHooks`.
+files with strict unused-local and unused-parameter checks enabled. The tests
+run with Vitest in jsdom, with React Testing Library for component rendering.
+**Node.js 24** is required, as specified by `.nvmrc` and `package.json`.
+`npm test` starts Vitest in watch mode, `npm run test:run` runs the suite once,
+and `npm run test:ui` opens the Vitest UI.
 
 `npm run lint:fix` applies ESLint fixes, and `npm run format` formats files with
 Prettier. `npm run check-all` runs type-checking, linting, formatting checks,
