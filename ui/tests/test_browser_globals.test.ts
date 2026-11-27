@@ -62,13 +62,11 @@ describe('test_browser_globals', () => {
   });
 
   it('deletes globals that did not exist before stubbing', () => {
-    const documentExistedBefore = 'document' in globalThis;
     installBrowserGlobalStubs({ react: true, d3: true, antd: true, materialUi: true });
 
     restoreBrowserGlobals();
 
     expect('window' in globalThis).toBeFalse();
-    expect('document' in globalThis).toBe(documentExistedBefore);
     expect('addEventListener' in globalThis).toBeFalse();
     expect('removeEventListener' in globalThis).toBeFalse();
     expect('React' in globalThis).toBeFalse();

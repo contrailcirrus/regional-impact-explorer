@@ -137,8 +137,11 @@ intermediate commit passes `npm test`.
 - **Complete (2026-11-27):** added the antd loader shim/global and stub
   components while retaining MUI. Fixed the missing `useLayoutEffect` React
   export exposed by the baseline test run and made the globals test account for
-  a pre-existing Node `document`. Typecheck, formatting and all 431 Jasmine
-  specs pass.
+  global-state variation when unrelated suites install browser stubs. Typecheck,
+  formatting and all 431 Jasmine specs pass.
+- **Follow-up complete (2026-11-27):** removed an environment-sensitive
+  `document` assertion that could fail when the global was stubbed by another
+  suite before this test ran; the targeted test and full suite pass.
 
 ### 3. Convert components (lowest to highest blast radius)
 
