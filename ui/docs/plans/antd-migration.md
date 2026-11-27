@@ -134,6 +134,7 @@ In `registerNodeEsmShimsIfAvailable`, also resolve `antd` to a stub exporting
 string tags for `Button`, `Flex`, `Select`, `Spin` and `ConfigProvider`, and
 add them to the shim source. Keep the MUI shim until step 4 so every
 intermediate commit passes `npm test`.
+
 - **Complete (2026-11-27):** added the antd loader shim/global and stub
   components while retaining MUI. Fixed the missing `useLayoutEffect` React
   export exposed by the baseline test run and made the globals test account for
@@ -227,6 +228,12 @@ intermediate commit passes `npm test`.
      elements are now `div` or antd `Flex`. The inline metric-loading layout
      moved to its BEM rule, and compound selectors preserve margins against
      antd Flex's reset. Typecheck, formatting and all 431 Jasmine specs pass.
+   - **Complete (2026-11-27):** all 144 Box usages across 29 files are
+     converted. Audited antd Flex's base reset and preserved app-owned
+     margin/padding where Flex shares the styled element; `gap` is not set by
+     the runtime unless requested. Typecheck, all 431 specs and the production
+     build pass. `check-all` is still blocked by baseline Prettier failures in
+     `main.tsx` and `tsconfig.json`; lint remains at the baseline 49 warnings.
 
 ### 4. Remove MUI
 

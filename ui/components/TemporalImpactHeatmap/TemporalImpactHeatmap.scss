@@ -130,6 +130,10 @@
   &__header {
     gap: 12px;
     margin-bottom: 16px;
+
+    &.ant-flex {
+      margin-bottom: 16px;
+    }
   }
 
   &__heading {

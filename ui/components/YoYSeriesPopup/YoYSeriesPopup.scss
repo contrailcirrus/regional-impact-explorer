@@ -2,6 +2,10 @@
   &__header-badges {
     gap: 6px;
     margin-bottom: 4px;
+
+    &.ant-flex {
+      margin-bottom: 4px;
+    }
   }
 
   &__category {

@@ -6,10 +6,19 @@
     gap: 10px;
     margin-bottom: 12px;
 
+    &.ant-flex {
+      margin-bottom: 12px;
+    }
+
     &--fir {
       margin-bottom: 12px;
       margin-top: 24px;
     }
+  }
+
+  &__heading--fir.ant-flex {
+    margin-bottom: 12px;
+    margin-top: 24px;
   }
 
   &__heading-marker {
@@ -75,6 +84,10 @@
   &__metric-heading {
     gap: 5px;
     margin-bottom: 2px;
+
+    &.ant-flex {
+      margin-bottom: 2px;
+    }
   }
 
   &__metric-label {
@@ -121,6 +134,10 @@
   &__loading {
     gap: 10px;
     padding: 16px 0;
+
+    &.ant-flex {
+      padding: 16px 0;
+    }
   }
 
   &__loading-label {
@@ -137,6 +154,10 @@
     min-height: 80px;
     padding: 16px;
     text-align: center;
+
+    &.ant-flex {
+      padding: 16px;
+    }
   }
 
   &__fir-selector {
