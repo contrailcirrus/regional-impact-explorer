@@ -72,14 +72,6 @@ export type {
   SigmoidMidpointSliderProps,
   TemporalImpactHeatmapProps,
 } from './TemporalImpactHeatmap.types';
-export {
-  buildHeatmapBandScales,
-  buildHeatmapComputedGridModel,
-  getD3Lib,
-  resolveLegendTickFormatter,
-  SLIDER_INSET_LEFT,
-  SLIDER_TRACK_WIDTH,
-} from './utils/utils';
 
 const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   filters,
