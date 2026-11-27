@@ -1,7 +1,7 @@
 import { Flex } from 'antd';
 import * as React from 'react';
-import './MapControlsOverlay.scss';
-import type { TimelineHeaderRowProps } from './MapControlsOverlay.types';
+import './TimelineHeaderRow.scss';
+import type { TimelineHeaderRowProps } from '../MapControlsOverlay.types';
 
 export const TimelineHeaderRow: React.FC<TimelineHeaderRowProps> = (props) => {
   const { titleText, isBufferingSequence, isPlaying, onTogglePlaying } = props;

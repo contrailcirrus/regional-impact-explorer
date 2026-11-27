@@ -1,7 +1,7 @@
 import { Flex, Spin } from 'antd';
 import * as React from 'react';
-import './MapControlsOverlay.scss';
-import type { GridLoadingOverlayProps } from './MapControlsOverlay.types';
+import './GridLoadingOverlay.scss';
+import type { GridLoadingOverlayProps } from '../MapControlsOverlay.types';
 
 export const GridLoadingOverlay: React.FC<GridLoadingOverlayProps> = ({ gridLoadProgress }) => {
   const { loaded, total } = gridLoadProgress;

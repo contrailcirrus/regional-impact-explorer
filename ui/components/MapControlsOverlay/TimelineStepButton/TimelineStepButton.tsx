@@ -1,6 +1,6 @@
 import * as React from 'react';
-import './MapControlsOverlay.scss';
-import type { TimelineStepButtonProps } from './MapControlsOverlay.types';
+import './TimelineStepButton.scss';
+import type { TimelineStepButtonProps } from '../MapControlsOverlay.types';
 
 export const TimelineStepButton: React.FC<TimelineStepButtonProps> = (props) => {
   const { label, title, isActive, isHourly, onClick } = props;

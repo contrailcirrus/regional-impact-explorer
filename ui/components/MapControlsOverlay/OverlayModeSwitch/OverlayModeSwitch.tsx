@@ -1,6 +1,6 @@
 import * as React from 'react';
-import './MapControlsOverlay.scss';
-import type { OverlayModeSwitchProps } from './MapControlsOverlay.types';
+import './OverlayModeSwitch.scss';
+import type { OverlayModeSwitchProps } from '../MapControlsOverlay.types';
 
 export const OverlayModeSwitch: React.FC<OverlayModeSwitchProps> = (props) => {
   const { overlayMode, onToggleOverlayMode } = props;

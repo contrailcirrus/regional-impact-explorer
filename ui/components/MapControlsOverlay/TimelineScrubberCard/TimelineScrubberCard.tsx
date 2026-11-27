@@ -1,10 +1,10 @@
 import * as React from 'react';
-import { HOUR_CODES } from '../../utils/dashboard_geo/dashboard_geo_utils';
-import { MONTH_FULL_NAMES } from '../../utils/metric_formatters/metric_formatters';
-import './MapControlsOverlay.scss';
-import { TimelineHeaderRow } from './TimelineHeaderRow';
-import { TimelineTrackGrid } from './TimelineTrackGrid';
-import type { TimelineScrubberCardProps } from './MapControlsOverlay.types';
+import { HOUR_CODES } from '../../../utils/dashboard_geo/dashboard_geo_utils';
+import { MONTH_FULL_NAMES } from '../../../utils/metric_formatters/metric_formatters';
+import './TimelineScrubberCard.scss';
+import { TimelineHeaderRow } from '../TimelineHeaderRow/TimelineHeaderRow';
+import { TimelineTrackGrid } from '../TimelineTrackGrid/TimelineTrackGrid';
+import type { TimelineScrubberCardProps } from '../MapControlsOverlay.types';
 
 export const TimelineScrubberCard: React.FC<TimelineScrubberCardProps> = (props) => {
   const isMonthly = props.playbackMode === 'monthly';

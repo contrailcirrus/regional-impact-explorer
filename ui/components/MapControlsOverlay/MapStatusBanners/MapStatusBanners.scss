@@ -1,0 +1,59 @@
+.map-controls {
+  &__status-banner {
+    left: 50%;
+    position: absolute;
+    text-align: center;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+
+    &--initializing {
+      background-color: var(--color-map-overlay-background);
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      color: var(--color-text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 12px 24px;
+    }
+
+    &--no-data {
+      background-color: rgba(22, 26, 38, 0.94);
+      border: 1px solid var(--color-border-inverse-translucent);
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      padding: 16px 28px;
+    }
+
+    &--error {
+      background-color: #fce8e6;
+      border: 1px solid #ea4335;
+      border-radius: 8px;
+      max-width: 420px;
+      padding: 16px 24px;
+    }
+  }
+
+  &__status-title {
+    color: var(--color-text-primary);
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+
+    &--error {
+      color: #c5221f;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+  }
+
+  &__status-message {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+
+    &--error {
+      color: var(--color-text-primary);
+      margin-bottom: 12px;
+    }
+  }
+}

@@ -4,7 +4,7 @@ export {
   reconcilePlaybackModeWithAvailability,
   TEMPORAL_MODE_OPTIONS,
 } from './utils/utils';
-export { MapModeToggleBar } from './MapModeToggleBar';
+export { MapModeToggleBar } from './MapModeToggleBar/MapModeToggleBar';
 export type {
   BoundaryKeyLegendProps,
   BoundaryLegendRowProps,
@@ -27,4 +27,4 @@ export type {
   TimelineStepButtonProps,
   TimelineTrackGridProps,
 } from './MapControlsOverlay.types';
-export { MapControlsOverlay } from './MapControlsOverlay';
+export { MapControlsOverlay } from './MapControlsOverlay/MapControlsOverlay';

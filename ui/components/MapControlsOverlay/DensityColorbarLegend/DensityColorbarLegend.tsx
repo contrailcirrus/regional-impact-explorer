@@ -5,10 +5,10 @@ import {
   IMPACT_COLORBAR_GRADIENT,
   impactLegendTitle,
   toGwpHorizonKey,
-} from '../../utils/geo_raster/geo_raster_utils';
-import './MapControlsOverlay.scss';
-import { ColorbarAxisTicks } from './ColorbarAxisTicks';
-import type { DensityColorbarLegendProps } from './MapControlsOverlay.types';
+} from '../../../utils/geo_raster/geo_raster_utils';
+import './DensityColorbarLegend.scss';
+import { ColorbarAxisTicks } from '../ColorbarAxisTicks/ColorbarAxisTicks';
+import type { DensityColorbarLegendProps } from '../MapControlsOverlay.types';
 
 export const DensityColorbarLegend: React.FC<DensityColorbarLegendProps> = (props) => {
   const { overlayMode, gwp, gridValueMax, gridGwpFactors, activeGridDimensions } = props;

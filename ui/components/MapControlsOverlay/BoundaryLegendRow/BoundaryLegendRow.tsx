@@ -1,7 +1,7 @@
 import { Flex } from 'antd';
 import * as React from 'react';
-import './MapControlsOverlay.scss';
-import type { BoundaryLegendRowProps } from './MapControlsOverlay.types';
+import './BoundaryLegendRow.scss';
+import type { BoundaryLegendRowProps } from '../MapControlsOverlay.types';
 
 export const BoundaryLegendRow: React.FC<BoundaryLegendRowProps> = ({ swatchClassName, label }) => (
   <Flex align="center" className="map-controls__boundary-row">

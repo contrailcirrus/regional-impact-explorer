@@ -1,10 +1,10 @@
 import { Flex } from 'antd';
 import * as React from 'react';
-import './MapControlsOverlay.scss';
-import { OverlayModeSwitch } from './OverlayModeSwitch';
-import { TemporalModeOptionButton } from './TemporalModeOptionButton';
-import type { MapModeToggleBarProps } from './MapControlsOverlay.types';
-import { isTemporalOptionDisabled, TEMPORAL_MODE_OPTIONS } from './utils/utils';
+import './MapModeToggleBar.scss';
+import { OverlayModeSwitch } from '../OverlayModeSwitch/OverlayModeSwitch';
+import { TemporalModeOptionButton } from '../TemporalModeOptionButton/TemporalModeOptionButton';
+import type { MapModeToggleBarProps } from '../MapControlsOverlay.types';
+import { isTemporalOptionDisabled, TEMPORAL_MODE_OPTIONS } from '../utils/utils';
 
 const MapModeToggleBarInner: React.FC<MapModeToggleBarProps> = (props) => (
   <Flex align="center" justify="space-between" wrap="wrap" className="map-controls__mode-bar">

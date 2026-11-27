@@ -1,12 +1,12 @@
 import * as React from 'react';
-import { HOUR_CODES } from '../../utils/dashboard_geo/dashboard_geo_utils';
+import { HOUR_CODES } from '../../../utils/dashboard_geo/dashboard_geo_utils';
 import {
   MONTH_FULL_NAMES,
   MONTH_SHORT_NAMES,
-} from '../../utils/metric_formatters/metric_formatters';
-import './MapControlsOverlay.scss';
-import { TimelineStepButton } from './TimelineStepButton';
-import type { TimelineTrackGridProps } from './MapControlsOverlay.types';
+} from '../../../utils/metric_formatters/metric_formatters';
+import './TimelineTrackGrid.scss';
+import { TimelineStepButton } from '../TimelineStepButton/TimelineStepButton';
+import type { TimelineTrackGridProps } from '../MapControlsOverlay.types';
 
 export const TimelineTrackGrid: React.FC<TimelineTrackGridProps> = (props) => {
   const { isMonthly, currentMonthIdx, currentHourIdx, year } = props;

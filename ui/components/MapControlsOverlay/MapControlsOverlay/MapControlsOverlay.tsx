@@ -1,11 +1,10 @@
 import * as React from 'react';
-import type { MapControlsOverlayProps } from './MapControlsOverlay.types';
+import type { MapControlsOverlayProps } from '../MapControlsOverlay.types';
 
-import './MapControlsOverlay.scss';
-import { TimelineScrubberCard } from './TimelineScrubberCard';
-import { BoundaryKeyLegend } from './BoundaryKeyLegend';
-import { MapStatusBanners } from './MapStatusBanners';
-import { DensityColorbarLegend } from './DensityColorbarLegend';
+import { TimelineScrubberCard } from '../TimelineScrubberCard/TimelineScrubberCard';
+import { BoundaryKeyLegend } from '../BoundaryKeyLegend/BoundaryKeyLegend';
+import { MapStatusBanners } from '../MapStatusBanners/MapStatusBanners';
+import { DensityColorbarLegend } from '../DensityColorbarLegend/DensityColorbarLegend';
 
 const MapControlsOverlayInner: React.FC<MapControlsOverlayProps> = (props) => {
   const isMapReady = props.mapLibreStatus === 'ready';

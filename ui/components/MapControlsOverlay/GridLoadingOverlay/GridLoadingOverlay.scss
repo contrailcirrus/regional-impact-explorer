@@ -1,0 +1,60 @@
+.map-controls {
+  &__grid-loading {
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--color-border-inverse-translucent);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    left: 50%;
+    min-width: auto;
+    padding: 14px 24px;
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+
+    &--multiple {
+      min-width: 220px;
+    }
+  }
+
+  &__grid-loading-message {
+    gap: 12px;
+  }
+
+  &__grid-loading-label {
+    color: var(--color-text-primary);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  &__progress {
+    width: 100%;
+  }
+
+  &__progress-track {
+    background-color: var(--color-bg-secondary);
+    border-radius: 3px;
+    height: 6px;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  &__progress-bar {
+    background-color: var(--color-emphasis);
+    border-radius: 3px;
+    height: 100%;
+    transition: width 0.18s ease-out;
+  }
+
+  &__progress-text {
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    font-weight: 500;
+    margin-top: 4px;
+    text-align: right;
+  }
+}

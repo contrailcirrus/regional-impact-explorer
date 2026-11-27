@@ -5,9 +5,9 @@ import {
   formatDensityLegendTick,
   formatImpactLegendTick,
   impactLegendTickValues,
-} from '../../utils/geo_raster/geo_raster_utils';
-import './MapControlsOverlay.scss';
-import type { ColorbarAxisTicksProps } from './MapControlsOverlay.types';
+} from '../../../utils/geo_raster/geo_raster_utils';
+import './ColorbarAxisTicks.scss';
+import type { ColorbarAxisTicksProps } from '../MapControlsOverlay.types';
 
 export const ColorbarAxisTicks: React.FC<ColorbarAxisTicksProps> = (props) => {
   const { overlayMode, gridValueMax, activeResolutionScale, tonnesPerMj } = props;
