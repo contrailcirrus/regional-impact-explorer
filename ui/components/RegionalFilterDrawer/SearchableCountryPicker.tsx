@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Flex } from 'antd';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { resolveCountryIdentifier } from '../../utils/country_metadata';
 import './RegionalFilterDrawer.scss';
@@ -90,7 +90,7 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
 
   return (
     <div ref={containerRef} className="regional-filter-picker">
-      <Box
+      <Flex
         onClick={() => {
           setIsOpen(!isOpen);
           if (!isOpen) {
@@ -101,9 +101,8 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
             focusTimerRef.current = setTimeout(() => inputRef.current?.focus(), 10);
           }
         }}
-        display="flex"
-        alignItems="center"
-        justifyContent="space-between"
+        align="center"
+        justify="space-between"
         className={`regional-filter-picker__trigger${
           isOpen ? ' regional-filter-picker__trigger--open' : ''
         }`}
@@ -118,11 +117,11 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
           {selectedCountryName}
         </span>
         <span className="regional-filter-picker__caret">{isOpen ? '▲' : '▼'}</span>
-      </Box>
+      </Flex>
 
       {isOpen && (
-        <Box className="regional-filter-picker__menu">
-          <Box className="regional-filter-picker__search-container">
+        <div className="regional-filter-picker__menu">
+          <div className="regional-filter-picker__search-container">
             <input
               ref={inputRef}
               type="text"
@@ -134,14 +133,14 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
               onKeyDown={handleKeyDown}
               className="regional-filter-picker__search"
             />
-          </Box>
-          <Box className="regional-filter-picker__list">
+          </div>
+          <div className="regional-filter-picker__list">
             {sortedCountries.length === 0 ? (
-              <Box role="status" aria-live="polite" className="regional-filter-picker__empty">
+              <div role="status" aria-live="polite" className="regional-filter-picker__empty">
                 {countryList.length === 0
                   ? emptyCountryListMessage(listStatus)
                   : emptyCountryListMessage('ready')}
-              </Box>
+              </div>
             ) : (
               sortedCountries.map((country, index) => {
                 const countryIdentifier = resolveCountryIdentifier(country.isoA2, country.name);
@@ -150,7 +149,7 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
                   selUpper === country.name.trim().toUpperCase();
                 const isHighlighted = index === selectedIndex;
                 return (
-                  <Box
+                  <div
                     key={`${country.isoA2}_${country.name}`}
                     onClick={() => {
                       onSelect(countryIdentifier);
@@ -165,12 +164,12 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
                   >
                     <span>{country.name}</span>
                     {isSelected && <span className="regional-filter-picker__check">✓</span>}
-                  </Box>
+                  </div>
                 );
               })
             )}
-          </Box>
-        </Box>
+          </div>
+        </div>
       )}
     </div>
   );

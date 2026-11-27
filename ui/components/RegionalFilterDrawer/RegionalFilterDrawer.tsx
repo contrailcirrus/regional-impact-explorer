@@ -3,8 +3,7 @@
  * reconciliation helpers, and the regional filter toolbar component.
  */
 
-import { Select } from 'antd';
-import { Box } from '@mui/material';
+import { Flex, Select } from 'antd';
 import React, { useEffect, useState } from 'react';
 import {
   CountryListStatus,
@@ -88,9 +87,9 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, o
   };
 
   return (
-    <Box display="flex" alignItems="center" className="regional-filter-controls">
+    <Flex align="center" className="regional-filter-controls">
       {/* Country searchable dropdown */}
-      <Box display="flex" flexDirection="column">
+      <Flex vertical>
         <span className="regional-filter-controls__label">country</span>
         <SearchableCountryPicker
           selectedCountry={filters.country}
@@ -98,10 +97,10 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, o
           listStatus={listStatus}
           onSelect={handleCountrySelect}
         />
-      </Box>
+      </Flex>
 
       {/* Year dropdown */}
-      <Box display="flex" flexDirection="column">
+      <Flex vertical>
         <span className="regional-filter-controls__label">year</span>
         <Select<number>
           size="large"
@@ -112,10 +111,10 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, o
             .sort((a, b) => b - a)
             .map((yr) => ({ value: yr, label: yr }))}
         />
-      </Box>
+      </Flex>
 
       {/* GWP dropdown */}
-      <Box display="flex" flexDirection="column">
+      <Flex vertical>
         <span className="regional-filter-controls__label">GWP version</span>
         <Select<GwpHorizon>
           size="large"
@@ -128,8 +127,8 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, o
             { value: 'GWP100', label: 'GWP100' },
           ]}
         />
-      </Box>
-    </Box>
+      </Flex>
+    </Flex>
   );
 };
 
