@@ -104,6 +104,12 @@ Each step is an independent, green commit (`npm run check-all` passes).
 
 - `npm ci`, then `npm run check-all` and `npm run build`; record spec count,
   lint warnings and bundle size (above).
+- **Complete (2026-11-27):** `npm ci` succeeded; 435 Jasmine specs are defined.
+  Baseline lint reports 49 warnings and zero errors; `format:check` reports
+  four pre-existing files. Jasmine currently fails during module loading because
+  the React test shim does not export `useLayoutEffect`. `npm run build`
+  succeeds with the recorded 786.24 kB JS / 32.74 kB CSS sizes. `check-all`
+  was run and its baseline failures are recorded here for comparison.
 
 ### 1. Add antd and the provider
 
