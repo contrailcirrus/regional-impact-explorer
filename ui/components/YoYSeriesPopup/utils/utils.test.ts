@@ -1,4 +1,4 @@
-import { TimeSeriesPoint } from '../../utils/country_metadata';
+import type { TimeSeriesPoint } from '../../../utils/country_metadata';
 import {
   buildSeriesSvgPaths,
   computeSeriesScale,
@@ -6,9 +6,9 @@ import {
   getSeriesX,
   getSeriesY,
   hasFiniteValue,
-} from './YoYSeriesPopup';
+} from './utils';
 
-describe('YoYSeriesPopup Logic Unit Tests', () => {
+describe('YoYSeriesPopup utilities', () => {
   const samplePoints: TimeSeriesPoint[] = [
     { year: 2022, value: 1631769.2 },
     { year: 2023, value: 1545125.0 },
