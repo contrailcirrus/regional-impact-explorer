@@ -122,6 +122,11 @@ Each step is an independent, green commit (`npm run check-all` passes).
 - Quick check that layout SCSS (e.g. `gap` on an antd `Flex` className) is not
   overridden by antd's runtime styles. This only matters where the app sets
   layout on antd elements, since antd internals are no longer restyled.
+- **Complete (2026-11-27):** installed antd 6.7.2, added the theme and wrapped
+  the app in `ConfigProvider`; typecheck, provider-file formatting and build
+  pass, and `npm ls react react-dom antd` shows a single React 19.3.0 with no
+  invalid peers. No antd `Flex` exists yet, so the SCSS/layout precedence check
+  is deferred until step 3. Build output is 874.30 kB JS / 32.74 kB CSS.
 
 ### 2. Extend the test shim (before converting anything)
 
