@@ -79,7 +79,7 @@ import {
   OverlayMode,
   PlaybackMode,
   reconcilePlaybackModeWithAvailability,
-} from '../MapControlsOverlay/MapControlsOverlay';
+} from '../MapControlsOverlay';
 import {
   FIR_TYPE_DOMESTIC,
   FIR_TYPE_INTERNATIONAL,

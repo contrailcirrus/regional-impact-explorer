@@ -6,35 +6,6 @@ import { TimelineScrubberCard } from './TimelineScrubberCard';
 import { BoundaryKeyLegend } from './BoundaryKeyLegend';
 import { MapStatusBanners } from './MapStatusBanners';
 import { DensityColorbarLegend } from './DensityColorbarLegend';
-export { MapModeToggleBar } from './MapModeToggleBar';
-export type {
-  BoundaryKeyLegendProps,
-  BoundaryLegendRowProps,
-  ColorbarAxisTicksProps,
-  DensityColorbarLegendProps,
-  GridDimensions,
-  GridLoadProgress,
-  GridLoadingOverlayProps,
-  GridStatus,
-  MapControlsOverlayProps,
-  MapLibreStatus,
-  MapModeToggleBarProps,
-  MapStatusBannersProps,
-  OverlayMode,
-  OverlayModeSwitchProps,
-  PlaybackMode,
-  TemporalModeOptionButtonProps,
-  TimelineHeaderRowProps,
-  TimelineScrubberCardProps,
-  TimelineStepButtonProps,
-  TimelineTrackGridProps,
-} from './MapControlsOverlay.types';
-export {
-  isSelectedFirInternational,
-  isTemporalOptionDisabled,
-  reconcilePlaybackModeWithAvailability,
-  TEMPORAL_MODE_OPTIONS,
-} from './utils/utils';
 
 const MapControlsOverlayInner: React.FC<MapControlsOverlayProps> = (props) => {
   const isMapReady = props.mapLibreStatus === 'ready';
