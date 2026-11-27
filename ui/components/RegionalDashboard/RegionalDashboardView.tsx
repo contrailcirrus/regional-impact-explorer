@@ -814,7 +814,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
             id: 'background',
             type: 'background',
             paint: {
-              'background-color': '#f8fafc',
+              'background-color': '#161a26',
             },
           },
         ],
@@ -915,7 +915,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
           type: 'fill',
           source: 'world-countries-src',
           paint: {
-            'fill-color': '#e2e8f0',
+            'fill-color': '#272e43',
             'fill-opacity': 0.75,
           },
         });
@@ -925,7 +925,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
           source: 'world-countries-src',
           layout: { 'line-join': 'round', 'line-cap': 'round' },
           paint: {
-            'line-color': '#70757a',
+            'line-color': '#969696',
             'line-width': 1.0,
           },
         });
@@ -941,7 +941,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
           source: 'selected-country-src',
           layout: { 'line-join': 'round', 'line-cap': 'round' },
           paint: {
-            'line-color': '#1a73e8',
+            'line-color': '#f26401',
             'line-width': 2.5,
           },
         });
@@ -957,7 +957,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
           source: 'selected-firs-dom-src',
           layout: { 'line-join': 'round', 'line-cap': 'round' },
           paint: {
-            'line-color': '#00bcd4',
+            'line-color': '#f26401',
             'line-width': 3.0,
             'line-offset': 3,
             'line-dasharray': [2.5, 1.5],
@@ -987,7 +987,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
           type: 'fill',
           source: 'selected-firs-dom-src',
           paint: {
-            'fill-color': '#00bcd4',
+            'fill-color': '#f26401',
             'fill-opacity': 0.06,
           },
         });
@@ -1013,7 +1013,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
           source: 'selected-fir-highlight-src',
           filter: ['==', ['get', 'firType'], FIR_TYPE_DOMESTIC],
           paint: {
-            'fill-color': '#00bcd4',
+            'fill-color': '#f26401',
             'fill-opacity': 0.45,
           },
         });

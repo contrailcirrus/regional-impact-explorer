@@ -170,8 +170,8 @@ describe('MetricsPanelWidgets render', () => {
 
       rerender(<RankClickableBadge text="(#40)" rankNum={40} />);
       expect(screen.getByTitle('Click to view full global ranking')).toHaveStyle({
-        color: 'rgb(95, 99, 104)',
-        backgroundColor: 'rgb(241, 243, 244)',
+        color: 'rgb(150, 150, 150)',
+        backgroundColor: 'rgb(29, 29, 56)',
       });
 
       rerender(<RankClickableBadge text="(#170 / 177 countries)" rankNum={170} />);

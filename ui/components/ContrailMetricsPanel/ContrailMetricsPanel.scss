@@ -22,7 +22,7 @@
   }
 
   &__heading-marker {
-    background-color: #1a73e8;
+    background-color: var(--color-emphasis);
     border-radius: 4px;
     flex-shrink: 0;
     height: 24px;
@@ -30,14 +30,14 @@
   }
 
   & &__heading-title {
-    color: #202124;
+    color: var(--color-text-primary);
     font-size: 18px;
     font-weight: 600;
   }
 
   &__tile {
-    background-color: #ffffff;
-    border: 1px solid #dadce0;
+    background-color: var(--color-bg-primary);
+    border: 1px solid var(--color-border-inverse-translucent);
     border-radius: 10px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
     margin-bottom: 0;
@@ -59,13 +59,13 @@
     min-width: 200px;
 
     .contrail-metrics-panel__description-title {
-      color: #202124;
+      color: var(--color-text-primary);
       font-size: 16px;
       font-weight: 600;
     }
 
     .contrail-metrics-panel__description-copy {
-      color: #5f6368;
+      color: var(--color-text-secondary);
       font-size: 13px;
       margin-top: 6px;
     }
@@ -91,7 +91,7 @@
   }
 
   &__metric-label {
-    color: #5f6368;
+    color: var(--color-text-secondary);
     font-size: 11.5px;
     font-weight: 600;
   }
@@ -101,7 +101,7 @@
   }
 
   &__divider {
-    background-color: #ebebeb;
+    background-color: var(--color-bg-secondary);
     height: 1px;
     margin-bottom: 16px;
     margin-top: 20px;
@@ -113,13 +113,13 @@
   }
 
   &__external-link {
-    color: #1a73e8;
+    color: var(--color-emphasis);
     text-decoration: underline;
   }
 
   &__explore-link {
     align-items: center;
-    color: #1a73e8;
+    color: var(--color-emphasis);
     display: inline-flex;
     font-size: 13px;
     font-weight: 500;
@@ -141,13 +141,13 @@
   }
 
   &__loading-label {
-    color: #5f6368;
+    color: var(--color-text-secondary);
     font-size: 14px;
     font-weight: 500;
   }
 
   &__empty-firs {
-    color: #5f6368;
+    color: var(--color-text-secondary);
     font-size: 14px;
     font-weight: 500;
     height: 100%;
@@ -178,14 +178,14 @@
   }
 
   &__fir-field-label {
-    color: #5f6368;
+    color: var(--color-text-secondary);
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
   }
 
   &__fir-code {
-    color: #202124;
+    color: var(--color-text-primary);
     font-family: monospace;
     font-size: 13px;
     font-weight: 600;
@@ -193,10 +193,10 @@
 
   &__country-chip {
     align-items: center;
-    background-color: #ffffff;
-    border: 1px solid #dadce0;
+    background-color: var(--color-bg-primary);
+    border: 1px solid var(--color-border-inverse-translucent);
     border-radius: 20px;
-    color: #5f6368;
+    color: var(--color-text-secondary);
     cursor: default;
     display: inline-flex;
     flex-shrink: 1;
@@ -208,9 +208,9 @@
     white-space: nowrap;
 
     &--selected {
-      background-color: #e0f7fa;
-      border: 2px solid #00bcd4;
-      color: #202124;
+      background-color: var(--color-fir-domestic-background);
+      border: 2px solid var(--color-emphasis);
+      color: var(--color-text-primary);
       font-weight: 600;
     }
 
@@ -233,7 +233,7 @@
   }
 
   &__selected-fir-label {
-    color: #5f6368;
+    color: var(--color-text-secondary);
     display: block;
     font-size: 12px;
     font-weight: 600;
@@ -249,7 +249,7 @@
   }
 
   &__selected-fir-note {
-    color: #5f6368;
+    color: var(--color-text-secondary);
     display: block;
     font-size: 12px;
     margin-top: 2px;

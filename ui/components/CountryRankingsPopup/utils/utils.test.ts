@@ -173,10 +173,10 @@ describe('CountryRankingsPopup utilities', () => {
 
       const midBadge = getRankBadgeColors(80, 177);
       expect(midBadge).toEqual({
-        color: '#5f6368',
-        bgColor: '#f1f3f4',
-        hoverBgColor: '#e8eaed',
-        borderColor: '#dadce0',
+        color: '#969696',
+        bgColor: '#1d1d38',
+        hoverBgColor: '#272e43',
+        borderColor: 'rgba(255, 255, 255, 0.3)',
       });
 
       const bottomBadge = getRankBadgeColors(160, 177);

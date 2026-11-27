@@ -7,10 +7,10 @@ import {
 import type { FirIdentifiable, RankBadgeColors } from '../MetricsPanelWidgets.types';
 
 const NEUTRAL_RANK_BADGE_COLORS: RankBadgeColors = {
-  color: '#5f6368',
-  bgColor: '#f1f3f4',
-  hoverBgColor: '#e8eaed',
-  borderColor: '#dadce0',
+  color: '#969696',
+  bgColor: '#1d1d38',
+  hoverBgColor: '#272e43',
+  borderColor: 'rgba(255, 255, 255, 0.3)',
 };
 
 const RED_RANK_BADGE_COLORS: RankBadgeColors = {

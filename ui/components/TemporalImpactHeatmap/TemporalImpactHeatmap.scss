@@ -1,5 +1,5 @@
 .temporal-heatmap {
-  background-color: #ffffff;
+  background-color: var(--color-bg-primary);
   border-radius: 12px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   box-sizing: border-box;
@@ -20,13 +20,13 @@
   }
 
   &__slider-label {
-    color: #5f6368;
+    color: var(--color-text-secondary);
     font-size: 11px;
     font-weight: 500;
   }
 
   &__slider-value {
-    color: #202124;
+    color: var(--color-text-primary);
     font-family: monospace;
     font-size: 11.5px;
     font-weight: 600;
@@ -38,7 +38,7 @@
   }
 
   &__slider-gradient {
-    border: 1px solid #dadce0;
+    border: 1px solid var(--color-border-inverse-translucent);
     border-radius: 4px;
     box-sizing: border-box;
     height: 8px;
@@ -49,8 +49,8 @@
   }
 
   &__slider-thumb {
-    background-color: #ffffff;
-    border: 2px solid #202124;
+    background-color: var(--color-bg-primary);
+    border: 2px solid var(--color-text-primary);
     border-radius: 3px;
     box-sizing: border-box;
     height: 18px;
@@ -77,40 +77,40 @@
   }
 
   &__x-tick {
-    fill: #5f6368;
+    fill: var(--color-text-secondary);
     font-size: 13.5px;
     font-weight: 500;
     text-anchor: start;
   }
 
   &__y-tick {
-    fill: #5f6368;
+    fill: var(--color-text-secondary);
     font-family: monospace;
     font-size: 13.5px;
     text-anchor: end;
   }
 
   &__axis-title {
-    fill: #5f6368;
+    fill: var(--color-text-secondary);
     font-size: 14px;
     font-weight: 600;
     text-anchor: middle;
   }
 
   &__chart-title {
-    fill: #202124;
+    fill: var(--color-text-primary);
     font-size: 18px;
     font-weight: 600;
     text-anchor: middle;
   }
 
   &__legend-gradient {
-    stroke: #dadce0;
+    stroke: var(--color-border-inverse-translucent);
     stroke-width: 1px;
   }
 
   &__legend-tick {
-    fill: #5f6368;
+    fill: var(--color-text-secondary);
     font-family: monospace;
     font-size: 10.5px;
     text-anchor: start;
@@ -142,14 +142,14 @@
   }
 
   &__title {
-    color: #202124;
+    color: var(--color-text-primary);
     font-size: 18px;
     font-weight: 600;
     letter-spacing: -0.2px;
   }
 
   &__description {
-    color: #5f6368;
+    color: var(--color-text-secondary);
     font-size: 13px;
     margin-top: 3px;
   }
@@ -166,18 +166,18 @@
     padding: 4px 14px;
 
     &--active {
-      background-color: #f1f3f4;
+      background-color: var(--color-bg-secondary);
     }
   }
 
   &__hover-info-text {
-    color: #202124;
+    color: var(--color-text-primary);
     font-size: 12.5px;
     font-weight: 500;
   }
 
   &__hover-info-label {
-    color: #5f6368;
+    color: var(--color-text-secondary);
     font-weight: 400;
   }
 
@@ -187,13 +187,13 @@
   }
 
   &__hover-detail {
-    color: #5f6368;
+    color: var(--color-text-secondary);
     font-size: 11.5px;
     font-weight: 400;
   }
 
   &__hover-hint {
-    color: #80868b;
+    color: var(--color-text-secondary);
     font-size: 12px;
     font-style: italic;
   }
@@ -210,32 +210,32 @@
     z-index: 10;
 
     &--loading {
-      background-color: rgba(255, 255, 255, 0.85);
+      background-color: rgba(22, 26, 38, 0.85);
       border-radius: 0 0 12px 12px;
     }
 
     &--no-data {
-      background-color: rgba(255, 255, 255, 0.94);
+      background-color: rgba(22, 26, 38, 0.94);
       border-radius: 0 0 12px 12px;
       flex-direction: column;
     }
   }
 
   &__loading-label {
-    color: #5f6368;
+    color: var(--color-text-secondary);
     font-size: 14px;
     font-weight: 500;
   }
 
   &__no-data-title {
-    color: #3c4043;
+    color: var(--color-text-primary);
     font-size: 15px;
     font-weight: 600;
     margin-bottom: 4px;
   }
 
   &__no-data-message {
-    color: #5f6368;
+    color: var(--color-text-secondary);
     font-size: 13px;
   }
 
@@ -266,10 +266,10 @@
 
   &__export-button {
     align-items: center;
-    background-color: #ffffff;
-    border: 1px solid #dadce0;
+    background-color: var(--color-bg-primary);
+    border: 1px solid var(--color-border-inverse-translucent);
     border-radius: 6px;
-    color: #3c4043;
+    color: var(--color-text-primary);
     cursor: pointer;
     display: inline-flex;
     font-size: 12px;
@@ -281,14 +281,14 @@
       border-color 0.15s ease;
 
     &:hover:not(:disabled) {
-      background-color: #f8f9fa;
-      border-color: #bdc1c6;
+      background-color: var(--color-bg-primary);
+      border-color: var(--color-border-inverse-translucent);
     }
 
     &--disabled,
     &:disabled {
-      background-color: #f1f3f4;
-      color: #9aa0a6;
+      background-color: var(--color-bg-secondary);
+      color: var(--color-text-secondary);
       cursor: not-allowed;
     }
   }
@@ -301,7 +301,7 @@
   }
 
   &__footnote {
-    color: #5f6368;
+    color: var(--color-text-secondary);
     font-size: 11.5px;
     font-style: italic;
   }

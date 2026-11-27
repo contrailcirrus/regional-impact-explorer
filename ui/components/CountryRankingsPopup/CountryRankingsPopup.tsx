@@ -268,9 +268,9 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
           <span
             className="country-rankings-popup__rank-badge"
             style={{
-              backgroundColor: selected ? '#d2e3fc' : rankColors.bgColor,
-              color: selected ? '#1a73e8' : rankColors.color,
-              borderColor: selected ? '#1a73e8' : rankColors.borderColor,
+              backgroundColor: selected ? 'var(--color-emphasis-subtle)' : rankColors.bgColor,
+              color: selected ? 'var(--color-emphasis)' : rankColors.color,
+              borderColor: selected ? 'var(--color-emphasis)' : rankColors.borderColor,
             }}
           >
             {rankLabel}

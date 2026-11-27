@@ -1,8 +1,8 @@
 .map-controls {
   &__overlay-switch {
     align-items: center;
-    background-color: #ffffff;
-    border: 1px solid #dadce0;
+    background-color: var(--color-bg-primary);
+    border: 1px solid var(--color-border-inverse-translucent);
     border-radius: 8px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
     cursor: pointer;
@@ -15,7 +15,7 @@
   }
 
   &__overlay-label {
-    color: #70757a;
+    color: var(--color-text-secondary);
     font-size: 12px;
     font-weight: 500;
     transition: color 0.15s ease;
@@ -24,11 +24,11 @@
       font-weight: 700;
 
       &.map-controls__overlay-label--impact {
-        color: #d9381e;
+        color: var(--color-emphasis);
       }
 
       &.map-controls__overlay-label--density {
-        color: #1a73e8;
+        color: var(--color-density);
       }
     }
   }
@@ -50,13 +50,13 @@
     }
 
     &--density {
-      background-color: #e8f0fe;
-      border: 1px solid #8ab4f8;
+      background-color: rgba(17, 114, 196, 0.16);
+      border: 1px solid var(--color-density);
     }
   }
 
   &__overlay-thumb {
-    background-color: #d9381e;
+    background-color: var(--color-emphasis);
     border-radius: 50%;
     box-shadow: 0 0.5px 1.5px rgba(0, 0, 0, 0.18);
     box-sizing: border-box;
@@ -71,15 +71,15 @@
     width: 12px;
 
     &--density {
-      background-color: #1a73e8;
+      background-color: var(--color-density);
       left: 16px;
     }
   }
 
   &__temporal-group {
     align-items: center;
-    background-color: #ffffff;
-    border: 1px solid #dadce0;
+    background-color: var(--color-bg-primary);
+    border: 1px solid var(--color-border-inverse-translucent);
     border-radius: 8px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
     box-sizing: border-box;
@@ -105,7 +105,7 @@
     background-color: transparent;
     border: none;
     border-radius: 6px;
-    color: #5f6368;
+    color: var(--color-text-secondary);
     cursor: pointer;
     display: inline-flex;
     font-size: 12px;
@@ -121,13 +121,13 @@
     white-space: nowrap;
 
     &:hover:not(:disabled):not(.map-controls__temporal-option--selected) {
-      background-color: #f1f3f4;
-      color: #202124;
+      background-color: var(--color-bg-secondary);
+      color: var(--color-text-primary);
     }
 
     &--selected {
-      background-color: #e8f0fe;
-      color: #1a73e8;
+      background-color: var(--color-emphasis-subtle);
+      color: var(--color-emphasis);
       font-weight: 600;
     }
 
@@ -165,7 +165,7 @@
   }
 
   &__timeline-title {
-    color: #202124;
+    color: var(--color-text-primary);
     font-size: 12.5px;
     font-weight: 600;
     overflow: hidden;
@@ -174,9 +174,9 @@
   }
 
   &__buffering-badge {
-    background-color: #e8f0fe;
+    background-color: var(--color-emphasis-subtle);
     border-radius: 4px;
-    color: #1a73e8;
+    color: var(--color-emphasis);
     font-size: 10px;
     font-weight: 600;
     padding: 1px 6px;
@@ -190,10 +190,10 @@
 
   &__play-pause {
     align-items: center;
-    background: #e8f0fe;
-    border: 1px solid #1a73e8;
+    background: var(--color-emphasis-subtle);
+    border: 1px solid var(--color-emphasis);
     border-radius: 5px;
-    color: #1a73e8;
+    color: var(--color-emphasis);
     cursor: pointer;
     display: inline-flex;
     font-size: 11px;
@@ -203,9 +203,9 @@
     transition: all 0.15s ease;
 
     &--playing {
-      background: #f1f3f4;
-      border-color: #dadce0;
-      color: #3c4043;
+      background: var(--color-bg-secondary);
+      border-color: var(--color-border-inverse-translucent);
+      color: var(--color-text-primary);
     }
   }
 
@@ -225,10 +225,10 @@
   }
 
   &__timeline-step {
-    background-color: #f1f3f4;
+    background-color: var(--color-bg-secondary);
     border: none;
     border-radius: 4px;
-    color: #3c4043;
+    color: var(--color-text-primary);
     cursor: pointer;
     font-size: 11px;
     font-weight: 500;
@@ -237,14 +237,14 @@
     transition: all 0.15s ease;
 
     &:hover:not(.map-controls__timeline-step--active) {
-      background-color: #e8f0fe;
-      color: #1a73e8;
+      background-color: var(--color-emphasis-subtle);
+      color: var(--color-emphasis);
     }
 
     &--active {
-      background-color: #1a73e8;
-      box-shadow: 0 1px 3px rgba(26, 115, 232, 0.35);
-      color: #ffffff;
+      background-color: var(--color-emphasis);
+      box-shadow: 0 1px 3px rgba(242, 100, 1, 0.35);
+      color: var(--color-bg-primary);
       font-weight: 700;
     }
 
@@ -260,12 +260,12 @@
 
   &__boundary-card {
     backdrop-filter: blur(6px);
-    background-color: rgba(255, 255, 255, 0.93);
-    border: 1px solid #dadce0;
+    background-color: var(--color-map-overlay-background);
+    border: 1px solid var(--color-border-inverse-translucent);
     border-radius: 8px;
     bottom: 16px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-    color: #3c4043;
+    color: var(--color-text-primary);
     display: flex;
     flex-direction: column;
     font-size: 11px;
@@ -289,13 +289,13 @@
     width: 16px;
 
     &--country {
-      background-color: #1a73e8;
+      background-color: var(--color-emphasis);
       border-radius: 2px;
       height: 3px;
     }
 
     &--domestic {
-      border-top: 2.5px dashed #00bcd4;
+      border-top: 2.5px dashed var(--color-emphasis);
       height: 2px;
     }
 
@@ -330,18 +330,18 @@
     z-index: 10;
 
     &--initializing {
-      background-color: rgba(255, 255, 255, 0.92);
+      background-color: var(--color-map-overlay-background);
       border-radius: 8px;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-      color: #3c4043;
+      color: var(--color-text-primary);
       font-size: 14px;
       font-weight: 500;
       padding: 12px 24px;
     }
 
     &--no-data {
-      background-color: rgba(255, 255, 255, 0.94);
-      border: 1px solid #dadce0;
+      background-color: rgba(22, 26, 38, 0.94);
+      border: 1px solid var(--color-border-inverse-translucent);
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
       padding: 16px 28px;
@@ -357,7 +357,7 @@
   }
 
   &__status-title {
-    color: #202124;
+    color: var(--color-text-primary);
     font-size: 16px;
     font-weight: 600;
     margin-bottom: 4px;
@@ -370,11 +370,11 @@
   }
 
   &__status-message {
-    color: #5f6368;
+    color: var(--color-text-secondary);
     font-size: 13px;
 
     &--error {
-      color: #3c4043;
+      color: var(--color-text-primary);
       margin-bottom: 12px;
     }
   }
@@ -382,7 +382,7 @@
   &__grid-loading {
     align-items: center;
     background-color: rgba(255, 255, 255, 0.96);
-    border: 1px solid #dadce0;
+    border: 1px solid var(--color-border-inverse-translucent);
     border-radius: 16px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
     display: flex;
@@ -406,7 +406,7 @@
   }
 
   &__grid-loading-label {
-    color: #3c4043;
+    color: var(--color-text-primary);
     font-size: 14px;
     font-weight: 500;
   }
@@ -416,7 +416,7 @@
   }
 
   &__progress-track {
-    background-color: #e8eaed;
+    background-color: var(--color-bg-secondary);
     border-radius: 3px;
     height: 6px;
     overflow: hidden;
@@ -424,14 +424,14 @@
   }
 
   &__progress-bar {
-    background-color: #1a73e8;
+    background-color: var(--color-emphasis);
     border-radius: 3px;
     height: 100%;
     transition: width 0.18s ease-out;
   }
 
   &__progress-text {
-    color: #5f6368;
+    color: var(--color-text-secondary);
     font-size: 11px;
     font-weight: 500;
     margin-top: 4px;
@@ -441,8 +441,8 @@
   &__colorbar {
     align-items: center;
     backdrop-filter: blur(6px);
-    background-color: rgba(255, 255, 255, 0.92);
-    border: 1px solid #dadce0;
+    background-color: var(--color-map-overlay-background);
+    border: 1px solid var(--color-border-inverse-translucent);
     border-radius: 8px;
     bottom: 16px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
@@ -456,7 +456,7 @@
   }
 
   &__colorbar-title {
-    color: #3c4043;
+    color: var(--color-text-primary);
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.4px;
@@ -474,14 +474,14 @@
   }
 
   &__colorbar-gradient {
-    border: 1px solid #bdc1c6;
+    border: 1px solid var(--color-border-inverse-translucent);
     border-radius: 3px;
     position: relative;
     width: 14px;
   }
 
   &__colorbar-midline {
-    background-color: #bdc1c6;
+    background-color: var(--color-border-inverse-translucent);
     height: 1px;
     left: 0;
     position: absolute;
@@ -491,18 +491,18 @@
   }
 
   &__colorbar-ticks {
-    color: #3c4043;
+    color: var(--color-text-primary);
     font-family: Roboto, monospace;
     font-size: 9.5px;
     font-weight: 500;
   }
 
   &__colorbar-zero {
-    color: #202124;
+    color: var(--color-text-primary);
     font-weight: 700;
 
     &--density {
-      color: #80868b;
+      color: var(--color-text-secondary);
       font-weight: inherit;
     }
   }

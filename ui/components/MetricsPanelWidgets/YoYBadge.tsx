@@ -11,9 +11,17 @@ export const YoYBadge: React.FC<{
 }> = ({ yoy, onClick, tooltip = 'Click to view historical multi-year trend', style }) => {
   const isClickable = Boolean(onClick);
   const bgColor =
-    yoy.direction === 'up' ? '#fce8e6' : yoy.direction === 'down' ? '#e6f4ea' : '#f1f3f4';
+    yoy.direction === 'up'
+      ? '#fce8e6'
+      : yoy.direction === 'down'
+        ? '#e6f4ea'
+        : 'var(--color-bg-secondary)';
   const hoverBgColor =
-    yoy.direction === 'up' ? '#fad2cf' : yoy.direction === 'down' ? '#ceead6' : '#e8eaed';
+    yoy.direction === 'up'
+      ? '#fad2cf'
+      : yoy.direction === 'down'
+        ? '#ceead6'
+        : 'var(--color-palette-blue-dark-disabled)';
 
   return (
     <span

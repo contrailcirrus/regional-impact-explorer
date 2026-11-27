@@ -224,8 +224,8 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
               <svg viewBox={`0 0 ${svgW} ${svgH}`} className="yoy-series-popup__chart">
                 <defs>
                   <linearGradient id="yoyAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#1a73e8" stopOpacity="0.22" />
-                    <stop offset="100%" stopColor="#1a73e8" stopOpacity="0.01" />
+                    <stop offset="0%" stopColor="var(--color-emphasis)" stopOpacity="0.22" />
+                    <stop offset="100%" stopColor="var(--color-emphasis)" stopOpacity="0.01" />
                   </linearGradient>
                 </defs>
 
@@ -237,7 +237,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                       y1={t.y}
                       x2={padLeft + chartW}
                       y2={t.y}
-                      stroke="#e0e0e0"
+                      stroke="var(--color-border-inverse-translucent)"
                       strokeDasharray="3 3"
                       strokeWidth="1"
                     />
@@ -246,7 +246,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                       y={t.y + 4}
                       textAnchor="end"
                       fontSize="10"
-                      fill="#80868b"
+                      fill="var(--color-text-secondary)"
                       fontFamily="inherit"
                     >
                       {formatTick(t.val)}
@@ -262,7 +262,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                     textAnchor="start"
                     fontSize="10"
                     fontWeight="500"
-                    fill="#5f6368"
+                    fill="var(--color-text-secondary)"
                     fontFamily="inherit"
                   >
                     {unitDisplayLabel(data.unit)}
@@ -277,7 +277,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                   <path
                     d={pathD}
                     fill="none"
-                    stroke="#1a73e8"
+                    stroke="var(--color-emphasis)"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -306,7 +306,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                           y1={padTop}
                           x2={pt.x}
                           y2={padTop + chartH}
-                          stroke="#1a73e8"
+                          stroke="var(--color-emphasis)"
                           strokeDasharray="2 2"
                           strokeWidth="1.2"
                           opacity="0.6"
@@ -320,7 +320,9 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                         textAnchor="middle"
                         fontSize={isCurrentYear ? '12' : '11'}
                         fontWeight={isCurrentYear ? '700' : '500'}
-                        fill={isCurrentYear ? '#1a73e8' : '#5f6368'}
+                        fill={
+                          isCurrentYear ? 'var(--color-emphasis)' : 'var(--color-text-secondary)'
+                        }
                         fontFamily="inherit"
                       >
                         {pt.p.year}
@@ -336,7 +338,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                               cy={pt.y}
                               r={isHovered ? 8 : 7}
                               fill="none"
-                              stroke="#1a73e8"
+                              stroke="var(--color-emphasis)"
                               strokeWidth="2"
                               opacity="0.35"
                             />
@@ -345,8 +347,12 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                             cx={pt.x}
                             cy={pt.y}
                             r={isCurrentYear || isHovered ? 5.5 : 4.5}
-                            fill={isCurrentYear || isHovered ? '#1a73e8' : '#ffffff'}
-                            stroke="#1a73e8"
+                            fill={
+                              isCurrentYear || isHovered
+                                ? 'var(--color-emphasis)'
+                                : 'var(--color-bg-primary)'
+                            }
+                            stroke="var(--color-emphasis)"
                             strokeWidth="2.5"
                           />
                         </>
