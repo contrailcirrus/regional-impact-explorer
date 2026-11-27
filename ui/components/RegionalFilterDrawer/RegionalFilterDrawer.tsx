@@ -3,8 +3,8 @@
  * reconciliation helpers, and the regional filter toolbar component.
  */
 
-import { Box, MenuItem, Select } from '@mui/material';
-import type { SelectChangeEvent } from '@mui/material/Select';
+import { Select } from 'antd';
+import { Box } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import {
   CountryListStatus,
@@ -74,15 +74,14 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, o
     onChange({ ...filters, country: newCountry });
   };
 
-  const handleYearChange = (event: SelectChangeEvent<number>) => {
-    const selectedYear = parseSelectedYear(event.target.value);
+  const handleYearChange = (selectedYearValue: number) => {
+    const selectedYear = parseSelectedYear(selectedYearValue);
     if (selectedYear !== null) {
       onChange({ ...filters, year: selectedYear });
     }
   };
 
-  const handleGwpChange = (event: SelectChangeEvent<GwpHorizon>) => {
-    const selectedGwp = event.target.value;
+  const handleGwpChange = (selectedGwp: GwpHorizon) => {
     if (selectedGwp === 'GWP20' || selectedGwp === 'GWP50' || selectedGwp === 'GWP100') {
       onChange({ ...filters, gwp: selectedGwp });
     }
@@ -104,35 +103,31 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, o
       {/* Year dropdown */}
       <Box display="flex" flexDirection="column">
         <span className="regional-filter-controls__label">year</span>
-        <Select
-          variant="outlined"
+        <Select<number>
+          size="large"
           value={filters.year}
           onChange={handleYearChange}
           className="regional-filter-controls__select"
-        >
-          {[...availableYears]
+          options={[...availableYears]
             .sort((a, b) => b - a)
-            .map((yr) => (
-              <MenuItem key={yr} value={yr}>
-                {yr}
-              </MenuItem>
-            ))}
-        </Select>
+            .map((yr) => ({ value: yr, label: yr }))}
+        />
       </Box>
 
       {/* GWP dropdown */}
       <Box display="flex" flexDirection="column">
         <span className="regional-filter-controls__label">GWP version</span>
-        <Select
-          variant="outlined"
+        <Select<GwpHorizon>
+          size="large"
           value={filters.gwp ?? 'GWP50'}
           onChange={handleGwpChange}
           className="regional-filter-controls__select"
-        >
-          <MenuItem value="GWP20">GWP20</MenuItem>
-          <MenuItem value="GWP50">GWP50</MenuItem>
-          <MenuItem value="GWP100">GWP100</MenuItem>
-        </Select>
+          options={[
+            { value: 'GWP20', label: 'GWP20' },
+            { value: 'GWP50', label: 'GWP50' },
+            { value: 'GWP100', label: 'GWP100' },
+          ]}
+        />
       </Box>
     </Box>
   );

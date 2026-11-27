@@ -173,6 +173,12 @@ intermediate commit passes `npm test`.
    dropdowns do not collapse to their content); no background, radius or
    font-size overrides. Check the dropdown's z-index (antd default 1050)
    against `.mpw-modal-overlay` (1300) and the country picker (1500).
+   - **Complete (2026-11-27):** migrated both selects to typed options, kept the
+     40px `large` size and `min-width`, and retained the year guard and GWP
+     validation. antd's popup z-index is 1050, below the modal (1300) and
+     custom country picker (1500); these controls are in the dashboard toolbar,
+     which is itself behind an active modal, so no z-index override was added.
+     Typecheck, lint, formatting and all 431 Jasmine specs pass.
 4. **Typography:** replace the 34 sites with `div` (decision 4). The
    `.MuiTypography-*` double-class selectors and `& &__title` carry the app's
    own styling (colorbar title, dashboard title), so keep those declarations
