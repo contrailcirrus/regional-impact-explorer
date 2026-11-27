@@ -1,4 +1,3 @@
-import { Box } from '@mui/material';
 import * as React from 'react';
 import { HOUR_CODES } from '../../utils/dashboard_geo/dashboard_geo_utils';
 import { MONTH_FULL_NAMES } from '../../utils/metric_formatters/metric_formatters';
@@ -13,7 +12,7 @@ export const TimelineScrubberCard: React.FC<TimelineScrubberCardProps> = (props)
     ? `${MONTH_FULL_NAMES[props.currentMonthIdx]} ${props.year}`
     : `Local Hour ${HOUR_CODES[props.currentHourIdx]}:00`;
   return (
-    <Box className="map-controls__timeline-card">
+    <div className="map-controls__timeline-card">
       <TimelineHeaderRow
         titleText={titleText}
         isBufferingSequence={props.isBufferingSequence}
@@ -28,6 +27,6 @@ export const TimelineScrubberCard: React.FC<TimelineScrubberCardProps> = (props)
         onSelectMonthIdx={props.onSelectMonthIdx}
         onSelectHourIdx={props.onSelectHourIdx}
       />
-    </Box>
+    </div>
   );
 };

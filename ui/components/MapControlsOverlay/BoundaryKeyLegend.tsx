@@ -1,4 +1,3 @@
-import { Box } from '@mui/material';
 import * as React from 'react';
 import { getCountryFirBoundaryInfo, getCountryNameFromIso2 } from '../../utils/country_metadata';
 import { extractIcaoFromFirId } from '../../utils/metric_formatters/metric_formatters';
@@ -22,7 +21,7 @@ export const BoundaryKeyLegend: React.FC<BoundaryKeyLegendProps> = ({
     boundaryInfo?.firIntFirId
   );
   return (
-    <Box className="map-controls__boundary-card">
+    <div className="map-controls__boundary-card">
       <BoundaryLegendRow
         swatchClassName="map-controls__boundary-swatch map-controls__boundary-swatch--country"
         label={`Country border (${countryLabel})`}
@@ -49,6 +48,6 @@ export const BoundaryKeyLegend: React.FC<BoundaryKeyLegendProps> = ({
           label={`Selected FIR highlight (${firLabel})`}
         />
       )}
-    </Box>
+    </div>
   );
 };

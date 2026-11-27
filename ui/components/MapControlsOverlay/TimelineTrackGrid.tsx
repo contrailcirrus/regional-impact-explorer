@@ -1,4 +1,3 @@
-import { Box } from '@mui/material';
 import * as React from 'react';
 import { HOUR_CODES } from '../../utils/dashboard_geo/dashboard_geo_utils';
 import {
@@ -12,7 +11,7 @@ import type { TimelineTrackGridProps } from './MapControlsOverlay.types';
 export const TimelineTrackGrid: React.FC<TimelineTrackGridProps> = (props) => {
   const { isMonthly, currentMonthIdx, currentHourIdx, year } = props;
   return (
-    <Box
+    <div
       className={`map-controls__timeline-grid${
         isMonthly ? ' map-controls__timeline-grid--monthly' : ' map-controls__timeline-grid--hourly'
       }`}
@@ -42,6 +41,6 @@ export const TimelineTrackGrid: React.FC<TimelineTrackGridProps> = (props) => {
               }}
             />
           ))}
-    </Box>
+    </div>
   );
 };

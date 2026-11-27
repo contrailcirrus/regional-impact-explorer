@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Flex } from 'antd';
 import * as React from 'react';
 import {
   densityLegendTickValues,
@@ -16,12 +16,7 @@ export const ColorbarAxisTicks: React.FC<ColorbarAxisTicksProps> = (props) => {
     ? impactLegendTickValues(gridValueMax)
     : densityLegendTickValues(gridValueMax);
   return (
-    <Box
-      display="flex"
-      flexDirection="column"
-      justifyContent="space-between"
-      className="map-controls__colorbar-ticks"
-    >
+    <Flex vertical justify="space-between" className="map-controls__colorbar-ticks">
       {ticks.map((refVal, idx) => {
         if (refVal === 0) {
           return isImpact ? (
@@ -44,6 +39,6 @@ export const ColorbarAxisTicks: React.FC<ColorbarAxisTicksProps> = (props) => {
             });
         return <span key={refVal}>{label}</span>;
       })}
-    </Box>
+    </Flex>
   );
 };

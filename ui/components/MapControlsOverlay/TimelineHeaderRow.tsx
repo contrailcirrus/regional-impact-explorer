@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Flex } from 'antd';
 import * as React from 'react';
 import './MapControlsOverlay.scss';
 import type { TimelineHeaderRowProps } from './MapControlsOverlay.types';
@@ -7,17 +7,12 @@ export const TimelineHeaderRow: React.FC<TimelineHeaderRowProps> = (props) => {
   const { titleText, isBufferingSequence, isPlaying, onTogglePlaying } = props;
   const playTitle = isPlaying ? 'Pause timeline playback' : 'Resume timeline playback';
   return (
-    <Box
-      display="flex"
-      alignItems="center"
-      justifyContent="space-between"
-      className="map-controls__timeline-header"
-    >
-      <Box display="flex" alignItems="center" className="map-controls__timeline-heading">
+    <Flex align="center" justify="space-between" className="map-controls__timeline-header">
+      <Flex align="center" className="map-controls__timeline-heading">
         <div className="map-controls__timeline-title">{titleText}</div>
         {isBufferingSequence && <span className="map-controls__buffering-badge">Buffering...</span>}
-      </Box>
-      <Box display="flex" alignItems="center" className="map-controls__timeline-actions">
+      </Flex>
+      <Flex align="center" className="map-controls__timeline-actions">
         {!isBufferingSequence && (
           <button
             onClick={onTogglePlaying}
@@ -30,7 +25,7 @@ export const TimelineHeaderRow: React.FC<TimelineHeaderRowProps> = (props) => {
             <span>{isPlaying ? 'Pause' : 'Play'}</span>
           </button>
         )}
-      </Box>
-    </Box>
+      </Flex>
+    </Flex>
   );
 };

@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Flex } from 'antd';
 import * as React from 'react';
 import {
   DENSITY_COLORBAR_GRADIENT,
@@ -17,7 +17,7 @@ export const DensityColorbarLegend: React.FC<DensityColorbarLegendProps> = (prop
   const activeResolutionScale =
     (activeGridDimensions.width * activeGridDimensions.height) / (1200 * 600) || 1;
   return (
-    <Box className="map-controls__colorbar">
+    <div className="map-controls__colorbar">
       <div
         className={`map-controls__colorbar-title${
           isImpact ? '' : ' map-controls__colorbar-title--density'
@@ -25,13 +25,13 @@ export const DensityColorbarLegend: React.FC<DensityColorbarLegendProps> = (prop
       >
         {isImpact ? impactLegendTitle(tonnesPerMj, gwp) : 'Flight Density'}
       </div>
-      <Box display="flex" alignItems="stretch" className="map-controls__colorbar-content">
-        <Box
+      <Flex align="stretch" className="map-controls__colorbar-content">
+        <div
           className="map-controls__colorbar-gradient"
           style={{ background: isImpact ? IMPACT_COLORBAR_GRADIENT : DENSITY_COLORBAR_GRADIENT }}
         >
-          {isImpact && <Box className="map-controls__colorbar-midline" />}
-        </Box>
+          {isImpact && <div className="map-controls__colorbar-midline" />}
+        </div>
         {gridValueMax !== undefined && (
           <ColorbarAxisTicks
             overlayMode={overlayMode}
@@ -40,7 +40,7 @@ export const DensityColorbarLegend: React.FC<DensityColorbarLegendProps> = (prop
             tonnesPerMj={tonnesPerMj}
           />
         )}
-      </Box>
-    </Box>
+      </Flex>
+    </div>
   );
 };

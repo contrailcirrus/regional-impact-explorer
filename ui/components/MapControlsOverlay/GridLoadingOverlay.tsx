@@ -1,5 +1,4 @@
-import { Spin } from 'antd';
-import { Box } from '@mui/material';
+import { Flex, Spin } from 'antd';
 import * as React from 'react';
 import './MapControlsOverlay.scss';
 import type { GridLoadingOverlayProps } from './MapControlsOverlay.types';
@@ -8,30 +7,30 @@ export const GridLoadingOverlay: React.FC<GridLoadingOverlayProps> = ({ gridLoad
   const { loaded, total } = gridLoadProgress;
   const pct = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
   return (
-    <Box
+    <div
       className={`map-controls__grid-loading${
         total > 1 ? ' map-controls__grid-loading--multiple' : ''
       }`}
     >
-      <Box display="flex" alignItems="center" className="map-controls__grid-loading-message">
+      <Flex align="center" className="map-controls__grid-loading-message">
         <Spin size="medium" className="map-controls__grid-loading-spinner" />
         <div className="map-controls__grid-loading-label">Loading heatmap grid...</div>
-      </Box>
+      </Flex>
       {total > 1 && (
-        <Box className="map-controls__progress">
-          <Box className="map-controls__progress-track">
-            <Box
+        <div className="map-controls__progress">
+          <div className="map-controls__progress-track">
+            <div
               className="map-controls__progress-bar"
               style={{
                 width: `${pct}%`,
               }}
             />
-          </Box>
+          </div>
           <div className="map-controls__progress-text">
             {loaded} / {total} grids loaded
           </div>
-        </Box>
+        </div>
       )}
-    </Box>
+    </div>
   );
 };

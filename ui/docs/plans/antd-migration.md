@@ -219,6 +219,10 @@ intermediate commit passes `npm test`.
      structural `div`s and antd `Flex` for layout props. Existing BEM rules keep
      alignment, spacing, and sizing. Typecheck, formatting and all 431 Jasmine
      specs pass.
+   - **Directory complete (2026-11-27):** `MapControlsOverlay` is converted.
+     The antd Flex base style resets margins/padding but does not set `gap`
+     unless requested; the mode bar's BEM selector now preserves its
+     `margin-bottom`. Typecheck, formatting and all 431 Jasmine specs pass.
 
 ### 4. Remove MUI
 

@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Flex } from 'antd';
 import * as React from 'react';
 import './MapControlsOverlay.scss';
 import { OverlayModeSwitch } from './OverlayModeSwitch';
@@ -7,14 +7,8 @@ import type { MapModeToggleBarProps } from './MapControlsOverlay.types';
 import { isTemporalOptionDisabled, TEMPORAL_MODE_OPTIONS } from './utils/utils';
 
 const MapModeToggleBarInner: React.FC<MapModeToggleBarProps> = (props) => (
-  <Box
-    display="flex"
-    alignItems="center"
-    justifyContent="space-between"
-    flexWrap="wrap"
-    className="map-controls__mode-bar"
-  >
-    <Box display="flex" alignItems="center" flexWrap="wrap" className="map-controls__mode-options">
+  <Flex align="center" justify="space-between" wrap="wrap" className="map-controls__mode-bar">
+    <Flex align="center" wrap="wrap" className="map-controls__mode-options">
       <OverlayModeSwitch
         overlayMode={props.overlayMode}
         onToggleOverlayMode={props.onToggleOverlayMode}
@@ -31,8 +25,8 @@ const MapModeToggleBarInner: React.FC<MapModeToggleBarProps> = (props) => (
           />
         ))}
       </div>
-    </Box>
-  </Box>
+    </Flex>
+  </Flex>
 );
 
 export const MapModeToggleBar = React.memo(MapModeToggleBarInner);
