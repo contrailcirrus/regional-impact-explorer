@@ -7,7 +7,12 @@ export default defineConfig({
     environment: 'jsdom',
     globals: false,
     setupFiles: ['./tests/test-setup.ts'],
-    include: [],
+    include: [
+      'utils/metric_formatters/metric_formatters.test.ts',
+      'utils/opportunity_scale/opportunity_scale.test.ts',
+      'utils/geo_raster/geo_raster_utils.test.ts',
+      'utils/temporal_heatmap_model/temporal_heatmap_model.test.ts',
+    ],
     passWithNoTests: true,
     restoreMocks: true,
     sequence: {

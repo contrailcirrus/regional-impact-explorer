@@ -1,4 +1,4 @@
-import 'jasmine';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DENSITY_COLORBAR_GRADIENT,
   densityLegendTickValues,
@@ -137,10 +137,10 @@ describe('geo_raster_utils', () => {
     });
 
     it('compares factor sets by value', () => {
-      expect(sameGwpTonnesPerMj(undefined, undefined)).toBeTrue();
-      expect(sameGwpTonnesPerMj(FACTORS, { ...FACTORS })).toBeTrue();
-      expect(sameGwpTonnesPerMj(FACTORS, undefined)).toBeFalse();
-      expect(sameGwpTonnesPerMj(FACTORS, { ...FACTORS, gwp50: 5e-7 })).toBeFalse();
+      expect(sameGwpTonnesPerMj(undefined, undefined)).toBe(true);
+      expect(sameGwpTonnesPerMj(FACTORS, { ...FACTORS })).toBe(true);
+      expect(sameGwpTonnesPerMj(FACTORS, undefined)).toBe(false);
+      expect(sameGwpTonnesPerMj(FACTORS, { ...FACTORS, gwp50: 5e-7 })).toBe(false);
     });
 
     it('converts MJ reference ticks to CO2e with sub-tonne units', () => {
@@ -200,8 +200,8 @@ describe('geo_raster_utils', () => {
   describe('FLOAT16_TO_FLOAT32_LUT', () => {
     it('decodes IEEE 754 binary16 zero, negative zero, one, and negative one', () => {
       expect(FLOAT16_TO_FLOAT32_LUT.length).toBe(65536);
-      expect(Object.is(FLOAT16_TO_FLOAT32_LUT[0x0000], 0)).toBeTrue();
-      expect(Object.is(FLOAT16_TO_FLOAT32_LUT[0x8000], -0)).toBeTrue();
+      expect(Object.is(FLOAT16_TO_FLOAT32_LUT[0x0000], 0)).toBe(true);
+      expect(Object.is(FLOAT16_TO_FLOAT32_LUT[0x8000], -0)).toBe(true);
       expect(FLOAT16_TO_FLOAT32_LUT[0x3c00]).toBe(1.0);
       expect(FLOAT16_TO_FLOAT32_LUT[0xbc00]).toBe(-1.0);
       expect(FLOAT16_TO_FLOAT32_LUT[0x4000]).toBe(2.0);
@@ -210,8 +210,8 @@ describe('geo_raster_utils', () => {
     it('decodes binary16 positive/negative Infinity and NaN accurately', () => {
       expect(FLOAT16_TO_FLOAT32_LUT[0x7c00]).toBe(Number.POSITIVE_INFINITY);
       expect(FLOAT16_TO_FLOAT32_LUT[0xfc00]).toBe(Number.NEGATIVE_INFINITY);
-      expect(Number.isNaN(FLOAT16_TO_FLOAT32_LUT[0x7e00])).toBeTrue();
-      expect(Number.isNaN(FLOAT16_TO_FLOAT32_LUT[0xfe00])).toBeTrue();
+      expect(Number.isNaN(FLOAT16_TO_FLOAT32_LUT[0x7e00])).toBe(true);
+      expect(Number.isNaN(FLOAT16_TO_FLOAT32_LUT[0xfe00])).toBe(true);
     });
 
     it('decodes smallest positive subnormal binary16 number (2^-24)', () => {
@@ -292,15 +292,8 @@ describe('geo_raster_utils', () => {
     Uint16Array.from(values, encodeFloat16);
 
   describe('renderGridOnCpu', () => {
-    const globalEnv = globalThis as unknown as Record<string, unknown>;
-    let originalDocument: unknown;
-
-    beforeEach(() => {
-      originalDocument = globalEnv['document'];
-    });
-
     afterEach(() => {
-      globalEnv['document'] = originalDocument;
+      vi.unstubAllGlobals();
     });
 
     it('returns null when document is unavailable or signal is aborted', async () => {
@@ -320,7 +313,7 @@ describe('geo_raster_utils', () => {
 
     it('rasterizes impact and density grids with LUT colors and masks NaN/Infinity/zero pixels', async () => {
       let lastImageData: { data: Uint8ClampedArray } | null = null;
-      globalEnv['document'] = {
+      vi.stubGlobal('document', {
         createElement: () => ({
           width: 0,
           height: 0,
@@ -334,7 +327,7 @@ describe('geo_raster_utils', () => {
           }),
           toDataURL: () => 'data:image/png;base64,mock',
         }),
-      };
+      });
 
       const grid = toFloat16Array([0, Number.NaN, Number.POSITIVE_INFINITY, 1.13]);
       const urlImpact = await renderGridOnCpu({
@@ -370,7 +363,7 @@ describe('geo_raster_utils', () => {
 
     it('maps norm=0.82 to soft pink, norm=0.89 to dark red, norm=0.91 to pure red, and norm>0.91 into the yellow band', async () => {
       let lastImageData: { data: Uint8ClampedArray } | null = null;
-      globalEnv['document'] = {
+      vi.stubGlobal('document', {
         createElement: () => ({
           width: 0,
           height: 0,
@@ -384,7 +377,7 @@ describe('geo_raster_utils', () => {
           }),
           toDataURL: () => 'data:image/png;base64,mock',
         }),
-      };
+      });
 
       const valueMax = 1e10 - 1; // logScale = 10
       // norm = 0.5 + 0.5 * (logVal / 10):
@@ -432,15 +425,8 @@ describe('geo_raster_utils', () => {
   });
 
   describe('SharedGridGpuRenderer', () => {
-    const globalEnv = globalThis as unknown as Record<string, unknown>;
-    let originalDocument: unknown;
-
-    beforeEach(() => {
-      originalDocument = globalEnv['document'];
-    });
-
     afterEach(() => {
-      globalEnv['document'] = originalDocument;
+      vi.unstubAllGlobals();
     });
 
     it('reuses allocated texture via texSubImage2D when dimensions match and reallocates via texImage2D when dimensions change', async () => {
@@ -508,7 +494,7 @@ describe('geo_raster_utils', () => {
         drawArrays: () => {},
       };
 
-      globalEnv['document'] = {
+      vi.stubGlobal('document', {
         createElement: () => ({
           width: 0,
           height: 0,
@@ -518,7 +504,7 @@ describe('geo_raster_utils', () => {
           },
           toDataURL: () => 'data:image/png;base64,gpu_mock',
         }),
-      };
+      });
 
       const renderer = new SharedGridGpuRenderer();
       const firstUrl = await renderer.render({
@@ -689,7 +675,7 @@ describe('geo_raster_utils', () => {
       };
 
       let lastCpuImageData: { data: Uint8ClampedArray } | null = null;
-      globalEnv['document'] = {
+      vi.stubGlobal('document', {
         createElement: () => ({
           width: 0,
           height: 0,
@@ -706,7 +692,7 @@ describe('geo_raster_utils', () => {
                 },
           toDataURL: () => 'data:image/png;base64,half_float_mock',
         }),
-      };
+      });
 
       // 0x3c00 = 1.0 in IEEE 754 binary16
       const f16Grid = new Uint16Array([0x3c00, 0x3c00, 0x3c00, 0x3c00]);
@@ -830,7 +816,7 @@ describe('geo_raster_utils', () => {
         drawArrays: () => {},
       };
 
-      globalEnv['document'] = {
+      vi.stubGlobal('document', {
         createElement: () => ({
           width: 0,
           height: 0,
@@ -840,7 +826,7 @@ describe('geo_raster_utils', () => {
           getContext: () => mockGl,
           toDataURL: () => 'data:image/png;base64,context_loss_mock',
         }),
-      };
+      });
 
       const renderer = new SharedGridGpuRenderer();
       await renderer.render({
@@ -866,7 +852,7 @@ describe('geo_raster_utils', () => {
           prevented = true;
         },
       } as unknown as Event);
-      expect(prevented).toBeTrue();
+      expect(prevented).toBe(true);
 
       const recoveredUrl = await renderer.render({
         meta: { width: 2, height: 2 },

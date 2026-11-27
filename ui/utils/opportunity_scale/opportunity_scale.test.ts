@@ -3,7 +3,7 @@
  * helpers in opportunity_scale.ts.
  */
 
-import 'jasmine';
+import { describe, expect, it } from 'vitest';
 
 import {
   buildSigmoidTrackGradient,
@@ -193,7 +193,7 @@ describe('opportunity_scale', () => {
       const band = CONGESTION_SIGMOID_BAND;
       const lowMid = buildSigmoidTrackGradient(0.25, 'higher-is-better', band, 11);
       const highMid = buildSigmoidTrackGradient(0.75, 'higher-is-better', band, 11);
-      expect(lowMid.startsWith('linear-gradient(to right, ')).toBeTrue();
+      expect(lowMid.startsWith('linear-gradient(to right, ')).toBe(true);
       expect(lowMid).not.toBe(highMid);
     });
 

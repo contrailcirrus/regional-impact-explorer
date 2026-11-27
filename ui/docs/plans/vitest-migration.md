@@ -9,6 +9,9 @@
 - Commit 2: added Vitest 5, jsdom, Testing Library and the shared test setup.
   Jasmine still reports its baseline suite, Vitest passes with no tests, and
   `npm run check-all` passes. Ready to commit.
+- Commit 3: migrated the four pure-logic utility test files. All 142 Vitest
+  specs pass, the remaining Jasmine suite passes, and `npm run check-all` passes.
+  Ready to commit.
 
 ## Goal and scope
 

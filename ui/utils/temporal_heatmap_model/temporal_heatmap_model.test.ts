@@ -1,4 +1,4 @@
-import 'jasmine';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   clearCountryDataCache,
   setAllCountriesForTesting,
@@ -239,29 +239,29 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
             co2eGwp50Tonnes: matrix,
             totalFlightDistanceKm: matrix,
           })
-        ).toThrowError(/computeOpportunityData: a year is required/);
+        ).toThrow(/computeOpportunityData: a year is required/);
       }
     });
 
     it('builds temporal URLs only with a valid year', () => {
       expect(buildTemporalApiUrl({ year: 2037, country: 'FR' })).toBe('/temporal/2037?iso=FR');
-      expect(() => buildTemporalApiUrl({ year: 0, country: 'FR' })).toThrowError(
+      expect(() => buildTemporalApiUrl({ year: 0, country: 'FR' })).toThrow(
         /buildTemporalApiUrl: a year is required/
       );
     });
 
     it('refuses to build a temporal URL without a country or FIR', () => {
-      expect(() => buildTemporalApiUrl({ year: 2037 })).toThrowError(
+      expect(() => buildTemporalApiUrl({ year: 2037 })).toThrow(
         /buildTemporalApiUrl: a country or FIR is required/
       );
-      expect(() => buildTemporalApiUrl({ year: 2037, country: ' ', targetFir: null })).toThrowError(
+      expect(() => buildTemporalApiUrl({ year: 2037, country: ' ', targetFir: null })).toThrow(
         /a country or FIR is required/
       );
     });
 
     it('names CSV exports only with a valid year', () => {
       expect(buildTemporalCsvFilename({ firIcao: 'EDGG', year: 2037 })).toBe('fir_EDGG_2037.csv');
-      expect(() => buildTemporalCsvFilename({ firIcao: 'EDGG', year: 0 })).toThrowError(
+      expect(() => buildTemporalCsvFilename({ firIcao: 'EDGG', year: 0 })).toThrow(
         /buildTemporalCsvFilename: a year is required/
       );
     });
@@ -278,7 +278,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         });
       // February has 29 days in a leap year, so the per-day rate differs.
       expect(build(2036)).not.toEqual(build(2037));
-      expect(() => build(0)).toThrowError(/buildTemporalCsvContent: a year is required/);
+      expect(() => build(0)).toThrow(/buildTemporalCsvContent: a year is required/);
     });
   });
 
@@ -600,7 +600,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
 
       // All scores must be bounded in [0.0, 1.0]
       const allScores = oppScores.flat();
-      expect(allScores.every((score) => score >= 0.0 && score <= 1.0)).toBeTrue();
+      expect(allScores.every((score) => score >= 0.0 && score <= 1.0)).toBe(true);
     });
 
     it('resolves GWP20 and GWP100 impact matrices when available', () => {
@@ -631,7 +631,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         co2eGwp50Tonnes: co2e,
       });
       expect(opp.matrix[0][0]).toBeGreaterThan(0.5);
-      expect(Number.isFinite(opp.matrix[1][0])).toBeTrue();
+      expect(Number.isFinite(opp.matrix[1][0])).toBe(true);
     });
 
     it('ignores a legacy prop_sum_ef_mj matrix and uses the selected GWP horizon', () => {
@@ -852,17 +852,17 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         dailyFlightDistanceKm: 0,
       };
 
-      expect(shouldHighlightCell({ ...base, rawCongestion: 0.5 }, belowRule)).toBeTrue();
-      expect(shouldHighlightCell({ ...base, rawCongestion: 0.8 }, belowRule)).toBeFalse();
-      expect(shouldHighlightCell({ ...base, rawCongestion: 0.9 }, belowRule)).toBeFalse();
+      expect(shouldHighlightCell({ ...base, rawCongestion: 0.5 }, belowRule)).toBe(true);
+      expect(shouldHighlightCell({ ...base, rawCongestion: 0.8 }, belowRule)).toBe(false);
+      expect(shouldHighlightCell({ ...base, rawCongestion: 0.9 }, belowRule)).toBe(false);
 
-      expect(shouldHighlightCell({ ...base, impactPercentile: 0.9 }, aboveRule)).toBeTrue();
-      expect(shouldHighlightCell({ ...base, impactPercentile: 0.75 }, aboveRule)).toBeFalse();
+      expect(shouldHighlightCell({ ...base, impactPercentile: 0.9 }, aboveRule)).toBe(true);
+      expect(shouldHighlightCell({ ...base, impactPercentile: 0.75 }, aboveRule)).toBe(false);
 
       // Missing or absent rule values are never outlined.
-      expect(shouldHighlightCell(base, belowRule)).toBeFalse();
-      expect(shouldHighlightCell({ ...base, rawCongestion: Number.NaN }, belowRule)).toBeFalse();
-      expect(shouldHighlightCell({ ...base, rawCongestion: 0.1 }, undefined)).toBeFalse();
+      expect(shouldHighlightCell(base, belowRule)).toBe(false);
+      expect(shouldHighlightCell({ ...base, rawCongestion: Number.NaN }, belowRule)).toBe(false);
+      expect(shouldHighlightCell({ ...base, rawCongestion: 0.1 }, undefined)).toBe(false);
     });
 
     it('selects either all 288 cells or 0 cells when either slider is at minimum (0.0) or maximum (1.0)', () => {
@@ -898,9 +898,9 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
       });
       expect(cells.length).toBe(288);
       // Confirm the grid actually contains the boundary values 0 and 1.
-      expect(cells.some((c) => c.impactPercentile === 0)).toBeTrue();
-      expect(cells.some((c) => c.rawCongestion === 0)).toBeTrue();
-      expect(cells.some((c) => c.rawCongestion === 1)).toBeTrue();
+      expect(cells.some((c) => c.impactPercentile === 0)).toBe(true);
+      expect(cells.some((c) => c.rawCongestion === 0)).toBe(true);
+      expect(cells.some((c) => c.rawCongestion === 1)).toBe(true);
 
       // 1. Impact percentile slider at minimum (0.0): all 288 cells selected
       const impactMinRule = {
@@ -1302,7 +1302,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         hours: ['00:00'],
         contrailFlightDistanceKm: [[0, 0]],
       };
-      expect(computeHasTemporalData(null, 'GWP50')).toBeFalse();
+      expect(computeHasTemporalData(null, 'GWP50')).toBe(false);
       expect(
         computeHasTemporalData(
           {
@@ -1312,7 +1312,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
           },
           'GWP50'
         )
-      ).toBeFalse();
+      ).toBe(false);
       expect(
         computeHasTemporalData(
           {
@@ -1322,7 +1322,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
           },
           'GWP50'
         )
-      ).toBeTrue();
+      ).toBe(true);
       expect(
         computeHasTemporalData(
           {
@@ -1332,7 +1332,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
           },
           'GWP50'
         )
-      ).toBeTrue();
+      ).toBe(true);
       expect(
         computeHasTemporalData(
           {
@@ -1342,7 +1342,7 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
           },
           'GWP50'
         )
-      ).toBeTrue();
+      ).toBe(true);
     });
 
     it('renders zero and negative impact/count cells with HEATMAP_ZERO_IMPACT_FILL via resolveHeatmapCellFill', () => {
