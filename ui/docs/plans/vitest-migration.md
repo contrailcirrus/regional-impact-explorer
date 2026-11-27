@@ -41,6 +41,8 @@
 - Commit 12: updated both READMEs for Node.js 24 and Vitest's watch, one-shot,
   and UI commands, and corrected the API URL documentation. `npm run check-all`
   passes. Ready to commit.
+- Commit 13: added `.npmrc` and `.ncurc.json`; npm reports `engine-strict=true`,
+  the npm registry URL, and Node v24.19.0. `npm run check-all` passes. Ready to commit.
 
 ## Goal and scope
 
