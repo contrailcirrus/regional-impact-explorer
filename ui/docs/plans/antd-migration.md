@@ -193,6 +193,10 @@ intermediate commit passes `npm test`.
    a TypeScript-AST codemod (props are simple) or by hand, one directory per
    commit. `noUnusedLocals` flags leftover imports. Where SCSS already sets
    `display`/`align-items` on the same class, drop the duplicate.
+   - **Directory complete (2026-11-27):** `YoYSeriesPopup` now uses `div` for
+     structural wrappers and antd `Flex` for flex layouts. Typecheck and all
+     431 Jasmine specs pass; formatting is clean and lint reports only the
+     directory's existing warnings.
 
 ### 4. Remove MUI
 

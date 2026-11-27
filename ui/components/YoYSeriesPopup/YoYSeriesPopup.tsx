@@ -3,8 +3,7 @@
  * axis scale, coordinate mapping, and path construction helpers.
  */
 
-import { Spin } from 'antd';
-import { Box } from '@mui/material';
+import { Flex, Spin } from 'antd';
 import React, { useEffect, useState } from 'react';
 import {
   fetchTimeSeriesFromBackend,
@@ -345,7 +344,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
       height={popupHeight}
       headerContent={
         <>
-          <Box display="flex" alignItems="center" className="yoy-series-popup__header-badges">
+          <Flex align="center" className="yoy-series-popup__header-badges">
             <span className="yoy-series-popup__category">{categoryTitle}</span>
             {activePoint != null && hasFiniteValue(activePoint) && (
               <span className="yoy-series-popup__active-point">
@@ -355,39 +354,28 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                   : ''}
               </span>
             )}
-          </Box>
+          </Flex>
           <div className="yoy-series-popup__title">{data?.metricTitle ?? metricTitle}</div>
         </>
       }
     >
       {/* Content Body */}
-      <Box className="yoy-series-popup__body">
+      <div className="yoy-series-popup__body">
         {loading ? (
-          <Box
-            display="flex"
-            flexDirection="column"
-            alignItems="center"
-            justifyContent="center"
-            className="yoy-series-popup__status"
-          >
+          <Flex vertical align="center" justify="center" className="yoy-series-popup__status">
             <Spin size="large" className="yoy-series-popup__spinner" />
             <div className="yoy-series-popup__status-label">Loading multi-year time-series...</div>
-          </Box>
+          </Flex>
         ) : points.length === 0 || validLinePoints.length === 0 ? (
-          <Box
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-            className="yoy-series-popup__status"
-          >
+          <Flex align="center" justify="center" className="yoy-series-popup__status">
             <div className="yoy-series-popup__empty-label">
               No historical time-series data available.
             </div>
-          </Box>
+          </Flex>
         ) : (
           <>
             {/* SVG Line Graph */}
-            <Box className="yoy-series-popup__chart-container">
+            <div className="yoy-series-popup__chart-container">
               <svg viewBox={`0 0 ${svgW} ${svgH}`} className="yoy-series-popup__chart">
                 <defs>
                   <linearGradient id="yoyAreaGrad" x1="0" y1="0" x2="0" y2="1">
@@ -522,10 +510,10 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
                   );
                 })}
               </svg>
-            </Box>
+            </div>
           </>
         )}
-      </Box>
+      </div>
     </ModalShell>
   );
 };
