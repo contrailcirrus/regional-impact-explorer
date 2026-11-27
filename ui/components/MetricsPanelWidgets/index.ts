@@ -1,17 +1,17 @@
-import './MetricsPanelWidgets.scss';
+import './MetricsPanelWidgets.shared.scss';
 
-export { ModalShell } from './ModalShell';
-export { FirTypeLabelWithModal } from './FirTypeLabelWithModal';
-export { FirChipSelector } from './FirChipSelector';
-export { MetricValue } from './MetricValue';
-export { AboveCountryIcon } from './AboveCountryIcon';
-export { OutgoingIcon } from './OutgoingIcon';
-export { ControlledFirsIcon } from './ControlledFirsIcon';
-export { OverflightIcon } from './OverflightIcon';
-export { RadiativeForcingIcon } from './RadiativeForcingIcon';
-export { PopupIcon } from './PopupIcon';
-export { RankClickableBadge } from './RankClickableBadge';
-export { HeroImpactCard } from './HeroImpactCard';
+export { ModalShell } from './ModalShell/ModalShell';
+export { FirTypeLabelWithModal } from './FirTypeLabelWithModal/FirTypeLabelWithModal';
+export { FirChipSelector } from './FirChipSelector/FirChipSelector';
+export { MetricValue } from './MetricValue/MetricValue';
+export { AboveCountryIcon } from './AboveCountryIcon/AboveCountryIcon';
+export { OutgoingIcon } from './OutgoingIcon/OutgoingIcon';
+export { ControlledFirsIcon } from './ControlledFirsIcon/ControlledFirsIcon';
+export { OverflightIcon } from './OverflightIcon/OverflightIcon';
+export { RadiativeForcingIcon } from './RadiativeForcingIcon/RadiativeForcingIcon';
+export { PopupIcon } from './PopupIcon/PopupIcon';
+export { RankClickableBadge } from './RankClickableBadge/RankClickableBadge';
+export { HeroImpactCard } from './HeroImpactCard/HeroImpactCard';
 
 export type {
   CollapsedNationalGhgTileProps,

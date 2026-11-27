@@ -1,0 +1,22 @@
+.mpw-expanded-cell {
+  min-width: 130px;
+
+  &__heading {
+    gap: 5px;
+
+    &.ant-flex {
+      margin-bottom: 2px;
+    }
+  }
+
+  &__value {
+    gap: 4px;
+  }
+
+  &__note {
+    color: var(--color-text-secondary);
+    display: block;
+    font-size: 11px;
+    margin-top: 2px;
+  }
+}

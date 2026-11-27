@@ -1,0 +1,22 @@
+.mpw-metric-value {
+  color: var(--color-text-primary);
+  font-weight: 500;
+
+  &--with-icon {
+    align-items: center;
+    display: inline-flex;
+  }
+}
+
+.mpw-metric-value-loading {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+  height: 27px;
+}
+
+.mpw-loading-label {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+}

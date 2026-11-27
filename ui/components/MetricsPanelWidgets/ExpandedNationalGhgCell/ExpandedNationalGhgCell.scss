@@ -1,0 +1,11 @@
+.mpw-expanded-cell--interactive {
+  border-radius: 6px;
+  cursor: pointer;
+  margin: -4px -6px;
+  padding: 4px 6px;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: var(--color-bg-secondary);
+  }
+}

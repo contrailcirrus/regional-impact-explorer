@@ -1,0 +1,21 @@
+.mpw-metric-icon {
+  margin-right: 6px;
+  vertical-align: middle;
+
+  &--no-shrink {
+    flex-shrink: 0;
+  }
+}
+
+.mpw-national-ghg-label,
+.mpw-expanded-cell__label {
+  color: var(--color-text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.mpw-national-ghg-comparison-label,
+.mpw-expanded-cell__comparison {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}

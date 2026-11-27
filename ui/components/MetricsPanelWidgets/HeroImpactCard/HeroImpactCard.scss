@@ -1,0 +1,32 @@
+.mpw-hero-card {
+  display: flex;
+  flex-direction: column;
+  max-width: 560px;
+  min-width: 280px;
+  width: 100%;
+
+  &__title {
+    color: var(--color-text-secondary);
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  &__primary.ant-flex {
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  &__primary--expanded.ant-flex {
+    margin-bottom: 6px;
+  }
+
+  &__metrics {
+    gap: 8px;
+  }
+
+  &__badges {
+    gap: 2px;
+  }
+}
