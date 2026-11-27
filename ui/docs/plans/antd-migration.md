@@ -134,6 +134,11 @@ In `registerNodeEsmShimsIfAvailable`, also resolve `antd` to a stub exporting
 string tags for `Button`, `Flex`, `Select`, `Spin` and `ConfigProvider`, and
 add them to the shim source. Keep the MUI shim until step 4 so every
 intermediate commit passes `npm test`.
+- **Complete (2026-11-27):** added the antd loader shim/global and stub
+  components while retaining MUI. Fixed the missing `useLayoutEffect` React
+  export exposed by the baseline test run and made the globals test account for
+  a pre-existing Node `document`. Typecheck, formatting and all 431 Jasmine
+  specs pass.
 
 ### 3. Convert components (lowest to highest blast radius)
 

@@ -21,17 +21,27 @@ describe('test_browser_globals', () => {
     expect(globalEnv['removeEventListener']).toEqual(jasmine.any(Function));
     expect('React' in globalThis).toBeFalse();
     expect('d3' in globalThis).toBeFalse();
+    expect('antd' in globalThis).toBeFalse();
     expect('MaterialUI' in globalThis).toBeFalse();
   });
 
-  it('stubs React, d3, and MaterialUI when requested', () => {
-    installBrowserGlobalStubs({ react: true, d3: true, materialUi: true });
+  it('stubs React, d3, antd, and MaterialUI when requested', () => {
+    installBrowserGlobalStubs({ react: true, d3: true, antd: true, materialUi: true });
 
     expect(globalEnv['React']).toEqual({
       Component: jasmine.any(Function),
       memo: jasmine.any(Function),
     });
     expect(globalEnv['d3']).toEqual({});
+    expect(globalEnv['antd']).toEqual(
+      jasmine.objectContaining({
+        Button: 'Button',
+        ConfigProvider: 'ConfigProvider',
+        Flex: 'Flex',
+        Select: 'Select',
+        Spin: 'Spin',
+      })
+    );
     expect(globalEnv['MaterialUI']).toEqual(
       jasmine.objectContaining({
         Box: 'Box',
@@ -42,25 +52,28 @@ describe('test_browser_globals', () => {
   });
 
   it('restores unrequested optional globals when re-installed with narrower options', () => {
-    installBrowserGlobalStubs({ react: true, d3: true, materialUi: true });
+    installBrowserGlobalStubs({ react: true, d3: true, antd: true, materialUi: true });
     installBrowserGlobalStubs({ react: true });
 
     expect('React' in globalThis).toBeTrue();
     expect('d3' in globalThis).toBeFalse();
+    expect('antd' in globalThis).toBeFalse();
     expect('MaterialUI' in globalThis).toBeFalse();
   });
 
   it('deletes globals that did not exist before stubbing', () => {
-    installBrowserGlobalStubs({ react: true, d3: true, materialUi: true });
+    const documentExistedBefore = 'document' in globalThis;
+    installBrowserGlobalStubs({ react: true, d3: true, antd: true, materialUi: true });
 
     restoreBrowserGlobals();
 
     expect('window' in globalThis).toBeFalse();
-    expect('document' in globalThis).toBeFalse();
+    expect('document' in globalThis).toBe(documentExistedBefore);
     expect('addEventListener' in globalThis).toBeFalse();
     expect('removeEventListener' in globalThis).toBeFalse();
     expect('React' in globalThis).toBeFalse();
     expect('d3' in globalThis).toBeFalse();
+    expect('antd' in globalThis).toBeFalse();
     expect('MaterialUI' in globalThis).toBeFalse();
   });
 
