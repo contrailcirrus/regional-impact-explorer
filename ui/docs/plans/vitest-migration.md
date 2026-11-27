@@ -3,6 +3,9 @@
 ## Progress
 
 - Commit 0: baseline files formatted; `npm run check-all` passes. Ready to commit.
+- Commit 1: upgraded Vite, `@vitejs/plugin-react` and TypeScript; `npm run check-all`
+  and `npm run build` pass. The dev page returns HTTP 200; `/years` is routed to
+  localhost:9090 but returns 502 because the backend is not running. Ready to commit.
 
 ## Goal and scope
 
