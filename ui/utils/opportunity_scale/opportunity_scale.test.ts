@@ -3,8 +3,6 @@
  * helpers in opportunity_scale.ts.
  */
 
-import { describe, expect, it } from 'vitest';
-
 import {
   buildSigmoidTrackGradient,
   CELL_STROKE_COLOR,

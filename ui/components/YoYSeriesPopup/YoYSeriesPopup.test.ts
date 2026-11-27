@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { TimeSeriesPoint } from '../../utils/country_metadata';
 import {
   buildSeriesSvgPaths,

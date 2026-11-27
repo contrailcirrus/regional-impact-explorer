@@ -35,6 +35,9 @@
   Vitest's default test discovery, and added the final test scripts. All 426 specs
   across 11 files pass via `npm run check-all`; `test:ui -- --watch` served its
   authenticated UI endpoint. Ready to commit.
+- Commit 11: enabled Vitest globals and their TypeScript/ESLint declarations,
+  removed explicit Vitest runtime imports from test files, and retained the
+  `Mock` type import. All 426 specs and `npm run check-all` pass. Ready to commit.
 
 ## Goal and scope
 

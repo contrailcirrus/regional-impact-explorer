@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
 import type { HeroScopeMetrics } from '../../utils/country_metadata';
 import { HeroImpactCard, ModalShell, RankClickableBadge } from './MetricsPanelWidgets';
 

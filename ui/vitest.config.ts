@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
-    globals: false,
+    globals: true,
     setupFiles: ['./tests/test-setup.ts'],
     restoreMocks: true,
     sequence: {

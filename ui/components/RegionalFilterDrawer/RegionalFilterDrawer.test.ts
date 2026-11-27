@@ -1,4 +1,3 @@
-import { afterEach, describe, expect, it } from 'vitest';
 import { CountryOption, clearCountryDataCache } from '../../utils/country_metadata';
 import {
   COUNTRY_LIST_ERROR_TEXT,

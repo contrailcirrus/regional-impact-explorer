@@ -1,4 +1,3 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearCountryDataCache, FirRecord, getCountryMetrics } from '../../utils/country_metadata';
 import {
   computeChipWidth,

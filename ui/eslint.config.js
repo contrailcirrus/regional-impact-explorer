@@ -50,7 +50,7 @@ export default tseslint.config(
   {
     files: ['**/*.{test,spec}.{ts,tsx}'],
     languageOptions: {
-      globals: globals.jasmine,
+      globals: globals.vitest,
     },
     rules: {
       'local-rules/no-focused-tests': 'error',

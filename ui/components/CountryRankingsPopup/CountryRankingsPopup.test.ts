@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { RankingItem } from '../../utils/country_metadata';
 import {
   calculateTargetScroll,

@@ -1,4 +1,3 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DENSITY_COLORBAR_GRADIENT,
   densityLegendTickValues,
