@@ -31,6 +31,10 @@
 - Commit 9: replaced the fake-React render tests with Testing Library against
   real React and antd. All 426 Vitest specs and the 5 remaining browser-harness
   Jasmine specs pass; `npm run check-all` passes. Ready to commit.
+- Commit 10: removed the Jasmine browser-global harness and dependencies, enabled
+  Vitest's default test discovery, and added the final test scripts. All 426 specs
+  across 11 files pass via `npm run check-all`; `test:ui -- --watch` served its
+  authenticated UI endpoint. Ready to commit.
 
 ## Goal and scope
 
