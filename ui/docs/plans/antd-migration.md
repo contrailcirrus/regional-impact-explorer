@@ -211,6 +211,10 @@ intermediate commit passes `npm test`.
      `SearchableCountryPicker` now use structural `div`s and antd `Flex` for
      flex layouts. Select and country-picker styling remains intact. Typecheck,
      formatting and all 431 Jasmine specs pass.
+   - **Directory complete (2026-11-27):** `TemporalImpactHeatmap` and its
+     slider now use structural `div`s and antd `Flex`; overlay and chart-column
+     layouts remain SCSS-driven. Typecheck, formatting and all 431 Jasmine
+     specs pass.
 
 ### 4. Remove MUI
 

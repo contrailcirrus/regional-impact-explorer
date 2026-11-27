@@ -4,8 +4,7 @@
  * opportunity index.
  */
 
-import { Spin } from 'antd';
-import { Box } from '@mui/material';
+import { Flex, Spin } from 'antd';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getFirRecordsForCountry,
@@ -413,16 +412,15 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   }, [temporalData, activeGwp, opportunityData.matrix, targetFir, selectedFirId, filters.year]);
 
   return (
-    <Box className={`temporal-heatmap${embedded ? ' temporal-heatmap--embedded' : ''}`}>
+    <div className={`temporal-heatmap${embedded ? ' temporal-heatmap--embedded' : ''}`}>
       {/* Header */}
-      <Box
-        display="flex"
-        justifyContent="space-between"
-        alignItems="flex-start"
-        flexWrap="wrap"
+      <Flex
+        justify="space-between"
+        align="flex-start"
+        wrap="wrap"
         className="temporal-heatmap__header"
       >
-        <Box display="flex" flexDirection="column" className="temporal-heatmap__heading">
+        <Flex vertical className="temporal-heatmap__heading">
           <div className="temporal-heatmap__title">
             {hideTitleFirName
               ? 'Contrail avoidance opportunity'
@@ -436,10 +434,10 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               'below. The score indicates when FIR control resources could ' +
               'be available for high impact contrail avoidance.'}
           </div>
-        </Box>
+        </Flex>
 
         {/* Hover Info Badge */}
-        <Box
+        <div
           className={`temporal-heatmap__hover-info${
             hoveredCell ? ' temporal-heatmap__hover-info--active' : ''
           }`}
@@ -483,35 +481,35 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               Hover over any cell to cross-inspect opportunity, impact & traffic
             </span>
           )}
-        </Box>
-      </Box>
+        </div>
+      </Flex>
 
       {/* Loading Overlay */}
       {loading && (
-        <Box className="temporal-heatmap__overlay temporal-heatmap__overlay--loading">
+        <div className="temporal-heatmap__overlay temporal-heatmap__overlay--loading">
           <Spin size="large" className="temporal-heatmap__loading-spinner" />
           <div className="temporal-heatmap__loading-label">
             Loading temporal dataset for {filters.country}...
           </div>
-        </Box>
+        </div>
       )}
 
       {/* No Data Overlay for years without exported temporal dataset */}
       {!loading && !hasData && (
-        <Box className="temporal-heatmap__overlay temporal-heatmap__overlay--no-data">
+        <div className="temporal-heatmap__overlay temporal-heatmap__overlay--no-data">
           <div className="temporal-heatmap__no-data-title">
             No Temporal Data Available for {filters.year}
           </div>
           <div className="temporal-heatmap__no-data-message">
             {formatTemporalNoDataText(filters.year)}
           </div>
-        </Box>
+        </div>
       )}
 
       {/* 3-column SVG heatmaps, left to right: Contrail Impact, Airspace
          Traffic, Contrail Avoidance Opportunity */}
       <div className="temporal-heatmap__charts">
-        <Box className="temporal-heatmap__chart-column">
+        <div className="temporal-heatmap__chart-column">
           <HeatmapSvgGrid
             temporalData={temporalData}
             matrix={activeImpactMatrix}
@@ -537,8 +535,8 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
             band={IMPACT_SIGMOID_BAND}
             onChange={setImpactMidpoint}
           />
-        </Box>
-        <Box className="temporal-heatmap__chart-column">
+        </div>
+        <div className="temporal-heatmap__chart-column">
           <HeatmapSvgGrid
             temporalData={temporalData}
             matrix={temporalData?.totalFlightDistanceKm}
@@ -565,8 +563,8 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
             band={CONGESTION_SIGMOID_BAND}
             onChange={setCongestionMidpoint}
           />
-        </Box>
-        <Box className="temporal-heatmap__chart-column">
+        </div>
+        <div className="temporal-heatmap__chart-column">
           <HeatmapSvgGrid
             temporalData={temporalData}
             matrix={activeImpactMatrix}
@@ -587,7 +585,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
             onCellHover={handleCellHover}
             onCellLeave={handleCellLeave}
           />
-          <Box
+          <div
             className="temporal-heatmap__export-container"
             style={{ marginLeft: SLIDER_INSET_LEFT, width: SLIDER_TRACK_WIDTH }}
           >
@@ -614,15 +612,15 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               </svg>
               <span>Export CSV</span>
             </button>
-          </Box>
-        </Box>
+          </div>
+        </div>
       </div>
 
       {/* Informational Footnotes */}
-      <Box className="temporal-heatmap__footnotes">
+      <div className="temporal-heatmap__footnotes">
         <div className="temporal-heatmap__footnote">{opportunityFootnoteText}</div>
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 };
 

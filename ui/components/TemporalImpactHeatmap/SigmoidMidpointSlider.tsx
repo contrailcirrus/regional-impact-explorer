@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Flex } from 'antd';
 import React, { useMemo } from 'react';
 import {
   buildSigmoidTrackGradient,
@@ -18,14 +18,14 @@ export const SigmoidMidpointSlider = React.memo(
     );
 
     return (
-      <Box
+      <div
         className="temporal-heatmap__slider"
         style={{ marginLeft: SLIDER_INSET_LEFT, width: SLIDER_TRACK_WIDTH }}
       >
-        <Box display="flex" justifyContent="space-between" alignItems="baseline">
+        <Flex justify="space-between" align="baseline">
           <div className="temporal-heatmap__slider-label">{label}</div>
           <div className="temporal-heatmap__slider-value">{formatMidpointPercent(clamped)}</div>
-        </Box>
+        </Flex>
         <div className="temporal-heatmap__slider-track">
           <div className="temporal-heatmap__slider-gradient" style={{ background: gradient }} />
           <div
@@ -45,7 +45,7 @@ export const SigmoidMidpointSlider = React.memo(
             className="temporal-heatmap__slider-input"
           />
         </div>
-      </Box>
+      </div>
     );
   }
 );
