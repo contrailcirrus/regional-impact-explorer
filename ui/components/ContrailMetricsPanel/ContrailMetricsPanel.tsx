@@ -25,6 +25,7 @@ import {
 } from '../../utils/country_metadata';
 import { CountryRankingsPopup } from '../CountryRankingsPopup/CountryRankingsPopup';
 import {
+  FIR_TYPE_INTERNATIONAL,
   formatFirDisplayName,
   formatMwPerSqM,
   formatRankLabel,
@@ -683,7 +684,13 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
             align="center"
             className="contrail-metrics-panel__heading contrail-metrics-panel__heading--fir"
           >
-            <span className="contrail-metrics-panel__heading-marker" />
+            <span
+              className={`contrail-metrics-panel__heading-marker${
+                activeFir.type === FIR_TYPE_INTERNATIONAL
+                  ? ' contrail-metrics-panel__heading-marker--international'
+                  : ''
+              }`}
+            />
             <div className="contrail-metrics-panel__heading-title">{firHeadingTitle}</div>
           </Flex>
 

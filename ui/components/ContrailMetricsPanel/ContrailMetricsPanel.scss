@@ -27,6 +27,10 @@
     flex-shrink: 0;
     height: 24px;
     width: 8px;
+
+    &--international {
+      background-color: var(--color-fir-international-border);
+    }
   }
 
   & &__heading-title {
@@ -209,7 +213,7 @@
 
     &--selected {
       background-color: var(--color-fir-domestic-background);
-      border: 2px solid var(--color-emphasis);
+      border: 2px solid var(--color-country-selected-border);
       color: var(--color-text-primary);
       font-weight: 600;
     }
