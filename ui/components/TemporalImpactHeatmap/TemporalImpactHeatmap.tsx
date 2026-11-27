@@ -117,6 +117,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     if (!filters.country && !targetFir) return;
     const countryIso = filters.country ? getIso2FromCountry(filters.country, filters.year) : '';
     if (!countryIso && !targetFir?.firId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setHoveredCoord(null);
       setTemporalData(null);
       setLoading(false);

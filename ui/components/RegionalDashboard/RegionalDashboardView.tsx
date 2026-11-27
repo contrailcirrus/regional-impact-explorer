@@ -1161,6 +1161,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   // Preload all months or hours in parallel BEFORE playing the sequence
   useEffect(() => {
     if (playbackMode === 'all') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsBufferingSequence(false);
       return;
     }

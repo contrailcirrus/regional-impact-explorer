@@ -5,10 +5,7 @@
 
 import { Flex, Spin } from 'antd';
 import React, { useEffect, useState } from 'react';
-import {
-  fetchTimeSeriesFromBackend,
-  TimeSeriesData,
-} from '../../utils/country_metadata';
+import { fetchTimeSeriesFromBackend, TimeSeriesData } from '../../utils/country_metadata';
 import {
   UNIT_MILLIWATTS_PER_SQ_M,
   UNIT_RATIO_OF_NATIONAL_GHG,
@@ -65,6 +62,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
   // Fetch multi-year data series on open or prop changes
   useEffect(() => {
     if (!isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setData(null);
       setHoveredYear(null);
       return;

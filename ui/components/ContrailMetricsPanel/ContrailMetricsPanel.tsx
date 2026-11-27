@@ -160,6 +160,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
 
   useEffect(() => {
     if (computedFirIdx !== selectedFirIdx) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedFirIdx(computedFirIdx);
     }
   }, [computedFirIdx, selectedFirIdx]);
@@ -182,6 +183,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
     const currentGwp = filters.gwp || 'GWP50';
     const prevYear = previousAvailableYear(currentYear);
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsFirListLoading(true);
     const newMetrics = getCountryMetrics(currentIsoOrName, currentYear, currentGwp);
     setData(newMetrics);

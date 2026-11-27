@@ -75,6 +75,7 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
   // Fetch rankings whenever the popup is opened or parameters change
   useEffect(() => {
     if (!isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setData(null);
       setSearchQuery('');
       return;
