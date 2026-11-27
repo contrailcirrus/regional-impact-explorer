@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Flex } from 'antd';
 import * as React from 'react';
 import { NOT_AVAILABLE_LABEL } from '../../utils/metric_formatters/metric_formatters';
 import './MetricsPanelWidgets.scss';
@@ -22,7 +22,7 @@ export const ExpandedNationalGhgCell: React.FC<ExpandedNationalGhgCellProps> = (
     totalCount,
   } = metrics;
   return (
-    <Box
+    <div
       onClick={onCollapse}
       className="mpw-expanded-cell mpw-expanded-cell--interactive"
       title="Click to collapse"
@@ -34,18 +34,18 @@ export const ExpandedNationalGhgCell: React.FC<ExpandedNationalGhgCellProps> = (
         }
       }}
     >
-      <Box display="flex" alignItems="center" className="mpw-expanded-cell__heading">
+      <Flex align="center" className="mpw-expanded-cell__heading">
         <FactoryIcon />
         <span className="mpw-expanded-cell__label">vs. National GHG</span>
-      </Box>
-      <Box display="flex" alignItems="baseline" className="mpw-expanded-cell__value">
+      </Flex>
+      <Flex align="baseline" className="mpw-expanded-cell__value">
         <MetricValue
           value={nationalGhgComparison ?? NOT_AVAILABLE_LABEL}
           isLoading={isLoading}
           size="14.5px"
         />
         {!isLoading && <span className="mpw-expanded-cell__comparison">of national GHG</span>}
-      </Box>
+      </Flex>
       {!isLoading && hasDisplayValue(nationalGhgRank) && onNationalGhgRankClick && (
         <RankClickableBadge
           text={nationalGhgRank}
@@ -57,6 +57,6 @@ export const ExpandedNationalGhgCell: React.FC<ExpandedNationalGhgCellProps> = (
       {!isLoading && nationalGhgTotal && (
         <span className="mpw-expanded-cell__note">({nationalGhgTotal} national GHG)</span>
       )}
-    </Box>
+    </div>
   );
 };

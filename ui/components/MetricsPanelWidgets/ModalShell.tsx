@@ -1,4 +1,3 @@
-import { Box } from '@mui/material';
 import * as React from 'react';
 import './MetricsPanelWidgets.scss';
 import { ModalHeader } from './ModalHeader';
@@ -25,8 +24,8 @@ export const ModalShell: React.FC<ModalShellProps> = ({
   if (!isOpen) return null;
 
   return (
-    <Box className="mpw-modal-overlay" onClick={onClose}>
-      <Box className="mpw-modal-backdrop" />
+    <div className="mpw-modal-overlay" onClick={onClose}>
+      <div className="mpw-modal-backdrop" />
       <div
         onClick={(e) => {
           e.stopPropagation();
@@ -51,6 +50,6 @@ export const ModalShell: React.FC<ModalShellProps> = ({
         {children}
         {footer}
       </div>
-    </Box>
+    </div>
   );
 };

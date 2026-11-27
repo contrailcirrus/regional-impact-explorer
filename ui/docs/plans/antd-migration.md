@@ -223,6 +223,10 @@ intermediate commit passes `npm test`.
      The antd Flex base style resets margins/padding but does not set `gap`
      unless requested; the mode bar's BEM selector now preserves its
      `margin-bottom`. Typecheck, formatting and all 431 Jasmine specs pass.
+   - **Directory complete (2026-11-27):** all `MetricsPanelWidgets` Box
+     elements are now `div` or antd `Flex`. The inline metric-loading layout
+     moved to its BEM rule, and compound selectors preserve margins against
+     antd Flex's reset. Typecheck, formatting and all 431 Jasmine specs pass.
 
 ### 4. Remove MUI
 

@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Flex } from 'antd';
 import * as React from 'react';
 import './MetricsPanelWidgets.scss';
 import type { FirMoreMetricsSectionProps } from './MetricsPanelWidgets.types';
@@ -11,7 +11,7 @@ export const FirMoreMetricsSection: React.FC<FirMoreMetricsSectionProps> = ({
   const toggleLabel = isExpanded ? 'Hide more metrics' : 'More metrics';
   return (
     <>
-      <Box className={`mpw-more-metrics${isExpanded ? ' mpw-more-metrics--expanded' : ''}`}>
+      <div className={`mpw-more-metrics${isExpanded ? ' mpw-more-metrics--expanded' : ''}`}>
         <button
           onClick={(e) => {
             e.stopPropagation();
@@ -34,11 +34,11 @@ export const FirMoreMetricsSection: React.FC<FirMoreMetricsSectionProps> = ({
           </svg>
           <span>{toggleLabel}</span>
         </button>
-      </Box>
+      </div>
       {isExpanded && (
-        <Box display="flex" flexWrap="wrap" className="mpw-optional-metrics">
+        <Flex wrap="wrap" className="mpw-optional-metrics">
           {optionalMetrics}
-        </Box>
+        </Flex>
       )}
     </>
   );

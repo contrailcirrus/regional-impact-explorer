@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Flex } from 'antd';
 import React, { useState } from 'react';
 import { NOT_AVAILABLE_LABEL } from '../../utils/metric_formatters/metric_formatters';
 import './MetricsPanelWidgets.scss';
@@ -37,25 +37,19 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
     !isLoading && hasDisplayValue(absoluteRank) && Boolean(onAbsoluteRankClick);
 
   return (
-    <Box className="mpw-hero-card">
+    <div className="mpw-hero-card">
       <span className="mpw-hero-card__title">{title}</span>
 
-      <Box
-        display="flex"
-        alignItems="center"
-        justifyContent="space-between"
-        flexWrap="wrap"
+      <Flex
+        align="center"
+        justify="space-between"
+        wrap="wrap"
         className={`mpw-hero-card__primary${isExpanded ? ' mpw-hero-card__primary--expanded' : ''}`}
       >
-        <Box display="flex" alignItems="center" flexWrap="wrap" className="mpw-hero-card__metrics">
+        <Flex align="center" wrap="wrap" className="mpw-hero-card__metrics">
           <MetricValue value={absoluteValue} isLoading={isLoading} icon={heroIcon} size="20px" />
           {(absoluteYoY || hasAbsoluteRank) && (
-            <Box
-              display="flex"
-              flexDirection="column"
-              alignItems="flex-start"
-              className="mpw-hero-card__badges"
-            >
+            <Flex vertical align="flex-start" className="mpw-hero-card__badges">
               {absoluteYoY && <YoYBadge yoy={absoluteYoY} onClick={onYoYClick} />}
               {!isLoading && hasDisplayValue(absoluteRank) && onAbsoluteRankClick && (
                 <RankClickableBadge
@@ -66,9 +60,9 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
                   className="mpw-rank-badge--compact"
                 />
               )}
-            </Box>
+            </Flex>
           )}
-        </Box>
+        </Flex>
 
         {isCountryVariant && !isExpanded && (
           <CollapsedNationalGhgTile
@@ -79,7 +73,7 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
             }}
           />
         )}
-      </Box>
+      </Flex>
 
       {/* For individual FIR cards, render "More metrics" toggle */}
       {!isCountryVariant && optionalMetrics && (
@@ -104,6 +98,6 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
           optionalMetrics={optionalMetrics}
         />
       )}
-    </Box>
+    </div>
   );
 };

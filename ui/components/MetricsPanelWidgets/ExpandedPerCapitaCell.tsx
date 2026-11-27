@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Flex } from 'antd';
 import * as React from 'react';
 import './MetricsPanelWidgets.scss';
 import { PersonIcon } from './PersonIcon';
@@ -25,15 +25,15 @@ export const ExpandedPerCapitaCell: React.FC<ExpandedPerCapitaCellProps> = ({
   }
   const subtitle = perCapitaVsWorldAvg || populationFormatted;
   return (
-    <Box className="mpw-expanded-cell">
-      <Box display="flex" alignItems="center" className="mpw-expanded-cell__heading">
+    <div className="mpw-expanded-cell">
+      <Flex align="center" className="mpw-expanded-cell__heading">
         <PersonIcon />
         <span className="mpw-expanded-cell__label">Per capita</span>
-      </Box>
-      <Box display="flex" alignItems="baseline" className="mpw-expanded-cell__value">
+      </Flex>
+      <Flex align="baseline" className="mpw-expanded-cell__value">
         <MetricValue value={perCapitaValue} isLoading={isLoading} size="14.5px" />
         {!isLoading && <span className="mpw-expanded-cell__comparison">/ person</span>}
-      </Box>
+      </Flex>
       {!isLoading && hasDisplayValue(perCapitaRank) && onPerCapitaRankClick && (
         <RankClickableBadge
           text={perCapitaRank}
@@ -45,6 +45,6 @@ export const ExpandedPerCapitaCell: React.FC<ExpandedPerCapitaCellProps> = ({
       {!isLoading && subtitle ? (
         <span className="mpw-expanded-cell__note">({subtitle})</span>
       ) : null}
-    </Box>
+    </div>
   );
 };

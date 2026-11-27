@@ -1,4 +1,3 @@
-import { Box } from '@mui/material';
 import * as React from 'react';
 import './MetricsPanelWidgets.scss';
 import { ExpandedNationalGhgCell } from './ExpandedNationalGhgCell';
@@ -13,7 +12,7 @@ export const ExpandedCountryMetricsCard: React.FC<ExpandedCountryMetricsCardProp
   onNationalGhgRankClick,
   optionalMetrics,
 }) => (
-  <Box className="mpw-expanded-country-card">
+  <div className="mpw-expanded-country-card">
     <button
       onClick={(e) => {
         e.stopPropagation();
@@ -34,7 +33,7 @@ export const ExpandedCountryMetricsCard: React.FC<ExpandedCountryMetricsCardProp
       </svg>
     </button>
 
-    <Box className="mpw-expanded-country-card__grid">
+    <div className="mpw-expanded-country-card__grid">
       <ExpandedNationalGhgCell
         metrics={metrics}
         isLoading={isLoading}
@@ -47,6 +46,6 @@ export const ExpandedCountryMetricsCard: React.FC<ExpandedCountryMetricsCardProp
         onPerCapitaRankClick={onPerCapitaRankClick}
       />
       {optionalMetrics}
-    </Box>
-  </Box>
+    </div>
+  </div>
 );

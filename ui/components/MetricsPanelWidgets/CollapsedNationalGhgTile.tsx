@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Flex } from 'antd';
 import * as React from 'react';
 import './MetricsPanelWidgets.scss';
 import { FactoryIcon } from './FactoryIcon';
@@ -10,8 +10,8 @@ export const CollapsedNationalGhgTile: React.FC<CollapsedNationalGhgTileProps> =
   isLoading,
   onExpand,
 }) => (
-  <Box className="mpw-national-ghg-collapsed-container">
-    <Box
+  <div className="mpw-national-ghg-collapsed-container">
+    <div
       onClick={onExpand}
       className="mpw-national-ghg-collapsed"
       title="Expand more metrics"
@@ -23,16 +23,16 @@ export const CollapsedNationalGhgTile: React.FC<CollapsedNationalGhgTileProps> =
         }
       }}
     >
-      <Box className="mpw-national-ghg-content">
-        <Box display="flex" alignItems="center" className="mpw-national-ghg-heading">
+      <div className="mpw-national-ghg-content">
+        <Flex align="center" className="mpw-national-ghg-heading">
           <FactoryIcon />
           <span className="mpw-national-ghg-label">vs. National GHG</span>
-        </Box>
-        <Box display="flex" alignItems="baseline" className="mpw-national-ghg-value">
+        </Flex>
+        <Flex align="baseline" className="mpw-national-ghg-value">
           <MetricValue value={nationalGhgComparison} isLoading={isLoading} size="14px" />
           {!isLoading && <span className="mpw-national-ghg-comparison-label">of national GHG</span>}
-        </Box>
-      </Box>
+        </Flex>
+      </div>
       <svg
         width="14"
         height="14"
@@ -42,6 +42,6 @@ export const CollapsedNationalGhgTile: React.FC<CollapsedNationalGhgTileProps> =
       >
         <path d="M7 10l5 5 5-5z" />
       </svg>
-    </Box>
-  </Box>
+    </div>
+  </div>
 );

@@ -215,6 +215,8 @@
 }
 
 .mpw-metric-value-loading {
+  align-items: center;
+  display: inline-flex;
   gap: 6px;
   height: 27px;
 }
@@ -313,6 +315,10 @@
 .mpw-national-ghg-heading {
   gap: 4px;
   margin-bottom: 1px;
+
+  &.ant-flex {
+    margin-bottom: 1px;
+  }
 }
 
 .mpw-national-ghg-label,
@@ -379,6 +385,10 @@
   align-items: flex-start;
   gap: 20px;
   margin-top: 4px;
+
+  &.ant-flex {
+    margin-top: 4px;
+  }
 }
 
 .mpw-expanded-cell {
@@ -398,7 +408,10 @@
 
   &__heading {
     gap: 5px;
-    margin-bottom: 2px;
+
+    &.ant-flex {
+      margin-bottom: 2px;
+    }
   }
 
   &__value {
@@ -473,13 +486,13 @@
     margin-bottom: 4px;
   }
 
-  &__primary {
+  &__primary.ant-flex {
     gap: 10px;
     margin-bottom: 4px;
+  }
 
-    &--expanded {
-      margin-bottom: 6px;
-    }
+  &__primary--expanded.ant-flex {
+    margin-bottom: 6px;
   }
 
   &__metrics {
