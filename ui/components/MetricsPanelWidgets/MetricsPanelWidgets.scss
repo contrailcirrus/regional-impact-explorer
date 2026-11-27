@@ -48,22 +48,6 @@
   min-width: 0;
 }
 
-.mpw-modal-overlay .mpw-close-button {
-  background-color: #f1f3f4;
-  border-radius: 50%;
-  color: #5f6368;
-  margin-right: -4px;
-  margin-top: -2px;
-  padding: 4px;
-
-  &--transparent {
-    background-color: transparent;
-    margin-right: -6px;
-    margin-top: -4px;
-    padding: 6px;
-  }
-}
-
 .mpw-fir-type {
   align-items: center;
   display: inline-flex;

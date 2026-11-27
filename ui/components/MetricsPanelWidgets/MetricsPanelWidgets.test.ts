@@ -368,7 +368,7 @@ describe('MetricsPanelWidgets', () => {
       expect(windowKeydownListeners.size).toBe(0);
     });
 
-    it('renders headerContent, headerControls, children, footer, and custom close button styling', () => {
+    it('renders the header content and configures the Ant Design close button', () => {
       const onClose = jasmine.createSpy('onClose');
       const tree = ModalShell({
         isOpen: true,
@@ -394,7 +394,10 @@ describe('MetricsPanelWidgets', () => {
       expect(json).toContain('16px 20px 12px 20px');
       expect(json).toContain('Close rankings');
       expect(json).toContain('"width":20,"height":20');
-      expect(json).toContain('"className":"mpw-close-button mpw-close-button--transparent"');
+      expect(json).toContain('"color":"default"');
+      expect(json).toContain('"shape":"circle"');
+      expect(json).toContain('"size":"small"');
+      expect(json).toContain('"variant":"text"');
     });
 
     it('invokes onClose on backdrop click and stops propagation on card click', () => {

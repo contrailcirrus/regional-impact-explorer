@@ -158,6 +158,11 @@ intermediate commit passes `npm test`.
 2. **Close button:** `ModalHeader` per decision 6, forwarding `title`,
    `aria-label` and `onClick`; keep the inline SVG. Delete the
    `.mpw-modal-overlay .mpw-close-button` rules (including `--transparent`).
+   - **Complete (2026-11-27):** replaced MUI `IconButton` with antd `Button`,
+     mapped both variants and retained the inline SVG, title, label and handler.
+     Removed the custom close-button rules and updated the component test to
+     assert antd's shape/size/color/variant props. Typecheck, lint, formatting
+     and all 431 Jasmine specs pass.
 3. **Select + MenuItem:** use antd `Select` with an `options` array and the
    existing `className`. Keep `size="large"` (40px): it is a layout, not a
    styling, choice, since the hand-rolled country picker next to it is 40px.
