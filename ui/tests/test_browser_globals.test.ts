@@ -22,11 +22,10 @@ describe('test_browser_globals', () => {
     expect('React' in globalThis).toBeFalse();
     expect('d3' in globalThis).toBeFalse();
     expect('antd' in globalThis).toBeFalse();
-    expect('MaterialUI' in globalThis).toBeFalse();
   });
 
-  it('stubs React, d3, antd, and MaterialUI when requested', () => {
-    installBrowserGlobalStubs({ react: true, d3: true, antd: true, materialUi: true });
+  it('stubs React, d3, and antd when requested', () => {
+    installBrowserGlobalStubs({ react: true, d3: true, antd: true });
 
     expect(globalEnv['React']).toEqual({
       Component: jasmine.any(Function),
@@ -42,27 +41,19 @@ describe('test_browser_globals', () => {
         Spin: 'Spin',
       })
     );
-    expect(globalEnv['MaterialUI']).toEqual(
-      jasmine.objectContaining({
-        Box: 'Box',
-        CircularProgress: 'CircularProgress',
-        IconButton: 'IconButton',
-      })
-    );
   });
 
   it('restores unrequested optional globals when re-installed with narrower options', () => {
-    installBrowserGlobalStubs({ react: true, d3: true, antd: true, materialUi: true });
+    installBrowserGlobalStubs({ react: true, d3: true, antd: true });
     installBrowserGlobalStubs({ react: true });
 
     expect('React' in globalThis).toBeTrue();
     expect('d3' in globalThis).toBeFalse();
     expect('antd' in globalThis).toBeFalse();
-    expect('MaterialUI' in globalThis).toBeFalse();
   });
 
   it('deletes globals that did not exist before stubbing', () => {
-    installBrowserGlobalStubs({ react: true, d3: true, antd: true, materialUi: true });
+    installBrowserGlobalStubs({ react: true, d3: true, antd: true });
 
     restoreBrowserGlobals();
 
@@ -72,7 +63,6 @@ describe('test_browser_globals', () => {
     expect('React' in globalThis).toBeFalse();
     expect('d3' in globalThis).toBeFalse();
     expect('antd' in globalThis).toBeFalse();
-    expect('MaterialUI' in globalThis).toBeFalse();
   });
 
   it('restores the original value of a pre-existing global', () => {

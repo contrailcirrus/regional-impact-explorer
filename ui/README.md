@@ -14,21 +14,20 @@ The frontend is built with Vite and TypeScript (`index.html` &rarr; `dist/`):
 
 ### UI module resolution
 
-The source imports React, React DOM, and Material UI directly from npm packages.
+The source imports React, React DOM, and Ant Design directly from npm packages.
 Vite and TypeScript use React's automatic JSX runtime.
 
 In the standalone `npm test` run, `test_browser_globals.ts` registers a
 `node:module` hook (`registerHooks`, requiring **Node.js 22.15+**) that
-short-circuits `'@mui/material'`, `'react'`, and `'react/jsx-runtime'` to
-in-memory ESM stubs
-exporting string tag names for a fixed list of components (`Box`,
-`CircularProgress`, `IconButton`, `MenuItem`, `Select`, `Typography`). Importing
-any additional MUI component requires adding its named export to `materialUiStub`
-and `MATERIAL_UI_ESM_SHIM_SOURCE` in `test_browser_globals.ts`.
+short-circuits `'antd'`, `'react'`, and `'react/jsx-runtime'` to in-memory ESM
+stubs exporting string tag names for a fixed list of components (`Button`,
+`ConfigProvider`, `Flex`, `Select`, `Spin`). Importing any additional Ant Design
+component requires adding its named export to `antdStub` and
+`ANTD_ESM_SHIM_SOURCE` in `test_browser_globals.ts`.
 
 ### Runtime library loading
 
-d3, React and Material-UI are bundled from npm by Vite. The sources still read
+d3, React and Ant Design are bundled from npm by Vite. The sources still read
 `const d3Lib = d3 || window.d3`, but the imported `d3` module is always
 defined, so the `window.d3` branch is never taken in this build.
 

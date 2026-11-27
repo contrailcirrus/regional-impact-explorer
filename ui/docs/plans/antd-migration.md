@@ -244,6 +244,13 @@ intermediate commit passes `npm test`.
 - README: update "UI module resolution" and "Runtime library loading" (they
   name Material UI and the stubbed component list).
 - `grep -ri "mui\|emotion"` over `ui/` (excluding the lockfile) returns nothing.
+  - **Complete (2026-11-27):** removed the direct MUI and Emotion dependencies,
+    deleted their loader/global shims, updated the component test options and
+    README, and confirmed no MUI/Emotion references remain outside this
+    migration plan and the lockfile. The lockfile retains only Ant Design's
+    transitive `@emotion/hash` and `@emotion/unitless` packages. Typecheck,
+    formatting and all 431 Jasmine specs pass; lint remains at the baseline
+    49 warnings.
 
 ### 5. Validate
 

@@ -15,7 +15,7 @@ import {
 
 describe('RegionalFilterDrawer Unit Tests', () => {
   beforeAll(() => {
-    installBrowserGlobalStubs({ react: true, materialUi: true });
+    installBrowserGlobalStubs({ react: true, antd: true });
   });
 
   afterAll(() => {

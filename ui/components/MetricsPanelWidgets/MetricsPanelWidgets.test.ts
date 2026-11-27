@@ -28,7 +28,7 @@ const windowKeydownListeners = new Set<(e: KeyboardEvent) => void>();
 const globalEnv = globalThis as unknown as Record<string, unknown>;
 
 function configureWidgetTestGlobals(): void {
-  installBrowserGlobalStubs({ react: true, materialUi: true });
+  installBrowserGlobalStubs({ react: true, antd: true });
   globalEnv['addEventListener'] = (type: string, cb: (e: KeyboardEvent) => void) => {
     if (type === 'keydown') {
       windowKeydownListeners.add(cb);

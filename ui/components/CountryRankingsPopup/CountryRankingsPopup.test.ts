@@ -16,7 +16,7 @@ import { getRankBadgeColors } from '../MetricsPanelWidgets/MetricsPanelWidgets';
 
 describe('CountryRankingsPopup Logic Unit Tests', () => {
   beforeAll(() => {
-    installBrowserGlobalStubs({ react: true, materialUi: true });
+    installBrowserGlobalStubs({ react: true, antd: true });
   });
 
   afterAll(() => {

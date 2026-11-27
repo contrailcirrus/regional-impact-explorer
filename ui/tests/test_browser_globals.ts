@@ -22,11 +22,6 @@ export interface BrowserGlobalStubOptions {
   readonly d3?: boolean;
   /** Stubs `antd` with string component tag names for Node-based tests. */
   readonly antd?: boolean;
-  /**
-   * Stubs `MaterialUI` with string component tag names for modules that import
-   * Material-UI components in Node tests.
-   */
-  readonly materialUi?: boolean;
 }
 
 /** Minimal `document` stub: canvases have no 2D context, listeners no-op. */
@@ -46,16 +41,6 @@ function createDocumentStub(): object {
 const reactStub: Record<string, unknown> = {
   Component: class {},
   memo: <T>(component: T): T => component,
-};
-
-/** Shared `MaterialUI` stub object for Node-based component tests. */
-const materialUiStub: Record<string, unknown> = {
-  Box: 'Box',
-  CircularProgress: 'CircularProgress',
-  IconButton: 'IconButton',
-  MenuItem: 'MenuItem',
-  Select: 'Select',
-  Typography: 'Typography',
 };
 
 /** Shared `antd` stub object for Node-based component tests. */
@@ -161,17 +146,6 @@ const ANTD_ESM_SHIM_SOURCE = [
   'export default getAntd();',
 ].join('\n');
 
-const MATERIAL_UI_ESM_SHIM_SOURCE = [
-  'const getMui = () => globalThis.MaterialUI || {};',
-  "export const Box = getMui().Box ?? 'Box';",
-  "export const CircularProgress = getMui().CircularProgress ?? 'CircularProgress';",
-  "export const IconButton = getMui().IconButton ?? 'IconButton';",
-  "export const MenuItem = getMui().MenuItem ?? 'MenuItem';",
-  "export const Select = getMui().Select ?? 'Select';",
-  "export const Typography = getMui().Typography ?? 'Typography';",
-  'export default getMui();',
-].join('\n');
-
 const REACT_JSX_RUNTIME_ESM_SHIM_SOURCE = [
   'const getReact = () => globalThis.React || {};',
   "export const Fragment = 'React.Fragment';",
@@ -191,9 +165,9 @@ let nodeEsmShimsRegistered = false;
 
 /**
  * In standalone Node ES module test runs (`npm test` via `tsx`), registers
- * synchronous module loader hooks so bare `react`, `react/jsx-runtime`,
- * `antd`, and `@mui/material` imports resolve to the light test stubs on `globalThis` and
- * stylesheet imports resolve to an empty module.
+ * synchronous module loader hooks so bare `react`, `react/jsx-runtime`, and
+ * `antd` imports resolve to the light test stubs on `globalThis` and stylesheet
+ * imports resolve to an empty module.
  */
 function registerNodeEsmShimsIfAvailable(): void {
   if (nodeEsmShimsRegistered) {
@@ -220,9 +194,6 @@ function registerNodeEsmShimsIfAvailable(): void {
       }
       if (specifier === 'antd') {
         return { url: 'contrails-test-shim:antd', shortCircuit: true };
-      }
-      if (specifier === '@mui/material') {
-        return { url: 'contrails-test-shim:mui/material', shortCircuit: true };
       }
       if (specifier.endsWith('.scss')) {
         return { url: 'contrails-test-shim:scss', shortCircuit: true };
@@ -251,13 +222,6 @@ function registerNodeEsmShimsIfAvailable(): void {
           source: ANTD_ESM_SHIM_SOURCE,
         };
       }
-      if (url === 'contrails-test-shim:mui/material') {
-        return {
-          format: 'module',
-          shortCircuit: true,
-          source: MATERIAL_UI_ESM_SHIM_SOURCE,
-        };
-      }
       if (url === 'contrails-test-shim:scss') {
         return {
           format: 'module',
@@ -273,9 +237,9 @@ function registerNodeEsmShimsIfAvailable(): void {
 /**
  * Replaces `window` (aliased to `globalThis`), `document`, and top-level
  * `addEventListener`/`removeEventListener` with minimal stubs, plus
- * `React`/`d3`/`antd`/`MaterialUI` when requested. Unrequested optional globals are
- * restored to their pre-stub state. Re-installing is allowed; the originals
- * captured by the first call are the ones restored.
+ * `React`/`d3`/`antd` when requested. Unrequested optional globals are restored
+ * to their pre-stub state. Re-installing is allowed; the originals captured
+ * by the first call are the ones restored.
  */
 export function installBrowserGlobalStubs(options: BrowserGlobalStubOptions = {}): void {
   stubGlobal('window', globalThis);
@@ -297,11 +261,6 @@ export function installBrowserGlobalStubs(options: BrowserGlobalStubOptions = {}
   } else {
     restoreGlobalKey('antd');
   }
-  if (options.materialUi) {
-    stubGlobal('MaterialUI', materialUiStub);
-  } else {
-    restoreGlobalKey('MaterialUI');
-  }
 }
 
 /**
@@ -316,7 +275,7 @@ export function restoreBrowserGlobals(): void {
 
 // Install stubs and Node ESM loader hooks immediately when this module is
 // evaluated so static imports that follow `import ... from './test_browser_globals'`
-// in ES module mode see `window`, `document`, `React`, `antd`, and `MaterialUI` at
-// module evaluation time.
+// in ES module mode see `window`, `document`, `React`, and `antd` at module
+// evaluation time.
 registerNodeEsmShimsIfAvailable();
-installBrowserGlobalStubs({ react: true, antd: true, materialUi: true });
+installBrowserGlobalStubs({ react: true, antd: true });

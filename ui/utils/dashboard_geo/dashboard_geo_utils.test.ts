@@ -61,7 +61,7 @@ import {
 
 describe('dashboard_geo_utils', () => {
   beforeAll(() => {
-    installBrowserGlobalStubs({ react: true, materialUi: true });
+    installBrowserGlobalStubs({ react: true, antd: true });
   });
 
   afterAll(() => {
