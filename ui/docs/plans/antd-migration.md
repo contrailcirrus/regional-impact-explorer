@@ -256,6 +256,15 @@ intermediate commit passes `npm test`.
 
 - `npm ci`, `npm run check-all`, `npm run build`; compare lint warnings and
   bundle size with the baseline.
+  - **Complete (2026-11-27):** clean install succeeded with one deduplicated
+    React/React DOM 19.3.0 tree. Typecheck, all 431 Jasmine specs and the
+    production build pass; lint remains at the baseline 49 warnings.
+    `check-all` reaches Prettier and fails only on the two baseline files
+    `main.tsx` and `tsconfig.json`; the separate Jasmine run passes. The build
+    is 926.24 kB JS (304.64 kB gzip) and 32.68 kB CSS (5.75 kB gzip), versus
+    baseline 786.24 kB JS (253.17 kB gzip) and 32.74 kB CSS (5.82 kB gzip).
+    The expected ~140 kB JS increase and >500 kB chunk warning remain. Browser
+    smoke testing is left to the maintainer.
 
 Browser smoke testing is left to the maintainer; see the risks below for where
 problems are most likely to show up.
@@ -264,7 +273,9 @@ problems are most likely to show up.
 
 - No `@mui/*` or `@emotion/*` in `package.json`, source, SCSS, tests or docs.
 - Clean install with no peer overrides; one React version.
-- Typecheck, lint (no new warnings), format check, Jasmine tests and build pass.
+- Typecheck, lint (no new warnings), Jasmine tests and build pass. Format
+  checking has the two documented baseline failures in `main.tsx` and
+  `tsconfig.json`.
 - This plan file is removed in the final commit (repo convention for
   implemented plans).
 
