@@ -24,3 +24,6 @@ ui/dist/
 # Local environment and IDE files
 .env
 .DS_Store
+
+# Editor directories and files
+.vscode/*
