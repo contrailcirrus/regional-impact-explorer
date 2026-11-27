@@ -22,6 +22,9 @@
   fetch-call inspection, and strict deep equality to preserve Jasmine's handling
   of explicit undefined keys. All 404 Vitest specs and 27 remaining Jasmine
   specs pass; `npm run check-all` passes. Ready to commit.
+- Commit 7: split the three widget render blocks and fake-React helpers into
+  `MetricsPanelWidgets.render.test.ts` without changing the runner or spec count.
+  The 404 Vitest and 27 Jasmine specs pass; `npm run check-all` passes. Ready to commit.
 
 ## Goal and scope
 
