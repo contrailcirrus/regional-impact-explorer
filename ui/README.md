@@ -23,6 +23,14 @@ d3, React and Ant Design are bundled from npm by Vite. The sources still read
 `const d3Lib = d3 || window.d3`, but the imported `d3` module is always
 defined, so the `window.d3` branch is never taken in this build.
 
+### Styling
+
+Shared Sass tokens and global CSS custom properties are defined in
+[`styles.scss`](./styles.scss). Import the Sass module with `@use` in component
+stylesheets when Sass variables are needed. Keep component-specific rules in
+their component stylesheets and Ant Design-wide defaults in
+`components/App/customTheme.ts`.
+
 Country and FIR boundaries are not bundled. The dashboard always draws the
 boundaries of the most recent published year: it fetches
 `/countries/<year>.json` and `/firs/<year>.json` for that year once per page

@@ -1,0 +1,229 @@
+$color-palette-white: #ffffff;
+$color-palette-orange: #f26401;
+$color-palette-orange-translucent: rgba(242, 100, 1, 0.6);
+$color-palette-grey-light: #f3f4f6;
+$color-palette-grey: #a1a3a6;
+$color-palette-grey-med: rgba(0, 0, 0, 0.3);
+$color-palette-cloud-grey: #d9d9d9;
+$color-palette-grey-dark: #1f1f1f;
+$color-palette-grey-text: #969696;
+$color-palette-blue: #041e49;
+$color-palette-blue-light: #1172c4;
+$color-palette-blue-med: #1d1d38;
+$color-palette-blue-med-translucent: rgba(29, 29, 56, 0.6);
+$color-palette-blue-dark: #161a26;
+$color-palette-blue-dark-disabled: #272e43;
+$color-palette-blue-dark-translucent: rgba(22, 26, 38, 0.8);
+$color-palette-black: #000000;
+$color-palette-white-translucent: rgba(255, 255, 255, 0.3);
+$color-palette-green: #139c17;
+$color-palette-green-antd: #389e0d;
+$color-palette-red: #ff4d4f;
+
+$color-bg-primary: $color-palette-white;
+$color-bg-secondary: $color-palette-grey-light;
+$color-bg-inverse: $color-palette-blue-dark;
+$color-bg-inverse-translucent: $color-palette-blue-dark-translucent;
+$color-text-primary: $color-palette-grey-dark;
+$color-text-secondary: $color-palette-grey-text;
+$color-text-inverse: $color-palette-white;
+$color-text-inverse-translucent: $color-palette-white-translucent;
+$color-text-link: $color-palette-blue;
+$color-border-primary: $color-palette-orange;
+$color-border-secondary: $color-palette-black;
+$color-border-inverse: $color-palette-white;
+$color-border-inverse-translucent: $color-palette-white-translucent;
+$color-border-button: $color-palette-grey-med;
+$color-emphasis: $color-palette-orange;
+$color-emphasis-translucent: $color-palette-orange-translucent;
+$color-icon-ai: $color-palette-blue-dark;
+$color-chatbot-blue: $color-palette-blue-med;
+$color-chatbot-blue-translucent: $color-palette-blue-med-translucent;
+$color-error: $color-palette-red;
+$color-success: $color-palette-green-antd;
+
+$font-family-base: system-ui, Avenir, Helvetica, Arial, sans-serif;
+
+$font-size-xxs: 8px;
+$font-size-xs: 12px;
+$font-size-sm: 16px;
+$font-size-md: 20px;
+$font-size-lg: 24px;
+$font-size-xl: 32px;
+$font-size-2xl: 48px;
+$font-size-3xl: 84px;
+
+$font-size-xs-summary: 12px;
+$font-size-sm-summary: 16px;
+$font-size-md-summary: 18px;
+$font-size-lg-summary: 20px;
+$font-size-xl-summary: 25px;
+$font-size-2xl-summary: 38px;
+$font-size-3xl-summary: 67px;
+
+$font-weight-light: 300;
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-bold: 700;
+
+$line-height-tight: 1;
+$line-height-normal: 1.1;
+$line-height-relaxed: 1.5;
+
+$spacing-0: 0;
+$spacing-1: 4px;
+$spacing-2: 8px;
+$spacing-3: 12px;
+$spacing-4: 16px;
+$spacing-5: 20px;
+$spacing-6: 24px;
+$spacing-8: 32px;
+$spacing-10: 40px;
+$spacing-12: 48px;
+$spacing-16: 64px;
+$spacing-20: 80px;
+$spacing-24: 96px;
+$spacing-section: 80px;
+
+$border-width-thin: 0.5px;
+$border-width-medium: 1px;
+
+$z-index-header: 100;
+$z-index-mobile-menu: $z-index-header - 1;
+$z-index-overlay: 1000;
+$z-index-dropdown: 1010;
+$z-index-tooltip: 1020;
+$z-index-chatbot: 1030;
+
+$mobile-breakpoint: 768px;
+$header-height: 160px;
+$footer-height: 43px;
+$max-width: 1400px;
+$spacing-mobile: $spacing-4;
+$margin-mobile: $spacing-6;
+
+:root {
+  --color-palette-white: #{$color-palette-white};
+  --color-palette-orange: #{$color-palette-orange};
+  --color-palette-orange-translucent: #{$color-palette-orange-translucent};
+  --color-palette-grey-light: #{$color-palette-grey-light};
+  --color-palette-grey: #{$color-palette-grey};
+  --color-palette-grey-med: #{$color-palette-grey-med};
+  --color-palette-cloud-grey: #{$color-palette-cloud-grey};
+  --color-palette-grey-dark: #{$color-palette-grey-dark};
+  --color-palette-grey-text: #{$color-palette-grey-text};
+  --color-palette-blue: #{$color-palette-blue};
+  --color-palette-blue-light: #{$color-palette-blue-light};
+  --color-palette-blue-med: #{$color-palette-blue-med};
+  --color-palette-blue-med-translucent: #{$color-palette-blue-med-translucent};
+  --color-palette-blue-dark: #{$color-palette-blue-dark};
+  --color-palette-blue-dark-disabled: #{$color-palette-blue-dark-disabled};
+  --color-palette-blue-dark-translucent: #{$color-palette-blue-dark-translucent};
+  --color-palette-black: #{$color-palette-black};
+  --color-palette-white-translucent: #{$color-palette-white-translucent};
+  --color-palette-green: #{$color-palette-green};
+  --color-palette-green-antd: #{$color-palette-green-antd};
+  --color-palette-red: #{$color-palette-red};
+  --color-bg-primary: #{$color-bg-primary};
+  --color-bg-secondary: #{$color-bg-secondary};
+  --color-bg-inverse: #{$color-bg-inverse};
+  --color-bg-inverse-translucent: #{$color-bg-inverse-translucent};
+  --color-text-primary: #{$color-text-primary};
+  --color-text-secondary: #{$color-text-secondary};
+  --color-text-inverse: #{$color-text-inverse};
+  --color-text-inverse-translucent: #{$color-text-inverse-translucent};
+  --color-text-link: #{$color-text-link};
+  --color-border-primary: #{$color-border-primary};
+  --color-border-secondary: #{$color-border-secondary};
+  --color-border-inverse: #{$color-border-inverse};
+  --color-border-inverse-translucent: #{$color-border-inverse-translucent};
+  --color-border-button: #{$color-border-button};
+  --color-emphasis: #{$color-emphasis};
+  --color-emphasis-translucent: #{$color-emphasis-translucent};
+  --color-icon-ai: #{$color-icon-ai};
+  --color-chatbot-blue: #{$color-chatbot-blue};
+  --color-chatbot-blue-translucent: #{$color-chatbot-blue-translucent};
+  --color-error: #{$color-error};
+  --color-success: #{$color-success};
+  --font-family-base: #{$font-family-base};
+  --font-size-xxs: #{$font-size-xxs};
+  --font-size-xs: #{$font-size-xs};
+  --font-size-sm: #{$font-size-sm};
+  --font-size-md: #{$font-size-md};
+  --font-size-lg: #{$font-size-lg};
+  --font-size-xl: #{$font-size-xl};
+  --font-size-2xl: #{$font-size-2xl};
+  --font-size-3xl: #{$font-size-3xl};
+  --font-size-xs-summary: #{$font-size-xs-summary};
+  --font-size-sm-summary: #{$font-size-sm-summary};
+  --font-size-md-summary: #{$font-size-md-summary};
+  --font-size-lg-summary: #{$font-size-lg-summary};
+  --font-size-xl-summary: #{$font-size-xl-summary};
+  --font-size-2xl-summary: #{$font-size-2xl-summary};
+  --font-size-3xl-summary: #{$font-size-3xl-summary};
+  --font-weight-light: #{$font-weight-light};
+  --font-weight-normal: #{$font-weight-normal};
+  --font-weight-medium: #{$font-weight-medium};
+  --font-weight-bold: #{$font-weight-bold};
+  --line-height-tight: #{$line-height-tight};
+  --line-height-normal: #{$line-height-normal};
+  --line-height-relaxed: #{$line-height-relaxed};
+  --spacing-0: #{$spacing-0};
+  --spacing-1: #{$spacing-1};
+  --spacing-2: #{$spacing-2};
+  --spacing-3: #{$spacing-3};
+  --spacing-4: #{$spacing-4};
+  --spacing-5: #{$spacing-5};
+  --spacing-6: #{$spacing-6};
+  --spacing-8: #{$spacing-8};
+  --spacing-10: #{$spacing-10};
+  --spacing-12: #{$spacing-12};
+  --spacing-16: #{$spacing-16};
+  --spacing-20: #{$spacing-20};
+  --spacing-24: #{$spacing-24};
+  --spacing-section: #{$spacing-section};
+  --border-width-thin: #{$border-width-thin};
+  --border-width-medium: #{$border-width-medium};
+  --z-index-header: #{$z-index-header};
+  --z-index-mobile-menu: #{$z-index-mobile-menu};
+  --z-index-overlay: #{$z-index-overlay};
+  --z-index-dropdown: #{$z-index-dropdown};
+  --z-index-tooltip: #{$z-index-tooltip};
+  --z-index-chatbot: #{$z-index-chatbot};
+  --header-height: #{$header-height};
+  --footer-height: #{$footer-height};
+  --max-width: #{$max-width};
+  --spacing-mobile: #{$spacing-mobile};
+  --margin-mobile: #{$margin-mobile};
+  --dynamic-margin: max(var(--spacing-6), calc(50% - var(--max-width) / 2));
+  --chatbot-icon-height: 32px;
+  --chatbot-icon-height-window: 30px;
+}
+
+@media (max-width: $mobile-breakpoint) {
+  :root {
+    --chatbot-icon-height: 20px;
+    --header-height: 103px;
+    --footer-height: 50px;
+    --spacing-section: var(--spacing-6);
+    --table-peek-height: 150px;
+  }
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #f8f9fa;
+  color: #202124;
+  font-family: 'Roboto', 'Helvetica', 'Arial', sans-serif;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#root {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
