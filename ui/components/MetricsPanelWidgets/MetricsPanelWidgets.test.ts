@@ -1,7 +1,4 @@
-import { installBrowserGlobalStubs, restoreBrowserGlobals } from '../../tests/test_browser_globals';
-
-// Load browser global stubs above before importing modules under test.
-import 'jasmine';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearCountryDataCache, FirRecord, getCountryMetrics } from '../../utils/country_metadata';
 import {
   computeChipWidth,
@@ -15,24 +12,16 @@ import {
 } from './MetricsPanelWidgets';
 
 describe('MetricsPanelWidgets', () => {
-  beforeAll(() => {
-    installBrowserGlobalStubs({ react: true, antd: true });
-  });
-
-  afterAll(() => {
-    restoreBrowserGlobals();
-  });
-
   afterEach(() => {
     clearCountryDataCache();
   });
 
   describe('hasDisplayValue', () => {
     it('identifies displayable metric values vs empty or N/A placeholders', () => {
-      expect(hasDisplayValue('12.3 Mt CO₂e')).toBeTrue();
-      expect(hasDisplayValue(undefined)).toBeFalse();
-      expect(hasDisplayValue('')).toBeFalse();
-      expect(hasDisplayValue('N/A')).toBeFalse();
+      expect(hasDisplayValue('12.3 Mt CO₂e')).toBe(true);
+      expect(hasDisplayValue(undefined)).toBe(false);
+      expect(hasDisplayValue('')).toBe(false);
+      expect(hasDisplayValue('N/A')).toBe(false);
     });
   });
 
@@ -98,29 +87,17 @@ describe('MetricsPanelWidgets', () => {
   });
 
   describe('computeChipWidth and computeDropdownWidth', () => {
-    let installedMockDocument = false;
-
     beforeEach(() => {
       resetTextMeasureCacheForTesting();
-      if (typeof document === 'undefined') {
-        installedMockDocument = true;
-        (globalThis as unknown as Record<string, unknown>)['document'] = {
-          createElement: () => null,
-        };
-      }
     });
 
     afterEach(() => {
       resetTextMeasureCacheForTesting();
-      if (installedMockDocument) {
-        delete (globalThis as unknown as Record<string, unknown>)['document'];
-        installedMockDocument = false;
-      }
     });
 
     it('measures with a canvas 2D context when available and caches by text', () => {
-      const measureText = jasmine.createSpy('measureText').and.returnValue({ width: 100 });
-      spyOn(document, 'createElement').and.returnValue({
+      const measureText = vi.fn().mockName('measureText').mockReturnValue({ width: 100 });
+      vi.spyOn(document, 'createElement').mockReturnValue({
         getContext: () => ({ font: '', measureText }),
       } as unknown as HTMLElement);
 
@@ -130,10 +107,12 @@ describe('MetricsPanelWidgets', () => {
     });
 
     it('re-measures after resetTextMeasureCacheForTesting', () => {
-      const measureText = jasmine
-        .createSpy('measureText')
-        .and.returnValues({ width: 100 }, { width: 200 });
-      spyOn(document, 'createElement').and.returnValue({
+      const measureText = vi
+        .fn()
+        .mockName('measureText')
+        .mockReturnValueOnce({ width: 100 })
+        .mockReturnValueOnce({ width: 200 });
+      vi.spyOn(document, 'createElement').mockReturnValue({
         getContext: () => ({ font: '', measureText }),
       } as unknown as HTMLElement);
       expect(computeDropdownWidth(3)).toBe(Math.ceil(100 * 1.05 + 66));
@@ -173,11 +152,11 @@ describe('MetricsPanelWidgets', () => {
   describe('resolveSettledLoadingState', () => {
     it('returns raw CountryData unchanged when fetchSettled is false', () => {
       const raw = getCountryMetrics('United States', 2025);
-      expect(raw.isLoading).toBeTrue();
+      expect(raw.isLoading).toBe(true);
       expect(raw.aboveCountryHero.absoluteValue).toBe('N/A');
       const unfinalized = resolveSettledLoadingState(raw, false);
       expect(unfinalized).toBe(raw);
-      expect(unfinalized.isLoading).toBeTrue();
+      expect(unfinalized.isLoading).toBe(true);
       expect(unfinalized.aboveCountryHero.absoluteValue).toBe('N/A');
       expect(unfinalized.totalFirCount).toBeNull();
     });
@@ -185,7 +164,7 @@ describe('MetricsPanelWidgets', () => {
     it('clears isLoading while preserving N/A defaults when fetchSettled is true', () => {
       const raw = getCountryMetrics('United States', 2025);
       const finalized = resolveSettledLoadingState(raw, true);
-      expect(finalized.isLoading).toBeFalse();
+      expect(finalized.isLoading).toBe(false);
       expect(finalized.aboveCountryHero.absoluteValue).toBe('N/A');
       expect(finalized.impactDensity).toBe('N/A');
       expect(finalized.aboveCountryHero.perCapitaValue).toBe('N/A');

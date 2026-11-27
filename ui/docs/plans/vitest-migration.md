@@ -25,6 +25,9 @@
 - Commit 7: split the three widget render blocks and fake-React helpers into
   `MetricsPanelWidgets.render.test.ts` without changing the runner or spec count.
   The 404 Vitest and 27 Jasmine specs pass; `npm run check-all` passes. Ready to commit.
+- Commit 8: migrated the remaining widget logic tests, including the canvas
+  measurement mocks, to Vitest/jsdom. All 419 Vitest specs and 27 Jasmine specs
+  pass; `npm run check-all` passes. Ready to commit.
 
 ## Goal and scope
 

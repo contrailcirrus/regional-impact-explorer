@@ -15,7 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check-all": "npm run typecheck && npm run lint && npm run format:check && npm run test:legacy && npm run test:run",
-    "test:legacy": "NODE_OPTIONS='--import tsx --import ./tests/test_browser_globals.ts' jasmine '**/*.test.ts' '!**/node_modules/**/*.test.ts' '!utils/metric_formatters/metric_formatters.test.ts' '!utils/opportunity_scale/opportunity_scale.test.ts' '!utils/geo_raster/geo_raster_utils.test.ts' '!utils/temporal_heatmap_model/temporal_heatmap_model.test.ts' '!components/RegionalFilterDrawer/RegionalFilterDrawer.test.ts' '!components/YoYSeriesPopup/YoYSeriesPopup.test.ts' '!components/CountryRankingsPopup/CountryRankingsPopup.test.ts' '!utils/dashboard_geo/dashboard_geo_utils.test.ts' '!utils/country_metadata/country_metadata.test.ts'",
+    "test:legacy": "NODE_OPTIONS='--import tsx --import ./tests/test_browser_globals.ts' jasmine '**/*.test.ts' '!**/node_modules/**/*.test.ts' '!utils/metric_formatters/metric_formatters.test.ts' '!utils/opportunity_scale/opportunity_scale.test.ts' '!utils/geo_raster/geo_raster_utils.test.ts' '!utils/temporal_heatmap_model/temporal_heatmap_model.test.ts' '!components/RegionalFilterDrawer/RegionalFilterDrawer.test.ts' '!components/YoYSeriesPopup/YoYSeriesPopup.test.ts' '!components/CountryRankingsPopup/CountryRankingsPopup.test.ts' '!utils/dashboard_geo/dashboard_geo_utils.test.ts' '!utils/country_metadata/country_metadata.test.ts' '!components/MetricsPanelWidgets/MetricsPanelWidgets.test.ts'",
     "test:run": "vitest run",
     "typecheck": "tsc --noEmit"
   },

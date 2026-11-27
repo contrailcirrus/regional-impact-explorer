@@ -17,6 +17,7 @@ export default defineConfig({
       'components/CountryRankingsPopup/CountryRankingsPopup.test.ts',
       'utils/dashboard_geo/dashboard_geo_utils.test.ts',
       'utils/country_metadata/country_metadata.test.ts',
+      'components/MetricsPanelWidgets/MetricsPanelWidgets.test.ts',
     ],
     passWithNoTests: true,
     restoreMocks: true,
