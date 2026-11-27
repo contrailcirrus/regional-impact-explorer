@@ -4,8 +4,7 @@
  * positioning helpers.
  */
 
-import { Spin } from 'antd';
-import { Box } from '@mui/material';
+import { Flex, Spin } from 'antd';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   fetchRankingsFromBackend,
@@ -401,7 +400,7 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
         }}
       >
         {/* Left: Rank badge + Name/Badges */}
-        <Box display="flex" alignItems="center" className="country-rankings-popup__row-content">
+        <Flex align="center" className="country-rankings-popup__row-content">
           {/* Rank Badge */}
           <span
             className="country-rankings-popup__rank-badge"
@@ -415,13 +414,8 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
           </span>
 
           {/* Name & Metadata Badges */}
-          <Box className="country-rankings-popup__metadata">
-            <Box
-              display="flex"
-              alignItems="center"
-              flexWrap="wrap"
-              className="country-rankings-popup__metadata-items"
-            >
+          <div className="country-rankings-popup__metadata">
+            <Flex align="center" wrap="wrap" className="country-rankings-popup__metadata-items">
               <span
                 className={`country-rankings-popup__name${selected ? ' country-rankings-popup__name--selected' : ''}`}
               >
@@ -448,12 +442,7 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
 
               {/* FIR Managing Country Tags (Clickable) */}
               {isFirRanking && item.countries && item.countries.length > 0 && (
-                <Box
-                  display="inline-flex"
-                  alignItems="center"
-                  flexWrap="wrap"
-                  className="country-rankings-popup__country-tags"
-                >
+                <div className="country-rankings-popup__country-tags">
                   {item.countries.map((c) => {
                     const countryKey = resolveCountryIdentifier(c.isoA2, c.name);
                     const isCountryActive = isCountrySelectionMatch({
@@ -491,7 +480,7 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
                       </button>
                     );
                   })}
-                </Box>
+                </div>
               )}
 
               {!isFirRanking && (
@@ -505,13 +494,13 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
               {!isFirRanking && selected && (
                 <span className="country-rankings-popup__active-label">ACTIVE</span>
               )}
-            </Box>
-          </Box>
-        </Box>
+            </Flex>
+          </div>
+        </Flex>
 
         {/* Right: Value, formatted in the user's locale from the raw
            number. */}
-        <Box className="country-rankings-popup__value-container">
+        <div className="country-rankings-popup__value-container">
           <span
             className={`country-rankings-popup__value${selected ? ' country-rankings-popup__value--selected' : ''}`}
           >
@@ -522,7 +511,7 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
           {!isFirRanking && secondaryText && (
             <span className="country-rankings-popup__secondary-value">{secondaryText}</span>
           )}
-        </Box>
+        </div>
       </div>
     );
   };
@@ -548,7 +537,7 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
         </>
       }
       headerControls={
-        <Box className="country-rankings-popup__search-container">
+        <div className="country-rankings-popup__search-container">
           <input
             type="text"
             placeholder={
@@ -562,10 +551,10 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
             }}
             className="country-rankings-popup__search"
           />
-        </Box>
+        </div>
       }
       footer={
-        <Box className="country-rankings-popup__footer">
+        <div className="country-rankings-popup__footer">
           <span>
             {isFirRanking
               ? 'Click a row or country tag to open that country and ' + 'view this FIR'
@@ -578,17 +567,16 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
                 ? `Selected: ${selectedCountry}`
                 : ''}
           </span>
-        </Box>
+        </div>
       }
     >
       {/* Scrollable list */}
       <div ref={listContainerRef} className="country-rankings-popup__list">
         {loading ? (
-          <Box
-            display="flex"
-            flexDirection="column"
-            alignItems="center"
-            justifyContent="center"
+          <Flex
+            vertical
+            align="center"
+            justify="center"
             className="country-rankings-popup__loading"
           >
             <Spin size="large" className="country-rankings-popup__spinner" />
@@ -597,20 +585,15 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
                 ? 'Loading full global FIR ranking...'
                 : 'Loading full global ranking...'}
             </div>
-          </Box>
+          </Flex>
         ) : filteredItems.length === 0 ? (
-          <Box
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-            className="country-rankings-popup__empty"
-          >
+          <Flex align="center" justify="center" className="country-rankings-popup__empty">
             {!searchQuery.trim()
               ? 'No ranking data available.'
               : isFirRanking
                 ? `No FIRs match "${searchQuery}"`
                 : `No countries match "${searchQuery}"`}
-          </Box>
+          </Flex>
         ) : (
           filteredItems.map((item) => renderRankingRow(item, item.rank))
         )}

@@ -110,6 +110,9 @@
   }
 
   &__country-tags {
+    align-items: center;
+    display: inline-flex;
+    flex-wrap: wrap;
     gap: 4px;
   }
 

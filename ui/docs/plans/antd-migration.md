@@ -197,6 +197,9 @@ intermediate commit passes `npm test`.
      structural wrappers and antd `Flex` for flex layouts. Typecheck and all
      431 Jasmine specs pass; formatting is clean and lint reports only the
      directory's existing warnings.
+   - **Directory complete (2026-11-27):** `CountryRankingsPopup` now uses
+     structural `div`s and antd `Flex`; the inline-flex country tags use their
+     BEM class for layout. Typecheck, formatting and all 431 Jasmine specs pass.
 
 ### 4. Remove MUI
 
