@@ -5,7 +5,7 @@
  */
 
 import { Spin } from 'antd';
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getFirRecordsForCountry,
@@ -423,19 +423,19 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
         className="temporal-heatmap__header"
       >
         <Box display="flex" flexDirection="column" className="temporal-heatmap__heading">
-          <Typography className="temporal-heatmap__title">
+          <div className="temporal-heatmap__title">
             {hideTitleFirName
               ? 'Contrail avoidance opportunity'
               : `${displayTitle}: Contrail avoidance opportunity`}
-          </Typography>
-          <Typography className="temporal-heatmap__description">
+          </div>
+          <div className="temporal-heatmap__description">
             {'Explore the contrail avoidance opportunities by month and ' +
               `hour for ${firName}. A high opportunity score is assigned ` +
               'for windows above the contrail impact percentile midpoint ' +
               'and below the airspace traffic midpoint set by the sliders ' +
               'below. The score indicates when FIR control resources could ' +
               'be available for high impact contrail avoidance.'}
-          </Typography>
+          </div>
         </Box>
 
         {/* Hover Info Badge */}
@@ -490,21 +490,21 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
       {loading && (
         <Box className="temporal-heatmap__overlay temporal-heatmap__overlay--loading">
           <Spin size="large" className="temporal-heatmap__loading-spinner" />
-          <Typography className="temporal-heatmap__loading-label">
+          <div className="temporal-heatmap__loading-label">
             Loading temporal dataset for {filters.country}...
-          </Typography>
+          </div>
         </Box>
       )}
 
       {/* No Data Overlay for years without exported temporal dataset */}
       {!loading && !hasData && (
         <Box className="temporal-heatmap__overlay temporal-heatmap__overlay--no-data">
-          <Typography className="temporal-heatmap__no-data-title">
+          <div className="temporal-heatmap__no-data-title">
             No Temporal Data Available for {filters.year}
-          </Typography>
-          <Typography className="temporal-heatmap__no-data-message">
+          </div>
+          <div className="temporal-heatmap__no-data-message">
             {formatTemporalNoDataText(filters.year)}
-          </Typography>
+          </div>
         </Box>
       )}
 
@@ -620,7 +620,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
 
       {/* Informational Footnotes */}
       <Box className="temporal-heatmap__footnotes">
-        <Typography className="temporal-heatmap__footnote">{opportunityFootnoteText}</Typography>
+        <div className="temporal-heatmap__footnote">{opportunityFootnoteText}</div>
       </Box>
     </Box>
   );

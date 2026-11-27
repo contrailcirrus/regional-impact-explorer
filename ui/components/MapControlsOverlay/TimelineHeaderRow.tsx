@@ -1,4 +1,4 @@
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import * as React from 'react';
 import './MapControlsOverlay.scss';
 import type { TimelineHeaderRowProps } from './MapControlsOverlay.types';
@@ -14,7 +14,7 @@ export const TimelineHeaderRow: React.FC<TimelineHeaderRowProps> = (props) => {
       className="map-controls__timeline-header"
     >
       <Box display="flex" alignItems="center" className="map-controls__timeline-heading">
-        <Typography className="map-controls__timeline-title">{titleText}</Typography>
+        <div className="map-controls__timeline-title">{titleText}</div>
         {isBufferingSequence && <span className="map-controls__buffering-badge">Buffering...</span>}
       </Box>
       <Box display="flex" alignItems="center" className="map-controls__timeline-actions">

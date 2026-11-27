@@ -5,7 +5,7 @@
  */
 
 import { Spin } from 'antd';
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   fetchRankingsFromBackend,
@@ -541,12 +541,10 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
       closeButtonAriaLabel="Close rankings"
       headerContent={
         <>
-          <Typography className="country-rankings-popup__title">
-            {data?.title || metricTitle}
-          </Typography>
-          <Typography className="country-rankings-popup__subtitle">
+          <div className="country-rankings-popup__title">{data?.title || metricTitle}</div>
+          <div className="country-rankings-popup__subtitle">
             {formatRankingSubtitle(totalRankedCount, isFirRanking ? 'global FIRs' : 'countries')}
-          </Typography>
+          </div>
         </>
       }
       headerControls={
@@ -594,11 +592,11 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
             className="country-rankings-popup__loading"
           >
             <Spin size="large" className="country-rankings-popup__spinner" />
-            <Typography className="country-rankings-popup__loading-label">
+            <div className="country-rankings-popup__loading-label">
               {isFirRanking
                 ? 'Loading full global FIR ranking...'
                 : 'Loading full global ranking...'}
-            </Typography>
+            </div>
           </Box>
         ) : filteredItems.length === 0 ? (
           <Box

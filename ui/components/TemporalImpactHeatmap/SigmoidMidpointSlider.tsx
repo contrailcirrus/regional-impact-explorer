@@ -1,4 +1,4 @@
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import React, { useMemo } from 'react';
 import {
   buildSigmoidTrackGradient,
@@ -23,10 +23,8 @@ export const SigmoidMidpointSlider = React.memo(
         style={{ marginLeft: SLIDER_INSET_LEFT, width: SLIDER_TRACK_WIDTH }}
       >
         <Box display="flex" justifyContent="space-between" alignItems="baseline">
-          <Typography className="temporal-heatmap__slider-label">{label}</Typography>
-          <Typography className="temporal-heatmap__slider-value">
-            {formatMidpointPercent(clamped)}
-          </Typography>
+          <div className="temporal-heatmap__slider-label">{label}</div>
+          <div className="temporal-heatmap__slider-value">{formatMidpointPercent(clamped)}</div>
         </Box>
         <div className="temporal-heatmap__slider-track">
           <div className="temporal-heatmap__slider-gradient" style={{ background: gradient }} />

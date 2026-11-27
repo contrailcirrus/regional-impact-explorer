@@ -1,5 +1,5 @@
 import { Spin } from 'antd';
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   fetchAvailableYearsFromBackend,
@@ -72,7 +72,7 @@ export const RegionalDashboard: React.FC = () => {
       {gate.kind === 'loading' && (
         <Spin size="large" className="regional-dashboard-gate__spinner" />
       )}
-      <Typography className="regional-dashboard-gate__message">{message}</Typography>
+      <div className="regional-dashboard-gate__message">{message}</div>
       {gate.kind === 'error' && (
         <button type="button" onClick={loadYears}>
           Retry

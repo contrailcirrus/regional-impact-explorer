@@ -1,4 +1,4 @@
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import * as React from 'react';
 import './RegionalDashboard.scss';
 import type { AppErrorBoundaryProps, AppErrorBoundaryState } from './RegionalDashboard.types';
@@ -25,9 +25,7 @@ export class AppErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <Box padding="16px" margin="12px 0" className="regional-dashboard-error">
-          <Typography variant="subtitle1" className="regional-dashboard-error__title">
-            Error rendering metrics panel
-          </Typography>
+          <div className="regional-dashboard-error__title">Error rendering metrics panel</div>
           <pre className="regional-dashboard-error__message">
             {this.state.error?.message || String(this.state.error)}
           </pre>

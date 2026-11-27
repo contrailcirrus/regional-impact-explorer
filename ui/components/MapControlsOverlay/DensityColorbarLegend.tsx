@@ -1,4 +1,4 @@
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import * as React from 'react';
 import {
   DENSITY_COLORBAR_GRADIENT,
@@ -18,13 +18,13 @@ export const DensityColorbarLegend: React.FC<DensityColorbarLegendProps> = (prop
     (activeGridDimensions.width * activeGridDimensions.height) / (1200 * 600) || 1;
   return (
     <Box className="map-controls__colorbar">
-      <Typography
+      <div
         className={`map-controls__colorbar-title${
           isImpact ? '' : ' map-controls__colorbar-title--density'
         }`}
       >
         {isImpact ? impactLegendTitle(tonnesPerMj, gwp) : 'Flight Density'}
-      </Typography>
+      </div>
       <Box display="flex" alignItems="stretch" className="map-controls__colorbar-content">
         <Box
           className="map-controls__colorbar-gradient"

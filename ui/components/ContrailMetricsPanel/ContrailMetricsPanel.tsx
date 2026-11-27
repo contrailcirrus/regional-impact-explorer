@@ -5,7 +5,7 @@
  */
 
 import { Spin } from 'antd';
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CountryData,
@@ -306,9 +306,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
       {/* Country Heading just above the first tile */}
       <Box display="flex" alignItems="center" className="contrail-metrics-panel__heading">
         <span className="contrail-metrics-panel__heading-marker" />
-        <Typography className="contrail-metrics-panel__heading-title">
-          {countryDisplayName}
-        </Typography>
+        <div className="contrail-metrics-panel__heading-title">{countryDisplayName}</div>
       </Box>
 
       {/* Consolidated Metrics Tile (Above country, All outgoing flights, All
@@ -325,15 +323,13 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
           <Box className="contrail-metrics-panel__description">
             <Box display="flex" alignItems="center">
               <AboveCountryIcon />
-              <Typography className="contrail-metrics-panel__description-title">
-                Above country
-              </Typography>
+              <div className="contrail-metrics-panel__description-title">Above country</div>
             </Box>
-            <Typography className="contrail-metrics-panel__description-copy">
+            <div className="contrail-metrics-panel__description-copy">
               Total contrail impact happening directly above {countryDisplayName}. Compared to other
               GHGs warming effects from contrails are short lived and hence have more regional
               impact. Explore below how the regional warming could be mitigated.
-            </Typography>
+            </div>
           </Box>
 
           {/* Column 2: Non-optional metrics (HeroImpactCard with optional
@@ -446,11 +442,9 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
           <Box className="contrail-metrics-panel__description">
             <Box display="flex" alignItems="center">
               <OutgoingIcon />
-              <Typography className="contrail-metrics-panel__description-title">
-                All outgoing flights
-              </Typography>
+              <div className="contrail-metrics-panel__description-title">All outgoing flights</div>
             </Box>
-            <Typography className="contrail-metrics-panel__description-copy">
+            <div className="contrail-metrics-panel__description-copy">
               Flight plans needed before departure can incorporate contrail avoidance. Without such
               avoidance plans the global contrail impact from{' '}
               {outgoingExplorerUrl ? (
@@ -466,7 +460,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
                 'departing flights'
               )}{' '}
               can be attributed to {countryDisplayName}.
-            </Typography>
+            </div>
           </Box>
 
           {/* Column 2: Non-optional metrics (HeroImpactCard with optional
@@ -554,15 +548,13 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
           <Box className="contrail-metrics-panel__description">
             <Box display="flex" alignItems="center">
               <ControlledFirsIcon />
-              <Typography className="contrail-metrics-panel__description-title">
-                All controlled FIRs
-              </Typography>
+              <div className="contrail-metrics-panel__description-title">All controlled FIRs</div>
             </Box>
-            <Typography className="contrail-metrics-panel__description-copy">
+            <div className="contrail-metrics-panel__description-copy">
               The contrail impact within controlled international and domestic Flight Information
               Regions (FIRs) can be addressed via targeted contrail avoidance regulatory
               requirements.
-            </Typography>
+            </div>
           </Box>
 
           {/* Column 2: Non-optional metrics (HeroImpactCard with optional
@@ -571,9 +563,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
             {data.isLoading ? (
               <Box display="flex" alignItems="center" className="contrail-metrics-panel__loading">
                 <Spin size="medium" className="contrail-metrics-panel__loading-spinner" />
-                <Typography className="contrail-metrics-panel__loading-label">
-                  Loading FIR metrics...
-                </Typography>
+                <div className="contrail-metrics-panel__loading-label">Loading FIR metrics...</div>
               </Box>
             ) : data.controlledFirRecords && data.controlledFirRecords.length > 0 ? (
               <HeroImpactCard
@@ -747,9 +737,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
             className="contrail-metrics-panel__heading contrail-metrics-panel__heading--fir"
           >
             <span className="contrail-metrics-panel__heading-marker" />
-            <Typography className="contrail-metrics-panel__heading-title">
-              {firHeadingTitle}
-            </Typography>
+            <div className="contrail-metrics-panel__heading-title">{firHeadingTitle}</div>
           </Box>
 
           {/* New Selected FIR Tile */}

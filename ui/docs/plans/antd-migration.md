@@ -184,6 +184,11 @@ intermediate commit passes `npm test`.
    own styling (colorbar title, dashboard title), so keep those declarations
    but collapse each selector to a single class. Check fixed-height rows for
    clipping.
+   - **Complete (2026-11-27):** converted the 34 sites across 12 files to
+     `div`, removed the two MUI variants, and collapsed the affected SCSS
+     selectors. Typecheck, formatting, lint and all 431 Jasmine specs pass.
+     No MUI typography selectors remain; fixed-height visual clipping still
+     requires the maintainer's browser smoke test.
 5. **Box:** 144 mechanical sites in 29 files, following decision 3. Do it with
    a TypeScript-AST codemod (props are simple) or by hand, one directory per
    commit. `noUnusedLocals` flags leftover imports. Where SCSS already sets

@@ -4,7 +4,7 @@
  */
 
 import { Spin } from 'antd';
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import {
   fetchTimeSeriesFromBackend,
@@ -356,9 +356,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
               </span>
             )}
           </Box>
-          <Typography variant="h6" className="yoy-series-popup__title">
-            {data?.metricTitle ?? metricTitle}
-          </Typography>
+          <div className="yoy-series-popup__title">{data?.metricTitle ?? metricTitle}</div>
         </>
       }
     >
@@ -373,9 +371,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
             className="yoy-series-popup__status"
           >
             <Spin size="large" className="yoy-series-popup__spinner" />
-            <Typography className="yoy-series-popup__status-label">
-              Loading multi-year time-series...
-            </Typography>
+            <div className="yoy-series-popup__status-label">Loading multi-year time-series...</div>
           </Box>
         ) : points.length === 0 || validLinePoints.length === 0 ? (
           <Box
@@ -384,9 +380,9 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
             justifyContent="center"
             className="yoy-series-popup__status"
           >
-            <Typography className="yoy-series-popup__empty-label">
+            <div className="yoy-series-popup__empty-label">
               No historical time-series data available.
-            </Typography>
+            </div>
           </Box>
         ) : (
           <>

@@ -1,5 +1,5 @@
 import * as d3 from 'd3';
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ContrailMetricsPanel } from '../ContrailMetricsPanel/ContrailMetricsPanel';
 import {
@@ -244,8 +244,9 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     };
   }, [initialYear, filters.year]);
 
-  const [worldCountriesGeoJson, setWorldCountriesGeoJson] =
-    useState<WorldCountriesGeoJson | null>(getWorldCountriesGeoJson);
+  const [worldCountriesGeoJson, setWorldCountriesGeoJson] = useState<WorldCountriesGeoJson | null>(
+    getWorldCountriesGeoJson
+  );
 
   // Every year is drawn with the most recent year's country boundaries, loaded
   // once per page load; a failed request is retried on the next year change.
@@ -1479,7 +1480,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
           flexWrap="wrap"
           className="regional-dashboard__header-content"
         >
-          <Typography className="regional-dashboard__title">Regional contrail impact</Typography>
+          <div className="regional-dashboard__title">Regional contrail impact</div>
 
           <RegionalFilterControls filters={filters} onChange={handleFilterChange} />
         </Box>
