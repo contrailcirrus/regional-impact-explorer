@@ -26,8 +26,11 @@
   `MetricsPanelWidgets.render.test.ts` without changing the runner or spec count.
   The 404 Vitest and 27 Jasmine specs pass; `npm run check-all` passes. Ready to commit.
 - Commit 8: migrated the remaining widget logic tests, including the canvas
-  measurement mocks, to Vitest/jsdom. All 419 Vitest specs and 27 Jasmine specs
+  measurement mocks, to Vitest/jsdom. All 419 Vitest specs and 12 Jasmine specs
   pass; `npm run check-all` passes. Ready to commit.
+- Commit 9: replaced the fake-React render tests with Testing Library against
+  real React and antd. All 426 Vitest specs and the 5 remaining browser-harness
+  Jasmine specs pass; `npm run check-all` passes. Ready to commit.
 
 ## Goal and scope
 
@@ -292,7 +295,8 @@ Each commit also updates the two routing lists (see Conventions) and applies the
     parsed-total variants when `totalCount` is omitted.
 - Needs real antd under jsdom, which is why the `ResizeObserver` and `matchMedia`
   stubs exist in the setup file.
-- After this commit no Jasmine spec remains.
+- After this commit, no product test remains on Jasmine; only the browser-global
+  harness tests remain for removal in commit 10.
 
 ### Phase 4: remove Jasmine and finish parity
 

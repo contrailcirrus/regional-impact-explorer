@@ -18,6 +18,7 @@ export default defineConfig({
       'utils/dashboard_geo/dashboard_geo_utils.test.ts',
       'utils/country_metadata/country_metadata.test.ts',
       'components/MetricsPanelWidgets/MetricsPanelWidgets.test.ts',
+      'components/MetricsPanelWidgets/MetricsPanelWidgets.render.test.tsx',
     ],
     passWithNoTests: true,
     restoreMocks: true,

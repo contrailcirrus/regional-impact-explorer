@@ -1,0 +1,185 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import type { HeroScopeMetrics } from '../../utils/country_metadata';
+import { HeroImpactCard, ModalShell, RankClickableBadge } from './MetricsPanelWidgets';
+
+const sampleMetrics: HeroScopeMetrics = {
+  absoluteValue: '12.3 Mt CO₂e',
+  absoluteRank: '#4 / 195 countries',
+  absoluteRankNum: 4,
+  perCapitaValue: '1.4 t CO₂e',
+  perCapitaRank: '#8 / 195 countries',
+  perCapitaRankNum: 8,
+  perCapitaVsWorldAvg: '2.1x world average',
+  populationFormatted: '8.9M people',
+  nationalGhgComparison: '3.2%',
+  nationalGhgRank: '#6 / 195 countries',
+  nationalGhgRankNum: 6,
+  nationalGhgTotal: '42.0 Mt CO₂e',
+  totalCount: 195,
+};
+
+describe('MetricsPanelWidgets render', () => {
+  describe('HeroImpactCard', () => {
+    it('shows a collapsed National GHG tile by default and expands on toggle', () => {
+      render(<HeroImpactCard title="Above country" metrics={sampleMetrics} variant="country" />);
+
+      expect(screen.getByText('Above country')).toBeInTheDocument();
+      expect(screen.getByText('vs. National GHG')).toBeInTheDocument();
+      expect(screen.queryByText('Per capita')).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByTitle('Expand more metrics'));
+
+      expect(screen.getByText('Per capita')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Collapse metrics' })).toBeInTheDocument();
+      expect(screen.queryByTitle('Expand more metrics')).not.toBeInTheDocument();
+    });
+
+    it('shows a More metrics toggle instead of a National GHG tile for FIRs', () => {
+      render(
+        <HeroImpactCard
+          title="Total contrail warming impact"
+          metrics={{
+            absoluteValue: '5.0 Mt CO₂e',
+            absoluteRank: '#2 / 298 global FIRs',
+            absoluteRankNum: 2,
+            totalCount: 298,
+          }}
+          variant="fir"
+          optionalMetrics={<span>Additional FIR metrics</span>}
+        />
+      );
+
+      expect(screen.getByText('Total contrail warming impact')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'More metrics' })).toBeInTheDocument();
+      expect(screen.queryByText('vs. National GHG')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('ModalShell', () => {
+    it('renders nothing and registers no keydown listener when closed', () => {
+      const onClose = vi.fn();
+      const addEventListener = vi.spyOn(window, 'addEventListener');
+      const { container } = render(
+        <ModalShell
+          isOpen={false}
+          onClose={onClose}
+          top={20}
+          left={30}
+          width={460}
+          height={580}
+          headerContent="Header title"
+          children={null}
+        />
+      );
+
+      expect(container).toBeEmptyDOMElement();
+      expect(addEventListener).not.toHaveBeenCalledWith('keydown', expect.any(Function));
+    });
+
+    it('renders header content and the Ant Design close button', () => {
+      const onClose = vi.fn();
+      render(
+        <ModalShell
+          isOpen
+          onClose={onClose}
+          top={40}
+          left={50}
+          width={460}
+          height={580}
+          headerPadding="16px 20px 12px 20px"
+          closeButtonVariant="transparent"
+          closeButtonTitle="Close ranking window (Esc)"
+          closeButtonAriaLabel="Close rankings"
+          headerContent="Header title"
+          headerControls={<span>Search bar slot</span>}
+          footer={<span>Footer info slot</span>}
+        >
+          <span>Body content</span>
+        </ModalShell>
+      );
+
+      expect(screen.getByText('Header title')).toBeInTheDocument();
+      expect(screen.getByText('Search bar slot')).toBeInTheDocument();
+      expect(screen.getByText('Body content')).toBeInTheDocument();
+      expect(screen.getByText('Footer info slot')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Close rankings' })).toHaveAttribute(
+        'title',
+        'Close ranking window (Esc)'
+      );
+    });
+
+    it('closes on backdrop click but not on card click', () => {
+      const onClose = vi.fn();
+      const { container } = render(
+        <ModalShell
+          isOpen
+          onClose={onClose}
+          top={20}
+          left={30}
+          width={470}
+          height={280}
+          headerContent="Header title"
+        >
+          <span>Body content</span>
+        </ModalShell>
+      );
+      const overlay = container.querySelector('.mpw-modal-overlay');
+      const card = container.querySelector('.mpw-modal-card');
+
+      expect(overlay).not.toBeNull();
+      expect(card).not.toBeNull();
+      fireEvent.click(card!);
+      expect(onClose).not.toHaveBeenCalled();
+
+      fireEvent.click(overlay!);
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('closes on Escape and unregisters the listener on unmount', () => {
+      const onClose = vi.fn();
+      const removeEventListener = vi.spyOn(window, 'removeEventListener');
+      const { unmount } = render(
+        <ModalShell
+          isOpen
+          onClose={onClose}
+          top={20}
+          left={30}
+          width={470}
+          height={280}
+          headerContent="Header title"
+        >
+          Body content
+        </ModalShell>
+      );
+
+      fireEvent.keyDown(window, { key: 'Escape' });
+      expect(onClose).toHaveBeenCalledExactlyOnceWith();
+
+      unmount();
+      expect(removeEventListener).toHaveBeenCalledWith('keydown', expect.any(Function));
+    });
+  });
+
+  describe('RankClickableBadge', () => {
+    it('styles top-25, unknown-total, and parsed-total ranks when totalCount is omitted', () => {
+      const { rerender } = render(<RankClickableBadge text="(#5)" rankNum={5} />);
+      expect(screen.getByTitle('Click to view full global ranking')).toHaveStyle({
+        color: 'rgb(197, 34, 31)',
+        backgroundColor: 'rgb(252, 232, 230)',
+      });
+
+      rerender(<RankClickableBadge text="(#40)" rankNum={40} />);
+      expect(screen.getByTitle('Click to view full global ranking')).toHaveStyle({
+        color: 'rgb(95, 99, 104)',
+        backgroundColor: 'rgb(241, 243, 244)',
+      });
+
+      rerender(<RankClickableBadge text="(#170 / 177 countries)" rankNum={170} />);
+      expect(screen.getByTitle('Click to view full global ranking')).toHaveStyle({
+        color: 'rgb(19, 115, 51)',
+        backgroundColor: 'rgb(230, 244, 234)',
+      });
+    });
+  });
+});
