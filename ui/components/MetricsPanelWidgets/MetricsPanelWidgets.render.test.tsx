@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { HeroScopeMetrics } from '../../utils/country_metadata';
-import { HeroImpactCard, ModalShell, RankClickableBadge } from './MetricsPanelWidgets';
+import { HeroImpactCard, ModalShell, RankClickableBadge } from '.';
 
 const sampleMetrics: HeroScopeMetrics = {
   absoluteValue: '12.3 Mt CO₂e',

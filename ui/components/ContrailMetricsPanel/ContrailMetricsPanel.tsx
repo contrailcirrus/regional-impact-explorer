@@ -46,7 +46,7 @@ import {
   RadiativeForcingIcon,
   RankClickableBadge,
   resolveSettledLoadingState,
-} from '../MetricsPanelWidgets/MetricsPanelWidgets';
+} from '../MetricsPanelWidgets';
 import type { FilterState } from '../RegionalFilterDrawer/index';
 import { TemporalImpactHeatmap } from '../TemporalImpactHeatmap/TemporalImpactHeatmap';
 import { YoYSeriesPopup } from '../YoYSeriesPopup/YoYSeriesPopup';

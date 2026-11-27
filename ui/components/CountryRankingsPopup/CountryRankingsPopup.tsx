@@ -20,7 +20,7 @@ import {
   formatSecondaryValue,
   NOT_AVAILABLE_LABEL,
 } from '../../utils/metric_formatters/metric_formatters';
-import { getRankBadgeColors, ModalShell } from '../MetricsPanelWidgets/MetricsPanelWidgets';
+import { getRankBadgeColors, ModalShell } from '../MetricsPanelWidgets';
 import {
   calculateTargetScroll,
   filterRankingItems,

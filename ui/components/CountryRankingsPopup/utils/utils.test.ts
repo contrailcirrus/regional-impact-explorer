@@ -8,7 +8,7 @@ import {
   isRankingItemSelected,
   resolveRankingTotalCount,
 } from './utils';
-import { getRankBadgeColors } from '../../MetricsPanelWidgets/MetricsPanelWidgets';
+import { getRankBadgeColors } from '../../MetricsPanelWidgets';
 
 describe('CountryRankingsPopup utilities', () => {
   const sampleItems: RankingItem[] = [

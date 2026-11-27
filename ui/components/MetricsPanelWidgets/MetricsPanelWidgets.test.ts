@@ -8,7 +8,7 @@ import {
   parseRankWithZeroDenominator,
   resetTextMeasureCacheForTesting,
   resolveSettledLoadingState,
-} from './MetricsPanelWidgets';
+} from '.';
 
 describe('MetricsPanelWidgets', () => {
   afterEach(() => {

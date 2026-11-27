@@ -15,7 +15,7 @@ import {
   UNIT_RATIO_OF_WORLD_AVG_GHG_PER_CAPITA,
   unitDisplayLabel,
 } from '../../utils/metric_formatters/metric_formatters';
-import { ModalShell } from '../MetricsPanelWidgets/MetricsPanelWidgets';
+import { ModalShell } from '../MetricsPanelWidgets';
 import {
   buildSeriesSvgPaths,
   computeSeriesScale,
