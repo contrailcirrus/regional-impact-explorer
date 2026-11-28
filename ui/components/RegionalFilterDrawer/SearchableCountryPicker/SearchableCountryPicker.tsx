@@ -1,3 +1,4 @@
+import { DownOutlined } from '@ant-design/icons';
 import { Flex } from 'antd';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { resolveCountryIdentifier } from '../../../utils/country_metadata';
@@ -117,7 +118,7 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
         >
           {selectedCountryName}
         </span>
-        <span className="searchable-country-picker__caret">{isOpen ? '▲' : '▼'}</span>
+        <DownOutlined aria-hidden="true" className="searchable-country-picker__caret" />
       </Flex>
 
       {isOpen && (

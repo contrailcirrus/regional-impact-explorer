@@ -90,7 +90,6 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, o
     <Flex align="center" className="regional-filter-controls">
       {/* Country searchable dropdown */}
       <Flex vertical>
-        <span className="regional-filter-controls__label">country</span>
         <SearchableCountryPicker
           selectedCountry={filters.country}
           countryList={countryList}
@@ -101,12 +100,11 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, o
 
       {/* Year dropdown */}
       <Flex vertical>
-        <span className="regional-filter-controls__label">year</span>
         <Select<number>
-          size="large"
           value={filters.year}
           onChange={handleYearChange}
-          className="regional-filter-controls__select"
+          rootClassName="regional-filter-controls__select"
+          classNames={{ popup: { root: 'regional-filter-controls__dropdown' } }}
           options={[...availableYears]
             .sort((a, b) => b - a)
             .map((yr) => ({ value: yr, label: yr }))}
@@ -115,12 +113,11 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, o
 
       {/* GWP dropdown */}
       <Flex vertical>
-        <span className="regional-filter-controls__label">GWP version</span>
         <Select<GwpHorizon>
-          size="large"
           value={filters.gwp ?? 'GWP50'}
           onChange={handleGwpChange}
-          className="regional-filter-controls__select"
+          rootClassName="regional-filter-controls__select"
+          classNames={{ popup: { root: 'regional-filter-controls__dropdown' } }}
           options={[
             { value: 'GWP20', label: 'GWP20' },
             { value: 'GWP50', label: 'GWP50' },
