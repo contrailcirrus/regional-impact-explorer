@@ -125,7 +125,9 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
           <div className="searchable-country-picker__search-container">
             <input
               ref={inputRef}
+              name="country-search"
               type="text"
+              autoComplete="off"
               placeholder="Search country..."
               value={search}
               onChange={(e) => {
