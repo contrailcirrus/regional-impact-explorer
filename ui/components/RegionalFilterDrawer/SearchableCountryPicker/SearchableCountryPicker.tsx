@@ -1,14 +1,14 @@
 import { Flex } from 'antd';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { resolveCountryIdentifier } from '../../utils/country_metadata';
-import './RegionalFilterDrawer.scss';
-import type { SearchableCountryPickerProps } from './RegionalFilterDrawer.types';
+import { resolveCountryIdentifier } from '../../../utils/country_metadata';
+import type { SearchableCountryPickerProps } from '../RegionalFilterDrawer.types';
 import {
   resolveSelectedCountryName,
   filterCountryOptions,
   COUNTRY_LIST_LOADING_TEXT,
   emptyCountryListMessage,
-} from './utils/utils';
+} from '../utils/utils';
+import './SearchableCountryPicker.scss';
 
 export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = ({
   selectedCountry,
@@ -90,7 +90,7 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
   const selUpper = selectedCountry.trim().toUpperCase();
 
   return (
-    <div ref={containerRef} className="regional-filter-picker">
+    <div ref={containerRef} className="searchable-country-picker">
       <Flex
         onClick={() => {
           setIsOpen(!isOpen);
@@ -104,25 +104,25 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
         }}
         align="center"
         justify="space-between"
-        className={`regional-filter-picker__trigger${
-          isOpen ? ' regional-filter-picker__trigger--open' : ''
+        className={`searchable-country-picker__trigger${
+          isOpen ? ' searchable-country-picker__trigger--open' : ''
         }`}
       >
         <span
-          className={`regional-filter-picker__selected${
+          className={`searchable-country-picker__selected${
             selectedCountryName === COUNTRY_LIST_LOADING_TEXT
-              ? ' regional-filter-picker__selected--loading'
+              ? ' searchable-country-picker__selected--loading'
               : ''
           }`}
         >
           {selectedCountryName}
         </span>
-        <span className="regional-filter-picker__caret">{isOpen ? '▲' : '▼'}</span>
+        <span className="searchable-country-picker__caret">{isOpen ? '▲' : '▼'}</span>
       </Flex>
 
       {isOpen && (
-        <div className="regional-filter-picker__menu">
-          <div className="regional-filter-picker__search-container">
+        <div className="searchable-country-picker__menu">
+          <div className="searchable-country-picker__search-container">
             <input
               ref={inputRef}
               type="text"
@@ -132,12 +132,12 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
                 setSearch(e.target.value);
               }}
               onKeyDown={handleKeyDown}
-              className="regional-filter-picker__search"
+              className="searchable-country-picker__search"
             />
           </div>
-          <div className="regional-filter-picker__list">
+          <div className="searchable-country-picker__list">
             {sortedCountries.length === 0 ? (
-              <div role="status" aria-live="polite" className="regional-filter-picker__empty">
+              <div role="status" aria-live="polite" className="searchable-country-picker__empty">
                 {countryList.length === 0
                   ? emptyCountryListMessage(listStatus)
                   : emptyCountryListMessage('ready')}
@@ -159,12 +159,12 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
                     onMouseEnter={() => {
                       setSelectedIndex(index);
                     }}
-                    className={`regional-filter-picker__option${
-                      isSelected ? ' regional-filter-picker__option--selected' : ''
-                    }${isHighlighted ? ' regional-filter-picker__option--highlighted' : ''}`}
+                    className={`searchable-country-picker__option${
+                      isSelected ? ' searchable-country-picker__option--selected' : ''
+                    }${isHighlighted ? ' searchable-country-picker__option--highlighted' : ''}`}
                   >
                     <span>{country.name}</span>
-                    {isSelected && <span className="regional-filter-picker__check">✓</span>}
+                    {isSelected && <span className="searchable-country-picker__check">✓</span>}
                   </div>
                 );
               })

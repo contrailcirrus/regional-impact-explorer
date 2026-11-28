@@ -1,0 +1,119 @@
+.searchable-country-picker {
+  min-width: 240px;
+  position: relative;
+
+  &__trigger {
+    background-color: var(--color-bg-primary);
+    border: 1px solid #fff;
+    border-radius: 0;
+    box-sizing: border-box;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    font-size: 15px;
+    height: 40px;
+    padding: 0 12px;
+    transition:
+      border-color 0.3s ease,
+      color 0.3s ease;
+    user-select: none;
+
+    &.ant-flex {
+      padding: 0 12px;
+    }
+
+    &--open {
+      border-color: #fff;
+    }
+
+    &:hover {
+      border-color: #fff;
+    }
+  }
+
+  &__selected {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &--loading {
+      color: var(--color-text-inverse-translucent);
+    }
+  }
+
+  &__caret {
+    color: var(--color-text-primary);
+    font-size: 10px;
+    margin-left: 8px;
+  }
+
+  &__menu {
+    background-color: #fff;
+    border: 1px solid var(--color-border-inverse-translucent);
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    left: 0;
+    position: absolute;
+    top: 44px;
+    width: 100%;
+    z-index: 1500;
+  }
+
+  &__search-container {
+    border-bottom: 1px solid #d9d9d9;
+    padding: 8px;
+  }
+
+  &__search {
+    background-color: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+    box-sizing: border-box;
+    color: #1f1f1f;
+    font-size: 14px;
+    height: 32px;
+    outline: none;
+    padding: 0 8px;
+    width: 100%;
+
+    &::placeholder {
+      color: #666;
+    }
+  }
+
+  &__list {
+    max-height: 260px;
+    overflow-y: auto;
+  }
+
+  &__empty {
+    color: #666;
+    font-size: 13px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  &__option {
+    align-items: center;
+    color: #1f1f1f;
+    cursor: pointer;
+    display: flex;
+    font-size: 14px;
+    justify-content: space-between;
+    padding: 8px 12px;
+
+    &--selected {
+      color: #1f1f1f;
+      font-weight: 600;
+    }
+
+    &--highlighted {
+      background-color: #f3f4f6;
+    }
+  }
+
+  &__check {
+    font-size: 12px;
+  }
+}
