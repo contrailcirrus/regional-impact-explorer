@@ -1475,9 +1475,11 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     <div className="regional-dashboard">
       {/* Top Header Row (Fixed at top) */}
       <div className="regional-dashboard__header">
-        <LogoWithTitle />
+        <div className="regional-dashboard__header-content">
+          <LogoWithTitle />
 
-        <RegionalFilterControls filters={filters} onChange={handleFilterChange} />
+          <RegionalFilterControls filters={filters} onChange={handleFilterChange} />
+        </div>
       </div>
 
       {/* Main Content Area: Fixed Map on Left (fills to bottom), Scrolling
