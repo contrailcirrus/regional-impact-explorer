@@ -1,0 +1,1 @@
+export { LogoWithTitle } from './LogoWithTitle'

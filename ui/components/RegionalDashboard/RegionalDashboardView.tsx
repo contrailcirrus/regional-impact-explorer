@@ -97,6 +97,7 @@ import {
   showPointerCursorOnLayerEnter,
 } from './utils/utils';
 import type { RegionalDashboardViewProps } from './RegionalDashboard.types';
+import { LogoWithTitle } from '../LogoWithTitle';
 
 export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ initialYear }) => {
   // The initial country still awaiting the backend's country list: the
@@ -1480,7 +1481,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
           wrap="wrap"
           className="regional-dashboard__header-content"
         >
-          <div className="regional-dashboard__title">Regional contrail impact</div>
+          <LogoWithTitle />
 
           <RegionalFilterControls filters={filters} onChange={handleFilterChange} />
         </Flex>
