@@ -127,8 +127,8 @@
     }
 
     .maplibregl-ctrl-top-right .maplibregl-ctrl {
-      margin-top: var(--gap-lg);
-      margin-right: var(--gap-lg);
+      margin-top: var(--map-inset);
+      margin-right: var(--map-inset);
     }
 
     .maplibregl-ctrl-zoom-in,
