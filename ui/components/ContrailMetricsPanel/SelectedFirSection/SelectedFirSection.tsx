@@ -67,7 +67,7 @@ export const SelectedFirSection: React.FC<SelectedFirSectionProps> = ({
             className={`contrail-metrics-panel__heading-marker${
               activeFir.type === FIR_TYPE_INTERNATIONAL
                 ? ' contrail-metrics-panel__heading-marker--international'
-                : ''
+                : ' contrail-metrics-panel__heading-marker--domestic'
             }`}
           />
           <div className="contrail-metrics-panel__heading-title">

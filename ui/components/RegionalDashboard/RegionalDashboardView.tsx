@@ -942,7 +942,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
           source: 'selected-country-src',
           layout: { 'line-join': 'round', 'line-cap': 'round' },
           paint: {
-            'line-color': '#f26401',
+            'line-color': '#cbd5e1',
             'line-width': 2.5,
           },
         });
@@ -958,7 +958,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
           source: 'selected-firs-dom-src',
           layout: { 'line-join': 'round', 'line-cap': 'round' },
           paint: {
-            'line-color': '#f26401',
+            'line-color': '#80deea',
             'line-width': 3.0,
             'line-offset': 3,
             'line-dasharray': [2.5, 1.5],
@@ -988,7 +988,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
           type: 'fill',
           source: 'selected-firs-dom-src',
           paint: {
-            'fill-color': '#f26401',
+            'fill-color': '#80deea',
             'fill-opacity': 0.06,
           },
         });
@@ -1014,7 +1014,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
           source: 'selected-fir-highlight-src',
           filter: ['==', ['get', 'firType'], FIR_TYPE_DOMESTIC],
           paint: {
-            'fill-color': '#f26401',
+            'fill-color': '#80deea',
             'fill-opacity': 0.45,
           },
         });

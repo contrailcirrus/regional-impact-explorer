@@ -22,13 +22,13 @@
     width: 16px;
 
     &--country {
-      background-color: var(--color-emphasis);
+      background-color: var(--color-country-selected-border);
       border-radius: 2px;
       height: 3px;
     }
 
     &--domestic {
-      border-top: 2.5px dashed var(--color-emphasis);
+      border-top: 2.5px dashed var(--color-fir-domestic-text);
       height: 2px;
     }
 
@@ -45,7 +45,7 @@
 
     &--selected {
       &.map-controls__boundary-swatch--domestic {
-        background-color: rgba(0, 188, 212, 0.45);
+        background-color: rgba(128, 222, 234, 0.45);
       }
 
       &.map-controls__boundary-swatch--international {
