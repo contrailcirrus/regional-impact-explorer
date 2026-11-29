@@ -57,9 +57,9 @@
   }
 
   &__row {
-    align-items: flex-start;
-    gap: 24px;
-    justify-content: space-between;
+    display: grid;
+    gap: var(--gap-lg);
+    grid-template-columns: 1fr 350px;
   }
 
   &__description {
@@ -81,9 +81,6 @@
   }
 
   &__hero-column {
-    flex: 1 1 380px;
-    max-width: 560px;
-    min-width: 280px;
   }
 
   &__metric {
