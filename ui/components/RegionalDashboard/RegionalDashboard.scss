@@ -106,6 +106,29 @@
   &__map {
     height: 100%;
     width: 100%;
+
+    .maplibregl-ctrl-group {
+      background-color: var(--color-map-overlay-background);
+      border: 1px solid var(--color-border-primary);
+      border-radius: var(--radius-primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+    }
+
+    .maplibregl-ctrl-group button + button {
+      border-top-color: var(--color-border-primary);
+    }
+
+    .maplibregl-ctrl-zoom-in,
+    .maplibregl-ctrl-zoom-out {
+      &:hover {
+        background-color: var(--color-bg-secondary);
+      }
+
+      .maplibregl-ctrl-icon {
+        filter: invert(1);
+      }
+    }
   }
 
   &__metrics-column {
