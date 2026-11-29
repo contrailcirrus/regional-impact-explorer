@@ -1,7 +1,7 @@
 .regional-dashboard-error {
   background-color: #fce8e6;
   border: 1px solid #ea4335;
-  border-radius: 8px;
+  border-radius: var(--radius-primary);
   color: #c5221f;
   margin: 12px 0;
   padding: 16px;
@@ -94,7 +94,7 @@
   &__map-shell {
     background-color: var(--color-bg-primary);
     border: 1px solid var(--color-bg-secondary);
-    border-radius: 12px;
+    border-radius: var(--radius-primary);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
     flex: 1 1 auto;
     min-height: 0;

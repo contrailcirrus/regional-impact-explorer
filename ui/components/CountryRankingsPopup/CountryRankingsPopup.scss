@@ -120,7 +120,7 @@
     align-items: center;
     background-color: var(--color-emphasis-subtle);
     border: 1px solid var(--color-emphasis-border);
-    border-radius: 12px;
+    border-radius: var(--radius-primary);
     color: var(--color-emphasis);
     cursor: pointer;
     display: inline-flex;
@@ -222,7 +222,7 @@
   &__search {
     background-color: var(--color-bg-primary);
     border: 1px solid var(--color-border-primary);
-    border-radius: 6px;
+    border-radius: var(--radius-primary);
     box-sizing: border-box;
     color: var(--color-text-primary);
     font-family: inherit;

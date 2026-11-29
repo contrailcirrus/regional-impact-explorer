@@ -3,7 +3,7 @@
     align-items: center;
     background-color: transparent;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius-primary);
     color: var(--color-text-secondary);
     cursor: pointer;
     display: inline-flex;

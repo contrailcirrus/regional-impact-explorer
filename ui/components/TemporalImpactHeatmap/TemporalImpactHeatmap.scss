@@ -1,6 +1,6 @@
 .temporal-heatmap {
   background-color: var(--color-bg-primary);
-  border-radius: 12px;
+  border-radius: var(--radius-primary);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   box-sizing: border-box;
   margin-top: 0;
@@ -156,7 +156,7 @@
 
   &__hover-info {
     align-items: center;
-    border-radius: 6px;
+    border-radius: var(--radius-primary);
     display: flex;
     flex-wrap: wrap;
     gap: 4px 8px;
@@ -268,7 +268,7 @@
     align-items: center;
     background-color: var(--color-bg-primary);
     border: 1px solid var(--color-border-primary);
-    border-radius: 6px;
+    border-radius: var(--radius-primary);
     color: var(--color-text-primary);
     cursor: pointer;
     display: inline-flex;
