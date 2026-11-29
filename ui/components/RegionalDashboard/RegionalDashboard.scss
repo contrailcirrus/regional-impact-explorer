@@ -37,19 +37,22 @@
   width: 100%;
 
   &__header {
-    border-bottom: 1px solid var(--color-border-primary);
-    padding: var(--gap-lg) 0;
-    width: 100%;
-    z-index: 100;
-  }
-
-  &__header-content {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: var(--gap-lg);
     margin-inline: auto;
     max-width: var(--max-width);
+    padding-bottom: var(--gap-lg);
+    padding-left: var(--gap-lg);
+    padding-right: var(--gap-lg);
+    padding-top: var(--gap-lg);
+    width: 100%;
+    z-index: 100;
+  }
+
+  &__header-border {
+    border-bottom: 1px solid var(--color-border-primary);
     width: 100%;
   }
 
@@ -61,25 +64,26 @@
   }
 
   &__main {
+    box-sizing: border-box;
     display: flex;
     flex: 1 1 auto;
     margin-inline: auto;
     max-width: var(--max-width);
     min-height: 0;
     overflow: hidden;
+    padding-left: var(--gap-lg);
+    padding-right: var(--gap-lg);
     width: 100%;
   }
 
   &__columns {
     align-items: stretch;
     box-sizing: border-box;
-    gap: var(--gap-lg);
+    gap: var(--gap-xl);
     height: 100%;
     min-height: 0;
     padding-top: var(--gap-lg);
     padding-bottom: 0px;
-    padding-left: var(--gap-lg);
-    padding-right: var(--gap-lg);
     width: 100%;
   }
 
