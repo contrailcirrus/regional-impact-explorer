@@ -36,7 +36,7 @@
 
     &.mpw-fir-chip--domestic {
       background-color: var(--color-fir-domestic-background);
-      border: 2px solid var(--color-emphasis);
+      border: 2px solid var(--color-fir-domestic-text);
     }
   }
 
@@ -89,7 +89,7 @@
 
       &.mpw-fir-overflow__select--domestic {
         background-color: var(--color-fir-domestic-background);
-        border: 2px solid var(--color-emphasis);
+        border: 2px solid var(--color-fir-domestic-text);
       }
     }
   }
