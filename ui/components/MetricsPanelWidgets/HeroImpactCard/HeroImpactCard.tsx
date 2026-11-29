@@ -46,7 +46,7 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
         wrap="wrap"
         className={`mpw-hero-card__primary${isExpanded ? ' mpw-hero-card__primary--expanded' : ''}`}
       >
-        <Flex align="center" wrap="wrap" className="mpw-hero-card__metrics">
+        <div className="mpw-hero-card__metrics">
           <MetricValue value={absoluteValue} isLoading={isLoading} icon={heroIcon} size="20px" />
           {(absoluteYoY || hasAbsoluteRank) && (
             <Flex vertical align="flex-start" className="mpw-hero-card__badges">
@@ -62,7 +62,7 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
               )}
             </Flex>
           )}
-        </Flex>
+        </div>
 
         {isCountryVariant && !isExpanded && (
           <CollapsedNationalGhgTile
