@@ -1,6 +1,6 @@
 .map-controls {
   &__boundary-row {
-    gap: 8px;
+    gap: var(--gap-md);
   }
 
   &__boundary-label {

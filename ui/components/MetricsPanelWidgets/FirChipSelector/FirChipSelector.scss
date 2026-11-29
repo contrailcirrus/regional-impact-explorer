@@ -2,7 +2,7 @@
   align-items: center;
   display: flex;
   flex-wrap: nowrap;
-  gap: 8px;
+  gap: var(--gap-md);
   max-width: 100%;
   overflow-x: hidden;
   padding-bottom: 0;

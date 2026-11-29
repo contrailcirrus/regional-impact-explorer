@@ -4,7 +4,7 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   box-sizing: border-box;
   margin-top: 0;
-  padding: 20px 24px 24px;
+  padding: 20px var(--gap-xl) var(--gap-xl);
   position: relative;
   width: 100%;
 
@@ -128,11 +128,11 @@
   }
 
   &__header {
-    gap: 12px;
-    margin-bottom: 16px;
+    gap: var(--gap-lg);
+    margin-bottom: var(--gap-lg);
 
     &.ant-flex {
-      margin-bottom: 16px;
+      margin-bottom: var(--gap-lg);
     }
   }
 
@@ -159,7 +159,7 @@
     border-radius: var(--radius-primary);
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 8px;
+    gap: var(--gap-sm) var(--gap-md);
     height: auto;
     justify-content: flex-end;
     min-height: 32px;
@@ -242,7 +242,7 @@
   &__charts {
     align-items: flex-start;
     display: flex;
-    gap: 12px;
+    gap: var(--gap-lg);
     justify-content: space-between;
     min-height: 340px;
     overflow-x: auto;
@@ -274,7 +274,7 @@
     display: inline-flex;
     font-size: 12px;
     font-weight: 500;
-    gap: 6px;
+    gap: var(--gap-md);
     padding: 5px 14px;
     transition:
       background-color 0.15s ease,
@@ -296,7 +296,7 @@
   &__footnotes {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--gap-sm);
     margin-top: 12px;
   }
 

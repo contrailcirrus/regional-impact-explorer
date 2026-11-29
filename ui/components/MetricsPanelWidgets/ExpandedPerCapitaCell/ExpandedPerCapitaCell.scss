@@ -2,7 +2,7 @@
   min-width: 130px;
 
   &__heading {
-    gap: 5px;
+    gap: var(--gap-sm);
 
     &.ant-flex {
       margin-bottom: 2px;
@@ -10,7 +10,7 @@
   }
 
   &__value {
-    gap: 4px;
+    gap: var(--gap-sm);
   }
 
   &__note {

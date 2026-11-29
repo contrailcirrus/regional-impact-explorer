@@ -8,11 +8,11 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    left: 12px;
-    padding: 8px 12px;
+    left: var(--gap-lg);
+    padding: var(--gap-md) 12px;
     position: absolute;
     right: 56px;
-    top: 10px;
+    top: var(--gap-lg);
     user-select: none;
     z-index: 10;
   }

@@ -7,10 +7,10 @@
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--gap-lg);
     left: 50%;
     min-width: auto;
-    padding: 14px 24px;
+    padding: var(--gap-lg) var(--gap-xl);
     position: absolute;
     top: 50%;
     transform: translate(-50%, -50%);
@@ -22,7 +22,7 @@
   }
 
   &__grid-loading-message {
-    gap: 12px;
+    gap: var(--gap-lg);
   }
 
   &__grid-loading-label {
