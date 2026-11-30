@@ -28,12 +28,12 @@
     }
 
     &--domestic {
-      border-top: 2.5px dashed var(--color-fir-domestic-text);
+      border-top: 2.5px solid var(--color-fir-domestic-text);
       height: 2px;
     }
 
     &--international {
-      border-top: 2.5px dashed var(--color-fir-international-border);
+      border-top: 2.5px solid var(--color-fir-international-border);
       height: 2px;
     }
 

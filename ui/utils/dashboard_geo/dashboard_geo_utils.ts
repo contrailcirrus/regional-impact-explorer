@@ -1,8 +1,7 @@
 /**
- * @fileoverview Pure MapLibre layer/source helpers, LRU grid cache and
- * in-flight request deduplication, GeoJSON boundary loaders, antimeridian-safe
- * centroid calculation, FIR feature matching, initial-country resolution, and
- * year-gate helpers for `RegionalDashboard`.
+ * @fileoverview Dashboard grid cache and request helpers, GeoJSON boundary
+ * loaders, antimeridian-safe bounds and centroids, FIR feature matching, and
+ * initial-country and year-gate helpers for `RegionalDashboard`.
  */
 
 import * as d3 from 'd3';
@@ -674,24 +673,7 @@ function isFinitePosition(node: unknown): node is [number, number] {
   );
 }
 
-/**
- * Computes a geographic centroid `[lon, lat]` that is safe for shapes
- * straddling the antimeridian (+/- 180 deg longitude, e.g. US, Russia, Fiji,
- * New Zealand, KZAK Oakland Oceanic).
- *
- * `d3GeoCentroid` computes an area-weighted centroid on the sphere, where
- * +/-180 deg is not a discontinuity, so it is used for every shape when given.
- * d3 expects clockwise exterior rings; a counter-clockwise (RFC 7946) ring is
- * read as its complement and yields a point near the antipode. A d3 result
- * outside the shape's longitude/latitude bounding box is therefore rejected,
- * like a non-finite one, and the vertices are averaged as 3D unit vectors
- * instead; each ring's closing vertex is skipped so it is not counted twice.
- * @visibleForTesting
- */
-export function computeAntimeridianSafeCentroid(
-  featureOrCollection: unknown,
-  d3GeoCentroid?: (obj: d3.ExtendedFeatureCollection) => [number, number]
-): [number, number] | null {
+function collectFiniteCoordinates(featureOrCollection: unknown): Array<[number, number]> {
   const coords: Array<[number, number]> = [];
   const collectCoords = (node: unknown): void => {
     if (!node || typeof node !== 'object') return;
@@ -726,6 +708,68 @@ export function computeAntimeridianSafeCentroid(
   };
 
   collectCoords(featureOrCollection);
+  return coords;
+}
+
+/**
+ * Returns vertex bounds with the minimum longitude span, including across the
+ * antimeridian. Coordinates in the result are normalized to [-180, 180].
+ */
+export function computeAntimeridianSafeBounds(
+  featureOrCollection: unknown
+): [[number, number], [number, number]] | null {
+  const coords = collectFiniteCoordinates(featureOrCollection);
+  if (coords.length === 0) return null;
+
+  let minLat = Infinity;
+  let maxLat = -Infinity;
+  let minLon = Infinity;
+  let maxLon = -Infinity;
+  let minShiftedLon = Infinity;
+  let maxShiftedLon = -Infinity;
+  for (const [lon, lat] of coords) {
+    minLat = Math.min(minLat, lat);
+    maxLat = Math.max(maxLat, lat);
+    minLon = Math.min(minLon, lon);
+    maxLon = Math.max(maxLon, lon);
+    const shiftedLon = lon < 0 ? lon + 360 : lon;
+    minShiftedLon = Math.min(minShiftedLon, shiftedLon);
+    maxShiftedLon = Math.max(maxShiftedLon, shiftedLon);
+  }
+
+  const normalizeLongitude = (longitude: number): number => {
+    const normalized = ((((longitude + 180) % 360) + 360) % 360) - 180;
+    return normalized === -180 && longitude > 0 ? 180 : normalized;
+  };
+  const useShiftedBounds = maxShiftedLon - minShiftedLon < maxLon - minLon;
+  const west = useShiftedBounds ? minShiftedLon : minLon;
+  const east = useShiftedBounds ? maxShiftedLon : maxLon;
+
+  return [
+    [normalizeLongitude(west), minLat],
+    [normalizeLongitude(east), maxLat],
+  ];
+}
+
+/**
+ * Computes a geographic centroid `[lon, lat]` that is safe for shapes
+ * straddling the antimeridian (+/- 180 deg longitude, e.g. US, Russia, Fiji,
+ * New Zealand, KZAK Oakland Oceanic).
+ *
+ * `d3GeoCentroid` computes an area-weighted centroid on the sphere, where
+ * +/-180 deg is not a discontinuity, so it is used for every shape when given.
+ * d3 expects clockwise exterior rings; a counter-clockwise (RFC 7946) ring is
+ * read as its complement and yields a point near the antipode. A d3 result
+ * outside the shape's longitude/latitude bounding box is therefore rejected,
+ * like a non-finite one, and the vertices are averaged as 3D unit vectors
+ * instead; each ring's closing vertex is skipped so it is not counted twice.
+ * @visibleForTesting
+ */
+export function computeAntimeridianSafeCentroid(
+  featureOrCollection: unknown,
+  d3GeoCentroid?: (obj: d3.ExtendedFeatureCollection) => [number, number]
+): [number, number] | null {
+  const coords = collectFiniteCoordinates(featureOrCollection);
   if (coords.length === 0) return null;
 
   let minLon = Infinity;
@@ -1239,10 +1283,3 @@ export const YEARS_LOADING_TEXT = 'Loading available years…';
 export const YEARS_ERROR_TEXT = 'Could not load the available years from the server.';
 /** Text shown when the server has no published year. */
 export const YEARS_EMPTY_TEXT = 'No data has been published yet.';
-/**
- * Text shown when the MapLibre GL JS library fails to load.
- * @visibleForTesting
- */
-export const MAPLIBRE_NETWORK_ERROR_TEXT =
-  "The MapLibre GL JS library couldn't be loaded. Please check your " +
-  'network connection and reload the page.';

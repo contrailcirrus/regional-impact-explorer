@@ -21,12 +21,12 @@ flight-segment Parquet ──► data_extraction/ ──► {output_prefix}/{yea
                                                     (constants, fs, artifact_io)
 ```
 
-| Component | Directory | Description |
-| --- | --- | --- |
-| Shared utilities & constants | [`common/`](./common/README.md) | Shared GWP constants, metric/artifact naming contracts, atomic `latest.json` run-pointer helpers (`artifact_io.py`), and pluggable filesystem I/O (`fs.py`). Free of heavy pipeline dependencies so `server/` stays lightweight. |
-| Data extraction pipeline | [`data_extraction/`](./data_extraction/README.md) | Apache Beam `reduce` stage that attributes flight segments to countries, FIRs, and global raster grids, plus a Beam-free `derive` stage that computes derived climate metrics; together they publish immutable run directories. |
-| Backend API server | [`server/`](./server/README.md) | FastAPI application that reads published run directories for a configured dataset (`REGIONAL_CONTRAILS_DATASET`) under `REGIONAL_CONTRAILS_DATA_DIR` and serves country/FIR summaries, rankings, multi-year series, temporal matrices, raster grids, and static UI assets. |
-| Frontend UI | [`ui/`](./ui/README.md) | React and TypeScript single-page application featuring a MapLibre globe/map with a WebGL2 float16 raster heatmap layer, country and FIR metric panels, rankings, year-over-year trajectories, and interactive temporal avoidance opportunity heatmaps. |
+| Component                    | Directory                                         | Description                                                                                                                                                                                                                                                                |
+| ---------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shared utilities & constants | [`common/`](./common/README.md)                   | Shared GWP constants, metric/artifact naming contracts, atomic `latest.json` run-pointer helpers (`artifact_io.py`), and pluggable filesystem I/O (`fs.py`). Free of heavy pipeline dependencies so `server/` stays lightweight.                                           |
+| Data extraction pipeline     | [`data_extraction/`](./data_extraction/README.md) | Apache Beam `reduce` stage that attributes flight segments to countries, FIRs, and global raster grids, plus a Beam-free `derive` stage that computes derived climate metrics; together they publish immutable run directories.                                            |
+| Backend API server           | [`server/`](./server/README.md)                   | FastAPI application that reads published run directories for a configured dataset (`REGIONAL_CONTRAILS_DATASET`) under `REGIONAL_CONTRAILS_DATA_DIR` and serves country/FIR summaries, rankings, multi-year series, temporal matrices, raster grids, and static UI assets. |
+| Frontend UI                  | [`ui/`](./ui/README.md)                           | React and TypeScript single-page application featuring a DeckGL 2D map with a WebGL2 float16 raster heatmap layer, country and FIR metric panels, rankings, year-over-year trajectories, and interactive temporal avoidance opportunity heatmaps.                          |
 
 For details on the contrail energy-forcing to $\text{CO}_2\text{e}$ conversions,
 radiative forcing formulas, spatial vs. departure-airport attribution,

@@ -1,5 +1,4 @@
 import { Flex } from 'antd';
-import * as d3 from 'd3';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ContrailMetricsPanel } from '../ContrailMetricsPanel/ContrailMetricsPanel';
 import {
@@ -17,45 +16,33 @@ import {
   CachedGridItem,
   cacheOrRevokeGridResult,
   clearGridCache,
-  computeAntimeridianSafeCentroid,
   computeCurrentGridPrefix,
   computeHighestCachedLod,
   computeIsSequenceFullyLoaded,
-  DashboardWindow,
   deduplicateInFlightGridRequest,
-  detachGridLayerForContextRestore,
   FirFeature,
   FirFeatureCollection,
   getCachedGridEntry,
   getGridPreloadConcurrency,
   getWorldCountriesGeoJson,
   getWorldFirsGeoJson,
-  GRID_LAYER_ID,
-  GRID_SOURCE_ID,
   GridAvailability,
   HOUR_CODES,
   InFlightGridEntry,
-  installPixelPackStreamReadWorkaround,
-  isAbortMapError,
   isMatchingFirSelection,
   loadWorldCountriesGeoJson,
   loadWorldFirsGeoJson,
-  mapHasLayer,
-  mapHasSource,
-  MapInstance,
-  MapLayerMouseEvent,
-  MapLibreGl,
   matchFirFeatures,
   MAX_GRID_CACHE_ENTRIES,
   MONTH_CODES,
   normalizeGridAvailability,
   normalizeRasterMetadata,
   parseGridMetaHeader,
-  removeGridLayerAndSource,
   revokeBlobUrlIfSafe,
   selectClickedFirFeature,
   takeInitialCountryResolution,
   WorldCountriesGeoJson,
+  WorldCountryFeature,
 } from '../../utils/dashboard_geo/dashboard_geo_utils';
 import './RegionalDashboard.scss';
 import {
@@ -74,7 +61,6 @@ import {
   GridLoadProgress,
   GridStatus,
   MapControlsOverlay,
-  MapLibreStatus,
   MapModeToggleBar,
   OverlayMode,
   PlaybackMode,
@@ -89,15 +75,14 @@ import type { FilterState } from '../RegionalFilterDrawer/index';
 import { apiUrl } from '../../api/url';
 import { AppErrorBoundary } from './AppErrorBoundary';
 import {
-  clearMapCursor,
-  CLICKABLE_FIR_LAYER_IDS,
   decodeResponseBuffer,
   findNewCountrySelection,
   reconcileFiltersWithCountryCache,
-  showPointerCursorOnLayerEnter,
 } from './utils/utils';
 import type { RegionalDashboardViewProps } from './RegionalDashboard.types';
 import { LogoWithTitle } from '../LogoWithTitle';
+import { RegionalDashboardDeckMap } from './RegionalDashboardDeckMap';
+import { INITIAL_ZOOM } from '../../utils/dashboard_geo/dashboard_camera_utils';
 
 export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ initialYear }) => {
   // The initial country still awaiting the backend's country list: the
@@ -192,11 +177,9 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     hoursCount: 0,
   });
 
-  // Bumped on every MapLibre WebGL context restore so the grid effect re-adds
-  // the raster layer whose texture was lost with the old context.
-  const [webglRestoreCount, setWebglRestoreCount] = useState(0);
-  const [mapLibreStatus, setMapLibreStatus] = useState<MapLibreStatus>('loading');
+  const [isMapReady, setIsMapReady] = useState(false);
   const [gridStatus, setGridStatus] = useState<GridStatus>('loading');
+  const [displayedGrid, setDisplayedGrid] = useState<CachedGridItem | null>(null);
 
   const handleSelectFir = useCallback((firId: string | null) => {
     setSelectedFirId(firId);
@@ -221,6 +204,22 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     }
     setFilters((prev) => ({ ...prev, country: countryName }));
   }, []);
+
+  const handleMapFeatureClick = useCallback(
+    (firCandidates: readonly FirFeature[], countryCandidates: readonly WorldCountryFeature[]) => {
+      const clickedFir = selectClickedFirFeature(firCandidates, selectedFirIdRef.current);
+      if (clickedFir) {
+        setSelectedFirId(clickedFir.firId);
+        return;
+      }
+
+      const clickedCountry = findNewCountrySelection(countryCandidates, currentCountryRef.current);
+      if (clickedCountry) {
+        handleSelectCountry(clickedCountry);
+      }
+    },
+    [handleSelectCountry]
+  );
 
   const [globalFirData, setGlobalFirData] = useState<FirFeatureCollection | null>(
     () =>
@@ -352,8 +351,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     };
   }, [playbackMode]);
 
-  const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const mapInstanceRef = useRef<MapInstance | null>(null);
+  const currentMapZoomRef = useRef(INITIAL_ZOOM);
   const gridCacheRef = useRef<Map<string, CachedGridItem>>(new Map());
   // Caches parsed RasterMetadata by (year, prefix, lod). Both 'impact' and
   // 'density' overlay modes share identical grid metadata for a given
@@ -543,6 +541,18 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   const latestRequestedGridKeyRef = useRef<string>('');
   const currentUpdateGridAbortRef = useRef<AbortController | null>(null);
 
+  useEffect(() => {
+    const inFlightGridPromises = inFlightGridPromisesRef.current;
+    const gridCache = gridCacheRef.current;
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      currentUpdateGridAbortRef.current?.abort();
+      abortAndClearInFlightGrids(inFlightGridPromises);
+      clearGridCache(gridCache);
+    };
+  }, []);
+
   const revokeUrlIfUnreferenced = useCallback((url: string | null) => {
     if (!url) return;
     for (const entry of gridCacheRef.current.values()) {
@@ -566,20 +576,18 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   const inFlightLodRef = useRef<number>(0);
 
   interface UpdateGridLayerOptions {
-    readonly map: MapInstance | null;
     readonly year: number;
     readonly prefix: string;
     readonly mode: 'impact' | 'density';
+    readonly zoom: number;
   }
 
-  // Helper function to update the MapLibre grid image layer for the active LOD.
+  // Select and display the cached colorized grid image for the active LOD.
   const updateGridLayer = useCallback(
     async (options: UpdateGridLayerOptions) => {
-      const { map, year, prefix, mode } = options;
+      const { year, prefix, mode, zoom } = options;
 
-      if (!map || !map.style) return;
-      const currentZoom = typeof map.getZoom === 'function' ? map.getZoom() : 1.5;
-      const zoomLod = getLodForZoom(currentZoom);
+      const zoomLod = getLodForZoom(zoom);
       const cachedLod = computeHighestCachedLod(gridCacheRef.current, year, prefix, mode);
       // Retain finer resolution only if already cached for this grid, avoiding
       // bounding-box resets on evicted LODs
@@ -598,48 +606,16 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
       const safeRemoveGridLayer = () => {
         const prevUrl = lastAppliedGridUrlRef.current;
         lastAppliedGridUrlRef.current = null;
+        setDisplayedGrid(null);
         revokeUrlIfUnreferenced(prevUrl);
-        removeGridLayerAndSource(map);
       };
 
       const applyGridResultToMap = (gridItem: CachedGridItem, renderedLod: number) => {
-        if (!map || typeof map.getSource !== 'function' || !map.style) return;
         lastRenderedLodRef.current = renderedLod;
         const prevUrl = lastAppliedGridUrlRef.current;
-        if (mapHasSource(map, GRID_SOURCE_ID)) {
-          const src = map.getSource(GRID_SOURCE_ID);
-          if (src && src.updateImage && prevUrl !== gridItem.dataUrl) {
-            lastAppliedGridUrlRef.current = gridItem.dataUrl;
-            src.updateImage({
-              url: gridItem.dataUrl,
-              coordinates: gridItem.coords,
-            });
-            revokeUrlIfUnreferenced(prevUrl);
-          }
-        } else {
-          lastAppliedGridUrlRef.current = gridItem.dataUrl;
-          revokeUrlIfUnreferenced(prevUrl);
-          map.addSource(GRID_SOURCE_ID, {
-            type: 'image',
-            url: gridItem.dataUrl,
-            coordinates: gridItem.coords,
-          });
-          const beforeLayerId = mapHasLayer(map, 'selected-country-outline')
-            ? 'selected-country-outline'
-            : undefined;
-          map.addLayer(
-            {
-              id: GRID_LAYER_ID,
-              type: 'raster',
-              source: GRID_SOURCE_ID,
-              paint: {
-                'raster-opacity': 0.82,
-                'raster-fade-duration': 0,
-              },
-            },
-            beforeLayerId
-          );
-        }
+        lastAppliedGridUrlRef.current = gridItem.dataUrl;
+        setDisplayedGrid(gridItem);
+        if (prevUrl !== gridItem.dataUrl) revokeUrlIfUnreferenced(prevUrl);
         if (gridItem.meta?.width && gridItem.meta?.height) {
           const nextW = gridItem.meta.width;
           const nextH = gridItem.meta.height;
@@ -764,7 +740,6 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     () => getSelectedFirGeoJson(filters.country, filters.year),
     [getSelectedFirGeoJson, filters.country, filters.year, activeDomFirIds, activeIntFirIds]
   );
-
   const getSelectedIndividualFirGeoJson = useCallback(
     (
       targetFirId: string | null | undefined,
@@ -787,319 +762,10 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     },
     [getSelectedFirGeoJson, selectedFirGeoJsons, filters.country, filters.year]
   );
-
-  // Initialize MapLibre GL JS with the inline basemap and GeoJSON boundary
-  // layers.
-  useEffect(() => {
-    isMountedRef.current = true;
-    if (!mapContainerRef.current) return;
-
-    let checkInterval: ReturnType<typeof setInterval> | null = null;
-    let attempts = 0;
-    // Removes the canvas context listeners on unmount.
-    const canvasListenersController = new AbortController();
-
-    const initMapLibre = (maplibregl: MapLibreGl) => {
-      if (mapInstanceRef.current) {
-        return;
-      }
-
-      setMapLibreStatus('loading');
-
-      const INLINE_MAP_STYLE: Record<string, unknown> = {
-        version: 8,
-        projection: { type: 'globe' },
-        sources: {},
-        layers: [
-          {
-            id: 'background',
-            type: 'background',
-            paint: {
-              'background-color': '#161a26',
-            },
-          },
-        ],
-      };
-
-      const map = new maplibregl.Map({
-        container: mapContainerRef.current,
-        style: INLINE_MAP_STYLE,
-        projection: { type: 'globe' },
-        center: [15, 35],
-        zoom: 1.4,
-        attributionControl: false,
-      });
-
-      mapInstanceRef.current = map;
-      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-
-      const mapCanvas = map.getCanvas();
-      // getContext returns the context MapLibre already created, or null if it
-      // fell back to WebGL1. The globe readbacks the workaround targets only
-      // start once rendering begins, after this point.
-      const mapGl = mapCanvas?.getContext('webgl2');
-      if (mapGl) {
-        installPixelPackStreamReadWorkaround(mapGl);
-      }
-      if (mapCanvas) {
-        const listenerOptions = { signal: canvasListenersController.signal };
-        mapCanvas.addEventListener(
-          'webglcontextlost',
-          (e: Event) => {
-            e.preventDefault();
-            console.warn(
-              'MapLibre WebGL context lost; prevented default to allow ' + 'restoration'
-            );
-          },
-          listenerOptions
-        );
-        mapCanvas.addEventListener(
-          'webglcontextrestored',
-          () => {
-            detachGridLayerForContextRestore(map);
-            lastAppliedGridUrlRef.current = null;
-            setWebglRestoreCount((count) => count + 1);
-          },
-          listenerOptions
-        );
-      }
-
-      const handleMapClick = (event: MapLayerMouseEvent) => {
-        // 1. First check if the user clicked an FIR within the currently
-        //    selected country (including overseas/international FIR polygons
-        //    that may overlap another territory).
-        const firFeatures = map.queryRenderedFeatures(event.point, {
-          layers: CLICKABLE_FIR_LAYER_IDS,
-        });
-        const clickedFir =
-          firFeatures && firFeatures.length > 0
-            ? selectClickedFirFeature(firFeatures, selectedFirIdRef.current)
-            : null;
-        if (clickedFir && clickedFir.firId) {
-          setSelectedFirId(clickedFir.firId);
-          return;
-        }
-
-        // 2. Otherwise, check if the user clicked on a DIFFERENT country on the
-        //    map to switch the overall dashboard view.
-        const countryFeatures = map.queryRenderedFeatures(event.point, {
-          layers: ['world-countries-fill'],
-        });
-        const resolvedCountry = findNewCountrySelection(
-          countryFeatures || [],
-          currentCountryRef.current
-        );
-        if (resolvedCountry) {
-          pendingCountryRef.current = null;
-          setFilters((prev) => ({ ...prev, country: resolvedCountry }));
-          setSelectedFirId(null);
-        }
-      };
-
-      map.on('load', () => {
-        setMapLibreStatus('ready');
-
-        // Filled by the country-boundaries effect once /countries/{year}.json
-        // loads.
-        const worldGeoJson = getWorldCountriesGeoJson() || {
-          type: 'FeatureCollection',
-          features: [],
-        };
-
-        // 1. Add World Countries Source & Layers (Landmasses & Borders)
-        map.addSource('world-countries-src', {
-          type: 'geojson',
-          data: worldGeoJson,
-        });
-        map.addLayer({
-          id: 'world-countries-fill',
-          type: 'fill',
-          source: 'world-countries-src',
-          paint: {
-            'fill-color': '#272e43',
-            'fill-opacity': 0.75,
-          },
-        });
-        map.addLayer({
-          id: 'world-countries-border',
-          type: 'line',
-          source: 'world-countries-src',
-          layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: {
-            'line-color': '#969696',
-            'line-width': 1.0,
-          },
-        });
-
-        // 2. Add Selected Country Outline Source & Layer
-        map.addSource('selected-country-src', {
-          type: 'geojson',
-          data: { type: 'FeatureCollection', features: [] },
-        });
-        map.addLayer({
-          id: 'selected-country-outline',
-          type: 'line',
-          source: 'selected-country-src',
-          layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: {
-            'line-color': '#cbd5e1',
-            'line-width': 2.5,
-          },
-        });
-
-        // 2b. Add Domestic Controlled FIRs (dashed Cyan, no fill)
-        map.addSource('selected-firs-dom-src', {
-          type: 'geojson',
-          data: { type: 'FeatureCollection', features: [] },
-        });
-        map.addLayer({
-          id: 'selected-firs-dom-outline',
-          type: 'line',
-          source: 'selected-firs-dom-src',
-          layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: {
-            'line-color': '#80deea',
-            'line-width': 3.0,
-            'line-offset': 3,
-            'line-dasharray': [2.5, 1.5],
-          },
-        });
-
-        // 2c. Add International Controlled FIRs (dashed Purple, no fill)
-        map.addSource('selected-firs-int-src', {
-          type: 'geojson',
-          data: { type: 'FeatureCollection', features: [] },
-        });
-        map.addLayer({
-          id: 'selected-firs-int-outline',
-          type: 'line',
-          source: 'selected-firs-int-src',
-          layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: {
-            'line-color': '#ab47bc',
-            'line-width': 3.0,
-            'line-offset': 3,
-            'line-dasharray': [2.5, 1.5],
-          },
-        });
-
-        map.addLayer({
-          id: 'selected-firs-dom-fill-click',
-          type: 'fill',
-          source: 'selected-firs-dom-src',
-          paint: {
-            'fill-color': '#80deea',
-            'fill-opacity': 0.06,
-          },
-        });
-        map.addLayer({
-          id: 'selected-firs-int-fill-click',
-          type: 'fill',
-          source: 'selected-firs-int-src',
-          paint: {
-            'fill-color': '#ab47bc',
-            'fill-opacity': 0.06,
-          },
-        });
-
-        // 2d. Add Highlight Fill Layer for the individually selected FIR in
-        // the Controlled FIRs section (semi-transparent fill matching outline)
-        map.addSource('selected-fir-highlight-src', {
-          type: 'geojson',
-          data: { type: 'FeatureCollection', features: [] },
-        });
-        map.addLayer({
-          id: 'selected-fir-dom-highlight-fill',
-          type: 'fill',
-          source: 'selected-fir-highlight-src',
-          filter: ['==', ['get', 'firType'], FIR_TYPE_DOMESTIC],
-          paint: {
-            'fill-color': '#80deea',
-            'fill-opacity': 0.45,
-          },
-        });
-        map.addLayer({
-          id: 'selected-fir-int-highlight-fill',
-          type: 'fill',
-          source: 'selected-fir-highlight-src',
-          filter: ['==', ['get', 'firType'], FIR_TYPE_INTERNATIONAL],
-          paint: {
-            'fill-color': '#ab47bc',
-            'fill-opacity': 0.45,
-          },
-        });
-
-        for (const layerId of [...CLICKABLE_FIR_LAYER_IDS, 'world-countries-fill']) {
-          map.on('mouseenter', layerId, (event: MapLayerMouseEvent) => {
-            showPointerCursorOnLayerEnter(map, layerId, event);
-          });
-          map.on('mouseleave', layerId, () => {
-            clearMapCursor(map);
-          });
-        }
-
-        map.on('click', handleMapClick);
-
-        // Note: the initial grid layer load is triggered by the
-        // `mapLibreStatus === 'ready'` useEffect.
-      });
-
-      map.on('error', (err: unknown) => {
-        if (isAbortMapError(err)) return;
-        console.warn('MapLibre event notice:', err);
-      });
-    };
-
-    const tryLoad = (): boolean => {
-      if (mapInstanceRef.current) {
-        if (checkInterval) clearInterval(checkInterval);
-        return true;
-      }
-      const maplibregl =
-        typeof window !== 'undefined' ? (window as DashboardWindow).maplibregl : undefined;
-      if (maplibregl) {
-        if (checkInterval) clearInterval(checkInterval);
-        initMapLibre(maplibregl);
-        return true;
-      } else {
-        attempts++;
-        if (attempts > 8) {
-          if (checkInterval) clearInterval(checkInterval);
-          setMapLibreStatus('error');
-        }
-        return false;
-      }
-    };
-
-    if (!tryLoad()) {
-      checkInterval = setInterval(tryLoad, 300);
-    }
-
-    return () => {
-      isMountedRef.current = false;
-      if (checkInterval) clearInterval(checkInterval);
-      canvasListenersController.abort();
-      currentUpdateGridAbortRef.current?.abort();
-      abortAndClearInFlightGrids(inFlightGridPromisesRef.current);
-      clearGridCache(gridCacheRef.current);
-      if (mapInstanceRef.current) {
-        try {
-          mapInstanceRef.current.remove();
-        } catch (e: unknown) {
-          console.warn('Failed to clean up map instance:', e);
-        }
-        mapInstanceRef.current = null;
-      }
-    };
-  }, []);
-
-  // Push the country boundaries into the map once both are available.
-  useEffect(() => {
-    if (!mapInstanceRef.current || mapLibreStatus !== 'ready' || !worldCountriesGeoJson) {
-      return;
-    }
-    mapInstanceRef.current.getSource('world-countries-src')?.setData?.(worldCountriesGeoJson);
-  }, [mapLibreStatus, worldCountriesGeoJson]);
+  const selectedFirHighlight = useMemo(
+    () => getSelectedIndividualFirGeoJson(selectedFirId, filters.country, filters.year),
+    [getSelectedIndividualFirGeoJson, selectedFirId, filters.country, filters.year]
+  );
 
   const selectedCountryFeatures = useMemo(
     () =>
@@ -1108,56 +774,6 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
         : [],
     [worldCountriesGeoJson, filters.country]
   );
-
-  // Handle Selected Country Outline updates only when country or map status
-  // changes
-  useEffect(() => {
-    if (!mapInstanceRef.current || mapLibreStatus !== 'ready') return;
-    const map = mapInstanceRef.current;
-    const selectedCountryGeoJson = {
-      type: 'FeatureCollection',
-      features: selectedCountryFeatures,
-    };
-
-    if (map && typeof map.getSource === 'function' && map.getSource('selected-country-src')) {
-      map.getSource('selected-country-src')?.setData?.(selectedCountryGeoJson);
-    }
-  }, [mapLibreStatus, selectedCountryFeatures]);
-
-  // Handle Controlled FIRs Outline updates when FIR polygons change
-  useEffect(() => {
-    if (!mapInstanceRef.current || mapLibreStatus !== 'ready') return;
-    const map = mapInstanceRef.current;
-    if (map && typeof map.getSource === 'function') {
-      if (map.getSource('selected-firs-dom-src')) {
-        map.getSource('selected-firs-dom-src')?.setData?.(selectedFirGeoJsons.domestic);
-      }
-      if (map.getSource('selected-firs-int-src')) {
-        map.getSource('selected-firs-int-src')?.setData?.(selectedFirGeoJsons.international);
-      }
-    }
-  }, [mapLibreStatus, selectedFirGeoJsons]);
-
-  // Handle Individual Selected FIR Highlight updates when FIR chip or map
-  // selection changes
-  useEffect(() => {
-    if (!mapInstanceRef.current || mapLibreStatus !== 'ready') return;
-    const map = mapInstanceRef.current;
-    if (map && typeof map.getSource === 'function' && map.getSource('selected-fir-highlight-src')) {
-      const highlightGeoJson = getSelectedIndividualFirGeoJson(
-        selectedFirId,
-        filters.country,
-        filters.year
-      );
-      map.getSource('selected-fir-highlight-src')?.setData?.(highlightGeoJson);
-    }
-  }, [
-    selectedFirId,
-    filters.country,
-    filters.year,
-    mapLibreStatus,
-    getSelectedIndividualFirGeoJson,
-  ]);
 
   // Preload all months or hours in parallel BEFORE playing the sequence
   useEffect(() => {
@@ -1183,10 +799,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     setIsBufferingSequence(true);
     setGridStatus('loading');
 
-    const currentZoom =
-      mapInstanceRef.current && typeof mapInstanceRef.current.getZoom === 'function'
-        ? mapInstanceRef.current.getZoom()
-        : 1.5;
+    const currentZoom = currentMapZoomRef.current;
     const targetLod = getLodForZoom(currentZoom);
 
     let loadedCount = codes.filter((code) => {
@@ -1251,12 +864,11 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   // Handle grid layer updates when selected year, overlay mode, or playback
   // frame changes
   useEffect(() => {
-    if (!mapInstanceRef.current || mapLibreStatus !== 'ready') return;
+    if (!isMapReady) return;
     // Wait until all months / hours are loaded in parallel before rendering
     // first frame
     if (isBufferingSequence) return;
 
-    const map = mapInstanceRef.current;
     const prefix = computeCurrentGridPrefix(
       overlayMode,
       playbackMode,
@@ -1264,10 +876,10 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
       currentHourIdx
     );
     void updateGridLayer({
-      map,
       year: filters.year,
       prefix,
       mode: overlayMode,
+      zoom: currentMapZoomRef.current,
     });
   }, [
     filters.year,
@@ -1276,9 +888,8 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     currentMonthIdx,
     currentHourIdx,
     isBufferingSequence,
-    mapLibreStatus,
+    isMapReady,
     updateGridLayer,
-    webglRestoreCount,
   ]);
 
   // Dynamically upgrade grid LOD when map zoom crosses LOD thresholds
@@ -1286,9 +897,8 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   const checkAndUpgradeLodRef = useRef<() => void>(() => {});
   useEffect(() => {
     checkAndUpgradeLodRef.current = () => {
-      const map = mapInstanceRef.current;
-      if (!map || mapLibreStatus !== 'ready' || isBufferingSequence) return;
-      const zoom = typeof map.getZoom === 'function' ? map.getZoom() : 1.5;
+      if (!isMapReady || isBufferingSequence) return;
+      const zoom = currentMapZoomRef.current;
       const newLod = getLodForZoom(zoom);
       const prefix = computeCurrentGridPrefix(
         overlayMode,
@@ -1306,15 +916,15 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
       // falling back to coarse view.
       if (newLod > currentGridLod) {
         void updateGridLayer({
-          map,
           year: filters.year,
           prefix,
           mode: overlayMode,
+          zoom,
         });
       }
     };
   }, [
-    mapLibreStatus,
+    isMapReady,
     isBufferingSequence,
     overlayMode,
     playbackMode,
@@ -1324,30 +934,18 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     updateGridLayer,
   ]);
 
-  useEffect(() => {
-    if (!mapInstanceRef.current || mapLibreStatus !== 'ready') return;
-    const map = mapInstanceRef.current;
-    const handleMapLodCheck = () => {
-      checkAndUpgradeLodRef.current();
-    };
-    map.on('zoom', handleMapLodCheck);
-    map.on('zoomend', handleMapLodCheck);
-    map.on('moveend', handleMapLodCheck);
-    return () => {
-      try {
-        map.off('zoom', handleMapLodCheck);
-        map.off('zoomend', handleMapLodCheck);
-        map.off('moveend', handleMapLodCheck);
-      } catch (e: unknown) {
-        console.warn('Failed to remove map event listeners:', e);
-      }
-    };
-  }, [mapLibreStatus]);
+  const handleDeckZoomChange = useCallback((zoom: number) => {
+    currentMapZoomRef.current = zoom;
+    checkAndUpgradeLodRef.current();
+  }, []);
+  const handleDeckLoad = useCallback(() => {
+    setIsMapReady(true);
+  }, []);
 
   // When in "Yearly data" view and active grid is ready, silently preload the
   // single other "Yearly data" grid (e.g. Flight density) in the background
   useEffect(() => {
-    if (mapLibreStatus !== 'ready' || playbackMode !== 'all' || gridStatus !== 'ready') {
+    if (!isMapReady || playbackMode !== 'all' || gridStatus !== 'ready') {
       return;
     }
     let isMounted = true;
@@ -1385,63 +983,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
       abortController.abort();
       clearTimeout(timer);
     };
-  }, [mapLibreStatus, playbackMode, gridStatus, filters.year, overlayMode, fetchAndRenderGridData]);
-
-  // Handle Camera Transitions (Zoom to Country/FIR) for MapLibre
-  const lastFlownTargetKeyRef = useRef<string>('');
-  useEffect(() => {
-    if (!mapInstanceRef.current || mapLibreStatus !== 'ready') return;
-
-    const map = mapInstanceRef.current;
-    const d3Lib =
-      d3 || (typeof window !== 'undefined' ? (window as DashboardWindow).d3 : undefined);
-    const hasCountryBounds = selectedCountryFeatures.length > 0;
-
-    if (d3Lib) {
-      const domFirFeatures = selectedFirGeoJsons.domestic.features || [];
-      const allFirFeatures = [
-        ...domFirFeatures,
-        ...(selectedFirGeoJsons.international.features || []),
-      ];
-      const preferredFirFeatures = domFirFeatures.length > 0 ? domFirFeatures : allFirFeatures;
-      const hasFirBounds = preferredFirFeatures.length > 0;
-      const boundsKind = hasFirBounds ? 'FIR' : hasCountryBounds ? 'COUNTRY' : 'PENDING';
-      const targetKey = `${filters.country}:${boundsKind}`;
-      if (lastFlownTargetKeyRef.current === targetKey) {
-        return;
-      }
-
-      const targetFeatureCollection = {
-        type: 'FeatureCollection' as const,
-        features: hasFirBounds ? preferredFirFeatures : selectedCountryFeatures,
-      };
-
-      if (targetFeatureCollection.features.length > 0) {
-        try {
-          const centroid = computeAntimeridianSafeCentroid(
-            targetFeatureCollection,
-            d3Lib.geoCentroid
-          );
-          if (centroid) {
-            const [centerLon, centerLat] = centroid;
-            if (!Number.isNaN(centerLon) && !Number.isNaN(centerLat)) {
-              lastFlownTargetKeyRef.current = targetKey;
-              const currentZoom = typeof map.getZoom === 'function' ? map.getZoom() : 1.55;
-              map.flyTo({
-                center: [centerLon, centerLat],
-                zoom: Math.max(1.55, currentZoom),
-                pitch: 0,
-                bearing: 0,
-                duration: 1200,
-              });
-            }
-          }
-        } catch (err) {
-          console.warn('Could not compute geoCentroid or flyTo:', err);
-        }
-      }
-    }
-  }, [filters.country, mapLibreStatus, selectedCountryFeatures, selectedFirGeoJsons]);
+  }, [isMapReady, playbackMode, gridStatus, filters.year, overlayMode, fetchAndRenderGridData]);
 
   const handleToggleOverlayMode = useCallback(() => {
     setOverlayMode((prev) => (prev === 'impact' ? 'density' : 'impact'));
@@ -1482,10 +1024,23 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
 
       <div className="regional-dashboard__header-border" />
 
-      {/* Main Content Area: Fixed Map on Left (fills to bottom), Scrolling Metrics on Right */}
+      {/* Main Content Area: Full-size map with a translucent metrics overlay */}
       <div className="regional-dashboard__main">
+        <RegionalDashboardDeckMap
+          country={filters.country}
+          worldCountries={worldCountriesGeoJson}
+          selectedCountryFeatures={selectedCountryFeatures}
+          domesticFirs={selectedFirGeoJsons.domestic}
+          internationalFirs={selectedFirGeoJsons.international}
+          selectedFir={selectedFirHighlight}
+          grid={displayedGrid}
+          onZoomChange={handleDeckZoomChange}
+          onMapReady={handleDeckLoad}
+          onFeatureClick={handleMapFeatureClick}
+        />
+
         <Flex className="regional-dashboard__columns">
-          {/* LEFT COLUMN: Metrics & Temporal Analysis (Independently Scrollable) */}
+          {/* LEFT COLUMN: Translucent metrics & temporal analysis */}
           <div className="regional-dashboard__metrics-column">
             {/* Metrics, Explanatory Text and Country Summary */}
             <AppErrorBoundary>
@@ -1501,7 +1056,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
             <div className="regional-dashboard__bottom-spacer" />
           </div>
 
-          {/* RIGHT COLUMN: Map Controls & WebGL Map */}
+          {/* Map controls float over the open side of the map */}
           <div className="regional-dashboard__map-column">
             <MapModeToggleBar
               overlayMode={overlayMode}
@@ -1510,35 +1065,30 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
               gridAvailability={gridAvailability}
               onSelectPlaybackMode={handleSelectPlaybackMode}
             />
-
-            {/* Map Container (WebGL MapLibre container) */}
-            <Flex justify="center" className="regional-dashboard__map-shell">
-              <div ref={mapContainerRef} className="regional-dashboard__map" />
-
-              <MapControlsOverlay
-                playbackMode={playbackMode}
-                currentMonthIdx={currentMonthIdx}
-                currentHourIdx={currentHourIdx}
-                isPlaying={isPlaying}
-                isBufferingSequence={isBufferingSequence}
-                onTogglePlaying={handleTogglePlaying}
-                onSelectMonthIdx={handleSelectMonthIdx}
-                onSelectHourIdx={handleSelectHourIdx}
-                mapLibreStatus={mapLibreStatus}
-                gridStatus={gridStatus}
-                gridLoadProgress={gridLoadProgress}
-                overlayMode={overlayMode}
-                country={filters.country}
-                year={filters.year}
-                gwp={filters.gwp}
-                selectedFirId={selectedFirId}
-                gridValueMax={gridValueMax}
-                gridGwpFactors={gridGwpFactors}
-                activeGridDimensions={activeGridDimensions}
-              />
-            </Flex>
           </div>
         </Flex>
+
+        <MapControlsOverlay
+          playbackMode={playbackMode}
+          currentMonthIdx={currentMonthIdx}
+          currentHourIdx={currentHourIdx}
+          isPlaying={isPlaying}
+          isBufferingSequence={isBufferingSequence}
+          onTogglePlaying={handleTogglePlaying}
+          onSelectMonthIdx={handleSelectMonthIdx}
+          onSelectHourIdx={handleSelectHourIdx}
+          isMapReady={isMapReady}
+          gridStatus={gridStatus}
+          gridLoadProgress={gridLoadProgress}
+          overlayMode={overlayMode}
+          country={filters.country}
+          year={filters.year}
+          gwp={filters.gwp}
+          selectedFirId={selectedFirId}
+          gridValueMax={gridValueMax}
+          gridGwpFactors={gridGwpFactors}
+          activeGridDimensions={activeGridDimensions}
+        />
       </div>
     </div>
   );

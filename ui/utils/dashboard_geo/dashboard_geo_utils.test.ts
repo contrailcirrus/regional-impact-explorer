@@ -10,6 +10,7 @@ import {
   CachedGridItem,
   cacheOrRevokeGridResult,
   clearGridCache,
+  computeAntimeridianSafeBounds,
   computeAntimeridianSafeCentroid,
   computeCurrentGridPrefix,
   computeHighestCachedLod,
@@ -36,7 +37,6 @@ import {
   loadWorldFirsGeoJson,
   mapHasLayer,
   mapHasSource,
-  MAPLIBRE_NETWORK_ERROR_TEXT,
   matchFirFeatures,
   normalizeGridAvailability,
   normalizeRasterMetadata,
@@ -618,6 +618,72 @@ describe('dashboard_geo_utils', () => {
     });
   });
 
+  describe('computeAntimeridianSafeBounds', () => {
+    it('uses vertex bounds for counter-clockwise RFC 7946 polygons', () => {
+      const polygon = {
+        type: 'Feature',
+        geometry: {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [-10, 0],
+              [10, 0],
+              [10, 10],
+              [-10, 10],
+              [-10, 0],
+            ],
+          ],
+        },
+      };
+
+      expect(computeAntimeridianSafeBounds(polygon)).toEqual([
+        [-10, 0],
+        [10, 10],
+      ]);
+    });
+
+    it('returns the minimal longitude span for antimeridian-crossing shapes', () => {
+      const fijiLike = {
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            geometry: {
+              type: 'MultiPolygon',
+              coordinates: [
+                [
+                  [
+                    [175, -18],
+                    [179, -18],
+                    [179, -16],
+                    [175, -16],
+                  ],
+                ],
+                [
+                  [
+                    [-179, -18],
+                    [-175, -18],
+                    [-175, -16],
+                    [-179, -16],
+                  ],
+                ],
+              ],
+            },
+          },
+        ],
+      };
+
+      expect(computeAntimeridianSafeBounds(fijiLike)).toEqual([
+        [175, -18],
+        [-175, -16],
+      ]);
+    });
+
+    it('returns null when no finite coordinates are present', () => {
+      expect(computeAntimeridianSafeBounds({ type: 'Point', coordinates: [NaN, 0] })).toBeNull();
+    });
+  });
+
   describe('isFirFeatureCollection & normalizeGridAvailability', () => {
     it('validates FirFeatureCollection and GridAvailability objects', () => {
       expect(isFirFeatureCollection({ type: 'FeatureCollection', features: [] })).toBe(true);
@@ -1011,17 +1077,6 @@ describe('dashboard_geo_utils', () => {
     });
   });
 
-  describe('MAPLIBRE_NETWORK_ERROR_TEXT', () => {
-    it(
-      'provides an accurate library load error message without tile or VPN ' + 'references',
-      () => {
-        expect(MAPLIBRE_NETWORK_ERROR_TEXT).toBe(
-          "The MapLibre GL JS library couldn't be loaded. Please check your " +
-            'network connection and reload the page.'
-        );
-      }
-    );
-  });
   describe('detachGridLayerForContextRestore', () => {
     function makeMapWithGrid(hasGrid: boolean) {
       const removed: string[] = [];

@@ -8,9 +8,6 @@ export type OverlayMode = 'impact' | 'density';
 /** Grid playback modes offered by the timeline controls. */
 export type PlaybackMode = 'all' | 'monthly' | 'hourly';
 
-/** Initialization status of the MapLibre GL JS library and map instance. */
-export type MapLibreStatus = 'loading' | 'ready' | 'error';
-
 /** Loading state of the currently selected heatmap raster grid. */
 export type GridStatus = 'loading' | 'ready' | 'no_data';
 
@@ -100,7 +97,7 @@ export interface GridLoadingOverlayProps {
 }
 
 export interface MapStatusBannersProps {
-  readonly mapLibreStatus: MapLibreStatus;
+  readonly isMapReady: boolean;
   readonly gridStatus: GridStatus;
   readonly isBufferingSequence: boolean;
   readonly gridLoadProgress: GridLoadProgress;
@@ -133,7 +130,7 @@ export interface MapControlsOverlayProps {
   readonly onTogglePlaying: () => void;
   readonly onSelectMonthIdx: (idx: number) => void;
   readonly onSelectHourIdx: (idx: number) => void;
-  readonly mapLibreStatus: MapLibreStatus;
+  readonly isMapReady: boolean;
   readonly gridStatus: GridStatus;
   readonly gridLoadProgress: GridLoadProgress;
   readonly overlayMode: OverlayMode;

@@ -23,6 +23,8 @@ ui/dist/
 
 # Local environment and IDE files
 .env
+.env.local
+.env.*.local
 .DS_Store
 
 # Editor directories and files

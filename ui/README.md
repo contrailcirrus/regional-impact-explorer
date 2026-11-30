@@ -39,11 +39,9 @@ year's run of the active dataset) and reuses them for every year, so switching
 years does not re-download them. Runs derived with different boundary files are
 therefore drawn with the most recent year's boundaries.
 
-MapLibre GL JS (JavaScript and CSS) is loaded from the pinned unpkg CDN tags
-in the HTML entry document and accessed via `window.maplibregl`, so the browser
-needs network access to unpkg.com. It is deliberately not an npm dependency:
-the sources never import it, and both builds use the same CDN file. To upgrade
-MapLibre, change the version and the integrity hashes in `index.html`.
+The visible dashboard map is a DeckGL 2D map bundled with the UI. Mapbox style
+tiles provide the basemap; the raster heatmap and GeoJSON overlays are rendered
+as DeckGL layers.
 
 ## Development
 
@@ -57,6 +55,13 @@ to the FastAPI server on `http://localhost:9090` (configurable via the
 `CONTRAILS_BACKEND_ORIGIN` environment variable). The proxy table in
 `vite.config.ts` lists every route the frontend calls; add to it when you add an
 endpoint, or the dev server will 404 while production works.
+
+The DeckGL basemap requires `VITE_MAPBOX_TOKEN` and `VITE_MAPBOX_STYLE`. Copy
+`.env.example` to `.env.local` for local development and provide a Mapbox
+public token. Set both variables in the production and preview build
+environments as well. Restrict the token's allowed URLs in Mapbox to the
+dashboard's deployed hostnames and local development origins; do not commit
+tokens in source files or environment files.
 
 To develop against contrails-api, which serves the API under
 `/internal/regional` (on port 8080 with `make serve`), also set
@@ -120,23 +125,24 @@ and tests.
 
 ## Module overview
 
-| File                        | Responsibility                                                                                                                                                                                                                                                      |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app.tsx`                   | Browser entry point mounting `RegionalDashboard` onto `#root`.                                                                                                                                                                                                      |
-| `RegionalDashboard.tsx`     | Top-level stateful dashboard component managing the MapLibre GL map, WebGL2/Canvas raster overlays, year/country/FIR selection, and GWP horizon, and hosting the metrics panel.                                                                                     |
-| `MapControlsOverlay.tsx`    | Map overlay controls, playback timeline scrubber, boundary legend, status/loading banners, and vertical colorbar legend.                                                                                                                                            |
-| `RegionalFilterDrawer.tsx`  | Filter bar controls for selecting the active year, searchable country/region, and GWP horizon (`FilterState`).                                                                                                                                                      |
-| `ContrailMetricsPanel.tsx`  | Side panel displaying selected country or FIR climate impact metrics, airspace attribution breakdowns, outgoing flight emissions, and ranking badges, embedding `TemporalImpactHeatmap`, and managing `CountryRankingsPopup` and `YoYSeriesPopup`.                  |
-| `MetricsPanelWidgets.tsx`   | Reusable hero cards, metric rows, FIR chip selector, `ModalShell`, SVG icons, and rank/YoY badges shared by `ContrailMetricsPanel` and both popups.                                                                                                                 |
-| `CountryRankingsPopup.tsx`  | Modal leaderboard comparing countries and FIRs across absolute, density, per-capita, and national-GHG-ratio metrics.                                                                                                                                                |
-| `YoYSeriesPopup.tsx`        | Multi-year time-series chart modal rendering year-over-year trends and deltas fetched from `GET /series/{metric}`.                                                                                                                                                  |
-| `TemporalImpactHeatmap.tsx` | Interactive 24-hour by 12-month heatmap component visualizing diurnal and seasonal daily CO2e impact (`tCO2e/day`), flight distance (`km/day`), and contrail avoidance opportunity index.                                                                           |
-| `temporal_heatmap_model.ts` | Pure data model for normalizing `/temporal/{year}` payloads into 24×12 cells, computing percentile ranks and sigmoid impact/congestion scores, building highlight boundary edges, and generating hover/footnote copy.                                               |
-| `opportunity_scale.ts`      | Sigmoid (logistic) congestion and impact transforms, percentile ranking, RdYlGn/OrRd palettes and interpolation, hover badge status colours, and slider-track gradients behind the avoidance opportunity heatmap.                                                   |
-| `CountryMetadata.ts`        | Backend fetchers (`/years`, `/countries`, `/firs`, `/country`, `/rankings`, `/series`), bounded caches, payload validators and normalizers, boundary-feature resolvers, and hero/YoY metric aggregation for countries and FIRs.                                     |
-| `dashboard_geo_utils.ts`    | Pure MapLibre layer/source helpers, LRU grid cache and in-flight request deduplication, gzip grid decoding (`DecompressionStream`), GeoJSON boundary loaders, antimeridian-safe centroids, FIR feature matching, initial-country resolution, and year-gate helpers. |
-| `geo_raster_utils.ts`       | IEEE 754 `float16` lookup table (`FLOAT16_TO_FLOAT32_LUT`), WebGL2 (`SharedGridGpuRenderer`) and 2D Canvas (`renderGridOnCpu`) raster renderers, Web Mercator latitude projection, and colorbar legend tick helpers.                                                |
-| `metric_formatters.ts`      | Client-side number, percentage, CO2e mass and radiative forcing density formatters (`Intl.NumberFormat`), unit labels, YoY change and rank-label helpers.                                                                                                           |
+| File                           | Responsibility                                                                                                                                                                                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app.tsx`                      | Browser entry point mounting `RegionalDashboard` onto `#root`.                                                                                                                                                                                     |
+| `RegionalDashboardView.tsx`    | Top-level stateful dashboard component managing year/country/FIR selection and GWP horizon, hosting the metrics panel, and rendering a full-area DeckGL map behind a translucent metrics column.                                                   |
+| `RegionalDashboardDeckMap.tsx` | DeckGL 2D map with Mapbox basemap tiles, GeoJSON country/FIR layers, raster grid layer, feature picking, and camera framing.                                                                                                                       |
+| `MapControlsOverlay.tsx`       | Map overlay controls, playback timeline scrubber, boundary legend, status/loading banners, and vertical colorbar legend.                                                                                                                           |
+| `RegionalFilterDrawer.tsx`     | Filter bar controls for selecting the active year, searchable country/region, and GWP horizon (`FilterState`).                                                                                                                                     |
+| `ContrailMetricsPanel.tsx`     | Side panel displaying selected country or FIR climate impact metrics, airspace attribution breakdowns, outgoing flight emissions, and ranking badges, embedding `TemporalImpactHeatmap`, and managing `CountryRankingsPopup` and `YoYSeriesPopup`. |
+| `MetricsPanelWidgets.tsx`      | Reusable hero cards, metric rows, FIR chip selector, `ModalShell`, SVG icons, and rank/YoY badges shared by `ContrailMetricsPanel` and both popups.                                                                                                |
+| `CountryRankingsPopup.tsx`     | Modal leaderboard comparing countries and FIRs across absolute, density, per-capita, and national-GHG-ratio metrics.                                                                                                                               |
+| `YoYSeriesPopup.tsx`           | Multi-year time-series chart modal rendering year-over-year trends and deltas fetched from `GET /series/{metric}`.                                                                                                                                 |
+| `TemporalImpactHeatmap.tsx`    | Interactive 24-hour by 12-month heatmap component visualizing diurnal and seasonal daily CO2e impact (`tCO2e/day`), flight distance (`km/day`), and contrail avoidance opportunity index.                                                          |
+| `temporal_heatmap_model.ts`    | Pure data model for normalizing `/temporal/{year}` payloads into 24×12 cells, computing percentile ranks and sigmoid impact/congestion scores, building highlight boundary edges, and generating hover/footnote copy.                              |
+| `opportunity_scale.ts`         | Sigmoid (logistic) congestion and impact transforms, percentile ranking, RdYlGn/OrRd palettes and interpolation, hover badge status colours, and slider-track gradients behind the avoidance opportunity heatmap.                                  |
+| `CountryMetadata.ts`           | Backend fetchers (`/years`, `/countries`, `/firs`, `/country`, `/rankings`, `/series`), bounded caches, payload validators and normalizers, boundary-feature resolvers, and hero/YoY metric aggregation for countries and FIRs.                    |
+| `dashboard_geo_utils.ts`       | LRU grid cache and in-flight request helpers, gzip grid decoding (`DecompressionStream`), GeoJSON boundary loaders, antimeridian-safe centroids and bounds, FIR feature matching, initial-country resolution, and year-gate helpers.               |
+| `geo_raster_utils.ts`          | IEEE 754 `float16` lookup table (`FLOAT16_TO_FLOAT32_LUT`), WebGL2 (`SharedGridGpuRenderer`) and 2D Canvas (`renderGridOnCpu`) raster renderers, Web Mercator latitude projection, and colorbar legend tick helpers.                               |
+| `metric_formatters.ts`         | Client-side number, percentage, CO2e mass and radiative forcing density formatters (`Intl.NumberFormat`), unit labels, YoY change and rank-label helpers.                                                                                          |
 
 ## Data architecture
 

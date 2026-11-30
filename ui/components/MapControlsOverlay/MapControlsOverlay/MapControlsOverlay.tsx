@@ -7,7 +7,7 @@ import { MapStatusBanners } from '../MapStatusBanners/MapStatusBanners';
 import { DensityColorbarLegend } from '../DensityColorbarLegend/DensityColorbarLegend';
 
 const MapControlsOverlayInner: React.FC<MapControlsOverlayProps> = (props) => {
-  const isMapReady = props.mapLibreStatus === 'ready';
+  const { isMapReady } = props;
   return (
     <>
       {props.playbackMode !== 'all' && <TimelineScrubberCard {...props} />}

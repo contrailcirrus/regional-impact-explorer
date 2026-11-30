@@ -24,14 +24,6 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
       padding: var(--spacing-4) var(--spacing-6);
     }
-
-    &--error {
-      background-color: #fce8e6;
-      border: 1px solid #ea4335;
-      border-radius: var(--radius-primary);
-      max-width: 420px;
-      padding: var(--spacing-4) var(--spacing-6);
-    }
   }
 
   &__status-title {
@@ -39,21 +31,10 @@
     font-size: 16px;
     font-weight: 600;
     margin-bottom: 4px;
-
-    &--error {
-      color: #c5221f;
-      font-size: 15px;
-      margin-bottom: var(--spacing-2);
-    }
   }
 
   &__status-message {
     color: var(--color-text-secondary);
     font-size: 13px;
-
-    &--error {
-      color: var(--color-text-primary);
-      margin-bottom: var(--spacing-3);
-    }
   }
 }

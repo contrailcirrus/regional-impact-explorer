@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { computeCameraTarget, INITIAL_ZOOM } from './dashboard_camera_utils';
+
+describe('computeCameraTarget', () => {
+  it('fits a counter-clockwise polygon using its vertex bounds', () => {
+    const polygon = {
+      type: 'Feature',
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [-10, 0],
+            [10, 0],
+            [10, 10],
+            [-10, 10],
+            [-10, 0],
+          ],
+        ],
+      },
+    };
+
+    const target = computeCameraTarget([polygon], { width: 900, height: 600 }, 50);
+
+    expect(target).not.toBeNull();
+    expect(target!.longitude).toBeCloseTo(0, 3);
+    expect(target!.latitude).toBeCloseTo(5, 0);
+    expect(target!.zoom).toBeGreaterThanOrEqual(INITIAL_ZOOM);
+    expect(target!.zoom).toBeLessThanOrEqual(7);
+  });
+
+  it('centers antimeridian-crossing bounds around the dateline', () => {
+    const fijiLike = {
+      type: 'Feature',
+      geometry: {
+        type: 'MultiPolygon',
+        coordinates: [
+          [
+            [
+              [175, -18],
+              [179, -18],
+              [179, -16],
+              [175, -16],
+            ],
+          ],
+          [
+            [
+              [-179, -18],
+              [-175, -18],
+              [-175, -16],
+              [-179, -16],
+            ],
+          ],
+        ],
+      },
+    };
+
+    const target = computeCameraTarget([fijiLike], { width: 900, height: 600 }, 50);
+
+    expect(target).not.toBeNull();
+    expect(Math.abs(target!.longitude)).toBeGreaterThan(170);
+    expect(target!.latitude).toBeCloseTo(-17, 0);
+  });
+
+  it('returns null for invalid viewport dimensions or empty features', () => {
+    expect(computeCameraTarget([], { width: 900, height: 600 }, 50)).toBeNull();
+    expect(computeCameraTarget([], { width: 0, height: 600 }, 50)).toBeNull();
+  });
+});

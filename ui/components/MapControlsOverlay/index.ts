@@ -15,7 +15,6 @@ export type {
   GridLoadingOverlayProps,
   GridStatus,
   MapControlsOverlayProps,
-  MapLibreStatus,
   MapModeToggleBarProps,
   MapStatusBannersProps,
   OverlayMode,
