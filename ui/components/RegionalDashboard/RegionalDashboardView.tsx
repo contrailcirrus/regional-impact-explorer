@@ -1482,11 +1482,26 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
 
       <div className="regional-dashboard__header-border" />
 
-      {/* Main Content Area: Fixed Map on Left (fills to bottom), Scrolling
-         Metrics on Right */}
+      {/* Main Content Area: Fixed Map on Left (fills to bottom), Scrolling Metrics on Right */}
       <div className="regional-dashboard__main">
         <Flex className="regional-dashboard__columns">
-          {/* LEFT COLUMN: Map Controls & WebGL Map */}
+          {/* LEFT COLUMN: Metrics & Temporal Analysis (Independently Scrollable) */}
+          <div className="regional-dashboard__metrics-column">
+            {/* Metrics, Explanatory Text and Country Summary */}
+            <AppErrorBoundary>
+              <ContrailMetricsPanel
+                filters={filters}
+                onSelectCountry={handleSelectCountry}
+                onSelectFir={handleSelectFir}
+                selectedFirId={selectedFirId}
+              />
+            </AppErrorBoundary>
+
+            {/* Extra spacing at the bottom of the scrollable metrics */}
+            <div className="regional-dashboard__bottom-spacer" />
+          </div>
+
+          {/* RIGHT COLUMN: Map Controls & WebGL Map */}
           <div className="regional-dashboard__map-column">
             <MapModeToggleBar
               overlayMode={overlayMode}
@@ -1522,23 +1537,6 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
                 activeGridDimensions={activeGridDimensions}
               />
             </Flex>
-          </div>
-
-          {/* RIGHT COLUMN: Metrics & Temporal Analysis (Independently
-             Scrollable) */}
-          <div className="regional-dashboard__metrics-column">
-            {/* Metrics, Explanatory Text and Country Summary */}
-            <AppErrorBoundary>
-              <ContrailMetricsPanel
-                filters={filters}
-                onSelectCountry={handleSelectCountry}
-                onSelectFir={handleSelectFir}
-                selectedFirId={selectedFirId}
-              />
-            </AppErrorBoundary>
-
-            {/* Extra spacing at the bottom of the scrollable metrics */}
-            <div className="regional-dashboard__bottom-spacer" />
           </div>
         </Flex>
       </div>
