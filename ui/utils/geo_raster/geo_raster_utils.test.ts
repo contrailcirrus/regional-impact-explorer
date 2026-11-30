@@ -79,9 +79,7 @@ describe('geo_raster_utils', () => {
 
     it('derives CSS colorbar gradients from the raster palette stops', () => {
       expect(IMPACT_COLORBAR_GRADIENT).toBe(
-        'linear-gradient(to bottom, #ffff00 0%, #ff0000 9%, #780000 11%, ' +
-          '#ffa0a0 18%, #ffffff 50%, #a0a0ff 82%, #000078 89%, #0000ff 91%, ' +
-          '#00ffff 100%)'
+        'linear-gradient(to bottom, #dc5714 0%, #ffffff 50%, #0f52ba 100%)'
       );
       expect(DENSITY_COLORBAR_GRADIENT).toBe(
         'linear-gradient(to bottom, #ffffff 0%, #ffff00 10%, #ff0000 20%, ' +
@@ -360,7 +358,7 @@ describe('geo_raster_utils', () => {
       expect(urlDensity).toBe('data:image/png;base64,mock');
     });
 
-    it('maps norm=0.82 to soft pink, norm=0.89 to dark red, norm=0.91 to pure red, and norm>0.91 into the yellow band', async () => {
+    it('maps warming impact values through the impact explorer orange gradient', async () => {
       let lastImageData: { data: Uint8ClampedArray } | null = null;
       vi.stubGlobal('document', {
         createElement: () => ({
@@ -379,12 +377,7 @@ describe('geo_raster_utils', () => {
       });
 
       const valueMax = 1e10 - 1; // logScale = 10
-      // norm = 0.5 + 0.5 * (logVal / 10):
-      // norm = 0.82 -> logVal = 6.4 (soft pink: r=255, g=160, b=160, alpha=175)
-      // norm = 0.89 -> logVal = 7.8 (dark red: r=120, g=0, b=0, alpha=250)
-      // norm = 0.91 -> logVal = 8.2 (pure red: r=255, g=0, b=0, alpha=250)
-      // norm = 0.955 -> logVal = 9.1 (midpoint orange: r=255, g~128, b=0)
-      // norm = 1.00 -> logVal = 10.0 (yellow: r=255, g=255, b=0)
+      // norm = 0.5 + 0.5 * (logVal / 10)
       await renderGridOnCpu({
         meta: { width: 5, height: 1 },
         float16Data: toFloat16Array([6.4, 7.8, 8.2, 9.1, 10.0]),
@@ -395,31 +388,29 @@ describe('geo_raster_utils', () => {
       });
       expect(lastImageData).not.toBeNull();
       const px = lastImageData!.data;
-      // Pixel 0 (norm = 0.82): soft pink (255, ~160, ~160)
-      expect(px[0]).toBe(255);
-      expect(px[1]).toBeCloseTo(160, -1);
-      expect(px[2]).toBeCloseTo(160, -1);
+      // Pixel 0 (norm = 0.82): interpolated from white toward warming orange.
+      expect(px[0]).toBeCloseTo(233, -1);
+      expect(px[1]).toBeCloseTo(147, -1);
+      expect(px[2]).toBeCloseTo(105, -1);
       expect(px[3]).toBeCloseTo(175, -1);
-      // Pixel 1 (norm = 0.89 -> LUT index 910/1023 = 0.8895): dark red (~120,
-      // ~0, ~0) at plateaued alpha (~250)
-      expect(px[4]).toBeCloseTo(120, -1);
-      expect(px[5]).toBeLessThanOrEqual(1);
-      expect(px[6]).toBeLessThanOrEqual(1);
+      // Pixel 1 (norm = 0.89 -> LUT index 910/1023 = 0.8895).
+      expect(px[4]).toBeCloseTo(228, -1);
+      expect(px[5]).toBeCloseTo(124, -1);
+      expect(px[6]).toBeCloseTo(72, -1);
       expect(px[7]).toBeCloseTo(250, -1);
-      // Pixel 2 (norm = 0.91): pure red (255, 0, 0) at plateaued alpha (250)
-      expect(px[8]).toBe(255);
-      expect(px[9]).toBeLessThanOrEqual(3);
-      expect(px[10]).toBe(0);
+      // Pixel 2 (norm = 0.91).
+      expect(px[8]).toBeCloseTo(226, -1);
+      expect(px[9]).toBeCloseTo(117, -1);
+      expect(px[10]).toBeCloseTo(62, -1);
       expect(px[11]).toBe(250);
-      // Pixel 3 (norm = 0.955): orange (255, ~128, 0)
-      expect(px[12]).toBe(255);
-      expect(px[13]).toBeGreaterThan(120);
-      expect(px[13]).toBeLessThan(136);
-      expect(px[14]).toBe(0);
-      // Pixel 4 (norm = 1.00): yellow (255, 255, 0)
-      expect(px[16]).toBe(255);
-      expect(px[17]).toBe(255);
-      expect(px[18]).toBe(0);
+      // Pixel 3 (norm = 0.955).
+      expect(px[12]).toBeCloseTo(223, -1);
+      expect(px[13]).toBeCloseTo(102, -1);
+      expect(px[14]).toBeCloseTo(41, -1);
+      // Pixel 4 (norm = 1.00): impact explorer's high-intensity orange.
+      expect(px[16]).toBe(220);
+      expect(px[17]).toBe(87);
+      expect(px[18]).toBe(20);
     });
   });
 

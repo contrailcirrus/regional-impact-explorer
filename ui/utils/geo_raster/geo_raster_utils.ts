@@ -423,15 +423,9 @@ interface PaletteStop {
 }
 
 const IMPACT_PALETTE_STOPS: readonly PaletteStop[] = [
-  { node: 0.0, red: 0, green: 255, blue: 255 },
-  { node: 0.09, red: 0, green: 0, blue: 255 },
-  { node: 0.11, red: 0, green: 0, blue: 120 },
-  { node: 0.18, red: 160, green: 160, blue: 255 },
+  { node: 0.0, red: 15, green: 82, blue: 186 },
   { node: 0.5, red: 255, green: 255, blue: 255 },
-  { node: 0.82, red: 255, green: 160, blue: 160 },
-  { node: 0.89, red: 120, green: 0, blue: 0 },
-  { node: 0.91, red: 255, green: 0, blue: 0 },
-  { node: 1.0, red: 255, green: 255, blue: 0 },
+  { node: 1.0, red: 220, green: 87, blue: 20 },
 ];
 
 const DENSITY_PALETTE_STOPS: readonly PaletteStop[] = [
