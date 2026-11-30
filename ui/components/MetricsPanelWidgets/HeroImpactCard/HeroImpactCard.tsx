@@ -64,15 +64,27 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
           )}
         </div>
 
-        {isCountryVariant && !isExpanded && (
-          <CollapsedNationalGhgTile
-            nationalGhgComparison={nationalGhgComparison ?? NOT_AVAILABLE_LABEL}
-            isLoading={isLoading}
-            onExpand={() => {
-              setIsExpanded(true);
-            }}
-          />
-        )}
+        {isCountryVariant &&
+          (isExpanded ? (
+            <ExpandedCountryMetricsCard
+              metrics={metrics}
+              isLoading={isLoading}
+              onCollapse={() => {
+                setIsExpanded(false);
+              }}
+              onPerCapitaRankClick={onPerCapitaRankClick}
+              onNationalGhgRankClick={onNationalGhgRankClick}
+              optionalMetrics={optionalMetrics}
+            />
+          ) : (
+            <CollapsedNationalGhgTile
+              nationalGhgComparison={nationalGhgComparison ?? NOT_AVAILABLE_LABEL}
+              isLoading={isLoading}
+              onExpand={() => {
+                setIsExpanded(true);
+              }}
+            />
+          ))}
       </Flex>
 
       {/* For individual FIR cards, render "More metrics" toggle */}
@@ -82,19 +94,6 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
           onToggle={() => {
             setIsExpanded((prev) => !prev);
           }}
-          optionalMetrics={optionalMetrics}
-        />
-      )}
-
-      {isCountryVariant && isExpanded && (
-        <ExpandedCountryMetricsCard
-          metrics={metrics}
-          isLoading={isLoading}
-          onCollapse={() => {
-            setIsExpanded(false);
-          }}
-          onPerCapitaRankClick={onPerCapitaRankClick}
-          onNationalGhgRankClick={onNationalGhgRankClick}
           optionalMetrics={optionalMetrics}
         />
       )}

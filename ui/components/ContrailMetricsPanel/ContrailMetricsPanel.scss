@@ -60,7 +60,8 @@
   &__row {
     display: grid;
     gap: var(--spacing-4);
-    grid-template-columns: 1fr 350px;
+    grid-template-columns: 1fr 236px;
+    // grid-template-columns: 1fr calc(var(--expanded-country-card-width) + var(--spacing-4) * 2);
   }
 
   &__description {
@@ -230,8 +231,8 @@
     display: flex;
     flex: 1 1 380px;
     flex-direction: column;
-    max-width: 560px;
-    min-width: 280px;
+    // max-width: 560px;
+    // min-width: 280px;
   }
 
   &__selected-fir-metric {

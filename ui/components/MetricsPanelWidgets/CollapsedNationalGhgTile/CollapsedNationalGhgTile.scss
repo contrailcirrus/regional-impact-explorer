@@ -1,8 +1,7 @@
 .mpw-national-ghg-collapsed-container {
   align-items: center;
   display: flex;
-  justify-content: center;
-  min-width: fit-content;
+  width: var(--metrics-card-width);
 }
 
 .mpw-national-ghg-collapsed {
@@ -14,7 +13,7 @@
   display: inline-flex;
   flex-shrink: 0;
   gap: var(--spacing-2);
-  padding: var(--spacing-1) var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-3);
   transition: all 0.15s ease;
 
   &:hover {
