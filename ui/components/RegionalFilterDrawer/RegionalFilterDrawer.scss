@@ -1,7 +1,7 @@
 @use './regional-filter-select' as filter-select;
 
 .regional-filter-controls {
-  gap: var(--gap-md);
+  gap: var(--spacing-2);
 
   &__select {
     min-width: 120px;

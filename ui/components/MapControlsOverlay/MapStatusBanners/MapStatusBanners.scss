@@ -14,7 +14,7 @@
       color: var(--color-text-primary);
       font-size: 14px;
       font-weight: 500;
-      padding: 12px var(--gap-xl);
+      padding: var(--spacing-3) var(--spacing-6);
     }
 
     &--no-data {
@@ -22,7 +22,7 @@
       border: 1px solid var(--color-border-primary);
       border-radius: var(--radius-primary);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-      padding: var(--gap-lg) var(--gap-xl);
+      padding: var(--spacing-4) var(--spacing-6);
     }
 
     &--error {
@@ -30,7 +30,7 @@
       border: 1px solid #ea4335;
       border-radius: var(--radius-primary);
       max-width: 420px;
-      padding: var(--gap-lg) var(--gap-xl);
+      padding: var(--spacing-4) var(--spacing-6);
     }
   }
 
@@ -43,7 +43,7 @@
     &--error {
       color: #c5221f;
       font-size: 15px;
-      margin-bottom: var(--gap-md);
+      margin-bottom: var(--spacing-2);
     }
   }
 
@@ -53,7 +53,7 @@
 
     &--error {
       color: var(--color-text-primary);
-      margin-bottom: 12px;
+      margin-bottom: var(--spacing-3);
     }
   }
 }

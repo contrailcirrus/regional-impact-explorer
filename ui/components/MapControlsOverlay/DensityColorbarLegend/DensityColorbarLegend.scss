@@ -10,7 +10,7 @@
     display: flex;
     flex-direction: column;
     min-width: 110px;
-    padding: 10px 12px;
+    padding: 10px var(--spacing-3);
     position: absolute;
     right: var(--map-inset);
     z-index: 10;
@@ -21,7 +21,7 @@
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.4px;
-    margin-bottom: var(--gap-md);
+    margin-bottom: var(--spacing-2);
     text-align: center;
   }
 
@@ -30,7 +30,7 @@
   }
 
   &__colorbar-content {
-    gap: var(--gap-md);
+    gap: var(--spacing-2);
     height: 220px;
   }
 

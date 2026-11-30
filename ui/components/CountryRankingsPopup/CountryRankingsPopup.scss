@@ -10,7 +10,7 @@
     display: flex;
     flex-shrink: 0;
     justify-content: space-between;
-    padding: 10px var(--gap-lg);
+    padding: 10px var(--spacing-4);
     transition: background-color 0.12s ease;
 
     &:hover {
@@ -35,7 +35,7 @@
 
   &__row-content {
     flex: 1;
-    gap: var(--gap-md);
+    gap: var(--spacing-2);
     min-width: 0;
   }
 
@@ -59,7 +59,7 @@
   }
 
   &__metadata-items {
-    gap: var(--gap-md);
+    gap: var(--spacing-2);
   }
 
   &__name {
@@ -113,7 +113,7 @@
     align-items: center;
     display: inline-flex;
     flex-wrap: wrap;
-    gap: var(--gap-sm);
+    gap: var(--spacing-1);
   }
 
   &__country-tag {
@@ -127,7 +127,7 @@
     font-family: inherit;
     font-size: 11px;
     font-weight: 600;
-    gap: var(--gap-sm);
+    gap: var(--spacing-1);
     outline: none;
     padding: 2px 7px;
     transition: all 0.15s ease;
@@ -176,7 +176,7 @@
 
   &__value-container {
     flex-shrink: 0;
-    margin-left: 12px;
+    margin-left: var(--spacing-3);
     text-align: right;
   }
 
@@ -201,7 +201,7 @@
 
   &__title {
     color: var(--color-text-primary);
-    font-size: var(--gap-lg);
+    font-size: var(--spacing-4);
     font-weight: 600;
     line-height: 1.3;
     word-break: break-word;
@@ -216,7 +216,7 @@
   &__search-container {
     background-color: var(--color-bg-primary);
     border-bottom: 1px solid var(--color-bg-secondary);
-    padding: 10px var(--gap-lg);
+    padding: 10px var(--spacing-4);
   }
 
   &__search {
@@ -229,7 +229,7 @@
     font-size: 13px;
     height: 36px;
     outline: none;
-    padding: 0 12px;
+    padding: 0 var(--spacing-3);
     width: 100%;
 
     &:focus {
@@ -247,7 +247,7 @@
     display: flex;
     font-size: 11.5px;
     justify-content: space-between;
-    padding: var(--gap-md) var(--gap-lg);
+    padding: var(--spacing-2) var(--spacing-4);
   }
 
   &__selection {
@@ -262,7 +262,7 @@
   }
 
   &__loading {
-    gap: var(--gap-lg);
+    gap: var(--spacing-4);
     height: 240px;
   }
 

@@ -2,7 +2,7 @@
   align-items: center;
   display: flex;
   flex-wrap: nowrap;
-  gap: var(--gap-md);
+  gap: var(--spacing-2);
   max-width: 100%;
   overflow-x: hidden;
   padding-bottom: 0;
@@ -21,7 +21,7 @@
   font-size: 12px;
   font-weight: 500;
   min-width: 0;
-  padding: 6px 12px;
+  padding: 6px var(--spacing-3);
   transition: all 0.15s ease;
   white-space: nowrap;
 
@@ -72,7 +72,7 @@
     font-weight: 500;
     max-width: 320px;
     outline: none;
-    padding: 6px 28px 6px 12px;
+    padding: 6px 28px 6px var(--spacing-3);
     text-overflow: ellipsis;
     transition: all 0.15s ease;
     white-space: nowrap;

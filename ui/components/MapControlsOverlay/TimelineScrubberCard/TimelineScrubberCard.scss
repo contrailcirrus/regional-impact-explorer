@@ -7,9 +7,9 @@
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
     display: flex;
     flex-direction: column;
-    gap: var(--gap-md);
+    gap: var(--spacing-2);
     left: var(--map-inset);
-    padding: var(--gap-md) var(--gap-lg);
+    padding: var(--spacing-2) var(--spacing-4);
     position: absolute;
     right: 56px;
     top: var(--map-inset);

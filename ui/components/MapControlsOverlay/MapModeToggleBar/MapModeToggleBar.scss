@@ -15,11 +15,11 @@
 
   &__mode-bar.ant-flex {
     flex: 0 0 auto;
-    gap: var(--gap-md);
-    margin-bottom: 10px;
+    gap: var(--spacing-2);
+    margin-bottom: var(--spacing-3);
   }
 
   &__mode-options {
-    gap: var(--gap-md);
+    gap: var(--spacing-2);
   }
 }

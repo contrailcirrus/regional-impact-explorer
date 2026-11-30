@@ -41,12 +41,12 @@
     flex: 1;
     flex-direction: column;
     justify-content: center;
-    padding: 12px var(--gap-lg);
+    padding: var(--spacing-3) var(--spacing-4);
     position: relative;
   }
 
   &__status {
-    gap: 12px;
+    gap: var(--spacing-3);
     height: 180px;
   }
 

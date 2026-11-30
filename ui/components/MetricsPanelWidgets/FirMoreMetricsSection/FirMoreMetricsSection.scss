@@ -3,7 +3,7 @@
   margin-top: 2px;
 
   &--expanded {
-    margin-bottom: var(--gap-md);
+    margin-bottom: var(--spacing-2);
   }
 
   &__button {
@@ -16,8 +16,8 @@
     display: inline-flex;
     font-size: 11px;
     font-weight: 500;
-    gap: var(--gap-sm);
-    padding: 2px var(--gap-sm);
+    gap: var(--spacing-1);
+    padding: 2px var(--spacing-1);
     transition: background-color 0.15s ease;
 
     &:hover {

@@ -3,8 +3,8 @@
   border: 1px solid #ea4335;
   border-radius: var(--radius-primary);
   color: #c5221f;
-  margin: 12px 0;
-  padding: var(--gap-lg);
+  margin: var(--spacing-3) 0;
+  padding: var(--spacing-4);
 
   &__title {
     font-weight: 600;
@@ -18,7 +18,7 @@
 
 .regional-dashboard-gate {
   font-family: Roboto, Helvetica, Arial, sans-serif;
-  gap: var(--gap-lg);
+  gap: var(--spacing-4);
   height: 100vh;
 
   &__message {
@@ -40,13 +40,13 @@
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: var(--gap-lg);
+    gap: var(--spacing-4);
     margin-inline: auto;
     max-width: var(--max-width);
-    padding-bottom: var(--gap-lg);
-    padding-left: var(--gap-lg);
-    padding-right: var(--gap-lg);
-    padding-top: var(--gap-lg);
+    padding-bottom: var(--spacing-4);
+    padding-left: var(--spacing-4);
+    padding-right: var(--spacing-4);
+    padding-top: var(--spacing-4);
     width: 100%;
     z-index: 100;
   }
@@ -71,18 +71,18 @@
     max-width: var(--max-width);
     min-height: 0;
     overflow: hidden;
-    padding-left: var(--gap-lg);
-    padding-right: var(--gap-lg);
+    padding-left: var(--spacing-4);
+    padding-right: var(--spacing-4);
     width: 100%;
   }
 
   &__columns {
     align-items: stretch;
     box-sizing: border-box;
-    gap: var(--gap-xl);
+    gap: var(--spacing-6);
     height: 100%;
     min-height: 0;
-    padding-top: var(--gap-lg);
+    padding-top: var(--spacing-4);
     padding-bottom: 0px;
     width: 100%;
   }
@@ -102,7 +102,7 @@
     border: 1px solid var(--color-border-primary);
     border-radius: var(--radius-primary);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-    margin-bottom: var(--gap-lg);
+    margin-bottom: var(--spacing-4);
     flex: 1 1 auto;
     min-height: 0;
     overflow: hidden;
@@ -155,6 +155,6 @@
 
   &__bottom-spacer {
     flex-shrink: 0;
-    height: var(--gap-lg);
+    height: var(--spacing-4);
   }
 }

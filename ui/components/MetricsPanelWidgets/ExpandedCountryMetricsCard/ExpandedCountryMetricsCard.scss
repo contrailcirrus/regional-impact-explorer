@@ -37,7 +37,7 @@
 
   &__grid {
     display: grid;
-    gap: var(--gap-lg);
+    gap: var(--spacing-4);
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     padding-right: 22px;
   }

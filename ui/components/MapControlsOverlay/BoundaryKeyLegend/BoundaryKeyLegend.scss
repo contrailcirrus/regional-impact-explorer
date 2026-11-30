@@ -10,9 +10,9 @@
     display: flex;
     flex-direction: column;
     font-size: 11px;
-    gap: var(--gap-md);
+    gap: var(--spacing-2);
     left: var(--map-inset);
-    padding: var(--gap-md) 12px;
+    padding: var(--spacing-2) var(--spacing-3);
     position: absolute;
     z-index: 10;
   }

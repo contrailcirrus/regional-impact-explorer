@@ -20,13 +20,14 @@
   --color-text-secondary: #969696;
   --font-family-base: system-ui, Avenir, Helvetica, Arial, sans-serif;
   --max-width: 1400px;
+  --spacing-1: 4px;
   --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
   --radius-primary: 10px;
-  --gap-sm: 4px;
-  --gap-md: 8px;
-  --gap-lg: 16px;
-  --gap-xl: 24px;
-  --map-inset: var(--gap-md);
+  --map-inset: var(--spacing-2);
 }
 
 body {

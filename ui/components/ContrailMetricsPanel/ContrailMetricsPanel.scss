@@ -3,22 +3,22 @@
   width: 100%;
 
   &__heading {
-    gap: var(--gap-md);
-    margin-bottom: 12px;
+    gap: var(--spacing-2);
+    margin-bottom: var(--spacing-3);
 
     &.ant-flex {
-      margin-bottom: 12px;
+      margin-bottom: var(--spacing-3);
     }
 
     &--fir {
-      margin-bottom: 12px;
-      margin-top: var(--gap-xl);
+      margin-bottom: var(--spacing-3);
+      margin-top: var(--spacing-6);
     }
   }
 
   &__heading--fir.ant-flex {
-    margin-bottom: 12px;
-    margin-top: var(--gap-xl);
+    margin-bottom: var(--spacing-3);
+    margin-top: var(--spacing-6);
   }
 
   &__heading-marker {
@@ -49,16 +49,16 @@
     border-radius: var(--radius-primary);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
     margin-bottom: 0;
-    padding: var(--gap-xl);
+    padding: var(--spacing-6);
 
     &--multiple-firs {
-      padding: 20px 20px var(--gap-lg);
+      padding: 20px 20px var(--spacing-4);
     }
   }
 
   &__row {
     display: grid;
-    gap: var(--gap-lg);
+    gap: var(--spacing-4);
     grid-template-columns: 1fr 350px;
   }
 
@@ -88,7 +88,7 @@
   }
 
   &__metric-heading {
-    gap: var(--gap-sm);
+    gap: var(--spacing-1);
     margin-bottom: 2px;
 
     &.ant-flex {
@@ -103,13 +103,13 @@
   }
 
   &__metric-value {
-    gap: var(--gap-sm);
+    gap: var(--spacing-1);
   }
 
   &__divider {
     background-color: var(--color-border-primary);
     height: 1px;
-    margin-bottom: var(--gap-lg);
+    margin-bottom: var(--spacing-4);
     margin-top: 20px;
     width: 100%;
 
@@ -129,7 +129,7 @@
     display: inline-flex;
     font-size: 13px;
     font-weight: 500;
-    gap: var(--gap-sm);
+    gap: var(--spacing-1);
     text-decoration: none;
 
     .mpw-popup-icon {
@@ -138,11 +138,11 @@
   }
 
   &__loading {
-    gap: var(--gap-lg);
-    padding: var(--gap-lg) 0;
+    gap: var(--spacing-4);
+    padding: var(--spacing-4) 0;
 
     &.ant-flex {
-      padding: var(--gap-lg) 0;
+      padding: var(--spacing-4) 0;
     }
   }
 
@@ -158,29 +158,29 @@
     font-weight: 500;
     height: 100%;
     min-height: 80px;
-    padding: var(--gap-lg);
+    padding: var(--spacing-4);
     text-align: center;
 
     &.ant-flex {
-      padding: var(--gap-lg);
+      padding: var(--spacing-4);
     }
   }
 
   &__fir-selector {
-    margin-top: var(--gap-lg);
+    margin-top: var(--spacing-4);
   }
 
   &__fir-metadata {
     display: flex;
     flex: 1 1 240px;
     flex-direction: column;
-    gap: var(--gap-md);
+    gap: var(--spacing-2);
     min-width: 200px;
     padding-top: 2px;
   }
 
   &__fir-field {
-    gap: var(--gap-md);
+    gap: var(--spacing-2);
   }
 
   &__fir-field-label {
@@ -209,7 +209,7 @@
     font-size: 12px;
     font-weight: 500;
     min-width: 0;
-    padding: 6px 12px;
+    padding: var(--spacing-1) var(--spacing-3);
     transition: all 0.15s ease;
     white-space: nowrap;
 

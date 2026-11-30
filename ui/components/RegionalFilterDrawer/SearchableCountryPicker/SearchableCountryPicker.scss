@@ -10,11 +10,11 @@
     cursor: pointer;
     font-size: 15px;
     height: 32px;
-    padding: 0 12px;
+    padding: 0 var(--spacing-3);
     user-select: none;
 
     &.ant-flex {
-      padding: 0 12px;
+      padding: 0 var(--spacing-3);
     }
 
     &--open {
@@ -47,7 +47,7 @@
     color: var(--color-text-primary);
     opacity: 0.25;
     font-size: 12px;
-    margin-left: var(--gap-md);
+    margin-left: var(--spacing-2);
     transition: opacity 0.3s ease;
   }
 
@@ -68,7 +68,7 @@
 
   &__search-container {
     border-bottom: 1px solid #d9d9d9;
-    padding: var(--gap-md);
+    padding: var(--spacing-2);
   }
 
   &__search {
@@ -80,7 +80,7 @@
     font-size: 14px;
     height: 32px;
     outline: none;
-    padding: 0 var(--gap-md);
+    padding: 0 var(--spacing-2);
     width: 100%;
 
     &::placeholder {
@@ -110,7 +110,7 @@
     justify-content: space-between;
     line-height: 22px;
     min-height: 32px;
-    padding: 5px 12px;
+    padding: 5px var(--spacing-3);
 
     &--highlighted {
       background-color: var(--color-emphasis-subtle);

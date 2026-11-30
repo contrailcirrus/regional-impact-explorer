@@ -4,7 +4,7 @@
     width: 100%;
 
     &--monthly {
-      gap: var(--gap-sm);
+      gap: var(--spacing-1);
       grid-template-columns: repeat(12, 1fr);
     }
 
