@@ -99,4 +99,25 @@ describe('computeCameraTarget', () => {
     expect(computeCameraTarget([], { width: 900, height: 600 }, 50)).toBeNull();
     expect(computeCameraTarget([], { width: 0, height: 600 }, 50)).toBeNull();
   });
+
+  it('returns null when padding leaves no inner viewport area', () => {
+    const polygon = {
+      type: 'Feature',
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [-10, 0],
+            [10, 0],
+            [10, 10],
+            [-10, 10],
+            [-10, 0],
+          ],
+        ],
+      },
+    };
+
+    expect(computeCameraTarget([polygon], { width: 320, height: 320 }, 160)).toBeNull();
+    expect(computeCameraTarget([polygon], { width: 400, height: 200 }, 100)).toBeNull();
+  });
 });

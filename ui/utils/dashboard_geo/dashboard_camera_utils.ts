@@ -30,7 +30,9 @@ export function computeCameraTarget(
     viewportSize.width <= 0 ||
     viewportSize.height <= 0 ||
     !Number.isFinite(padding) ||
-    padding < 0
+    padding < 0 ||
+    padding * 2 >= viewportSize.width ||
+    padding * 2 >= viewportSize.height
   ) {
     return null;
   }
