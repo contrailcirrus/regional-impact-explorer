@@ -70,6 +70,23 @@ describe('RegionalDashboardDeckMap', () => {
       'regional-international-firs',
       'regional-selected-fir',
     ]);
+    expect(
+      mockDeck.props?.layers.find(({ id }) => id === 'regional-country-borders')
+    ).toMatchObject({
+      props: {
+        getLineColor: [190, 190, 190, 220],
+        getLineWidth: 1.1,
+        lineWidthMinPixels: 1.2,
+      },
+    });
+    for (const id of ['regional-domestic-firs', 'regional-international-firs']) {
+      expect(mockDeck.props?.layers.find((layer) => layer.id === id)).toMatchObject({
+        props: {
+          autoHighlight: true,
+          highlightColor: [255, 255, 255, 100],
+        },
+      });
+    }
     expect(mockDeck.props?.controller).toEqual({ dragRotate: false, touchRotate: false });
     act(() => mockDeck.props?.onLoad());
     expect(onMapReady).toHaveBeenCalledOnce();

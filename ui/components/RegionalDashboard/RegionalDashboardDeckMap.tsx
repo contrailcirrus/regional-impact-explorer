@@ -217,9 +217,9 @@ export const RegionalDashboardDeckMap = ({
           data: toDeckGeoJson(worldCountries ?? EMPTY_COUNTRIES),
           filled: false,
           stroked: true,
-          getLineColor: [150, 150, 150, 190],
-          getLineWidth: 0.7,
-          lineWidthMinPixels: 0.75,
+          getLineColor: [190, 190, 190, 220],
+          getLineWidth: 1.1,
+          lineWidthMinPixels: 1.2,
           pickable: false,
         }),
         new GeoJsonLayer<GeoJsonProperties>({
@@ -241,6 +241,8 @@ export const RegionalDashboardDeckMap = ({
           getLineColor: [128, 222, 234, 220],
           getLineWidth: 1.5,
           lineWidthMinPixels: 1,
+          autoHighlight: true,
+          highlightColor: [255, 255, 255, 100],
           pickable: true,
         }),
         new GeoJsonLayer<GeoJsonProperties>({
@@ -252,6 +254,8 @@ export const RegionalDashboardDeckMap = ({
           getLineColor: [171, 71, 188, 220],
           getLineWidth: 1.5,
           lineWidthMinPixels: 1,
+          autoHighlight: true,
+          highlightColor: [255, 255, 255, 100],
           pickable: true,
         }),
         new GeoJsonLayer<GeoJsonProperties>({
