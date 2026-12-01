@@ -11,7 +11,7 @@
     left: calc(var(--metrics-column-width) + var(--spacing-4));
     padding: var(--spacing-2) var(--spacing-4);
     position: absolute;
-    right: 56px;
+    right: var(--map-inset);
     top: calc(var(--map-inset) + 32px + var(--spacing-3));
     user-select: none;
     z-index: 10;
