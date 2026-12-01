@@ -61,6 +61,40 @@ describe('computeCameraTarget', () => {
     expect(target!.latitude).toBeCloseTo(-17, 0);
   });
 
+  it('normalizes longitude to [-180, 180] for asymmetric antimeridian-crossing bounds', () => {
+    const asymmetricAntimeridian = {
+      type: 'Feature',
+      geometry: {
+        type: 'MultiPolygon',
+        coordinates: [
+          [
+            [
+              [178, -18],
+              [180, -18],
+              [180, -16],
+              [178, -16],
+            ],
+          ],
+          [
+            [
+              [-180, -18],
+              [-174, -18],
+              [-174, -16],
+              [-180, -16],
+            ],
+          ],
+        ],
+      },
+    };
+
+    const target = computeCameraTarget([asymmetricAntimeridian], { width: 900, height: 600 }, 50);
+
+    expect(target).not.toBeNull();
+    expect(target!.longitude).toBeGreaterThanOrEqual(-180);
+    expect(target!.longitude).toBeLessThanOrEqual(180);
+    expect(target!.longitude).toBeCloseTo(-178, 1);
+  });
+
   it('returns null for invalid viewport dimensions or empty features', () => {
     expect(computeCameraTarget([], { width: 900, height: 600 }, 50)).toBeNull();
     expect(computeCameraTarget([], { width: 0, height: 600 }, 50)).toBeNull();

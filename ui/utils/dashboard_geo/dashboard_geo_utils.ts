@@ -711,6 +711,12 @@ function collectFiniteCoordinates(featureOrCollection: unknown): Array<[number, 
   return coords;
 }
 
+/** Normalizes a longitude in degrees into `[-180, 180]`. */
+export function normalizeLongitude(longitude: number): number {
+  const normalized = ((((longitude + 180) % 360) + 360) % 360) - 180;
+  return normalized === -180 && longitude > 0 ? 180 : normalized;
+}
+
 /**
  * Returns vertex bounds with the minimum longitude span, including across the
  * antimeridian. Coordinates in the result are normalized to [-180, 180].
@@ -737,10 +743,6 @@ export function computeAntimeridianSafeBounds(
     maxShiftedLon = Math.max(maxShiftedLon, shiftedLon);
   }
 
-  const normalizeLongitude = (longitude: number): number => {
-    const normalized = ((((longitude + 180) % 360) + 360) % 360) - 180;
-    return normalized === -180 && longitude > 0 ? 180 : normalized;
-  };
   const useShiftedBounds = maxShiftedLon - minShiftedLon < maxLon - minLon;
   const west = useShiftedBounds ? minShiftedLon : minLon;
   const east = useShiftedBounds ? maxShiftedLon : maxLon;

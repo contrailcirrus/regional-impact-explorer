@@ -3,6 +3,7 @@ import * as d3 from 'd3';
 import {
   computeAntimeridianSafeBounds,
   computeAntimeridianSafeCentroid,
+  normalizeLongitude,
 } from './dashboard_geo_utils';
 
 export const INITIAL_ZOOM = 1.3;
@@ -56,7 +57,7 @@ export function computeCameraTarget(
   );
 
   return {
-    longitude: viewport.longitude,
+    longitude: normalizeLongitude(viewport.longitude),
     latitude: viewport.latitude,
     zoom: Math.max(MIN_CAMERA_ZOOM, Math.min(MAX_CAMERA_ZOOM, viewport.zoom)),
   };
