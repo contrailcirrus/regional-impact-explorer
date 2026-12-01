@@ -1,4 +1,3 @@
-import type { Mock } from 'vitest';
 import {
   clearCountryDataCache,
   CountryOption,
@@ -17,7 +16,6 @@ import {
   computeIsSequenceFullyLoaded,
   decodeGzipBufferIfNeeded,
   deduplicateInFlightGridRequest,
-  detachGridLayerForContextRestore,
   extractFirArea,
   extractFirIcao,
   extractFirId,
@@ -28,20 +26,15 @@ import {
   getWorldCountriesGeoJson,
   getWorldFirsGeoJson,
   InFlightGridEntry,
-  installPixelPackStreamReadWorkaround,
-  isAbortMapError,
   isFirFeatureCollection,
   isMatchingFirSelection,
   isWorldCountriesGeoJson,
   loadWorldCountriesGeoJson,
   loadWorldFirsGeoJson,
-  mapHasLayer,
-  mapHasSource,
   matchFirFeatures,
   normalizeGridAvailability,
   normalizeRasterMetadata,
   parseGridMetaHeader,
-  removeGridLayerAndSource,
   resetWorldCountriesGeoJsonForTesting,
   resetWorldFirsGeoJsonForTesting,
   resolveInitialCountry,
@@ -1074,222 +1067,6 @@ describe('dashboard_geo_utils', () => {
     it('keeps six workers for the smaller LOD 0 and LOD 1 grids', () => {
       expect(getGridPreloadConcurrency(0)).toBe(6);
       expect(getGridPreloadConcurrency(1)).toBe(6);
-    });
-  });
-
-  describe('detachGridLayerForContextRestore', () => {
-    function makeMapWithGrid(hasGrid: boolean) {
-      const removed: string[] = [];
-      const map = {
-        getLayer: (id: string) => (hasGrid ? { id } : undefined),
-        getSource: (id: string) => (hasGrid ? { id } : undefined),
-        removeLayer: (id: string) => {
-          removed.push(`layer:${id}`);
-          return map;
-        },
-        removeSource: (id: string) => {
-          removed.push(`source:${id}`);
-          return map;
-        },
-      };
-      return { map, removed };
-    }
-
-    it('removes the grid layer before its source', () => {
-      const { map, removed } = makeMapWithGrid(true);
-
-      detachGridLayerForContextRestore(
-        map as unknown as Parameters<typeof detachGridLayerForContextRestore>[0]
-      );
-
-      expect(removed).toEqual(['layer:impact-grid-layer', 'source:impact-grid-src']);
-    });
-
-    it('is a no-op when no grid is on the map', () => {
-      const { map, removed } = makeMapWithGrid(false);
-
-      detachGridLayerForContextRestore(
-        map as unknown as Parameters<typeof detachGridLayerForContextRestore>[0]
-      );
-
-      expect(removed).toEqual([]);
-    });
-
-    it('logs instead of throwing when the style is mid-reload', () => {
-      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-      const throwingMap = {
-        getLayer: () => {
-          throw new Error('Style is not done loading');
-        },
-      };
-
-      expect(() => {
-        detachGridLayerForContextRestore(
-          throwingMap as unknown as Parameters<typeof detachGridLayerForContextRestore>[0]
-        );
-      }).not.toThrow();
-      expect(warnSpy).toHaveBeenCalledWith(
-        'Failed to detach grid layer after WebGL context restore:',
-        expect.any(Error)
-      );
-    });
-  });
-  describe('installPixelPackStreamReadWorkaround', () => {
-    const PIXEL_PACK_BUFFER = 0x88eb;
-    const ARRAY_BUFFER = 0x8892;
-    const STREAM_READ = 0x88e1;
-    const STREAM_DRAW = 0x88e0;
-
-    function makeFakeContext() {
-      const calls: unknown[][] = [];
-      const gl = {
-        bufferData(...args: unknown[]): void {
-          calls.push(args);
-        },
-      };
-      return { gl, calls };
-    }
-
-    it('rewrites STREAM_READ pixel-pack uploads to STREAM_DRAW', () => {
-      const { gl, calls } = makeFakeContext();
-
-      installPixelPackStreamReadWorkaround(gl);
-      gl.bufferData(PIXEL_PACK_BUFFER, 1024, STREAM_READ);
-
-      expect(calls).toEqual([[PIXEL_PACK_BUFFER, 1024, STREAM_DRAW]]);
-    });
-
-    it('passes other buffer uploads through unchanged', () => {
-      const { gl, calls } = makeFakeContext();
-
-      installPixelPackStreamReadWorkaround(gl);
-      gl.bufferData(ARRAY_BUFFER, 64, STREAM_READ);
-      gl.bufferData(PIXEL_PACK_BUFFER, 64, STREAM_DRAW);
-
-      expect(calls).toEqual([
-        [ARRAY_BUFFER, 64, STREAM_READ],
-        [PIXEL_PACK_BUFFER, 64, STREAM_DRAW],
-      ]);
-    });
-
-    it('does not wrap the same context twice', () => {
-      const { gl } = makeFakeContext();
-
-      installPixelPackStreamReadWorkaround(gl);
-      const patched = gl.bufferData;
-      installPixelPackStreamReadWorkaround(gl);
-
-      expect(gl.bufferData).toBe(patched);
-    });
-
-    it('leaves other contexts untouched', () => {
-      const { gl: patchedGl } = makeFakeContext();
-      const { gl: otherGl, calls: otherCalls } = makeFakeContext();
-      const originalOther = otherGl.bufferData;
-
-      installPixelPackStreamReadWorkaround(patchedGl);
-      otherGl.bufferData(PIXEL_PACK_BUFFER, 8, STREAM_READ);
-
-      expect(otherGl.bufferData).toBe(originalOther);
-      expect(otherCalls).toEqual([[PIXEL_PACK_BUFFER, 8, STREAM_READ]]);
-    });
-  });
-
-  describe('isAbortMapError', () => {
-    it('detects a nested AbortError by name', () => {
-      expect(isAbortMapError({ error: { name: 'AbortError' } })).toBe(true);
-    });
-
-    it('detects AbortError mentioned in the nested or top-level message', () => {
-      expect(isAbortMapError({ error: { message: 'AbortError: tile cancelled' } })).toBe(true);
-      expect(isAbortMapError({ message: 'Fetch AbortError' })).toBe(true);
-    });
-
-    it('returns false for real errors and non-object payloads', () => {
-      expect(isAbortMapError({ error: { name: 'TypeError', message: 'bad style' } })).toBe(false);
-      expect(isAbortMapError({ error: 'AbortError' })).toBe(false);
-      expect(isAbortMapError('AbortError')).toBe(false);
-      expect(isAbortMapError(null)).toBe(false);
-    });
-  });
-
-  describe('MapLibre grid layer helpers', () => {
-    interface FakeMap {
-      style?: unknown;
-      getLayer: Mock;
-      getSource: Mock;
-      removeLayer: Mock;
-      removeSource: Mock;
-    }
-
-    function createFakeMap(): FakeMap {
-      return {
-        style: {},
-        getLayer: vi.fn().mockName('getLayer').mockReturnValue({}),
-        getSource: vi.fn().mockName('getSource').mockReturnValue({}),
-        removeLayer: vi.fn().mockName('removeLayer'),
-        removeSource: vi.fn().mockName('removeSource'),
-      };
-    }
-
-    function asMap(fake: FakeMap): Parameters<typeof removeGridLayerAndSource>[0] {
-      return fake as unknown as Parameters<typeof removeGridLayerAndSource>[0];
-    }
-
-    beforeEach(() => {
-      vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    });
-
-    it('reports layers and sources as absent when the style is not loaded', () => {
-      const fake = createFakeMap();
-      fake.style = undefined;
-
-      expect(mapHasLayer(asMap(fake), 'any')).toBe(false);
-      expect(mapHasSource(asMap(fake), 'any')).toBe(false);
-      expect(mapHasLayer(null, 'any')).toBe(false);
-      expect(fake.getLayer).not.toHaveBeenCalled();
-    });
-
-    it('treats a throwing lookup as absent and logs it at debug level', () => {
-      const fake = createFakeMap();
-      fake.getLayer.mockImplementation(() => {
-        throw new Error('style torn down');
-      });
-
-      expect(mapHasLayer(asMap(fake), 'impact-grid-layer')).toBe(false);
-      expect(console.error).toHaveBeenCalledTimes(1);
-    });
-
-    it('removes both the grid layer and its source when present', () => {
-      const fake = createFakeMap();
-
-      removeGridLayerAndSource(asMap(fake));
-
-      expect(fake.removeLayer).toHaveBeenCalledExactlyOnceWith('impact-grid-layer');
-      expect(fake.removeSource).toHaveBeenCalledExactlyOnceWith('impact-grid-src');
-    });
-
-    it('still removes the source when removing the layer throws', () => {
-      const fake = createFakeMap();
-      fake.removeLayer.mockImplementation(() => {
-        throw new Error('busy');
-      });
-
-      removeGridLayerAndSource(asMap(fake));
-
-      expect(fake.removeSource).toHaveBeenCalledExactlyOnceWith('impact-grid-src');
-      expect(console.error).toHaveBeenCalledTimes(1);
-    });
-
-    it('skips removal for absent layers and sources', () => {
-      const fake = createFakeMap();
-      fake.getLayer.mockReturnValue(undefined);
-      fake.getSource.mockReturnValue(undefined);
-
-      removeGridLayerAndSource(asMap(fake));
-
-      expect(fake.removeLayer).not.toHaveBeenCalled();
-      expect(fake.removeSource).not.toHaveBeenCalled();
     });
   });
 

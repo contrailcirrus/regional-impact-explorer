@@ -4,7 +4,7 @@
  * initial-country and year-gate helpers for `RegionalDashboard`.
  */
 
-import * as d3 from 'd3';
+import type * as d3 from 'd3';
 import {
   CountryListStatus,
   CountryOption,
@@ -27,151 +27,6 @@ import {
 } from '../geo_raster/geo_raster_utils';
 import { FIR_TYPE_DOMESTIC } from '../metric_formatters/metric_formatters';
 import { apiUrl } from '../../api/url';
-
-/** Minimal MapLibre event shape. */
-export interface MapLibreEvent {
-  readonly target: MapInstance;
-  readonly type: string;
-  readonly [property: string]: unknown;
-}
-
-/** Minimal MapLibre layer mouse event shape. */
-export interface MapLayerMouseEvent extends MapLibreEvent {
-  readonly point: { readonly x: number; readonly y: number };
-  readonly lngLat: { readonly lng: number; readonly lat: number };
-  readonly features?: ReadonlyArray<Record<string, unknown>>;
-}
-
-/** Minimal MapLibre `Map` instance interface used by the dashboard. */
-export interface MapInstance {
-  readonly style?: unknown;
-  getCanvas(): HTMLCanvasElement | null;
-  getZoom(): number;
-  getCenter(): { readonly lng: number; readonly lat: number };
-  addControl(control: unknown, position?: string): void;
-  on(type: 'error', listener: (err: unknown) => void): this;
-  on(type: string, listener: (event: MapLayerMouseEvent) => void): this;
-  on(type: string, listener: () => void): this;
-  on(type: string, layerId: string, listener: (event: MapLayerMouseEvent) => void): this;
-  on(type: string, layerId: string, listener: () => void): this;
-  off(type: string, listener: (event: MapLayerMouseEvent) => void): this;
-  off(type: string, listener: () => void): this;
-  off(type: string, layerId: string, listener: (event: MapLayerMouseEvent) => void): this;
-  off(type: string, layerId: string, listener: () => void): this;
-  addSource(id: string, source: Record<string, unknown>): this;
-  getSource(id: string):
-    | {
-        setData(data: unknown): void;
-        updateImage?(options: {
-          url: string;
-          coordinates: Array<[number, number]> | number[][];
-        }): void;
-      }
-    | undefined;
-  removeSource(id: string): this;
-  addLayer(layer: Record<string, unknown>, beforeId?: string): this;
-  getLayer(id: string): unknown;
-  removeLayer(id: string): this;
-  setPaintProperty(layerId: string, name: string, value: unknown): this;
-  setLayoutProperty(layerId: string, name: string, value: unknown): this;
-  setFeatureState(
-    feature: { source: string; id?: string | number },
-    state: Record<string, unknown>
-  ): void;
-  removeFeatureState(target: { source: string; id?: string | number }, key?: string): void;
-  flyTo(options: Record<string, unknown>): this;
-  easeTo(options: Record<string, unknown>): this;
-  fitBounds(bounds: unknown, options?: Record<string, unknown>): this;
-  remove(): void;
-  queryRenderedFeatures(geometry?: unknown, options?: Record<string, unknown>): FirFeature[];
-}
-
-/** MapLibre ids of the raster source/layer that display the heatmap grid. */
-export const GRID_SOURCE_ID = 'impact-grid-src';
-/** MapLibre layer id for the heatmap raster overlay. */
-export const GRID_LAYER_ID = 'impact-grid-layer';
-
-/**
- * Removes the heatmap raster layer and source after the map's WebGL context is
- * restored. The image texture lived in the lost context, so MapLibre has
- * nothing to redraw; the caller re-runs `updateGridLayer`, which re-adds the
- * source from the grid cache. Blob URLs are intentionally not revoked here:
- * the grid cache still owns them and the re-added source reuses them.
- * @visibleForTesting
- */
-export function detachGridLayerForContextRestore(map: MapInstance): void {
-  try {
-    if (map.getLayer(GRID_LAYER_ID)) {
-      map.removeLayer(GRID_LAYER_ID);
-    }
-    if (map.getSource(GRID_SOURCE_ID)) {
-      map.removeSource(GRID_SOURCE_ID);
-    }
-  } catch (e: unknown) {
-    console.warn('Failed to detach grid layer after WebGL context restore:', e);
-  }
-}
-
-/**
- * True when `map` has a loaded style containing layer `id`. MapLibre's
- * `getLayer` throws while a style is being torn down (unmount or `setStyle`);
- * that is treated as "absent".
- * @visibleForTesting
- */
-export function mapHasLayer(map: MapInstance | null | undefined, id: string): boolean {
-  if (!map?.style) return false;
-  try {
-    return Boolean(map.getLayer(id));
-  } catch (e: unknown) {
-    console.error(`getLayer('${id}') threw during style teardown:`, e);
-    return false;
-  }
-}
-
-/**
- * True when `map` has a loaded style containing source `id`; see
- * `mapHasLayer` for why lookups may throw.
- * @visibleForTesting
- */
-export function mapHasSource(map: MapInstance | null | undefined, id: string): boolean {
-  if (!map?.style) return false;
-  try {
-    return Boolean(map.getSource(id));
-  } catch (e: unknown) {
-    console.error(`getSource('${id}') threw during style teardown:`, e);
-    return false;
-  }
-}
-
-/**
- * Removes the heatmap raster layer and its source if present. Each removal is
- * attempted independently so a failed layer removal still lets the source be
- * cleaned up; failures (expected during unmount/style reload) are logged at
- * debug level. Does not revoke blob URLs.
- * @visibleForTesting
- */
-export function removeGridLayerAndSource(map: MapInstance): void {
-  if (mapHasLayer(map, GRID_LAYER_ID)) {
-    try {
-      map.removeLayer(GRID_LAYER_ID);
-    } catch (e: unknown) {
-      console.error('Failed to remove grid layer:', e);
-    }
-  }
-  if (mapHasSource(map, GRID_SOURCE_ID)) {
-    try {
-      map.removeSource(GRID_SOURCE_ID);
-    } catch (e: unknown) {
-      console.error('Failed to remove grid source:', e);
-    }
-  }
-}
-
-/** Minimal global `maplibregl` constructor surface. */
-export declare interface MapLibreGl {
-  readonly Map: new (options: Record<string, unknown>) => MapInstance;
-  readonly NavigationControl: new (options?: Record<string, unknown>) => unknown;
-}
 
 /**
  * Properties of a feature in the published `firs.geojson`. The pipeline
@@ -612,20 +467,6 @@ export function normalizeGridAvailability(value: unknown): GridAvailability | nu
   };
 }
 
-/**
- * True for MapLibre `error` events caused by aborted tile/source requests
- * (`{error: {name: 'AbortError'}}` or a message mentioning `AbortError`),
- * which are expected during style/source swaps and not worth logging.
- * @visibleForTesting
- */
-export function isAbortMapError(err: unknown): boolean {
-  if (!isRecordObject(err)) return false;
-  const nested = isRecordObject(err['error']) ? err['error'] : undefined;
-  const name = String(nested?.['name'] || '');
-  const message = String(nested?.['message'] || err['message'] || '');
-  return name === 'AbortError' || message.includes('AbortError');
-}
-
 /** Slack, in degrees, when checking a centroid against a bounding box. */
 const CENTROID_BOUNDS_TOLERANCE_DEG = 1e-6;
 
@@ -981,55 +822,6 @@ export function loadWorldFirsGeoJson(year: number): Promise<FirFeatureCollection
  */
 export function resetWorldFirsGeoJsonForTesting(): void {
   worldFirsGeoJsonLoader.resetForTesting();
-}
-
-/** Browser `window` with the CDN `maplibregl` global and an optional `d3`. */
-export interface DashboardWindow extends Window {
-  readonly maplibregl?: MapLibreGl;
-  readonly d3?: typeof d3;
-}
-
-/** `gl.PIXEL_PACK_BUFFER`. */
-const GL_PIXEL_PACK_BUFFER = 0x88eb;
-/** `gl.STREAM_READ`. */
-const GL_STREAM_READ = 0x88e1;
-/** `gl.STREAM_DRAW`. */
-const GL_STREAM_DRAW = 0x88e0;
-
-/** Minimal `bufferData` surface the workaround wraps. */
-export interface BufferDataTarget {
-  bufferData(target: number, srcDataOrSize: unknown, usage?: number, ...rest: unknown[]): void;
-}
-
-/** Contexts already patched by `installPixelPackStreamReadWorkaround`. */
-const PATCHED_PIXEL_PACK_CONTEXTS = new WeakSet<object>();
-
-/**
- * Rewrites `bufferData(PIXEL_PACK_BUFFER, ..., STREAM_READ)` to `STREAM_DRAW`
- * on a single WebGL2 context. This keeps ANGLE from creating and discarding
- * speculative CPU shadow copies during MapLibre's globe error-measurement
- * readbacks.
- *
- * The override is installed as an own property of `gl` rather than on
- * `WebGL2RenderingContext.prototype`, so it only affects the map's context and
- * not every WebGL2 context on the page (e.g. the offscreen grid renderer).
- * Idempotent per context.
- * @visibleForTesting
- */
-export function installPixelPackStreamReadWorkaround(gl: BufferDataTarget): void {
-  if (PATCHED_PIXEL_PACK_CONTEXTS.has(gl)) return;
-  const originalBufferData = gl.bufferData.bind(gl);
-  gl.bufferData = (
-    target: number,
-    srcDataOrSize: unknown,
-    usage?: number,
-    ...rest: unknown[]
-  ): void => {
-    const effectiveUsage =
-      target === GL_PIXEL_PACK_BUFFER && usage === GL_STREAM_READ ? GL_STREAM_DRAW : usage;
-    originalBufferData(target, srcDataOrSize, effectiveUsage, ...rest);
-  };
-  PATCHED_PIXEL_PACK_CONTEXTS.add(gl);
 }
 
 /** Two-digit month codes ('01'..'12') used in monthly grid keys. */

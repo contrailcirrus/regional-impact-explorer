@@ -1,15 +1,11 @@
 import {
   getAvailableYears,
-  resolveCountryIsoFromFeature,
-  resolveCountryNameFromFeature,
   resolveCountrySelectionFromFeature,
 } from '../../../utils/country_metadata';
 import {
   decodeGzipBufferIfNeeded,
   type FirFeature,
   type InitialCountryResolution,
-  type MapInstance,
-  type MapLayerMouseEvent,
 } from '../../../utils/dashboard_geo/dashboard_geo_utils';
 import type { FilterState } from '../../RegionalFilterDrawer/RegionalFilterDrawer.types';
 import { reconcileSelectedYear } from '../../RegionalFilterDrawer/utils/utils';
@@ -37,45 +33,6 @@ export function reconcileFiltersWithCountryCache(
     next = { ...next, year: reconciledYear };
   }
   return next;
-}
-
-/** MapLibre layers whose features select an FIR of the current country. */
-export const CLICKABLE_FIR_LAYER_IDS: readonly string[] = [
-  'selected-fir-dom-highlight-fill',
-  'selected-fir-int-highlight-fill',
-  'selected-firs-dom-fill-click',
-  'selected-firs-int-fill-click',
-  'selected-firs-dom-outline',
-  'selected-firs-int-outline',
-];
-
-/**
- * Shows a pointer cursor when the mouse enters `layerId`. Over the country fill
- * layer this happens only if the hovered feature resolves to a country.
- */
-export function showPointerCursorOnLayerEnter(
-  map: MapInstance,
-  layerId: string,
-  event: MapLayerMouseEvent
-): void {
-  const canvas = map.getCanvas();
-  if (!canvas) return;
-  if (layerId !== 'world-countries-fill') {
-    canvas.style.cursor = 'pointer';
-    return;
-  }
-  const feat = event.features?.[0];
-  if (resolveCountryIsoFromFeature(feat) || resolveCountryNameFromFeature(feat)) {
-    canvas.style.cursor = 'pointer';
-  }
-}
-
-/** Restores the default map cursor. */
-export function clearMapCursor(map: MapInstance): void {
-  const canvas = map.getCanvas();
-  if (canvas) {
-    canvas.style.cursor = '';
-  }
 }
 
 /**
