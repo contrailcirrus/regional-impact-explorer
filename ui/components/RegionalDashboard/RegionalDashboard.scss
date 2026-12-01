@@ -92,14 +92,14 @@
     flex-direction: column;
     pointer-events: auto;
     position: absolute;
-    right: var(--spacing-4);
-    top: var(--spacing-4);
+    right: var(--map-inset);
+    top: var(--map-inset);
     z-index: 2;
   }
 
   .map-controls__boundary-card {
     bottom: calc(var(--map-inset) + 30px);
-    left: calc(var(--metrics-column-width) + var(--spacing-4));
+    left: calc(var(--metrics-column-width) + var(--map-inset));
     right: auto;
   }
 
