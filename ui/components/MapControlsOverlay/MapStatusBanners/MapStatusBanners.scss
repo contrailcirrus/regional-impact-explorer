@@ -1,4 +1,13 @@
 .map-controls {
+  &__status-region {
+    bottom: 0;
+    left: var(--metrics-column-width);
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+
   &__status-banner {
     left: 50%;
     position: absolute;

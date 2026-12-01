@@ -6,7 +6,7 @@ import type { MapStatusBannersProps } from '../MapControlsOverlay.types';
 export const MapStatusBanners: React.FC<MapStatusBannersProps> = (props) => {
   const { isMapReady, gridStatus, isBufferingSequence, gridLoadProgress } = props;
   return (
-    <>
+    <div className="map-controls__status-region">
       {!isMapReady && (
         <div className="map-controls__status-banner map-controls__status-banner--initializing">
           Initializing DeckGL map...
@@ -24,6 +24,6 @@ export const MapStatusBanners: React.FC<MapStatusBannersProps> = (props) => {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 };
