@@ -99,8 +99,8 @@
 
   .map-controls__boundary-card {
     bottom: calc(var(--map-inset) + 30px);
-    left: auto;
-    right: var(--map-inset);
+    left: calc(var(--metrics-column-width) + var(--spacing-4));
+    right: auto;
   }
 
   &__map {
