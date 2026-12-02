@@ -84,7 +84,10 @@ import { LogoWithTitle } from '../LogoWithTitle';
 import { RegionalDashboardDeckMap } from './RegionalDashboardDeckMap';
 import { INITIAL_ZOOM } from '../../utils/dashboard_geo/dashboard_camera_utils';
 
-export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ initialYear }) => {
+export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
+  initialYear,
+  onOpenRankings,
+}) => {
   const metricsColumnRef = useRef<HTMLDivElement>(null);
   const [cameraLeftInset, setCameraLeftInset] = useState(0);
   useLayoutEffect(() => {
@@ -1073,6 +1076,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
                   onSelectCountry={handleSelectCountry}
                   onSelectFir={handleSelectFir}
                   selectedFirId={selectedFirId}
+                  onOpenRankings={onOpenRankings}
                 />
               </AppErrorBoundary>
 

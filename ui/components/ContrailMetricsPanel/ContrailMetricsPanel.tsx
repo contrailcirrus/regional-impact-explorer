@@ -18,7 +18,7 @@ import {
   previousAvailableYear,
   subscribeToCountryCache,
 } from '../../utils/country_metadata';
-import { CountryRankingsPopup } from '../CountryRankingsPopup/CountryRankingsPopup';
+import type { CountryRankingsPopupRequest } from '../CountryRankingsPopup/CountryRankingsPopup';
 import { computeFirIndex, resolveSettledLoadingState } from '../MetricsPanelWidgets';
 import type { FilterState } from '../RegionalFilterDrawer/index';
 import { YoYSeriesPopup } from '../YoYSeriesPopup/YoYSeriesPopup';
@@ -33,6 +33,7 @@ export interface ContrailMetricsPanelProps {
   readonly onSelectCountry?: (countryName: string) => void;
   readonly onSelectFir?: (firId: string | null) => void;
   readonly selectedFirId?: string | null;
+  readonly onOpenRankings: (request: CountryRankingsPopupRequest) => void;
 }
 
 const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
@@ -40,6 +41,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
   onSelectCountry,
   onSelectFir,
   selectedFirId,
+  onOpenRankings,
 }) => {
   const gwpLabel = filters.gwp || 'GWP50';
 
@@ -49,17 +51,9 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
   const [isFirListLoading, setIsFirListLoading] = useState<boolean>(true);
   const [selectedFirIdx, setSelectedFirIdx] = useState<number>(0);
 
-  const [activeRanking, setActiveRanking] = useState<{
-    readonly metricKey: string;
-    readonly metricTitle: string;
-    readonly selectedFirId?: string | null;
-    readonly anchorRect: DOMRect | null;
-  } | null>(null);
-
   /**
-   * Opens the global country or FIR rankings popup anchored to
-   * `e.currentTarget`. Omitting `firId` opens a country-scoped ranking without
-   * highlighting the active FIR.
+   * Requests the app-level country or FIR rankings popup. Omitting `firId`
+   * opens a country-scoped ranking without highlighting the active FIR.
    */
   const openRanking = useCallback(
     (
@@ -69,28 +63,20 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
       firId?: string | null
     ) => {
       e.stopPropagation();
-      const rect = e.currentTarget.getBoundingClientRect();
-      setActiveRanking({
+      onOpenRankings({
         metricKey,
         metricTitle,
+        selectedCountry: filters.country,
         selectedFirId: firId ?? null,
-        anchorRect: rect,
+        year: filters.year,
+        gwp: gwpLabel,
+        onSelectCountry: (country) => {
+          onSelectCountry?.(country);
+        },
+        onSelectFir,
       });
     },
-    []
-  );
-
-  const closeRanking = useCallback(() => {
-    setActiveRanking(null);
-  }, []);
-
-  const handleRankingSelectCountry = useCallback(
-    (country: string) => {
-      if (onSelectCountry) {
-        onSelectCountry(country);
-      }
-    },
-    [onSelectCountry]
+    [filters.country, filters.year, gwpLabel, onOpenRankings, onSelectCountry, onSelectFir]
   );
 
   const [activeYoYSeries, setActiveYoYSeries] = useState<{
@@ -304,23 +290,6 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
         openRanking={openRanking}
         openYoYSeries={openYoYSeries}
       />
-
-      {/* Global Country & FIR Rankings Popup */}
-      {activeRanking && (
-        <CountryRankingsPopup
-          isOpen={true}
-          onClose={closeRanking}
-          metricKey={activeRanking.metricKey}
-          metricTitle={activeRanking.metricTitle}
-          selectedCountry={filters.country}
-          selectedFirId={activeRanking.selectedFirId}
-          year={filters.year}
-          gwp={gwpLabel}
-          anchorRect={activeRanking.anchorRect}
-          onSelectCountry={handleRankingSelectCountry}
-          onSelectFir={onSelectFir}
-        />
-      )}
 
       {/* Historical YoY Multi-Year Series Popup */}
       {activeYoYSeries && (

@@ -32,19 +32,22 @@ import {
 
 import './CountryRankingsPopup.scss';
 
-/** Props for the `CountryRankingsPopup` component. */
-export interface CountryRankingsPopupProps {
-  readonly isOpen: boolean;
-  readonly onClose: () => void;
+/** Ranking request data passed from the metrics panel to the app-level popup. */
+export interface CountryRankingsPopupRequest {
   readonly metricKey: string;
   readonly metricTitle: string;
   readonly selectedCountry: string;
   readonly selectedFirId?: string | null;
   readonly year: number;
   readonly gwp?: string;
-  readonly anchorRect?: DOMRect | null;
   readonly onSelectCountry: (countryName: string) => void;
   readonly onSelectFir?: (firId: string) => void;
+}
+
+/** Props for the `CountryRankingsPopup` component. */
+export interface CountryRankingsPopupProps extends CountryRankingsPopupRequest {
+  readonly isOpen: boolean;
+  readonly onClose: () => void;
 }
 
 /**
@@ -61,7 +64,6 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
   selectedFirId,
   year,
   gwp = 'GWP50',
-  anchorRect,
   onSelectCountry,
   onSelectFir,
 }) => {
@@ -189,37 +191,18 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
 
   if (!isOpen) return null;
 
-  // Compute position (left vs. right depending on what fits best on screen)
+  // Center the rankings modal in the viewport.
   const popupWidth = 460;
   let popupHeight = 580;
-  let left = 0;
-  let top = 0;
+  let left = 16;
+  let top = 20;
 
   if (typeof window !== 'undefined') {
     // Dynamically extend popup height up to 760px when viewport height permits
     // (leaving at least 60px margin)
     popupHeight = Math.min(760, Math.max(580, window.innerHeight - 60));
-
-    if (anchorRect) {
-      const spaceRight = window.innerWidth - anchorRect.right;
-      const spaceLeft = anchorRect.left;
-
-      if (spaceLeft >= popupWidth + 20) {
-        // Preferred to the left if anchor is on the right side
-        left = anchorRect.left - popupWidth - 14;
-      } else if (spaceRight >= popupWidth + 20) {
-        // Position to the right
-        left = anchorRect.right + 14;
-      } else {
-        // Center on screen
-        left = Math.max(16, (window.innerWidth - popupWidth) / 2);
-      }
-
-      top = Math.max(20, Math.min(window.innerHeight - popupHeight - 20, anchorRect.top - 60));
-    } else {
-      left = Math.max(16, (window.innerWidth - popupWidth) / 2);
-      top = Math.max(20, (window.innerHeight - popupHeight) / 2);
-    }
+    left = Math.max(16, (window.innerWidth - popupWidth) / 2);
+    top = Math.max(20, (window.innerHeight - popupHeight) / 2);
   }
 
   const renderRankingRow = (item: RankingItem, rank: number | null) => {

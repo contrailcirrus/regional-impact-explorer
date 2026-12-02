@@ -7,6 +7,7 @@ import {
   subscribeToCountryCache,
 } from '../../utils/country_metadata';
 import type { YearListStatus } from '../../utils/country_metadata';
+import type { CountryRankingsPopupRequest } from '../CountryRankingsPopup/CountryRankingsPopup';
 import {
   resolveYearGate,
   YEARS_EMPTY_TEXT,
@@ -22,7 +23,9 @@ import { RegionalDashboardView } from './RegionalDashboardView';
  * layout only once a year is known, or displays a loading/error status view,
  * so no downstream request is ever issued without a year.
  */
-export const RegionalDashboard: React.FC = () => {
+const RegionalDashboardInner: React.FC<{
+  readonly onOpenRankings: (request: CountryRankingsPopupRequest) => void;
+}> = ({ onOpenRankings }) => {
   const [yearState, setYearState] = useState<{
     readonly status: YearListStatus;
     readonly years: readonly number[];
@@ -51,7 +54,7 @@ export const RegionalDashboard: React.FC = () => {
   const gate = resolveYearGate(yearState.status, yearState.years);
 
   if (gate.kind === 'ready') {
-    return <RegionalDashboardView initialYear={gate.initialYear} />;
+    return <RegionalDashboardView initialYear={gate.initialYear} onOpenRankings={onOpenRankings} />;
   }
 
   const message =
@@ -74,3 +77,6 @@ export const RegionalDashboard: React.FC = () => {
     </Flex>
   );
 };
+
+// Popup host state changes should not re-render the dashboard.
+export const RegionalDashboard = React.memo(RegionalDashboardInner);
