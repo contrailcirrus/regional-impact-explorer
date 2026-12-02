@@ -115,7 +115,7 @@
   }
 
   .map-controls__boundary-card {
-    bottom: calc(var(--map-inset) + 30px);
+    bottom: calc(var(--map-inset) + var(--attribution-buffer));
     left: calc(var(--metrics-column-width) + var(--map-inset));
     right: auto;
   }
