@@ -20,10 +20,11 @@ export const ExpandedCountryMetricsCard: React.FC<ExpandedCountryMetricsCardProp
         e.stopPropagation();
         onCollapse();
       }}
-      title="Collapse metrics"
-      aria-label="Collapse metrics"
+      title="Hide metrics"
+      aria-label="Hide metrics"
       className="mpw-expanded-country-card__collapse"
     >
+      <span>Hide metrics</span>
       <svg
         width="14"
         height="14"
@@ -47,8 +48,6 @@ export const ExpandedCountryMetricsCard: React.FC<ExpandedCountryMetricsCardProp
         totalCount={metrics.totalCount}
         onRankClick={onNationalGhgRankClick}
         note={metrics.nationalGhgTotal && `${metrics.nationalGhgTotal} national GHG`}
-        onClick={onCollapse}
-        title="Click to collapse"
       />
       {metrics.perCapitaValue !== undefined && (
         <MetricCell

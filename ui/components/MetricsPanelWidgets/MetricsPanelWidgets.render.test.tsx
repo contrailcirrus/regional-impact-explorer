@@ -38,13 +38,17 @@ describe('MetricsPanelWidgets render', () => {
       fireEvent.click(screen.getByTitle('Expand more metrics'));
 
       expect(screen.getByText('Per capita')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Collapse metrics' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Hide metrics' })).toBeInTheDocument();
       expect(screen.queryByTitle('Expand more metrics')).not.toBeInTheDocument();
       fireEvent.click(screen.getByText('#6 / 195 countries'));
       expect(onNationalGhgRankClick).toHaveBeenCalledOnce();
       expect(screen.getByText('Per capita')).toBeInTheDocument();
 
-      fireEvent.click(screen.getByTitle('Click to collapse'));
+      expect(screen.queryByTitle('Click to collapse')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /vs\. National GHG/ })).not.toBeInTheDocument();
+      fireEvent.click(screen.getByText('vs. National GHG'));
+      expect(screen.getByText('Per capita')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Hide metrics' }));
       expect(screen.queryByText('Per capita')).not.toBeInTheDocument();
     });
 
