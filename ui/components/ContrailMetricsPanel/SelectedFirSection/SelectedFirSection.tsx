@@ -174,7 +174,7 @@ export const SelectedFirSection: React.FC<SelectedFirSectionProps> = ({
                     activeFir.firId
                   );
                 }}
-                optionalMetrics={
+                optionalMetricsContent={
                   <>
                     {/* Metric 1 (First): Standalone X% of controlled FIRs
                          impact */}

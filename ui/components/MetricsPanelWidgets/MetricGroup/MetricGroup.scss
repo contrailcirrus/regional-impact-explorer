@@ -1,0 +1,98 @@
+.mpw-metric-group {
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 130px;
+  }
+
+  &__heading {
+    gap: var(--spacing-1);
+  }
+
+  &__value {
+    gap: var(--spacing-1);
+  }
+
+  &__label {
+    color: var(--color-text-secondary);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  &__comparison {
+    color: var(--color-text-secondary);
+    font-size: 11px;
+  }
+
+  &__note {
+    color: var(--color-text-secondary);
+    display: block;
+    font-size: 11px;
+  }
+
+  &__panel {
+    background-color: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-primary);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    max-width: var(--metrics-card-width);
+    padding: var(--spacing-2) var(--spacing-3);
+    width: max-content;
+  }
+
+  &__panel--expanded {
+    width: var(--metrics-card-width);
+  }
+
+  &__panel--collapsed {
+    &:hover {
+      background-color: var(--color-bg-secondary);
+      cursor: pointer;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    gap: var(--spacing-4);
+  }
+
+  &__toggle {
+    align-items: center;
+    align-self: flex-end;
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    display: flex;
+    font-size: 11px;
+    font-weight: 500;
+    gap: var(--spacing-1);
+    justify-content: center;
+    min-width: 96px;
+    padding: 2px 4px;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: var(--color-bg-secondary);
+    }
+
+    &--expanded {
+      margin-top: 0;
+    }
+  }
+
+  &__chevron {
+    color: var(--color-text-secondary);
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+
+    &--up {
+      transform: rotate(180deg);
+    }
+  }
+}

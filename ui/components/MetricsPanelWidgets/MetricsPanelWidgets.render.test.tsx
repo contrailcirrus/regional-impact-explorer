@@ -28,16 +28,29 @@ describe('MetricsPanelWidgets render', () => {
           metrics={sampleMetrics}
           variant="country"
           onNationalGhgRankClick={onNationalGhgRankClick}
+          optionalMetrics={[
+            {
+              id: 'mean-radiative-forcing',
+              label: 'Contrail mean radiative forcing',
+              value: '12.3 mW/m²',
+            },
+          ]}
         />
       );
 
       expect(screen.getByText('Above country')).toBeInTheDocument();
       expect(screen.getByText('vs. National GHG')).toBeInTheDocument();
+      expect(screen.getByText('3.2%')).toBeInTheDocument();
       expect(screen.queryByText('Per capita')).not.toBeInTheDocument();
+      expect(screen.queryByText('Contrail mean radiative forcing')).not.toBeInTheDocument();
+      const nationalGhgRank = screen.getByText('#6 / 195 countries');
 
       fireEvent.click(screen.getByTitle('Expand more metrics'));
 
       expect(screen.getByText('Per capita')).toBeInTheDocument();
+      expect(screen.getByText('Contrail mean radiative forcing')).toBeInTheDocument();
+      expect(screen.getByText('3.2%')).toBeInTheDocument();
+      expect(screen.getByText('#6 / 195 countries')).toBe(nationalGhgRank);
       expect(screen.getByRole('button', { name: 'Hide metrics' })).toBeInTheDocument();
       expect(screen.queryByTitle('Expand more metrics')).not.toBeInTheDocument();
       fireEvent.click(screen.getByText('#6 / 195 countries'));
@@ -63,13 +76,16 @@ describe('MetricsPanelWidgets render', () => {
             totalCount: 298,
           }}
           variant="fir"
-          optionalMetrics={<span>Additional FIR metrics</span>}
+          optionalMetrics={[{ id: 'additional-fir-metric', label: 'Additional FIR metrics' }]}
         />
       );
 
       expect(screen.getByText('Total contrail warming impact')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'More metrics' })).toBeInTheDocument();
       expect(screen.queryByText('vs. National GHG')).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'More metrics' }));
+      expect(screen.getByText('Additional FIR metrics')).toBeInTheDocument();
     });
   });
 

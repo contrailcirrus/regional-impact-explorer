@@ -1,10 +1,8 @@
 .mpw-hero-card {
   display: flex;
   flex-direction: column;
-  // max-width: 560px;
-  // min-width: 280px;
-  width: 100%;
   justify-content: space-between;
+  width: 100%;
 
   &__title {
     color: var(--color-text-secondary);

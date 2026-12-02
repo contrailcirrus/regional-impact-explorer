@@ -6,7 +6,6 @@ import {
   ControlledFirsIcon,
   FirChipSelector,
   HeroImpactCard,
-  MetricCell,
   OutgoingIcon,
   OverflightIcon,
   PopupIcon,
@@ -107,33 +106,30 @@ export const ConsolidatedMetricsSection: React.FC<ConsolidatedMetricsSectionProp
                 e
               );
             }}
-            optionalMetrics={
-              <>
-                {/* Metric 3: Contrail mean radiative forcing value & rank */}
-                <MetricCell
-                  icon={<RadiativeForcingIcon />}
-                  label="Contrail mean radiative forcing"
-                  value={data.impactDensity}
-                  isLoading={Boolean(data.isLoading)}
-                  size="14.5px"
-                  rank={data.impactDensityRank}
-                  rankNum={data.densityRankNum}
-                  totalCount={data.totalCountryCount ?? undefined}
-                  onRankClick={(e) => {
-                    openRanking('mean_rf_mw_per_sq_m', 'Contrail mean radiative forcing', e);
-                  }}
-                />
-
-                {/* Metric 4: Overflight fraction */}
-                <MetricCell
-                  icon={<OverflightIcon />}
-                  label="Contrail impact from overflight"
-                  value={data.overflightFraction}
-                  isLoading={Boolean(data.isLoading)}
-                  size="14.5px"
-                />
-              </>
-            }
+            optionalMetrics={[
+              {
+                id: 'mean-radiative-forcing',
+                icon: <RadiativeForcingIcon />,
+                label: 'Contrail mean radiative forcing',
+                value: data.impactDensity,
+                isLoading: Boolean(data.isLoading),
+                size: '14.5px',
+                rank: data.impactDensityRank,
+                rankNum: data.densityRankNum,
+                totalCount: data.totalCountryCount ?? undefined,
+                onRankClick: (e) => {
+                  openRanking('mean_rf_mw_per_sq_m', 'Contrail mean radiative forcing', e);
+                },
+              },
+              {
+                id: 'overflight-impact',
+                icon: <OverflightIcon />,
+                label: 'Contrail impact from overflight',
+                value: data.overflightFraction,
+                isLoading: Boolean(data.isLoading),
+                size: '14.5px',
+              },
+            ]}
           />
         </div>
       </Flex>
@@ -207,25 +203,28 @@ export const ConsolidatedMetricsSection: React.FC<ConsolidatedMetricsSectionProp
               );
             }}
             optionalMetrics={
-              outgoingExplorerUrl ? (
-                <MetricCell
-                  icon={<OutgoingIcon />}
-                  label="Highest impact outgoing flights"
-                  valueContent={
-                    <a
-                      href={outgoingExplorerUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="contrail-metrics-panel__explore-link"
-                      onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')}
-                      onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}
-                    >
-                      Explore flights
-                      <PopupIcon size={11} />
-                    </a>
-                  }
-                />
-              ) : null
+              outgoingExplorerUrl
+                ? [
+                    {
+                      id: 'highest-impact-outgoing-flights',
+                      icon: <OutgoingIcon />,
+                      label: 'Highest impact outgoing flights',
+                      valueContent: (
+                        <a
+                          href={outgoingExplorerUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="contrail-metrics-panel__explore-link"
+                          onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')}
+                          onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}
+                        >
+                          Explore flights
+                          <PopupIcon size={11} />
+                        </a>
+                      ),
+                    },
+                  ]
+                : undefined
             }
           />
         </div>
@@ -291,51 +290,46 @@ export const ConsolidatedMetricsSection: React.FC<ConsolidatedMetricsSectionProp
                   e
                 );
               }}
-              optionalMetrics={
-                <>
-                  {/* Metric 3: FIRs average mean radiative forcing */}
-                  <MetricCell
-                    icon={<RadiativeForcingIcon />}
-                    label="Contrail mean radiative forcing"
-                    value={data.firDensity}
-                    isLoading={Boolean(data.isLoading)}
-                    size="14.5px"
-                    rank={data.firDensityRank}
-                    rankNum={data.firDensityRankNum}
-                    totalCount={data.totalCountryCount ?? undefined}
-                    onRankClick={(e) => {
-                      openRanking(
-                        'fir_total_mean_rf_mw_per_sq_m',
-                        'Controlled FIRs mean radiative forcing',
-                        e
-                      );
-                    }}
-                  />
-
-                  {/* Domestic & International FIRs impact (shown when the
-                       country controls an international FIR or has non-zero
-                       international FIR impact) */}
-                  {data.hasInternationalFir && (
-                    <>
-                      <MetricCell
-                        icon={<ControlledFirsIcon />}
-                        label={`Domestic FIRs impact (${gwpLabel})`}
-                        value={data.firDomImpact}
-                        isLoading={Boolean(data.isLoading)}
-                        size="14.5px"
-                      />
-
-                      <MetricCell
-                        icon={<ControlledFirsIcon />}
-                        label={`International FIRs impact (${gwpLabel})`}
-                        value={data.firIntImpact}
-                        isLoading={Boolean(data.isLoading)}
-                        size="14.5px"
-                      />
-                    </>
-                  )}
-                </>
-              }
+              optionalMetrics={[
+                {
+                  id: 'fir-mean-radiative-forcing',
+                  icon: <RadiativeForcingIcon />,
+                  label: 'Contrail mean radiative forcing',
+                  value: data.firDensity,
+                  isLoading: Boolean(data.isLoading),
+                  size: '14.5px',
+                  rank: data.firDensityRank,
+                  rankNum: data.firDensityRankNum,
+                  totalCount: data.totalCountryCount ?? undefined,
+                  onRankClick: (e) => {
+                    openRanking(
+                      'fir_total_mean_rf_mw_per_sq_m',
+                      'Controlled FIRs mean radiative forcing',
+                      e
+                    );
+                  },
+                },
+                ...(data.hasInternationalFir
+                  ? [
+                      {
+                        id: 'domestic-fir-impact',
+                        icon: <ControlledFirsIcon />,
+                        label: `Domestic FIRs impact (${gwpLabel})`,
+                        value: data.firDomImpact,
+                        isLoading: Boolean(data.isLoading),
+                        size: '14.5px',
+                      },
+                      {
+                        id: 'international-fir-impact',
+                        icon: <ControlledFirsIcon />,
+                        label: `International FIRs impact (${gwpLabel})`,
+                        value: data.firIntImpact,
+                        isLoading: Boolean(data.isLoading),
+                        size: '14.5px',
+                      },
+                    ]
+                  : []),
+              ]}
             />
           ) : (
             <Flex align="center" justify="center" className="contrail-metrics-panel__empty-firs">

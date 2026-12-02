@@ -1,5 +1,6 @@
 import type * as React from 'react';
 import type { FirRecord, HeroScopeMetrics } from '../../utils/country_metadata';
+import type { MetricGroupItem } from './MetricGroup/MetricGroup';
 
 /** Text, background, hover, and border colors for a rank badge. */
 export interface RankBadgeColors {
@@ -51,22 +52,14 @@ export interface HeroImpactCardProps {
   readonly onPerCapitaRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
   readonly onNationalGhgRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
   readonly heroIcon?: React.ReactNode;
-  readonly optionalMetrics?: React.ReactNode;
+  readonly optionalMetrics?: readonly MetricGroupItem[];
+  readonly optionalMetricsContent?: React.ReactNode;
 }
 
 export interface FirMoreMetricsSectionProps {
   readonly isExpanded: boolean;
   readonly onToggle: () => void;
   readonly optionalMetrics: React.ReactNode;
-}
-
-export interface ExpandedCountryMetricsCardProps {
-  readonly metrics: HeroScopeMetrics;
-  readonly isLoading: boolean;
-  readonly onCollapse: () => void;
-  readonly onPerCapitaRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
-  readonly onNationalGhgRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
-  readonly optionalMetrics?: React.ReactNode;
 }
 
 /** Minimal FIR record shape required by `computeFirIndex`. */
