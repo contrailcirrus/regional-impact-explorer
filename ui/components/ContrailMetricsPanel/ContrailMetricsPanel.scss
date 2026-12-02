@@ -85,29 +85,6 @@
   &__hero-column {
   }
 
-  &__metric {
-    min-width: 130px;
-  }
-
-  &__metric-heading {
-    gap: var(--spacing-1);
-    margin-bottom: 2px;
-
-    &.ant-flex {
-      margin-bottom: 2px;
-    }
-  }
-
-  &__metric-label {
-    color: var(--color-text-secondary);
-    font-size: 11.5px;
-    font-weight: 600;
-  }
-
-  &__metric-value {
-    gap: var(--spacing-1);
-  }
-
   &__divider {
     background-color: var(--color-border-primary);
     height: 1px;

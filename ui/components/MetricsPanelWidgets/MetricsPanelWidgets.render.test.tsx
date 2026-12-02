@@ -21,7 +21,15 @@ const sampleMetrics: HeroScopeMetrics = {
 describe('MetricsPanelWidgets render', () => {
   describe('HeroImpactCard', () => {
     it('shows a collapsed National GHG tile by default and expands on toggle', () => {
-      render(<HeroImpactCard title="Above country" metrics={sampleMetrics} variant="country" />);
+      const onNationalGhgRankClick = vi.fn();
+      render(
+        <HeroImpactCard
+          title="Above country"
+          metrics={sampleMetrics}
+          variant="country"
+          onNationalGhgRankClick={onNationalGhgRankClick}
+        />
+      );
 
       expect(screen.getByText('Above country')).toBeInTheDocument();
       expect(screen.getByText('vs. National GHG')).toBeInTheDocument();
@@ -32,6 +40,12 @@ describe('MetricsPanelWidgets render', () => {
       expect(screen.getByText('Per capita')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Collapse metrics' })).toBeInTheDocument();
       expect(screen.queryByTitle('Expand more metrics')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByText('#6 / 195 countries'));
+      expect(onNationalGhgRankClick).toHaveBeenCalledOnce();
+      expect(screen.getByText('Per capita')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByTitle('Click to collapse'));
+      expect(screen.queryByText('Per capita')).not.toBeInTheDocument();
     });
 
     it('shows a More metrics toggle instead of a National GHG tile for FIRs', () => {

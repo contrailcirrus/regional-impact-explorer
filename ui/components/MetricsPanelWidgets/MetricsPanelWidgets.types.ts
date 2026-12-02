@@ -54,29 +54,10 @@ export interface HeroImpactCardProps {
   readonly optionalMetrics?: React.ReactNode;
 }
 
-export interface CollapsedNationalGhgTileProps {
-  readonly nationalGhgComparison: string;
-  readonly isLoading: boolean;
-  readonly onExpand: () => void;
-}
-
 export interface FirMoreMetricsSectionProps {
   readonly isExpanded: boolean;
   readonly onToggle: () => void;
   readonly optionalMetrics: React.ReactNode;
-}
-
-export interface ExpandedNationalGhgCellProps {
-  readonly metrics: HeroScopeMetrics;
-  readonly isLoading: boolean;
-  readonly onCollapse: () => void;
-  readonly onNationalGhgRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
-}
-
-export interface ExpandedPerCapitaCellProps {
-  readonly metrics: HeroScopeMetrics;
-  readonly isLoading: boolean;
-  readonly onPerCapitaRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
 }
 
 export interface ExpandedCountryMetricsCardProps {

@@ -2,10 +2,11 @@ import { Flex } from 'antd';
 import React, { useState } from 'react';
 import { NOT_AVAILABLE_LABEL } from '../../../utils/metric_formatters/metric_formatters';
 import './HeroImpactCard.scss';
+import { FactoryIcon } from '../FactoryIcon/FactoryIcon';
+import { MetricCell } from '../MetricCell/MetricCell';
 import { MetricValue } from '../MetricValue/MetricValue';
 import { YoYBadge } from '../YoYBadge/YoYBadge';
 import { RankClickableBadge } from '../RankClickableBadge/RankClickableBadge';
-import { CollapsedNationalGhgTile } from '../CollapsedNationalGhgTile/CollapsedNationalGhgTile';
 import { FirMoreMetricsSection } from '../FirMoreMetricsSection/FirMoreMetricsSection';
 import { ExpandedCountryMetricsCard } from '../ExpandedCountryMetricsCard/ExpandedCountryMetricsCard';
 import type { HeroImpactCardProps } from '../MetricsPanelWidgets.types';
@@ -77,10 +78,15 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
               optionalMetrics={optionalMetrics}
             />
           ) : (
-            <CollapsedNationalGhgTile
-              nationalGhgComparison={nationalGhgComparison ?? NOT_AVAILABLE_LABEL}
+            <MetricCell
+              collapsed
+              icon={<FactoryIcon />}
+              label="vs. National GHG"
+              value={nationalGhgComparison ?? NOT_AVAILABLE_LABEL}
               isLoading={isLoading}
-              onExpand={() => {
+              comparison="of national GHG"
+              title="Expand more metrics"
+              onClick={() => {
                 setIsExpanded(true);
               }}
             />

@@ -1,7 +1,9 @@
 import * as React from 'react';
 import './ExpandedCountryMetricsCard.scss';
-import { ExpandedNationalGhgCell } from '../ExpandedNationalGhgCell/ExpandedNationalGhgCell';
-import { ExpandedPerCapitaCell } from '../ExpandedPerCapitaCell/ExpandedPerCapitaCell';
+import { NOT_AVAILABLE_LABEL } from '../../../utils/metric_formatters/metric_formatters';
+import { FactoryIcon } from '../FactoryIcon/FactoryIcon';
+import { MetricCell } from '../MetricCell/MetricCell';
+import { PersonIcon } from '../PersonIcon/PersonIcon';
 import type { ExpandedCountryMetricsCardProps } from '../MetricsPanelWidgets.types';
 
 export const ExpandedCountryMetricsCard: React.FC<ExpandedCountryMetricsCardProps> = ({
@@ -34,17 +36,34 @@ export const ExpandedCountryMetricsCard: React.FC<ExpandedCountryMetricsCardProp
     </button>
 
     <div className="mpw-expanded-country-card__grid">
-      <ExpandedNationalGhgCell
-        metrics={metrics}
+      <MetricCell
+        icon={<FactoryIcon />}
+        label="vs. National GHG"
+        value={metrics.nationalGhgComparison ?? NOT_AVAILABLE_LABEL}
         isLoading={isLoading}
-        onCollapse={onCollapse}
-        onNationalGhgRankClick={onNationalGhgRankClick}
+        comparison="of national GHG"
+        rank={metrics.nationalGhgRank}
+        rankNum={metrics.nationalGhgRankNum}
+        totalCount={metrics.totalCount}
+        onRankClick={onNationalGhgRankClick}
+        note={metrics.nationalGhgTotal && `${metrics.nationalGhgTotal} national GHG`}
+        onClick={onCollapse}
+        title="Click to collapse"
       />
-      <ExpandedPerCapitaCell
-        metrics={metrics}
-        isLoading={isLoading}
-        onPerCapitaRankClick={onPerCapitaRankClick}
-      />
+      {metrics.perCapitaValue !== undefined && (
+        <MetricCell
+          icon={<PersonIcon />}
+          label="Per capita"
+          value={metrics.perCapitaValue}
+          isLoading={isLoading}
+          comparison="/ person"
+          rank={metrics.perCapitaRank}
+          rankNum={metrics.perCapitaRankNum}
+          totalCount={metrics.totalCount}
+          onRankClick={onPerCapitaRankClick}
+          note={metrics.perCapitaVsWorldAvg || metrics.populationFormatted}
+        />
+      )}
       {optionalMetrics}
     </div>
   </div>

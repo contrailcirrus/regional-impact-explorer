@@ -4,6 +4,7 @@ export { ModalShell } from './ModalShell/ModalShell';
 export { FirTypeLabelWithModal } from './FirTypeLabelWithModal/FirTypeLabelWithModal';
 export { FirChipSelector } from './FirChipSelector/FirChipSelector';
 export { MetricValue } from './MetricValue/MetricValue';
+export { MetricCell } from './MetricCell/MetricCell';
 export { AboveCountryIcon } from './AboveCountryIcon/AboveCountryIcon';
 export { OutgoingIcon } from './OutgoingIcon/OutgoingIcon';
 export { ControlledFirsIcon } from './ControlledFirsIcon/ControlledFirsIcon';
@@ -14,10 +15,7 @@ export { RankClickableBadge } from './RankClickableBadge/RankClickableBadge';
 export { HeroImpactCard } from './HeroImpactCard/HeroImpactCard';
 
 export type {
-  CollapsedNationalGhgTileProps,
   ExpandedCountryMetricsCardProps,
-  ExpandedNationalGhgCellProps,
-  ExpandedPerCapitaCellProps,
   FirChipSelectorProps,
   FirIdentifiable,
   FirMoreMetricsSectionProps,
@@ -25,5 +23,6 @@ export type {
   ModalShellProps,
   RankBadgeColors,
 } from './MetricsPanelWidgets.types';
+export type { MetricCellProps } from './MetricCell/MetricCell';
 
 export * from './utils/utils';

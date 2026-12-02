@@ -5,14 +5,12 @@ import {
   AboveCountryIcon,
   ControlledFirsIcon,
   FirChipSelector,
-  hasDisplayValue,
   HeroImpactCard,
-  MetricValue,
+  MetricCell,
   OutgoingIcon,
   OverflightIcon,
   PopupIcon,
   RadiativeForcingIcon,
-  RankClickableBadge,
 } from '../../MetricsPanelWidgets';
 
 interface ConsolidatedMetricsSectionProps {
@@ -112,48 +110,28 @@ export const ConsolidatedMetricsSection: React.FC<ConsolidatedMetricsSectionProp
             optionalMetrics={
               <>
                 {/* Metric 3: Contrail mean radiative forcing value & rank */}
-                <div className="contrail-metrics-panel__metric">
-                  <Flex align="center" className="contrail-metrics-panel__metric-heading">
-                    <RadiativeForcingIcon />
-                    <span className="contrail-metrics-panel__metric-label">
-                      Contrail mean radiative forcing
-                    </span>
-                  </Flex>
-                  <Flex align="baseline" className="contrail-metrics-panel__metric-value">
-                    <MetricValue
-                      value={data.impactDensity}
-                      isLoading={Boolean(data.isLoading)}
-                      size="14.5px"
-                    />
-                  </Flex>
-                  {!data.isLoading && hasDisplayValue(data.impactDensityRank) && (
-                    <RankClickableBadge
-                      text={data.impactDensityRank}
-                      rankNum={data.densityRankNum}
-                      totalCount={data.totalCountryCount ?? undefined}
-                      onClick={(e) => {
-                        openRanking('mean_rf_mw_per_sq_m', 'Contrail mean radiative forcing', e);
-                      }}
-                    />
-                  )}
-                </div>
+                <MetricCell
+                  icon={<RadiativeForcingIcon />}
+                  label="Contrail mean radiative forcing"
+                  value={data.impactDensity}
+                  isLoading={Boolean(data.isLoading)}
+                  size="14.5px"
+                  rank={data.impactDensityRank}
+                  rankNum={data.densityRankNum}
+                  totalCount={data.totalCountryCount ?? undefined}
+                  onRankClick={(e) => {
+                    openRanking('mean_rf_mw_per_sq_m', 'Contrail mean radiative forcing', e);
+                  }}
+                />
 
                 {/* Metric 4: Overflight fraction */}
-                <div className="contrail-metrics-panel__metric">
-                  <Flex align="center" className="contrail-metrics-panel__metric-heading">
-                    <OverflightIcon />
-                    <span className="contrail-metrics-panel__metric-label">
-                      Contrail impact from overflight
-                    </span>
-                  </Flex>
-                  <Flex align="baseline" className="contrail-metrics-panel__metric-value">
-                    <MetricValue
-                      value={data.overflightFraction}
-                      isLoading={Boolean(data.isLoading)}
-                      size="14.5px"
-                    />
-                  </Flex>
-                </div>
+                <MetricCell
+                  icon={<OverflightIcon />}
+                  label="Contrail impact from overflight"
+                  value={data.overflightFraction}
+                  isLoading={Boolean(data.isLoading)}
+                  size="14.5px"
+                />
               </>
             }
           />
@@ -230,14 +208,10 @@ export const ConsolidatedMetricsSection: React.FC<ConsolidatedMetricsSectionProp
             }}
             optionalMetrics={
               outgoingExplorerUrl ? (
-                <div className="contrail-metrics-panel__metric">
-                  <Flex align="center" className="contrail-metrics-panel__metric-heading">
-                    <OutgoingIcon />
-                    <span className="contrail-metrics-panel__metric-label">
-                      Highest impact outgoing flights
-                    </span>
-                  </Flex>
-                  <Flex align="baseline" className="contrail-metrics-panel__metric-value">
+                <MetricCell
+                  icon={<OutgoingIcon />}
+                  label="Highest impact outgoing flights"
+                  valueContent={
                     <a
                       href={outgoingExplorerUrl}
                       target="_blank"
@@ -249,8 +223,8 @@ export const ConsolidatedMetricsSection: React.FC<ConsolidatedMetricsSectionProp
                       Explore flights
                       <PopupIcon size={11} />
                     </a>
-                  </Flex>
-                </div>
+                  }
+                />
               ) : null
             }
           />
@@ -320,72 +294,44 @@ export const ConsolidatedMetricsSection: React.FC<ConsolidatedMetricsSectionProp
               optionalMetrics={
                 <>
                   {/* Metric 3: FIRs average mean radiative forcing */}
-                  <div className="contrail-metrics-panel__metric">
-                    <Flex align="center" className="contrail-metrics-panel__metric-heading">
-                      <RadiativeForcingIcon />
-                      <span className="contrail-metrics-panel__metric-label">
-                        Contrail mean radiative forcing
-                      </span>
-                    </Flex>
-                    <Flex align="baseline" className="contrail-metrics-panel__metric-value">
-                      <MetricValue
-                        value={data.firDensity}
-                        isLoading={Boolean(data.isLoading)}
-                        size="14.5px"
-                      />
-                    </Flex>
-                    {!data.isLoading && hasDisplayValue(data.firDensityRank) && (
-                      <RankClickableBadge
-                        text={data.firDensityRank}
-                        rankNum={data.firDensityRankNum}
-                        totalCount={data.totalCountryCount ?? undefined}
-                        onClick={(e) => {
-                          openRanking(
-                            'fir_total_mean_rf_mw_per_sq_m',
-                            'Controlled FIRs mean radiative forcing',
-                            e
-                          );
-                        }}
-                      />
-                    )}
-                  </div>
+                  <MetricCell
+                    icon={<RadiativeForcingIcon />}
+                    label="Contrail mean radiative forcing"
+                    value={data.firDensity}
+                    isLoading={Boolean(data.isLoading)}
+                    size="14.5px"
+                    rank={data.firDensityRank}
+                    rankNum={data.firDensityRankNum}
+                    totalCount={data.totalCountryCount ?? undefined}
+                    onRankClick={(e) => {
+                      openRanking(
+                        'fir_total_mean_rf_mw_per_sq_m',
+                        'Controlled FIRs mean radiative forcing',
+                        e
+                      );
+                    }}
+                  />
 
                   {/* Domestic & International FIRs impact (shown when the
                        country controls an international FIR or has non-zero
                        international FIR impact) */}
                   {data.hasInternationalFir && (
                     <>
-                      <div className="contrail-metrics-panel__metric">
-                        <Flex align="center" className="contrail-metrics-panel__metric-heading">
-                          <ControlledFirsIcon />
-                          <span className="contrail-metrics-panel__metric-label">
-                            Domestic FIRs impact ({gwpLabel})
-                          </span>
-                        </Flex>
-                        <Flex align="baseline" className="contrail-metrics-panel__metric-value">
-                          <MetricValue
-                            value={data.firDomImpact}
-                            isLoading={Boolean(data.isLoading)}
-                            size="14.5px"
-                          />
-                        </Flex>
-                      </div>
+                      <MetricCell
+                        icon={<ControlledFirsIcon />}
+                        label={`Domestic FIRs impact (${gwpLabel})`}
+                        value={data.firDomImpact}
+                        isLoading={Boolean(data.isLoading)}
+                        size="14.5px"
+                      />
 
-                      <div className="contrail-metrics-panel__metric">
-                        <Flex align="center" className="contrail-metrics-panel__metric-heading">
-                          <ControlledFirsIcon />
-                          <span className="contrail-metrics-panel__metric-label">
-                            International FIRs impact ({gwpLabel})
-                          </span>
-                        </Flex>
-                        <Flex align="baseline" className="contrail-metrics-panel__metric-value">
-                          <MetricValue
-                            value={data.firIntImpact}
-                            isLoading={Boolean(data.isLoading)}
-                            size="14.5px"
-                          />
-                        </Flex>
-                      </div>
+                      <MetricCell
+                        icon={<ControlledFirsIcon />}
+                        label={`International FIRs impact (${gwpLabel})`}
+                        value={data.firIntImpact}
+                        isLoading={Boolean(data.isLoading)}
+                        size="14.5px"
+                      />
                     </>
                   )}
                 </>
