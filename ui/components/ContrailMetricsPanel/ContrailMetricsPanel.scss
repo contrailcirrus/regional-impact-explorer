@@ -60,8 +60,7 @@
   &__row {
     display: grid;
     gap: var(--spacing-4);
-    grid-template-columns: 1fr 236px;
-    // grid-template-columns: 1fr calc(var(--expanded-country-card-width) + var(--spacing-4) * 2);
+    grid-template-columns: 1fr var(--metrics-card-width);
   }
 
   &__description {

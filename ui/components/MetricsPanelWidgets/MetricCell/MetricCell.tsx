@@ -59,7 +59,7 @@ export const MetricCell: React.FC<MetricCellProps> = ({
           : undefined
       }
     >
-      <div className={collapsed ? 'mpw-metric-cell__content' : undefined}>
+      <div className="mpw-metric-cell__content">
         <Flex align="center" className="mpw-metric-cell__heading">
           {icon}
           <span className="mpw-metric-cell__label">{label}</span>
