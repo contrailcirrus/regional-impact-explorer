@@ -1,3 +1,4 @@
+import { WebMercatorViewport } from '@deck.gl/core';
 import { describe, expect, it } from 'vitest';
 import { computeCameraTarget, INITIAL_ZOOM } from './dashboard_camera_utils';
 
@@ -26,6 +27,34 @@ describe('computeCameraTarget', () => {
     expect(target!.latitude).toBeCloseTo(5, 0);
     expect(target!.zoom).toBeGreaterThanOrEqual(INITIAL_ZOOM);
     expect(target!.zoom).toBeLessThanOrEqual(7);
+  });
+
+  it('centers fitted features in the viewport area to the right of a left inset', () => {
+    const polygon = {
+      type: 'Feature',
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [-10, 0],
+            [10, 0],
+            [10, 10],
+            [-10, 10],
+            [-10, 0],
+          ],
+        ],
+      },
+    };
+    const viewportSize = { width: 900, height: 600 };
+    const leftInset = 200;
+    const target = computeCameraTarget([polygon], viewportSize, 50, leftInset);
+
+    expect(target).not.toBeNull();
+    const projectedCenter = new WebMercatorViewport({
+      ...viewportSize,
+      ...target!,
+    }).project([0, 5]);
+    expect(projectedCenter[0]).toBeCloseTo((leftInset + viewportSize.width) / 2, 0);
   });
 
   it('centers antimeridian-crossing bounds around the dateline', () => {
@@ -98,6 +127,9 @@ describe('computeCameraTarget', () => {
   it('returns null for invalid viewport dimensions or empty features', () => {
     expect(computeCameraTarget([], { width: 900, height: 600 }, 50)).toBeNull();
     expect(computeCameraTarget([], { width: 0, height: 600 }, 50)).toBeNull();
+    expect(
+      computeCameraTarget([{ type: 'Feature' }], { width: 900, height: 600 }, 50, 800)
+    ).toBeNull();
   });
 
   it('returns null when padding leaves no inner viewport area', () => {

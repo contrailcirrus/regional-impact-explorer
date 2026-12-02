@@ -49,6 +49,7 @@ describe('RegionalDashboardDeckMap', () => {
     render(
       <RegionalDashboardDeckMap
         country=""
+        cameraLeftInset={0}
         worldCountries={null}
         selectedCountryFeatures={[]}
         domesticFirs={{ type: 'FeatureCollection', features: [] }}
@@ -122,6 +123,7 @@ describe('RegionalDashboardDeckMap', () => {
     render(
       <RegionalDashboardDeckMap
         country=""
+        cameraLeftInset={0}
         worldCountries={worldCountries}
         selectedCountryFeatures={[]}
         domesticFirs={domesticFirs}
@@ -142,6 +144,7 @@ describe('RegionalDashboardDeckMap', () => {
   it('reuses static layers when only the rendered grid changes', () => {
     const commonProps = {
       country: '',
+      cameraLeftInset: 0,
       worldCountries: null,
       selectedCountryFeatures: [],
       domesticFirs: { type: 'FeatureCollection' as const, features: [] },

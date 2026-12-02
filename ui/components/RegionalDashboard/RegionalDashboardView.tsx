@@ -1,5 +1,5 @@
 import { Flex } from 'antd';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ContrailMetricsPanel } from '../ContrailMetricsPanel/ContrailMetricsPanel';
 import {
   findCountryFeaturesForSelection,
@@ -85,6 +85,28 @@ import { RegionalDashboardDeckMap } from './RegionalDashboardDeckMap';
 import { INITIAL_ZOOM } from '../../utils/dashboard_geo/dashboard_camera_utils';
 
 export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ initialYear }) => {
+  const metricsColumnRef = useRef<HTMLDivElement>(null);
+  const [cameraLeftInset, setCameraLeftInset] = useState(0);
+  useLayoutEffect(() => {
+    const metricsColumn = metricsColumnRef.current;
+    if (!metricsColumn) return;
+
+    const updateCameraLeftInset = () => {
+      const nextInset = metricsColumn.getBoundingClientRect().right;
+      setCameraLeftInset((previous) => (previous === nextInset ? previous : nextInset));
+    };
+
+    updateCameraLeftInset();
+    const resizeObserver = new ResizeObserver(updateCameraLeftInset);
+    resizeObserver.observe(metricsColumn);
+    window.addEventListener('resize', updateCameraLeftInset);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', updateCameraLeftInset);
+    };
+  }, []);
+
   // The initial country still awaiting the backend's country list: the
   // locale-based guess (e.g. `de-CH` -> CH), or '' (no country known yet) when
   // the locale has no region. Once the list arrives, a listed guess is kept and
@@ -1028,6 +1050,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
       <div className="regional-dashboard__main">
         <RegionalDashboardDeckMap
           country={filters.country}
+          cameraLeftInset={cameraLeftInset}
           worldCountries={worldCountriesGeoJson}
           selectedCountryFeatures={selectedCountryFeatures}
           domesticFirs={selectedFirGeoJsons.domestic}
@@ -1042,7 +1065,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
         <div className="regional-dashboard__content">
           <Flex className="regional-dashboard__columns">
             {/* LEFT COLUMN: Translucent metrics & temporal analysis */}
-            <div className="regional-dashboard__metrics-column">
+            <div className="regional-dashboard__metrics-column" ref={metricsColumnRef}>
               {/* Metrics, Explanatory Text and Country Summary */}
               <AppErrorBoundary>
                 <ContrailMetricsPanel

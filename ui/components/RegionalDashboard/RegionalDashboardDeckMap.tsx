@@ -19,6 +19,7 @@ import './RegionalDashboardDeckMap.scss';
 
 interface RegionalDashboardDeckMapProps {
   country: string;
+  cameraLeftInset: number;
   worldCountries: WorldCountriesGeoJson | null;
   selectedCountryFeatures: readonly WorldCountryFeature[];
   domesticFirs: FirFeatureCollection;
@@ -45,7 +46,6 @@ const MAPBOX_TILES_URL =
     ? `https://api.mapbox.com/styles/v1/${MAPBOX_STYLE}/tiles/512/{z}/{x}/{y}?access_token=${MAPBOX_TOKEN}`
     : null;
 const COUNTRY_PICKER_LAYER_ID = 'regional-country-picker';
-const CAMERA_VIEWPORT_WIDTH_RATIO = 0.6;
 const CAMERA_VIEWPORT_HEIGHT_RATIO = 0.85;
 const MIN_CAMERA_VIEWPORT_DIMENSION = 320;
 const FALLBACK_CAMERA_VIEWPORT_WIDTH = 1200;
@@ -80,6 +80,7 @@ const toDeckGeoJson = (data: WorldCountriesGeoJson | FirFeatureCollection): GeoJ
 
 export const RegionalDashboardDeckMap = ({
   country,
+  cameraLeftInset,
   worldCountries,
   selectedCountryFeatures,
   domesticFirs,
@@ -113,8 +114,7 @@ export const RegionalDashboardDeckMap = ({
 
     const viewportWidth = Math.max(
       MIN_CAMERA_VIEWPORT_DIMENSION,
-      (typeof window === 'undefined' ? FALLBACK_CAMERA_VIEWPORT_WIDTH : window.innerWidth) *
-        CAMERA_VIEWPORT_WIDTH_RATIO
+      typeof window === 'undefined' ? FALLBACK_CAMERA_VIEWPORT_WIDTH : window.innerWidth
     );
     const viewportHeight = Math.max(
       MIN_CAMERA_VIEWPORT_DIMENSION,
@@ -124,7 +124,8 @@ export const RegionalDashboardDeckMap = ({
     const cameraTarget = computeCameraTarget(
       targetFeatures,
       { width: viewportWidth, height: viewportHeight },
-      Math.min(viewportWidth, viewportHeight) * CAMERA_PADDING_RATIO
+      Math.min(viewportWidth, viewportHeight) * CAMERA_PADDING_RATIO,
+      cameraLeftInset
     );
     if (!cameraTarget) return;
 
@@ -139,7 +140,7 @@ export const RegionalDashboardDeckMap = ({
       });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [country, domesticFirs, internationalFirs, selectedCountryFeatures]);
+  }, [cameraLeftInset, country, domesticFirs, internationalFirs, selectedCountryFeatures]);
 
   const handleClick = useCallback(
     (info: PickingInfo) => {

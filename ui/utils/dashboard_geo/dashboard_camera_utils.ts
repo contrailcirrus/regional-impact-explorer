@@ -21,7 +21,8 @@ export type CameraTarget = Pick<MapViewState, 'longitude' | 'latitude' | 'zoom'>
 export function computeCameraTarget(
   features: readonly unknown[],
   viewportSize: CameraViewportSize,
-  padding: number
+  padding: number,
+  leftInset = 0
 ): CameraTarget | null {
   if (
     features.length === 0 ||
@@ -31,7 +32,9 @@ export function computeCameraTarget(
     viewportSize.height <= 0 ||
     !Number.isFinite(padding) ||
     padding < 0 ||
-    padding * 2 >= viewportSize.width ||
+    !Number.isFinite(leftInset) ||
+    leftInset < 0 ||
+    leftInset + padding * 2 >= viewportSize.width ||
     padding * 2 >= viewportSize.height
   ) {
     return null;
@@ -55,7 +58,14 @@ export function computeCameraTarget(
       [west, south],
       [east, north],
     ],
-    { padding }
+    {
+      padding: {
+        top: padding,
+        right: padding,
+        bottom: padding,
+        left: padding + leftInset,
+      },
+    }
   );
 
   return {
