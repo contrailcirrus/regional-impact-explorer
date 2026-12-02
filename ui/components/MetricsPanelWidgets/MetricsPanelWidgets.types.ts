@@ -14,10 +14,7 @@ export interface RankBadgeColors {
 export interface ModalShellProps {
   readonly isOpen: boolean;
   readonly onClose: () => void;
-  readonly top: number;
-  readonly left: number;
-  readonly width: number;
-  readonly height: number;
+  readonly size: 'rankings' | 'series';
   readonly headerContent: React.ReactNode;
   readonly headerControls?: React.ReactNode;
   readonly footer?: React.ReactNode;

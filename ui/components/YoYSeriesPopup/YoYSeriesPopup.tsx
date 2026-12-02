@@ -101,17 +101,6 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
 
   if (!isOpen) return null;
 
-  // Center the popup in the viewport.
-  const popupWidth = 470;
-  const popupHeight = 280;
-  let left = 16;
-  let top = 20;
-
-  if (typeof window !== 'undefined') {
-    left = Math.max(16, (window.innerWidth - popupWidth) / 2);
-    top = Math.max(20, (window.innerHeight - popupHeight) / 2);
-  }
-
   const points = data?.points ?? [];
   const { minVal, yUpper } = computeSeriesScale(points);
 
@@ -177,10 +166,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
     <ModalShell
       isOpen={isOpen}
       onClose={onClose}
-      top={top}
-      left={left}
-      width={popupWidth}
-      height={popupHeight}
+      size="series"
       headerContent={
         <>
           <Flex align="center" className="yoy-series-popup__header-badges">

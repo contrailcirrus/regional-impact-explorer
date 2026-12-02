@@ -140,33 +140,6 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
     return filteredItems.find(isSelected) ?? null;
   }, [filteredItems, isSelected]);
 
-  const [, setWindowResizeEpoch] = useState<number>(0);
-
-  // Recompute popup coordinates when the window resizes
-  useEffect(() => {
-    if (!isOpen) return;
-    let resizeRaf: number | null = null;
-    const handleResize = () => {
-      const runResize = () => {
-        resizeRaf = null;
-        setWindowResizeEpoch((n) => n + 1);
-      };
-      if (typeof requestAnimationFrame === 'function') {
-        if (resizeRaf != null) return;
-        resizeRaf = requestAnimationFrame(runResize);
-      } else {
-        runResize();
-      }
-    };
-    window.addEventListener('resize', handleResize);
-    return () => {
-      window.removeEventListener('resize', handleResize);
-      if (resizeRaf != null && typeof cancelAnimationFrame === 'function') {
-        cancelAnimationFrame(resizeRaf);
-      }
-    };
-  }, [isOpen]);
-
   // Auto-scroll so selected country/FIR is in the middle of the popup list
   useLayoutEffect(() => {
     if (!isOpen || loading || !data) return;
@@ -190,20 +163,6 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
   }, [isOpen, loading, data, searchQuery]);
 
   if (!isOpen) return null;
-
-  // Center the rankings modal in the viewport.
-  const popupWidth = 460;
-  let popupHeight = 580;
-  let left = 16;
-  let top = 20;
-
-  if (typeof window !== 'undefined') {
-    // Dynamically extend popup height up to 760px when viewport height permits
-    // (leaving at least 60px margin)
-    popupHeight = Math.min(760, Math.max(580, window.innerHeight - 60));
-    left = Math.max(16, (window.innerWidth - popupWidth) / 2);
-    top = Math.max(20, (window.innerHeight - popupHeight) / 2);
-  }
 
   const renderRankingRow = (item: RankingItem, rank: number | null) => {
     const selected = item === selectedItem;
@@ -366,10 +325,7 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
     <ModalShell
       isOpen={isOpen}
       onClose={onClose}
-      top={top}
-      left={left}
-      width={popupWidth}
-      height={popupHeight}
+      size="rankings"
       headerPadding="16px 20px 12px 20px"
       closeButtonVariant="transparent"
       closeButtonTitle="Close ranking window (Esc)"

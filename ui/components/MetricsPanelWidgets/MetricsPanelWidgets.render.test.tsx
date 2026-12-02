@@ -101,10 +101,7 @@ describe('MetricsPanelWidgets render', () => {
         <ModalShell
           isOpen={false}
           onClose={onClose}
-          top={20}
-          left={30}
-          width={460}
-          height={580}
+          size="rankings"
           headerContent="Header title"
           children={null}
         />
@@ -120,10 +117,7 @@ describe('MetricsPanelWidgets render', () => {
         <ModalShell
           isOpen
           onClose={onClose}
-          top={40}
-          left={50}
-          width={460}
-          height={580}
+          size="rankings"
           headerPadding="16px 20px 12px 20px"
           closeButtonVariant="transparent"
           closeButtonTitle="Close ranking window (Esc)"
@@ -146,16 +140,31 @@ describe('MetricsPanelWidgets render', () => {
       );
     });
 
+    it('uses the selected size variant and centers the modal in its overlay', () => {
+      const { container } = render(
+        <ModalShell
+          isOpen
+          onClose={vi.fn()}
+          size="rankings"
+          headerContent="Header title"
+        >
+          Body content
+        </ModalShell>
+      );
+
+      expect(container.querySelector('.mpw-modal-overlay')).toHaveClass('mpw-modal-overlay');
+      expect(container.querySelector('.mpw-modal-card')).toHaveClass(
+        'mpw-modal-card--rankings'
+      );
+    });
+
     it('closes on backdrop click but not on card click', () => {
       const onClose = vi.fn();
       const { container } = render(
         <ModalShell
           isOpen
           onClose={onClose}
-          top={20}
-          left={30}
-          width={470}
-          height={280}
+          size="series"
           headerContent="Header title"
         >
           <span>Body content</span>
@@ -180,10 +189,7 @@ describe('MetricsPanelWidgets render', () => {
         <ModalShell
           isOpen
           onClose={onClose}
-          top={20}
-          left={30}
-          width={470}
-          height={280}
+          size="series"
           headerContent="Header title"
         >
           Body content

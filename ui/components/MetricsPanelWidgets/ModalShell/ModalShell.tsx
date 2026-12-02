@@ -7,10 +7,7 @@ import { useEscapeToClose } from '../utils/utils';
 export const ModalShell: React.FC<ModalShellProps> = ({
   isOpen,
   onClose,
-  top,
-  left,
-  width,
-  height,
+  size,
   headerContent,
   headerControls,
   footer,
@@ -30,13 +27,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
         onClick={(e) => {
           e.stopPropagation();
         }}
-        className="mpw-modal-card"
-        style={{
-          top: `${top}px`,
-          left: `${left}px`,
-          width: `${width}px`,
-          height: `${height}px`,
-        }}
+        className={`mpw-modal-card mpw-modal-card--${size}`}
       >
         <ModalHeader
           headerContent={headerContent}

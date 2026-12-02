@@ -1,5 +1,8 @@
 .mpw-modal-overlay {
+  align-items: center;
   bottom: 0;
+  display: flex;
+  justify-content: center;
   left: 0;
   pointer-events: auto;
   position: fixed;
@@ -31,5 +34,15 @@
   max-height: calc(100vh - 40px);
   max-width: calc(100vw - 32px);
   overflow: hidden;
-  position: fixed;
+  position: relative;
+  z-index: 1;
+  width: 470px;
+}
+
+.mpw-modal-card--rankings {
+  height: min(760px, max(580px, calc(100vh - 60px)));
+}
+
+.mpw-modal-card--series {
+  height: 280px;
 }
