@@ -22,7 +22,7 @@ describe('MetricsPanelWidgets render', () => {
   describe('HeroImpactCard', () => {
     it('shows a collapsed National GHG tile by default and expands on toggle', () => {
       const onNationalGhgRankClick = vi.fn();
-      render(
+      const { container } = render(
         <HeroImpactCard
           title="Above country"
           metrics={sampleMetrics}
@@ -45,10 +45,12 @@ describe('MetricsPanelWidgets render', () => {
       expect(
         screen.getByText('Contrail mean radiative forcing').closest('[aria-hidden="true"]')
       ).toBeInTheDocument();
+      expect(container.querySelector('.mpw-metric-group__expand-icon')).toBeInTheDocument();
       const nationalGhgRank = screen.getByText('#6 / 195 countries');
 
       fireEvent.click(screen.getByTitle('Expand more metrics'));
 
+      expect(container.querySelector('.mpw-metric-group__expand-icon')).toBeNull();
       expect(screen.getByText('Per capita')).toBeInTheDocument();
       expect(screen.getByText('Contrail mean radiative forcing')).toBeInTheDocument();
       expect(screen.getByText('3.2%')).toBeInTheDocument();

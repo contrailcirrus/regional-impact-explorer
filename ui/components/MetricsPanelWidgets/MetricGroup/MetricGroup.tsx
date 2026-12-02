@@ -1,5 +1,5 @@
 import { Flex } from 'antd';
-import { CaretUpOutlined } from '@ant-design/icons';
+import { CaretUpOutlined, ExpandAltOutlined } from '@ant-design/icons';
 import * as React from 'react';
 import './MetricGroup.scss';
 import { MetricValue } from '../MetricValue/MetricValue';
@@ -151,6 +151,9 @@ export const MetricGroup: React.FC<MetricGroupProps> = (props) => {
           </div>
         </div>
       </div>
+      {!isExpanded && (
+        <ExpandAltOutlined aria-hidden="true" className="mpw-metric-group__expand-icon" />
+      )}
     </div>
   );
 };
