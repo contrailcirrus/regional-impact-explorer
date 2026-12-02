@@ -1039,56 +1039,58 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
           onFeatureClick={handleMapFeatureClick}
         />
 
-        <Flex className="regional-dashboard__columns">
-          {/* LEFT COLUMN: Translucent metrics & temporal analysis */}
-          <div className="regional-dashboard__metrics-column">
-            {/* Metrics, Explanatory Text and Country Summary */}
-            <AppErrorBoundary>
-              <ContrailMetricsPanel
-                filters={filters}
-                onSelectCountry={handleSelectCountry}
-                onSelectFir={handleSelectFir}
-                selectedFirId={selectedFirId}
+        <div className="regional-dashboard__content">
+          <Flex className="regional-dashboard__columns">
+            {/* LEFT COLUMN: Translucent metrics & temporal analysis */}
+            <div className="regional-dashboard__metrics-column">
+              {/* Metrics, Explanatory Text and Country Summary */}
+              <AppErrorBoundary>
+                <ContrailMetricsPanel
+                  filters={filters}
+                  onSelectCountry={handleSelectCountry}
+                  onSelectFir={handleSelectFir}
+                  selectedFirId={selectedFirId}
+                />
+              </AppErrorBoundary>
+
+              {/* Extra spacing at the bottom of the scrollable metrics */}
+              <div className="regional-dashboard__bottom-spacer" />
+            </div>
+
+            {/* Map controls float over the open side of the map */}
+            <div className="regional-dashboard__map-column">
+              <MapModeToggleBar
+                overlayMode={overlayMode}
+                onToggleOverlayMode={handleToggleOverlayMode}
+                playbackMode={playbackMode}
+                gridAvailability={gridAvailability}
+                onSelectPlaybackMode={handleSelectPlaybackMode}
               />
-            </AppErrorBoundary>
+            </div>
+          </Flex>
 
-            {/* Extra spacing at the bottom of the scrollable metrics */}
-            <div className="regional-dashboard__bottom-spacer" />
-          </div>
-
-          {/* Map controls float over the open side of the map */}
-          <div className="regional-dashboard__map-column">
-            <MapModeToggleBar
-              overlayMode={overlayMode}
-              onToggleOverlayMode={handleToggleOverlayMode}
-              playbackMode={playbackMode}
-              gridAvailability={gridAvailability}
-              onSelectPlaybackMode={handleSelectPlaybackMode}
-            />
-          </div>
-        </Flex>
-
-        <MapControlsOverlay
-          playbackMode={playbackMode}
-          currentMonthIdx={currentMonthIdx}
-          currentHourIdx={currentHourIdx}
-          isPlaying={isPlaying}
-          isBufferingSequence={isBufferingSequence}
-          onTogglePlaying={handleTogglePlaying}
-          onSelectMonthIdx={handleSelectMonthIdx}
-          onSelectHourIdx={handleSelectHourIdx}
-          isMapReady={isMapReady}
-          gridStatus={gridStatus}
-          gridLoadProgress={gridLoadProgress}
-          overlayMode={overlayMode}
-          country={filters.country}
-          year={filters.year}
-          gwp={filters.gwp}
-          selectedFirId={selectedFirId}
-          gridValueMax={gridValueMax}
-          gridGwpFactors={gridGwpFactors}
-          activeGridDimensions={activeGridDimensions}
-        />
+          <MapControlsOverlay
+            playbackMode={playbackMode}
+            currentMonthIdx={currentMonthIdx}
+            currentHourIdx={currentHourIdx}
+            isPlaying={isPlaying}
+            isBufferingSequence={isBufferingSequence}
+            onTogglePlaying={handleTogglePlaying}
+            onSelectMonthIdx={handleSelectMonthIdx}
+            onSelectHourIdx={handleSelectHourIdx}
+            isMapReady={isMapReady}
+            gridStatus={gridStatus}
+            gridLoadProgress={gridLoadProgress}
+            overlayMode={overlayMode}
+            country={filters.country}
+            year={filters.year}
+            gwp={filters.gwp}
+            selectedFirId={selectedFirId}
+            gridValueMax={gridValueMax}
+            gridGwpFactors={gridGwpFactors}
+            activeGridDimensions={activeGridDimensions}
+          />
+        </div>
       </div>
     </div>
   );

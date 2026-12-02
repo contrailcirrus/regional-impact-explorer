@@ -74,6 +74,23 @@
     width: 100%;
   }
 
+  &__content {
+    height: 100%;
+    inset: 0;
+    margin-inline: auto;
+    max-width: var(--max-width);
+    pointer-events: none;
+    position: absolute;
+    width: 100%;
+    z-index: 1;
+
+    .map-controls__timeline-card,
+    .map-controls__boundary-card,
+    .map-controls__colorbar {
+      pointer-events: auto;
+    }
+  }
+
   &__columns {
     align-items: stretch;
     box-sizing: border-box;
