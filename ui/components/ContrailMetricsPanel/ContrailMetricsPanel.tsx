@@ -105,21 +105,6 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
     [filters.country, filters.year, gwpLabel, onOpenYoYSeries]
   );
 
-  const hasSeededYoYPreviewRef = useRef(false);
-  useEffect(() => {
-    if (hasSeededYoYPreviewRef.current) return;
-    hasSeededYoYPreviewRef.current = true;
-    onOpenYoYSeries({
-      metricKey: 'co2e_gwp_tonnes',
-      metricTitle: `Total contrail impact (${gwpLabel})`,
-      categoryTitle: 'Above country',
-      selectedCountry: filters.country,
-      selectedFirId: null,
-      year: filters.year,
-      gwp: gwpLabel,
-    });
-  }, [filters.country, filters.year, gwpLabel, onOpenYoYSeries]);
-
   const computedFirIdx = useMemo(() => {
     return computeFirIndex(data.controlledFirRecords, selectedFirIdx, selectedFirId);
   }, [selectedFirId, selectedFirIdx, data.controlledFirRecords]);
