@@ -30,6 +30,7 @@
   --radius-primary: 10px;
   --map-inset: var(--spacing-2);
   --attribution-buffer: var(--spacing-4);
+  --dynamic-margin: max(var(--spacing-4), calc(50% - var(--max-width) / 2));
 }
 
 body {
