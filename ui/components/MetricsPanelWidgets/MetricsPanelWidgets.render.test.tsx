@@ -41,8 +41,10 @@ describe('MetricsPanelWidgets render', () => {
       expect(screen.getByText('Above country')).toBeInTheDocument();
       expect(screen.getByText('vs. National GHG')).toBeInTheDocument();
       expect(screen.getByText('3.2%')).toBeInTheDocument();
-      expect(screen.queryByText('Per capita')).not.toBeInTheDocument();
-      expect(screen.queryByText('Contrail mean radiative forcing')).not.toBeInTheDocument();
+      expect(screen.getByText('Per capita').closest('[aria-hidden="true"]')).toBeInTheDocument();
+      expect(
+        screen.getByText('Contrail mean radiative forcing').closest('[aria-hidden="true"]')
+      ).toBeInTheDocument();
       const nationalGhgRank = screen.getByText('#6 / 195 countries');
 
       fireEvent.click(screen.getByTitle('Expand more metrics'));
@@ -62,7 +64,7 @@ describe('MetricsPanelWidgets render', () => {
       fireEvent.click(screen.getByText('vs. National GHG'));
       expect(screen.getByText('Per capita')).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: 'Hide metrics' }));
-      expect(screen.queryByText('Per capita')).not.toBeInTheDocument();
+      expect(screen.getByText('Per capita').closest('[aria-hidden="true"]')).toBeInTheDocument();
     });
 
     it('shows a More metrics toggle instead of a National GHG tile for FIRs', () => {

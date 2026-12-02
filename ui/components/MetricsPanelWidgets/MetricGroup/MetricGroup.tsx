@@ -1,4 +1,5 @@
 import { Flex } from 'antd';
+import { CaretUpOutlined } from '@ant-design/icons';
 import * as React from 'react';
 import './MetricGroup.scss';
 import { MetricValue } from '../MetricValue/MetricValue';
@@ -36,21 +37,40 @@ interface ExpandableMetricGroupProps {
 
 export type MetricGroupProps = StaticMetricGroupProps | ExpandableMetricGroupProps;
 
-const MetricItem: React.FC<{ readonly metric: MetricGroupItem }> = ({ metric }) => {
+const MetricDetails: React.FC<{ readonly metric: MetricGroupItem }> = ({ metric }) => {
+  const { isLoading = false, rank, rankNum, totalCount, onRankClick, note } = metric;
+
+  if (isLoading) {
+    return null;
+  }
+
+  return (
+    <>
+      {hasDisplayValue(rank) && (
+        <RankClickableBadge
+          text={rank}
+          rankNum={rankNum}
+          totalCount={totalCount}
+          onClick={onRankClick}
+        />
+      )}
+      {note && <span className="mpw-metric-group__note">({note})</span>}
+    </>
+  );
+};
+
+const MetricItem: React.FC<{
+  readonly metric: MetricGroupItem;
+  readonly showDetails?: boolean;
+}> = ({ metric, showDetails = metric.isExpanded }) => {
   const {
     icon,
     label,
     value,
     valueContent,
-    isExpanded = false,
     isLoading = false,
     size = '14.5px',
     comparison,
-    rank,
-    rankNum,
-    totalCount,
-    onRankClick,
-    note,
   } = metric;
 
   return (
@@ -71,15 +91,7 @@ const MetricItem: React.FC<{ readonly metric: MetricGroupItem }> = ({ metric }) 
           </>
         )}
       </Flex>
-      {isExpanded && !isLoading && hasDisplayValue(rank) && (
-        <RankClickableBadge
-          text={rank}
-          rankNum={rankNum}
-          totalCount={totalCount}
-          onClick={onRankClick}
-        />
-      )}
-      {isExpanded && !isLoading && note && <span className="mpw-metric-group__note">({note})</span>}
+      {showDetails && <MetricDetails metric={metric} />}
     </div>
   );
 };
@@ -92,45 +104,53 @@ export const MetricGroup: React.FC<MetricGroupProps> = (props) => {
 
   const isExpandable = props.variant === 'expandable';
   const isExpanded = isExpandable && props.isExpanded;
-  const visibleMetrics = isExpandable && !isExpanded ? metrics.slice(0, 1) : metrics;
-  const metricItems = visibleMetrics.map((metric) => (
-    <MetricItem key={metric.id} metric={{ isExpanded, ...metric }} />
-  ));
-
   if (!isExpandable) {
-    return <>{metricItems}</>;
+    return (
+      <>
+        {metrics.map((metric) => (
+          <MetricItem key={metric.id} metric={metric} />
+        ))}
+      </>
+    );
   }
 
+  const firstMetric = metrics[0];
   return (
     <div
       className={`mpw-metric-group__panel${isExpanded ? ' mpw-metric-group__panel--expanded' : ' mpw-metric-group__panel--collapsed'}`}
       onClick={!isExpanded ? props.onToggle : undefined}
     >
-      <div className="mpw-metric-group__grid">{metricItems}</div>
-      {isExpanded && (
-        <button
-          onClick={props.onToggle}
-          title={isExpanded ? 'Hide metrics' : 'Expand more metrics'}
-          aria-label={isExpanded ? 'Hide metrics' : 'More metrics'}
-          aria-expanded={isExpanded}
-          className={`mpw-metric-group__toggle${
-            isExpanded ? ' mpw-metric-group__toggle--expanded' : ''
+      <div className="mpw-metric-group__grid">
+        <MetricItem metric={firstMetric} showDetails={false} />
+        <div
+          className={`mpw-metric-group__reveal${
+            isExpanded ? ' mpw-metric-group__reveal--expanded' : ''
           }`}
+          aria-hidden={!isExpanded}
+          inert={!isExpanded}
         >
-          <span>Hide metrics</span>
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className={`mpw-metric-group__chevron${
-              isExpanded ? ' mpw-metric-group__chevron--up' : ''
-            }`}
-          >
-            <path d="M7 10l5 5 5-5z" />
-          </svg>
-        </button>
-      )}
+          <div className="mpw-metric-group__reveal-content">
+            <MetricDetails metric={firstMetric} />
+            {metrics.slice(1).map((metric) => (
+              <MetricItem key={metric.id} metric={{ ...metric, isExpanded: true }} />
+            ))}
+            <button
+              onClick={isExpanded ? props.onToggle : undefined}
+              title={isExpanded ? 'Hide metrics' : 'Expand more metrics'}
+              aria-label={isExpanded ? 'Hide metrics' : 'More metrics'}
+              aria-expanded={isExpanded}
+              className="mpw-metric-group__toggle"
+            >
+              <span>Hide metrics</span>
+              <CaretUpOutlined
+                className={`mpw-metric-group__chevron${
+                  isExpanded ? '' : ' mpw-metric-group__chevron--down'
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

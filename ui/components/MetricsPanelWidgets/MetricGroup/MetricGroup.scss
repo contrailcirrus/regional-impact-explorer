@@ -39,8 +39,10 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2);
+    interpolate-size: allow-keywords;
     max-width: var(--metrics-card-width);
     padding: var(--spacing-2) var(--spacing-3);
+    transition: width 0.5s ease;
     width: max-content;
   }
 
@@ -57,7 +59,26 @@
 
   &__grid {
     display: grid;
+    gap: 0;
+  }
+
+  &__reveal {
+    contain: inline-size;
+    display: grid;
+    grid-template-rows: 0fr;
+    min-height: 0;
+    transition: grid-template-rows 0.5s ease;
+  }
+
+  &__reveal--expanded {
+    grid-template-rows: 1fr;
+  }
+
+  &__reveal-content {
+    display: grid;
     gap: var(--spacing-4);
+    min-height: 0;
+    overflow: hidden;
   }
 
   &__toggle {
@@ -80,19 +101,24 @@
     &:hover {
       background-color: var(--color-bg-secondary);
     }
-
-    &--expanded {
-      margin-top: 0;
-    }
   }
 
   &__chevron {
     color: var(--color-text-secondary);
     flex-shrink: 0;
+    font-size: 14px;
     transition: transform 0.2s ease;
 
-    &--up {
+    &--down {
       transform: rotate(180deg);
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mpw-metric-group__panel,
+  .mpw-metric-group__reveal,
+  .mpw-metric-group__chevron {
+    transition: none;
   }
 }
