@@ -19,9 +19,9 @@ import {
   subscribeToCountryCache,
 } from '../../utils/country_metadata';
 import type { CountryRankingsPopupRequest } from '../CountryRankingsPopup/CountryRankingsPopup';
+import type { YoYSeriesPopupRequest } from '../YoYSeriesPopup/YoYSeriesPopup';
 import { computeFirIndex, resolveSettledLoadingState } from '../MetricsPanelWidgets';
 import type { FilterState } from '../RegionalFilterDrawer/index';
-import { YoYSeriesPopup } from '../YoYSeriesPopup/YoYSeriesPopup';
 import { ConsolidatedMetricsSection } from './ConsolidatedMetricsSection';
 import { SelectedFirSection } from './SelectedFirSection';
 
@@ -34,6 +34,7 @@ export interface ContrailMetricsPanelProps {
   readonly onSelectFir?: (firId: string | null) => void;
   readonly selectedFirId?: string | null;
   readonly onOpenRankings: (request: CountryRankingsPopupRequest) => void;
+  readonly onOpenYoYSeries: (request: YoYSeriesPopupRequest) => void;
 }
 
 const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
@@ -42,6 +43,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
   onSelectFir,
   selectedFirId,
   onOpenRankings,
+  onOpenYoYSeries,
 }) => {
   const gwpLabel = filters.gwp || 'GWP50';
 
@@ -79,14 +81,6 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
     [filters.country, filters.year, gwpLabel, onOpenRankings, onSelectCountry, onSelectFir]
   );
 
-  const [activeYoYSeries, setActiveYoYSeries] = useState<{
-    readonly metricKey: string;
-    readonly metricTitle: string;
-    readonly categoryTitle: string;
-    readonly selectedFirId?: string | null;
-    readonly anchorRect: DOMRect | null;
-  } | null>(null);
-
   const openYoYSeries = useCallback(
     (
       metricKey: string,
@@ -98,21 +92,33 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
       } = {}
     ) => {
       e.stopPropagation();
-      const rect = e.currentTarget.getBoundingClientRect();
-      setActiveYoYSeries({
+      onOpenYoYSeries({
         metricKey,
         metricTitle,
         categoryTitle,
+        selectedCountry: filters.country,
         selectedFirId: options.firId ?? null,
-        anchorRect: rect,
+        year: filters.year,
+        gwp: gwpLabel,
       });
     },
-    []
+    [filters.country, filters.year, gwpLabel, onOpenYoYSeries]
   );
 
-  const closeYoYSeries = useCallback(() => {
-    setActiveYoYSeries(null);
-  }, []);
+  const hasSeededYoYPreviewRef = useRef(false);
+  useEffect(() => {
+    if (hasSeededYoYPreviewRef.current) return;
+    hasSeededYoYPreviewRef.current = true;
+    onOpenYoYSeries({
+      metricKey: 'co2e_gwp_tonnes',
+      metricTitle: `Total contrail impact (${gwpLabel})`,
+      categoryTitle: 'Above country',
+      selectedCountry: filters.country,
+      selectedFirId: null,
+      year: filters.year,
+      gwp: gwpLabel,
+    });
+  }, [filters.country, filters.year, gwpLabel, onOpenYoYSeries]);
 
   const computedFirIdx = useMemo(() => {
     return computeFirIndex(data.controlledFirRecords, selectedFirIdx, selectedFirId);
@@ -291,21 +297,6 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
         openYoYSeries={openYoYSeries}
       />
 
-      {/* Historical YoY Multi-Year Series Popup */}
-      {activeYoYSeries && (
-        <YoYSeriesPopup
-          isOpen={true}
-          onClose={closeYoYSeries}
-          metricKey={activeYoYSeries.metricKey}
-          metricTitle={activeYoYSeries.metricTitle}
-          categoryTitle={activeYoYSeries.categoryTitle}
-          selectedCountry={filters.country}
-          selectedFirId={activeYoYSeries.selectedFirId}
-          year={filters.year}
-          gwp={gwpLabel}
-          anchorRect={activeYoYSeries.anchorRect}
-        />
-      )}
     </div>
   );
 };

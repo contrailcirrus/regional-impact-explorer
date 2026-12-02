@@ -24,10 +24,8 @@ import {
 
 import './YoYSeriesPopup.scss';
 
-/** Props for the `YoYSeriesPopup` component. */
-export interface YoYSeriesPopupProps {
-  readonly isOpen: boolean;
-  readonly onClose: () => void;
+/** Request data used to open the app-level YoY popup. */
+export interface YoYSeriesPopupRequest {
   readonly metricKey: string;
   readonly metricTitle: string;
   readonly categoryTitle?: string;
@@ -35,12 +33,17 @@ export interface YoYSeriesPopupProps {
   readonly selectedFirId?: string | null;
   readonly year: number;
   readonly gwp?: string;
-  readonly anchorRect?: DOMRect | null;
+}
+
+/** Props for the `YoYSeriesPopup` component. */
+export interface YoYSeriesPopupProps extends YoYSeriesPopupRequest {
+  readonly isOpen: boolean;
+  readonly onClose: () => void;
 }
 
 /**
  * Fetches `/series/{metric}` for the selected country or FIR when opened,
- * positions the anchored modal dialog, and renders the SVG trend chart with
+ * centers the modal dialog in the viewport, and renders the SVG trend chart with
  * interactive year hover readouts.
  */
 export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
@@ -53,7 +56,6 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
   selectedFirId,
   year,
   gwp = 'GWP50',
-  anchorRect,
 }) => {
   const [data, setData] = useState<TimeSeriesData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -99,23 +101,15 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
 
   if (!isOpen) return null;
 
-  // Popup placement relative to anchorRect
+  // Center the popup in the viewport.
   const popupWidth = 470;
   const popupHeight = 280;
-  let left = 20;
+  let left = 16;
   let top = 20;
 
   if (typeof window !== 'undefined') {
-    if (anchorRect) {
-      left = anchorRect.left;
-      if (left + popupWidth > window.innerWidth - 20) {
-        left = Math.max(16, window.innerWidth - popupWidth - 20);
-      }
-      top = Math.max(20, Math.min(window.innerHeight - popupHeight - 20, anchorRect.top - 50));
-    } else {
-      left = Math.max(16, (window.innerWidth - popupWidth) / 2);
-      top = Math.max(20, (window.innerHeight - popupHeight) / 2);
-    }
+    left = Math.max(16, (window.innerWidth - popupWidth) / 2);
+    top = Math.max(20, (window.innerHeight - popupHeight) / 2);
   }
 
   const points = data?.points ?? [];

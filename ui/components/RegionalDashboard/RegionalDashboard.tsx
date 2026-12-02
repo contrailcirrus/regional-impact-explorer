@@ -8,6 +8,7 @@ import {
 } from '../../utils/country_metadata';
 import type { YearListStatus } from '../../utils/country_metadata';
 import type { CountryRankingsPopupRequest } from '../CountryRankingsPopup/CountryRankingsPopup';
+import type { YoYSeriesPopupRequest } from '../YoYSeriesPopup/YoYSeriesPopup';
 import {
   resolveYearGate,
   YEARS_EMPTY_TEXT,
@@ -25,7 +26,8 @@ import { RegionalDashboardView } from './RegionalDashboardView';
  */
 const RegionalDashboardInner: React.FC<{
   readonly onOpenRankings: (request: CountryRankingsPopupRequest) => void;
-}> = ({ onOpenRankings }) => {
+  readonly onOpenYoYSeries: (request: YoYSeriesPopupRequest) => void;
+}> = ({ onOpenRankings, onOpenYoYSeries }) => {
   const [yearState, setYearState] = useState<{
     readonly status: YearListStatus;
     readonly years: readonly number[];
@@ -54,7 +56,13 @@ const RegionalDashboardInner: React.FC<{
   const gate = resolveYearGate(yearState.status, yearState.years);
 
   if (gate.kind === 'ready') {
-    return <RegionalDashboardView initialYear={gate.initialYear} onOpenRankings={onOpenRankings} />;
+    return (
+      <RegionalDashboardView
+        initialYear={gate.initialYear}
+        onOpenRankings={onOpenRankings}
+        onOpenYoYSeries={onOpenYoYSeries}
+      />
+    );
   }
 
   const message =

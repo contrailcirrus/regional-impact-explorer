@@ -87,6 +87,7 @@ import { INITIAL_ZOOM } from '../../utils/dashboard_geo/dashboard_camera_utils';
 export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
   initialYear,
   onOpenRankings,
+  onOpenYoYSeries,
 }) => {
   const metricsColumnRef = useRef<HTMLDivElement>(null);
   const [cameraLeftInset, setCameraLeftInset] = useState(0);
@@ -1077,6 +1078,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
                   onSelectFir={handleSelectFir}
                   selectedFirId={selectedFirId}
                   onOpenRankings={onOpenRankings}
+                  onOpenYoYSeries={onOpenYoYSeries}
                 />
               </AppErrorBoundary>
 
