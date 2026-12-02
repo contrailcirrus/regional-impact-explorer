@@ -1,0 +1,55 @@
+.map-controls {
+  &__timeline-header {
+    gap: var(--spacing-2);
+  }
+
+  &__timeline-heading {
+    gap: var(--spacing-4);
+    min-width: 0;
+  }
+
+  &__timeline-title {
+    color: var(--color-text-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__buffering-badge {
+    background-color: var(--color-emphasis-subtle);
+    border-radius: 4px;
+    color: var(--color-emphasis);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    white-space: nowrap;
+  }
+
+  &__timeline-actions {
+    flex-shrink: 0;
+    gap: var(--spacing-2);
+  }
+
+  &__play-pause {
+    align-items: center;
+    background: var(--color-emphasis-subtle);
+    border: 1px solid var(--color-emphasis);
+    border-radius: 5px;
+    color: var(--color-emphasis);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 11px;
+    font-weight: 600;
+    gap: var(--spacing-1);
+    padding: 2px var(--spacing-2);
+    transition: all 0.15s ease;
+
+    &--playing {
+      background: var(--color-bg-secondary);
+      border-color: var(--color-border-primary);
+      color: var(--color-text-primary);
+    }
+  }
+}

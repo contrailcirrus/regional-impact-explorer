@@ -1,0 +1,52 @@
+:root {
+  --color-bg-primary: #161a26;
+  --color-bg-secondary: #4b5161;
+  --color-bg-tertiary: #2d2d58;
+  --color-border-primary: rgba(255, 255, 255, 0.3);
+  --color-country-selected-border: #cbd5e1;
+  --color-density: #1172c4;
+  --color-emphasis: #f26401;
+  --color-emphasis-border: rgba(242, 100, 1, 0.55);
+  --metrics-card-width: 250px;
+  --color-emphasis-subtle: rgba(242, 100, 1, 0.16);
+  --color-fir-domestic-background: rgba(0, 188, 212, 0.08);
+  --color-fir-domestic-text: #80deea;
+  --color-fir-international-background: rgba(171, 71, 188, 0.08);
+  --color-fir-international-border: #ab47bc;
+  --color-fir-international-text: #e1bee7;
+  --color-map-overlay-background: rgba(22, 26, 38, 0.92);
+  --color-palette-blue-dark-disabled: #272e43;
+  --color-text-primary: #ffffff;
+  --color-text-primary-inverse: #1f1f1f;
+  --color-text-secondary: #d5d5d5;
+  --font-family-base: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --max-width: 1400px;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --radius-primary: 10px;
+  --map-inset: var(--spacing-2);
+  --attribution-buffer: var(--spacing-4);
+  --dynamic-margin: max(var(--spacing-4), calc(50% - var(--max-width) / 2));
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
+  height: 100vh;
+  overflow: hidden;
+}
+
+#root {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}

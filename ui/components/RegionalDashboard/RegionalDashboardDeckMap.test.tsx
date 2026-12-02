@@ -1,0 +1,195 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { vi } from 'vitest';
+
+const mockDeck = vi.hoisted(() => ({
+  props: null as null | {
+    controller: { dragRotate: boolean; touchRotate: boolean };
+    layers: Array<{ id: string }>;
+    onLoad: () => void;
+    onClick: (info: { x: number; y: number }) => boolean;
+  },
+  picks: [] as Array<{ object: unknown }>,
+}));
+
+vi.mock('@deck.gl/react', async () => {
+  const React = await import('react');
+  const DeckGL = React.forwardRef<
+    unknown,
+    {
+      controller: { dragRotate: boolean; touchRotate: boolean };
+      layers: Array<{ id: string }>;
+      onLoad: () => void;
+      onClick: (info: { x: number; y: number }) => boolean;
+    }
+  >((props, ref) => {
+    mockDeck.props = props;
+    React.useImperativeHandle(ref, () => ({ pickMultipleObjects: () => mockDeck.picks }) as never);
+    return <button onClick={() => props.onClick({ x: 30, y: 40 })}>Map</button>;
+  });
+  return { DeckGL };
+});
+
+import { RegionalDashboardDeckMap } from './RegionalDashboardDeckMap';
+import type {
+  CachedGridItem,
+  FirFeature,
+  FirFeatureCollection,
+  WorldCountriesGeoJson,
+  WorldCountryFeature,
+} from '../../utils/dashboard_geo/dashboard_geo_utils';
+
+describe('RegionalDashboardDeckMap', () => {
+  beforeEach(() => {
+    mockDeck.props = null;
+    mockDeck.picks = [];
+  });
+
+  it('keeps map layers in the intended draw order and disables map rotation', () => {
+    const onMapReady = vi.fn();
+    render(
+      <RegionalDashboardDeckMap
+        country=""
+        cameraLeftInset={0}
+        worldCountries={null}
+        selectedCountryFeatures={[]}
+        domesticFirs={{ type: 'FeatureCollection', features: [] }}
+        internationalFirs={{ type: 'FeatureCollection', features: [] }}
+        selectedFir={{ type: 'FeatureCollection', features: [] }}
+        grid={null}
+        onMapReady={onMapReady}
+        onZoomChange={vi.fn()}
+        onFeatureClick={vi.fn()}
+      />
+    );
+
+    expect(mockDeck.props?.layers.map(({ id }) => id)).toEqual([
+      'regional-dark-basemap',
+      'regional-country-picker',
+      'regional-country-borders',
+      'regional-selected-country',
+      'regional-domestic-firs',
+      'regional-international-firs',
+      'regional-selected-fir',
+    ]);
+    expect(
+      mockDeck.props?.layers.find(({ id }) => id === 'regional-country-borders')
+    ).toMatchObject({
+      props: {
+        getLineColor: [190, 190, 190, 220],
+        getLineWidth: 1.1,
+        lineWidthMinPixels: 1.2,
+      },
+    });
+    for (const id of ['regional-domestic-firs', 'regional-international-firs']) {
+      expect(mockDeck.props?.layers.find((layer) => layer.id === id)).toMatchObject({
+        props: {
+          autoHighlight: true,
+          highlightColor: [255, 255, 255, 100],
+        },
+      });
+    }
+    expect(mockDeck.props?.controller).toEqual({ dragRotate: false, touchRotate: false });
+    act(() => mockDeck.props?.onLoad());
+    expect(onMapReady).toHaveBeenCalledOnce();
+  });
+
+  it('resolves picked FIR and country candidates from a map click', () => {
+    const fir: FirFeature = {
+      type: 'Feature',
+      properties: { fir_id: 'KZAK' },
+      geometry: null,
+    };
+    const country: WorldCountryFeature = {
+      type: 'Feature',
+      properties: { ISO_A2: 'US' },
+      geometry: null,
+    };
+    const worldCountries: WorldCountriesGeoJson = {
+      type: 'FeatureCollection',
+      features: [country],
+    };
+    const domesticFirs: FirFeatureCollection = {
+      type: 'FeatureCollection',
+      features: [fir],
+    };
+    const onFeatureClick = vi.fn();
+    mockDeck.picks = [
+      { object: fir },
+      { object: country },
+      { object: null },
+      { object: { properties: null } },
+    ];
+
+    render(
+      <RegionalDashboardDeckMap
+        country=""
+        cameraLeftInset={0}
+        worldCountries={worldCountries}
+        selectedCountryFeatures={[]}
+        domesticFirs={domesticFirs}
+        internationalFirs={{ type: 'FeatureCollection', features: [] }}
+        selectedFir={{ type: 'FeatureCollection', features: [] }}
+        grid={null}
+        onMapReady={vi.fn()}
+        onZoomChange={vi.fn()}
+        onFeatureClick={onFeatureClick}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Map' }));
+
+    expect(onFeatureClick).toHaveBeenCalledWith([fir], [country]);
+  });
+
+  it('reuses static layers when only the rendered grid changes', () => {
+    const commonProps = {
+      country: '',
+      cameraLeftInset: 0,
+      worldCountries: null,
+      selectedCountryFeatures: [],
+      domesticFirs: { type: 'FeatureCollection' as const, features: [] },
+      internationalFirs: { type: 'FeatureCollection' as const, features: [] },
+      selectedFir: { type: 'FeatureCollection' as const, features: [] },
+      onMapReady: vi.fn(),
+      onZoomChange: vi.fn(),
+      onFeatureClick: vi.fn(),
+    };
+    const makeGrid = (dataUrl: string): CachedGridItem => ({
+      dataUrl,
+      coords: [
+        [-180, 90],
+        [180, 90],
+        [180, -90],
+        [-180, -90],
+      ],
+      meta: { width: 1, height: 1 },
+      valueMax: 1,
+    });
+    const { rerender } = render(
+      <RegionalDashboardDeckMap {...commonProps} grid={makeGrid('data:image/png;base64,AAA')} />
+    );
+    const previousLayers = mockDeck.props!.layers;
+
+    rerender(
+      <RegionalDashboardDeckMap {...commonProps} grid={makeGrid('data:image/png;base64,BBB')} />
+    );
+    const nextLayers = mockDeck.props!.layers;
+
+    for (const id of [
+      'regional-dark-basemap',
+      'regional-country-picker',
+      'regional-country-borders',
+      'regional-selected-country',
+      'regional-domestic-firs',
+      'regional-international-firs',
+      'regional-selected-fir',
+    ]) {
+      expect(nextLayers.find((layer) => layer.id === id)).toBe(
+        previousLayers.find((layer) => layer.id === id)
+      );
+    }
+    expect(nextLayers.find((layer) => layer.id === 'regional-impact-grid')).not.toBe(
+      previousLayers.find((layer) => layer.id === 'regional-impact-grid')
+    );
+  });
+});

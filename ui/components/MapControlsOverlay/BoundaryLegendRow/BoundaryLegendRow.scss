@@ -1,0 +1,9 @@
+.map-controls {
+  &__boundary-row {
+    gap: var(--spacing-2);
+  }
+
+  &__boundary-label {
+    font-weight: 600;
+  }
+}

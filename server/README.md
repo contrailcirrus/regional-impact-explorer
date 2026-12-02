@@ -94,7 +94,7 @@ behind:
     host's other endpoints are unaffected.
 *   **Startup preload**: endpoints load each year's data on first use, so a
     host instance that never serves the dashboard never loads it.
-*   **The dashboard's own files** (`/`, `/index.html`, favicons, `/assets/*`):
+*   **The dashboard's own files** (`/`, `/index.html`, `/assets/*`):
     the frontend is deployed separately.
 
 Like the standalone server, a host caches which run `latest.json` names for
@@ -110,7 +110,7 @@ parent directory of `server/` (the repository root in a source checkout).
 | --- | --- | --- |
 | `REGIONAL_CONTRAILS_DATASET` | *(required)* | Dataset name to serve (`{dataset}` directory under `{data_dir}/{year}/`). Up to 64 ASCII letters, digits, `-`, or `_`. |
 | `REGIONAL_CONTRAILS_DATA_DIR` | `<package_root>/data` | Root directory containing published `{year}/{dataset}/` directories. |
-| `CONTRAILS_UI_DIST_DIR` | `<package_root>/ui/dist` | Directory containing built frontend assets (`index.html`, `favicon.svg`, `assets/*`). If a file is missing there (or `CONTRAILS_UI_DIST_DIR=""`), it is looked up under `ui/` in the working directory, then `<package_root>`, and finally via `fs.resolve_resource_path`; the unbuilt `ui/index.html` found that way does not render, and `/assets/*` is only served from `CONTRAILS_UI_DIST_DIR` (returning 404 when `CONTRAILS_UI_DIST_DIR=""`). Assets must be regular files inside the directory; symlinks that resolve outside `assets/` are not served. |
+| `CONTRAILS_UI_DIST_DIR` | `<package_root>/ui/dist` | Directory containing built frontend assets (`index.html`, `assets/*`). If a file is missing there (or `CONTRAILS_UI_DIST_DIR=""`), it is looked up under `ui/` in the working directory, then `<package_root>`, and finally via `fs.resolve_resource_path`; the unbuilt `ui/index.html` found that way does not render, and `/assets/*` is only served from `CONTRAILS_UI_DIST_DIR` (returning 404 when `CONTRAILS_UI_DIST_DIR=""`). Assets must be regular files inside the directory; symlinks that resolve outside `assets/` are not served. |
 | `CONTRAILS_CORS_ORIGIN_REGEX` | `http://127\.0\.0\.1:\d+\|http://localhost:\d+` | Regular expression matching allowed CORS origins. Cross-origin requests are limited to `GET`/`HEAD` with CORS-safelisted request headers and no credentials (cookies); the `X-Grid-Meta` response header is exposed to matching origins. |
 | `HOST` | `0.0.0.0` | Bind address when running `python -m server.server`. |
 | `PORT` | `9090` | TCP port when running `python -m server.server`. |
@@ -155,7 +155,7 @@ Interactive OpenAPI documentation is served at `/docs`, `/redoc` and
 | `GET /temporal/{year}` | 24-hour by 12-month temporal impact and flight-activity matrices for one entity: `?iso=` for a country, `?fir_id=` for a FIR (both: FIR with country fallback). Neither returns 400; an `iso` that is not a country of `{year}` returns 404. There is no global aggregate. |
 | `GET /countries/{year}.json` | Country boundary `FeatureCollection` (`application/geo+json`) for `{year}`. |
 | `GET /firs/{year}.json` | FIR boundary `FeatureCollection` (`application/geo+json`) for `{year}`. |
-| `GET /`, `GET /assets/{asset_path}` | Dashboard HTML entrypoint and static frontend assets (`/index.html`, `/favicon.ico`, `/favicon.svg`, `/assets/*`). |
+| `GET /`, `GET /assets/{asset_path}` | Dashboard HTML entrypoint and Vite bundle assets (`/index.html`, `/assets/*`). |
 
 Grid `{prefix}` values are `total_global_{kind}_grid`,
 `monthly_global_{kind}_grid_{01..12}` and `hourly_global_{kind}_grid_{00..23}`,

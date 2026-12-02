@@ -1,0 +1,112 @@
+import type * as d3 from 'd3';
+import type { FilterState } from '../RegionalFilterDrawer/RegionalFilterDrawer.types';
+import type { SigmoidAxisDirection } from '../../utils/opportunity_scale/opportunity_scale';
+import type {
+  CellHighlightRule,
+  HeatmapCell,
+  TemporalDataResponse,
+} from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
+
+/** Props for the `TemporalImpactHeatmap` component. */
+export interface TemporalImpactHeatmapProps {
+  readonly filters: FilterState;
+  readonly selectedFirId?: string | null;
+  readonly embedded?: boolean;
+  readonly hideTitleFirName?: boolean;
+}
+
+/** Browser `Window` augmented with an optional global `d3` namespace. */
+export interface D3Window extends Window {
+  readonly d3?: typeof d3;
+}
+
+/** Props for `SigmoidMidpointSlider`. */
+export interface SigmoidMidpointSliderProps {
+  readonly label: string;
+  readonly ariaLabel: string;
+  readonly midpoint: number;
+  readonly direction: SigmoidAxisDirection;
+  /** Transition half-width of this axis's sigmoid; see `IMPACT_SIGMOID_BAND`. */
+  readonly band: number;
+  readonly onChange: (next: number) => void;
+}
+
+/** Props for rendering a single declarative SVG heatmap column. */
+export interface HeatmapSvgGridProps {
+  readonly temporalData: TemporalDataResponse | null;
+  readonly matrix: ReadonlyArray<readonly number[]> | undefined;
+  readonly activeImpactMatrix?: ReadonlyArray<readonly number[]>;
+  readonly daysInMonths: readonly number[];
+  readonly monthLabels: readonly string[];
+  readonly hourLabels: readonly string[];
+  readonly title: string;
+  readonly unitLabel: string;
+  readonly gradientId: string;
+  readonly colorPalette: readonly string[];
+  readonly mode: 'opportunity' | 'impact' | 'count';
+  readonly scoreMatrix?: ReadonlyArray<readonly number[]>;
+  readonly congestionMatrix?: ReadonlyArray<readonly number[]>;
+  readonly normImpactMatrix?: ReadonlyArray<readonly number[]>;
+  readonly rawCongestionMatrix?: ReadonlyArray<readonly number[]>;
+  readonly impactPercentileMatrix?: ReadonlyArray<readonly number[]>;
+  /** When set, cells satisfying the rule get a thick outline. */
+  readonly highlightRule?: CellHighlightRule;
+  readonly hoveredCoord: {
+    readonly hourIdx: number;
+    readonly monthIdx: number;
+  } | null;
+  readonly onCellHover: (cell: HeatmapCell) => void;
+  readonly onCellLeave: () => void;
+}
+
+export interface HeatmapCellRectsProps {
+  readonly cells: readonly HeatmapCell[];
+  readonly mode: 'opportunity' | 'impact' | 'count';
+  readonly colorScale: (val: number) => string;
+  readonly xScale: (monthStr: string) => number | undefined;
+  readonly yScale: (hourStr: string) => number | undefined;
+  readonly cellWidth: number;
+  readonly cellHeight: number;
+  readonly onCellHover: (cell: HeatmapCell) => void;
+  readonly onCellLeave: () => void;
+}
+
+export interface HeatmapXAxisAndTitleProps {
+  readonly monthLabels: readonly string[];
+  readonly xScale: (monthStr: string) => number | undefined;
+  readonly cellWidth: number;
+  readonly title: string;
+}
+
+export interface HeatmapYAxisProps {
+  readonly hourLabels: readonly string[];
+  readonly yScale: (hourStr: string) => number | undefined;
+  readonly cellHeight: number;
+}
+
+export interface HeatmapColorbarLegendProps {
+  readonly gradientId: string;
+  readonly unitLabel: string;
+  readonly legendTicks: readonly number[];
+  readonly legendScale: (tickVal: number) => number;
+  readonly formatFn: (tickVal: number) => string;
+}
+
+export interface HeatmapGridScaleData {
+  readonly xScale: (monthStr: string) => number | undefined;
+  readonly yScale: (hourStr: string) => number | undefined;
+  readonly cellWidth: number;
+  readonly cellHeight: number;
+}
+
+export interface HeatmapComputedGridModel {
+  readonly cells: readonly HeatmapCell[];
+  readonly colorScale: (val: number) => string;
+  readonly maxVal: number;
+}
+
+export interface HeatmapGridOverlaysProps {
+  readonly outlinePath: string;
+  readonly activeHoveredCell: HeatmapCell | undefined;
+  readonly scales: HeatmapGridScaleData;
+}

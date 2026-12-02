@@ -1,0 +1,129 @@
+@use '../regional-filter-select' as filter-select;
+
+.searchable-country-picker {
+  min-width: 240px;
+  position: relative;
+
+  &__trigger {
+    @include filter-select.regional-filter-select;
+
+    cursor: pointer;
+    font-size: 15px;
+    height: 32px;
+    padding: 0 var(--spacing-3);
+    user-select: none;
+
+    &.ant-flex {
+      padding: 0 var(--spacing-3);
+    }
+
+    &--open {
+      border-color: #fff;
+
+      .searchable-country-picker__selected {
+        opacity: 0.25;
+      }
+    }
+
+    &:hover {
+      .searchable-country-picker__caret {
+        opacity: 1;
+      }
+    }
+  }
+
+  &__selected {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 0.3s ease;
+    white-space: nowrap;
+
+    &--loading {
+      color: var(--color-text-inverse-translucent);
+    }
+  }
+
+  &__caret {
+    color: var(--color-text-primary);
+    opacity: 0.25;
+    font-size: 12px;
+    margin-left: var(--spacing-2);
+    transition: opacity 0.3s ease;
+  }
+
+  &__menu {
+    background-color: #fff;
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-primary);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    left: 0;
+    padding: 4px;
+    position: absolute;
+    top: 44px;
+    width: 100%;
+    z-index: 1500;
+  }
+
+  &__search-container {
+    border-bottom: 1px solid #d9d9d9;
+    padding: var(--spacing-2);
+  }
+
+  &__search {
+    background-color: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+    box-sizing: border-box;
+    color: #1f1f1f;
+    font-size: 14px;
+    height: 32px;
+    outline: none;
+    padding: 0 var(--spacing-2);
+    width: 100%;
+
+    &::placeholder {
+      color: #666;
+    }
+  }
+
+  &__list {
+    max-height: 260px;
+    overflow-y: auto;
+  }
+
+  &__empty {
+    color: #666;
+    font-size: 13px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  &__option {
+    align-items: center;
+    box-sizing: border-box;
+    color: #1f1f1f;
+    cursor: pointer;
+    display: flex;
+    font-size: 14px;
+    justify-content: space-between;
+    line-height: 22px;
+    min-height: 32px;
+    padding: 5px var(--spacing-3);
+
+    &--highlighted {
+      background-color: var(--color-emphasis-subtle);
+    }
+
+    &--selected {
+      background-color: var(--color-emphasis);
+      color: #1f1f1f;
+      font-weight: 600;
+    }
+  }
+
+  &__check {
+    font-size: 12px;
+  }
+}

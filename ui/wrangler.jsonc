@@ -13,8 +13,8 @@
     // Vite's `build.outDir` in `vite.config.ts`.
     "directory": "./dist",
     // Unknown paths serve `index.html` rather than a 404.
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
   },
   // Branch builds use Worker Previews; they need no settings of their own.
-  "previews": {}
+  "previews": {},
 }

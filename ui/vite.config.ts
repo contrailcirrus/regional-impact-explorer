@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react';
-import {defineConfig, type ProxyOptions} from 'vite';
+import { defineConfig, type ProxyOptions } from 'vite';
 
 /** Forwards a dev-server request to the backend API. */
 function backendProxy(): ProxyOptions {
@@ -28,9 +28,7 @@ function apiBaseUrl(): string {
   if (explicit !== undefined) return explicit;
   const branch = process.env['WORKERS_CI_BRANCH'];
   if (branch === undefined) return '';
-  return branch === PRODUCTION_BRANCH
-    ? PRODUCTION_API_BASE_URL
-    : DEV_API_BASE_URL;
+  return branch === PRODUCTION_BRANCH ? PRODUCTION_API_BASE_URL : DEV_API_BASE_URL;
 }
 
 export default defineConfig({
@@ -38,21 +36,14 @@ export default defineConfig({
     'import.meta.env.VITE_API_BASE_URL': JSON.stringify(apiBaseUrl()),
   },
 
-  // The sources use the classic runtime (`@jsx React.createElement` pragmas,
-  // `"jsx": "react"` in `tsconfig.json`); the plugin defaults to "automatic".
-  plugins: [react({jsxRuntime: 'classic'})],
+  plugins: [react()],
 
-  /**
-   * Maps the bare specifier `'material-ui'` used in the TypeScript sources to
-   * `@material-ui/core`. Keep in sync with `compilerOptions.paths` in
-   * `tsconfig.json`: that entry satisfies `tsc`, this one satisfies the dev
-   * server and the bundler.
-   *
-   * The regex is anchored so it cannot prefix-match other `material-ui*`
-   * specifiers.
-   */
-  resolve: {
-    alias: [{find: /^material-ui$/, replacement: '@material-ui/core'}],
+  css: {
+    preprocessorOptions: {
+      scss: {
+        api: 'modern',
+      },
+    },
   },
 
   server: {
@@ -82,7 +73,7 @@ export default defineConfig({
         '/series/',
         '/temporal/',
         '^/years(\\?.*)?$',
-      ].map((route) => [route, backendProxy()]),
+      ].map((route) => [route, backendProxy()])
     ),
   },
 

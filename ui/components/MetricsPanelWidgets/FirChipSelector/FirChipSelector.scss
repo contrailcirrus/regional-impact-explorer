@@ -1,0 +1,108 @@
+.mpw-fir-chip-list {
+  align-items: center;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--spacing-2);
+  max-width: 100%;
+  overflow-x: hidden;
+  padding-bottom: 0;
+  width: 100%;
+}
+
+.mpw-fir-chip {
+  align-items: center;
+  background-color: var(--color-bg-primary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: 20px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  flex-shrink: 1;
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 0;
+  padding: 6px var(--spacing-3);
+  transition: all 0.15s ease;
+  white-space: nowrap;
+
+  &--selected {
+    color: var(--color-text-primary);
+    font-weight: 600;
+
+    &.mpw-fir-chip--international {
+      background-color: var(--color-fir-international-background);
+      border: 2px solid var(--color-fir-international-border);
+    }
+
+    &.mpw-fir-chip--domestic {
+      background-color: var(--color-fir-domestic-background);
+      border: 2px solid var(--color-fir-domestic-text);
+    }
+  }
+
+  &__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__percentage {
+    flex-shrink: 0;
+    margin-left: 4px;
+    white-space: nowrap;
+  }
+}
+
+.mpw-fir-overflow {
+  align-items: center;
+  display: inline-flex;
+  flex-shrink: 0;
+  position: relative;
+
+  &__select {
+    appearance: none;
+    background-color: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: 20px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    max-width: 320px;
+    outline: none;
+    padding: 6px 28px 6px var(--spacing-3);
+    text-overflow: ellipsis;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    -webkit-appearance: none;
+
+    &--selected {
+      color: var(--color-text-primary);
+      font-weight: 600;
+
+      &.mpw-fir-overflow__select--international {
+        background-color: var(--color-fir-international-background);
+        border: 2px solid var(--color-fir-international-border);
+      }
+
+      &.mpw-fir-overflow__select--domestic {
+        background-color: var(--color-fir-domestic-background);
+        border: 2px solid var(--color-fir-domestic-text);
+      }
+    }
+  }
+
+  &__caret {
+    color: var(--color-text-secondary);
+    font-size: 9px;
+    pointer-events: none;
+    position: absolute;
+    right: 10px;
+
+    &--selected {
+      color: var(--color-text-primary);
+    }
+  }
+}
