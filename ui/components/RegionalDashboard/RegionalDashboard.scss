@@ -35,7 +35,6 @@
   height: 100vh;
   overflow: hidden;
   width: 100%;
-  --metrics-column-width: clamp(450px, 42%, 620px);
 
   &__header {
     box-sizing: border-box;

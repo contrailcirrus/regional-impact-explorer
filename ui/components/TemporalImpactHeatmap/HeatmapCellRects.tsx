@@ -6,6 +6,7 @@ import {
 import {
   getHeatmapCellClassName,
   resolveHeatmapCellFill,
+  shouldHighlightCell,
 } from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
 import './TemporalImpactHeatmap.scss';
 import type { HeatmapCellRectsProps } from './TemporalImpactHeatmap.types';
@@ -18,12 +19,14 @@ export const HeatmapCellRects: React.FC<HeatmapCellRectsProps> = ({
   yScale,
   cellWidth,
   cellHeight,
+  highlightRule,
   onCellHover,
   onCellLeave,
 }) => (
   <>
     {cells.map((cell) => {
       const fill = resolveHeatmapCellFill(cell, mode, colorScale);
+      const isDimmed = highlightRule ? !shouldHighlightCell(cell, highlightRule) : false;
       return (
         <rect
           key={`cell-h-${cell.hourIdx}-m-${cell.monthIdx}`}
@@ -34,6 +37,7 @@ export const HeatmapCellRects: React.FC<HeatmapCellRectsProps> = ({
           width={cellWidth}
           height={cellHeight}
           fill={fill}
+          style={isDimmed ? { filter: 'grayscale(55%) brightness(0.75)' } : undefined}
           stroke={CELL_STROKE_COLOR}
           strokeWidth={CELL_STROKE_WIDTH}
           onMouseEnter={() => {

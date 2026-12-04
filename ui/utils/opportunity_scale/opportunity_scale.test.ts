@@ -75,27 +75,27 @@ describe('opportunity_scale', () => {
 
   describe('Opportunity Index Color Coding & Badge Formatting', () => {
     it('returns green for low, amber for moderate, and red for high congestion', () => {
-      expect(getCongestionColor(0.15)).toBe('#137333');
-      expect(getCongestionColor(0.35)).toBe('#137333');
-      expect(getCongestionColor(0.5)).toBe('#b06000');
-      expect(getCongestionColor(0.7)).toBe('#c5221f');
-      expect(getCongestionColor(1.0)).toBe('#c5221f');
+      expect(getCongestionColor(0.15)).toBe('#7ee787');
+      expect(getCongestionColor(0.35)).toBe('#7ee787');
+      expect(getCongestionColor(0.5)).toBe('#fbbf24');
+      expect(getCongestionColor(0.7)).toBe('#fca5a5');
+      expect(getCongestionColor(1.0)).toBe('#fca5a5');
     });
 
     it('returns green for high, amber for moderate, and red for low impact', () => {
-      expect(getImpactColor(0.8)).toBe('#137333');
-      expect(getImpactColor(0.5)).toBe('#137333');
-      expect(getImpactColor(0.35)).toBe('#b06000');
-      expect(getImpactColor(0.1)).toBe('#c5221f');
-      expect(getImpactColor(0.0)).toBe('#c5221f');
+      expect(getImpactColor(0.8)).toBe('#7ee787');
+      expect(getImpactColor(0.5)).toBe('#7ee787');
+      expect(getImpactColor(0.35)).toBe('#fbbf24');
+      expect(getImpactColor(0.1)).toBe('#fca5a5');
+      expect(getImpactColor(0.0)).toBe('#fca5a5');
     });
 
     it('returns green for high opportunity and red for low opportunity', () => {
-      expect(getOpportunityScoreColor(0.75)).toBe('#137333');
-      expect(getOpportunityScoreColor(0.5)).toBe('#137333');
-      expect(getOpportunityScoreColor(0.35)).toBe('#b06000');
-      expect(getOpportunityScoreColor(0.2)).toBe('#b06000');
-      expect(getOpportunityScoreColor(0.15)).toBe('#c5221f');
+      expect(getOpportunityScoreColor(0.75)).toBe('#7ee787');
+      expect(getOpportunityScoreColor(0.5)).toBe('#7ee787');
+      expect(getOpportunityScoreColor(0.35)).toBe('#fbbf24');
+      expect(getOpportunityScoreColor(0.2)).toBe('#fbbf24');
+      expect(getOpportunityScoreColor(0.15)).toBe('#fca5a5');
     });
 
     it('labels the traffic diagram and formats hover badge status text', () => {
@@ -199,10 +199,10 @@ describe('opportunity_scale', () => {
       const band = CONGESTION_SIGMOID_BAND;
       const higher = buildSigmoidTrackGradient(0.5, 'higher-is-better', band, 3);
       const lower = buildSigmoidTrackGradient(0.5, 'lower-is-better', band, 3);
-      expect(higher).toContain('rgb(165, 0, 38) 0.00%');
-      expect(higher).toContain('rgb(0, 104, 55) 100.00%');
-      expect(lower).toContain('rgb(0, 104, 55) 0.00%');
-      expect(lower).toContain('rgb(165, 0, 38) 100.00%');
+      expect(higher).toContain('rgb(63, 70, 84) 0.00%');
+      expect(higher).toContain('rgb(226, 232, 240) 100.00%');
+      expect(lower).toContain('rgb(226, 232, 240) 0.00%');
+      expect(lower).toContain('rgb(63, 70, 84) 100.00%');
 
       const nearMid = (b: number) =>
         buildSigmoidTrackGradient(0.5, 'higher-is-better', b, 11).split(', ')[7];
