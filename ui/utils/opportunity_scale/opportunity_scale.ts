@@ -149,9 +149,9 @@ export function computePercentileRanks(values: readonly number[]): number[] {
  * [0, 1].
  */
 export function getOpportunityScoreColor(score: number): string {
-  if (score >= 0.5) return '#137333'; // High opportunity = Good (Green)
-  if (score >= 0.2) return '#b06000'; // Moderate opportunity (Amber)
-  return '#c5221f'; // Low opportunity = Poor (Red)
+  if (score >= 0.5) return '#7ee787'; // High opportunity = Good (Green)
+  if (score >= 0.2) return '#fbbf24'; // Moderate opportunity (Amber)
+  return '#fca5a5'; // Low opportunity = Poor (Red)
 }
 
 /**
@@ -160,10 +160,10 @@ export function getOpportunityScoreColor(score: number): string {
  */
 export function getCongestionColor(congestion: number): string {
   // Low congestion = Favorable capacity for avoidance (Green)
-  if (congestion <= 0.35) return '#137333';
-  if (congestion <= 0.65) return '#b06000'; // Moderate congestion (Amber)
+  if (congestion <= 0.35) return '#7ee787';
+  if (congestion <= 0.65) return '#fbbf24'; // Moderate congestion (Amber)
   // High congestion = Airspace saturated, difficult to divert (Red)
-  return '#c5221f';
+  return '#fca5a5';
 }
 
 /**
@@ -172,9 +172,9 @@ export function getCongestionColor(congestion: number): string {
  */
 export function getImpactColor(normImpact: number): string {
   // High impact = High mitigation potential (Green)
-  if (normImpact >= 0.5) return '#137333';
-  if (normImpact >= 0.2) return '#b06000'; // Moderate impact (Amber)
-  return '#c5221f'; // Low impact = Little warming to mitigate (Red)
+  if (normImpact >= 0.5) return '#7ee787';
+  if (normImpact >= 0.2) return '#fbbf24'; // Moderate impact (Amber)
+  return '#fca5a5'; // Low impact = Little warming to mitigate (Red)
 }
 
 /**
@@ -203,6 +203,24 @@ export function formatBadgeFlightText(distanceKm: number, rawCongestion?: number
  * opportunity). Used both as the D3 fallback palette for the opportunity grid
  * and as the interpolation basis for the sigmoid slider tracks.
  */
+/**
+ * Oceanography-inspired sequential green colormap (`cmocean.algae`-style) for
+ * the Contrail Avoidance Opportunity Index: pale seafoam (baseline
+ * opportunity) to deep kelp green (highest opportunity), avoiding red and blue
+ * so low scores are never mistaken for "zero / forbidden" opportunity.
+ */
+export const OPPORTUNITY_PALETTE: readonly string[] = [
+  '#f4f9ee',
+  '#dff2cf',
+  '#bfe5a8',
+  '#96d381',
+  '#67bd5f',
+  '#3ba04a',
+  '#1d7f3e',
+  '#0d5e2f',
+  '#043c1d',
+];
+
 export const RD_YL_GN_PALETTE: readonly string[] = [
   '#a50026',
   '#d73027',
@@ -302,11 +320,28 @@ export function interpolateRdYlGnHex(t: number): string {
  */
 export type SigmoidAxisDirection = 'higher-is-better' | 'lower-is-better';
 
+const SLIDER_INACTIVE_COLOR: RgbColor = { r: 63, g: 70, b: 84 };
+const SLIDER_ACTIVE_COLOR: RgbColor = { r: 226, g: 232, b: 240 };
+
+function interpolateSliderTrackHex(t: number): string {
+  const clamped = Number.isFinite(t) ? Math.min(1, Math.max(0, t)) : 0;
+  const r = Math.round(
+    SLIDER_INACTIVE_COLOR.r + (SLIDER_ACTIVE_COLOR.r - SLIDER_INACTIVE_COLOR.r) * clamped
+  );
+  const g = Math.round(
+    SLIDER_INACTIVE_COLOR.g + (SLIDER_ACTIVE_COLOR.g - SLIDER_INACTIVE_COLOR.g) * clamped
+  );
+  const b = Math.round(
+    SLIDER_INACTIVE_COLOR.b + (SLIDER_ACTIVE_COLOR.b - SLIDER_INACTIVE_COLOR.b) * clamped
+  );
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
 /**
- * Builds a CSS `linear-gradient` painting a slider track with the opportunity
- * colour scale evaluated through the current sigmoid. The red-to-green
- * transition therefore slides with the midpoint, showing the transfer function
- * being edited rather than a static ramp.
+ * Builds a CSS `linear-gradient` painting a slider track with a neutral
+ * slate-to-highlight transition evaluated through the current sigmoid,
+ * highlighting the active/favored side of the threshold without clashing with
+ * the `OrRd` heatmap colors above it.
  */
 export function buildSigmoidTrackGradient(
   midpoint: number,
@@ -320,7 +355,7 @@ export function buildSigmoidTrackGradient(
     const position = i / (steps - 1);
     const sigmoid = computeSigmoid(position, midpoint, band);
     const contribution = direction === 'higher-is-better' ? sigmoid : 1 - sigmoid;
-    stops.push(`${interpolateRdYlGnHex(contribution)} ${(position * 100).toFixed(2)}%`);
+    stops.push(`${interpolateSliderTrackHex(contribution)} ${(position * 100).toFixed(2)}%`);
   }
   return `linear-gradient(to right, ${stops.join(', ')})`;
 }

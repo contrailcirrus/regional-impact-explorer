@@ -29,9 +29,10 @@ function buildHeatmapColorScale(
   colorPalette: readonly string[]
 ): (val: number) => string {
   if (mode === 'opportunity') {
-    const rdYlGnInterpolator = d3Lib.interpolateRdYlGn;
-    if (rdYlGnInterpolator) {
-      const seq = d3Lib.scaleSequential(rdYlGnInterpolator).domain([0, 1.0]);
+    if (d3Lib.interpolateRgbBasis) {
+      const seq = d3Lib
+        .scaleSequential(d3Lib.interpolateRgbBasis([...colorPalette]))
+        .domain([0, 1.0]);
       return (val: number) => seq(val) ?? colorPalette[0];
     }
     const quantize = d3Lib.scaleQuantize<string>().domain([0, 1.0]).range(colorPalette);
@@ -63,11 +64,12 @@ export function resolveLegendTickFormatter(
 export function buildHeatmapBandScales(
   d3Lib: typeof d3 | undefined,
   monthLabels: readonly string[],
-  hourLabels: readonly string[]
+  hourLabels: readonly string[],
+  gridHeight: number = HEATMAP_GRID_HEIGHT
 ): HeatmapGridScaleData | null {
   if (!d3Lib) return null;
   const xBand = d3Lib.scaleBand().domain(monthLabels).range([0, HEATMAP_GRID_WIDTH]).padding(0.01);
-  const yBand = d3Lib.scaleBand().domain(hourLabels).range([0, HEATMAP_GRID_HEIGHT]).padding(0.01);
+  const yBand = d3Lib.scaleBand().domain(hourLabels).range([0, gridHeight]).padding(0.01);
   return {
     xScale: (monthStr: string) => xBand(monthStr),
     yScale: (hourStr: string) => yBand(hourStr),

@@ -27,8 +27,8 @@ import {
   getImpactColor,
   getOpportunityScoreColor,
   IMPACT_SIGMOID_BAND,
+  OPPORTUNITY_PALETTE,
   OR_RD_PALETTE,
-  RD_YL_GN_PALETTE,
 } from '../../utils/opportunity_scale/opportunity_scale';
 import {
   buildTemporalApiUrl,
@@ -60,7 +60,6 @@ import './TemporalImpactHeatmap.scss';
 import { SigmoidMidpointSlider } from './SigmoidMidpointSlider';
 import { HeatmapSvgGrid } from './HeatmapSvgGrid';
 import type { TemporalImpactHeatmapProps } from './TemporalImpactHeatmap.types';
-import { SLIDER_INSET_LEFT, SLIDER_TRACK_WIDTH } from './utils/utils';
 
 export type {
   HeatmapCellRectsProps,
@@ -499,65 +498,59 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
         </div>
       )}
 
-      {/* 3-column SVG heatmaps, left to right: Contrail Impact, Airspace
-         Traffic, Contrail Avoidance Opportunity */}
+      {/* 2-column layout: stacked input heatmaps on the left, vertically
+         centered Contrail Avoidance Opportunity heatmap on the right */}
       <div className="temporal-heatmap__charts">
-        <div className="temporal-heatmap__chart-column">
-          <HeatmapSvgGrid
-            temporalData={temporalData}
-            matrix={activeImpactMatrix}
-            daysInMonths={daysInMonths}
-            monthLabels={monthLabels}
-            hourLabels={hourLabels}
-            title="Contrail impact"
-            unitLabel={`Impact (tCO₂e ${activeGwp} / day)`}
-            gradientId="gradient-impact-orrd"
-            colorPalette={OR_RD_PALETTE}
-            mode="impact"
-            impactPercentileMatrix={opportunityData.impactPercentileMatrix}
-            highlightRule={impactHighlightRule}
-            hoveredCoord={hoveredCoord}
-            onCellHover={handleCellHover}
-            onCellLeave={handleCellLeave}
-          />
-          <SigmoidMidpointSlider
-            label="Impact percentile"
-            ariaLabel="Contrail impact percentile sigmoid midpoint"
-            midpoint={impactMidpoint}
-            direction="higher-is-better"
-            band={IMPACT_SIGMOID_BAND}
-            onChange={setImpactMidpoint}
-          />
+        <div className="temporal-heatmap__inputs-column">
+          <div className="temporal-heatmap__input-item">
+            <HeatmapSvgGrid
+              temporalData={temporalData}
+              matrix={activeImpactMatrix}
+              daysInMonths={daysInMonths}
+              monthLabels={monthLabels}
+              hourLabels={hourLabels}
+              title="Contrail impact"
+              unitLabel={`Impact (tCO₂e ${activeGwp} / day)`}
+              gradientId="gradient-impact-orrd"
+              colorPalette={OR_RD_PALETTE}
+              mode="impact"
+              impactPercentileMatrix={opportunityData.impactPercentileMatrix}
+              highlightRule={impactHighlightRule}
+              hoveredCoord={hoveredCoord}
+              onCellHover={handleCellHover}
+              onCellLeave={handleCellLeave}
+              hideAxes
+              horizontalColorbar
+              gridHeight={216}
+            />
+          </div>
+
+          <div className="temporal-heatmap__input-item">
+            <HeatmapSvgGrid
+              temporalData={temporalData}
+              matrix={temporalData?.totalFlightDistanceKm}
+              activeImpactMatrix={activeImpactMatrix}
+              daysInMonths={daysInMonths}
+              monthLabels={monthLabels}
+              hourLabels={hourLabels}
+              title={CONGESTION_DIAGRAM_LABELS.title}
+              unitLabel={CONGESTION_DIAGRAM_LABELS.unitLabel}
+              gradientId="gradient-count-orrd"
+              colorPalette={OR_RD_PALETTE}
+              mode="count"
+              rawCongestionMatrix={opportunityData.rawCongestionMatrix}
+              highlightRule={countHighlightRule}
+              hoveredCoord={hoveredCoord}
+              onCellHover={handleCellHover}
+              onCellLeave={handleCellLeave}
+              hideAxes
+              horizontalColorbar
+              gridHeight={216}
+            />
+          </div>
         </div>
-        <div className="temporal-heatmap__chart-column">
-          <HeatmapSvgGrid
-            temporalData={temporalData}
-            matrix={temporalData?.totalFlightDistanceKm}
-            activeImpactMatrix={activeImpactMatrix}
-            daysInMonths={daysInMonths}
-            monthLabels={monthLabels}
-            hourLabels={hourLabels}
-            title={CONGESTION_DIAGRAM_LABELS.title}
-            unitLabel={CONGESTION_DIAGRAM_LABELS.unitLabel}
-            gradientId="gradient-count-orrd"
-            colorPalette={OR_RD_PALETTE}
-            mode="count"
-            rawCongestionMatrix={opportunityData.rawCongestionMatrix}
-            highlightRule={countHighlightRule}
-            hoveredCoord={hoveredCoord}
-            onCellHover={handleCellHover}
-            onCellLeave={handleCellLeave}
-          />
-          <SigmoidMidpointSlider
-            label="Traffic"
-            ariaLabel="Airspace traffic sigmoid midpoint"
-            midpoint={congestionMidpoint}
-            direction="lower-is-better"
-            band={CONGESTION_SIGMOID_BAND}
-            onChange={setCongestionMidpoint}
-          />
-        </div>
-        <div className="temporal-heatmap__chart-column">
+
+        <div className="temporal-heatmap__primary-column">
           <HeatmapSvgGrid
             temporalData={temporalData}
             matrix={activeImpactMatrix}
@@ -565,9 +558,9 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
             monthLabels={monthLabels}
             hourLabels={hourLabels}
             title="Contrail avoidance opportunity"
-            unitLabel="Avoidance Opportunity"
-            gradientId="gradient-opportunity-rdylgn"
-            colorPalette={RD_YL_GN_PALETTE}
+            unitLabel="Relative Avoidance Opportunity"
+            gradientId="gradient-opportunity-algae"
+            colorPalette={OPPORTUNITY_PALETTE}
             mode="opportunity"
             scoreMatrix={opportunityData.matrix}
             congestionMatrix={opportunityData.congestionMatrix}
@@ -577,11 +570,28 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
             hoveredCoord={hoveredCoord}
             onCellHover={handleCellHover}
             onCellLeave={handleCellLeave}
+            horizontalColorbar
           />
-          <div
-            className="temporal-heatmap__export-container"
-            style={{ marginLeft: SLIDER_INSET_LEFT, width: SLIDER_TRACK_WIDTH }}
-          >
+          <div className="temporal-heatmap__opportunity-sliders">
+            <div className="temporal-heatmap__sliders-title">Adjust target window thresholds</div>
+            <SigmoidMidpointSlider
+              label="Min contrail impact (percentile)"
+              ariaLabel="Contrail impact percentile sigmoid midpoint"
+              midpoint={impactMidpoint}
+              direction="higher-is-better"
+              band={IMPACT_SIGMOID_BAND}
+              onChange={setImpactMidpoint}
+            />
+            <SigmoidMidpointSlider
+              label="Max airspace traffic (% of peak)"
+              ariaLabel="Airspace traffic sigmoid midpoint"
+              midpoint={congestionMidpoint}
+              direction="lower-is-better"
+              band={CONGESTION_SIGMOID_BAND}
+              onChange={setCongestionMidpoint}
+            />
+          </div>
+          <div className="temporal-heatmap__export-container">
             <button
               type="button"
               onClick={handleExportCsv}

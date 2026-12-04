@@ -1,10 +1,8 @@
 import React, { useMemo } from 'react';
 import {
-  buildThresholdOutlinePath,
-  computeHighlightBoundaryEdges,
   HEATMAP_GRID_HEIGHT,
+  HEATMAP_GRID_WIDTH,
   HEATMAP_MARGIN,
-  HEATMAP_TOTAL_WIDTH,
 } from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
 import './TemporalImpactHeatmap.scss';
 import { HeatmapCellRects } from './HeatmapCellRects';
@@ -42,12 +40,15 @@ export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
     hoveredCoord,
     onCellHover,
     onCellLeave,
+    hideAxes = false,
+    horizontalColorbar = false,
+    gridHeight = HEATMAP_GRID_HEIGHT,
   } = props;
   const d3Lib = getD3Lib();
   const resolvedImpactMatrix = activeImpactMatrix ?? matrix;
   const scales = useMemo(
-    () => buildHeatmapBandScales(d3Lib, monthLabels, hourLabels),
-    [d3Lib, monthLabels, hourLabels]
+    () => buildHeatmapBandScales(d3Lib, monthLabels, hourLabels, gridHeight),
+    [d3Lib, monthLabels, hourLabels, gridHeight]
   );
   const gridModel = useMemo(
     () => buildHeatmapComputedGridModel(d3Lib, props, resolvedImpactMatrix),
@@ -78,22 +79,9 @@ export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
     return {
       legendScale: (tickVal: number) => linearLegend(tickVal) ?? 0,
       formatFn: resolveLegendTickFormatter(d3Lib, mode, gridModel.maxVal),
-      legendTicks: linearLegend.ticks(5),
+      legendTicks: linearLegend.ticks(horizontalColorbar ? 4 : 5),
     };
-  }, [d3Lib, mode, gridModel?.maxVal]);
-  const outlinePath = useMemo(() => {
-    if (!gridModel || !scales) return '';
-    const edges = computeHighlightBoundaryEdges(gridModel.cells, highlightRule);
-    return edges.length > 0
-      ? buildThresholdOutlinePath(
-          edges,
-          scales.xScale,
-          scales.yScale,
-          scales.cellWidth,
-          scales.cellHeight
-        )
-      : '';
-  }, [gridModel, scales, highlightRule]);
+  }, [d3Lib, mode, gridModel?.maxVal, horizontalColorbar]);
   const activeHoveredCell = useMemo(
     () =>
       hoveredCoord &&
@@ -117,59 +105,92 @@ export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
           yScale={scales.yScale}
           cellWidth={scales.cellWidth}
           cellHeight={scales.cellHeight}
+          highlightRule={highlightRule}
           onCellHover={onCellHover}
           onCellLeave={onCellLeave}
         />
       ) : null,
-    [gridModel, mode, scales, onCellHover, onCellLeave]
+    [gridModel, mode, scales, highlightRule, onCellHover, onCellLeave]
   );
 
   if (!scales || !gridModel || !legendProps) {
     return <svg className="temporal-heatmap__svg" />;
   }
-  const totalHeight = HEATMAP_GRID_HEIGHT + HEATMAP_MARGIN.top + HEATMAP_MARGIN.bottom;
+  const marginTop = hideAxes ? 26 : HEATMAP_MARGIN.top;
+  const marginLeft = hideAxes ? 4 : HEATMAP_MARGIN.left;
+  const marginRight = horizontalColorbar ? (hideAxes ? 4 : 10) : HEATMAP_MARGIN.right;
+  const marginBottom = hideAxes ? 4 : HEATMAP_MARGIN.bottom;
+  const totalWidth = HEATMAP_GRID_WIDTH + marginLeft + marginRight;
+  const totalHeight = gridHeight + marginTop + marginBottom;
+  const legendDomainMax = mode === 'opportunity' ? 1.0 : gridModel.maxVal;
   return (
-    <svg viewBox={`0 0 ${HEATMAP_TOTAL_WIDTH} ${totalHeight}`} className="temporal-heatmap__svg">
-      <defs>
-        <linearGradient id={gradientId} x1="0%" y1="100%" x2="0%" y2="0%">
-          {colorPalette.map((col, idx) => (
-            <stop
-              key={col}
-              offset={`${(idx / (colorPalette.length - 1)) * 100}%`}
-              stopColor={col}
+    <>
+      <svg viewBox={`0 0 ${totalWidth} ${totalHeight}`} className="temporal-heatmap__svg">
+        <defs>
+          <linearGradient id={gradientId} x1="0%" y1="100%" x2="0%" y2="0%">
+            {colorPalette.map((col, idx) => (
+              <stop
+                key={col}
+                offset={`${(idx / (colorPalette.length - 1)) * 100}%`}
+                stopColor={col}
+              />
+            ))}
+          </linearGradient>
+        </defs>
+        <g className="heatmap-grid-group" transform={`translate(${marginLeft}, ${marginTop})`}>
+          {cellRectsNode}
+          <HeatmapGridOverlays
+            outlinePath=""
+            activeHoveredCell={activeHoveredCell}
+            scales={scales}
+          />
+          {hideAxes ? (
+            <text x={HEATMAP_GRID_WIDTH / 2} y={-10} className="temporal-heatmap__chart-title">
+              {title}
+            </text>
+          ) : (
+            <>
+              <HeatmapXAxisAndTitle
+                monthLabels={monthLabels}
+                xScale={scales.xScale}
+                cellWidth={scales.cellWidth}
+                title={title}
+              />
+              <HeatmapYAxis
+                hourLabels={hourLabels}
+                yScale={scales.yScale}
+                cellHeight={scales.cellHeight}
+              />
+            </>
+          )}
+          {!horizontalColorbar && (
+            <HeatmapColorbarLegend
+              gradientId={gradientId}
+              unitLabel={unitLabel}
+              legendTicks={legendProps.legendTicks}
+              legendScale={legendProps.legendScale}
+              formatFn={legendProps.formatFn}
             />
-          ))}
-        </linearGradient>
-      </defs>
-      <g
-        className="heatmap-grid-group"
-        transform={`translate(${HEATMAP_MARGIN.left}, ${HEATMAP_MARGIN.top})`}
-      >
-        {cellRectsNode}
-        <HeatmapGridOverlays
-          outlinePath={outlinePath}
-          activeHoveredCell={activeHoveredCell}
-          scales={scales}
-        />
-        <HeatmapXAxisAndTitle
-          monthLabels={monthLabels}
-          xScale={scales.xScale}
-          cellWidth={scales.cellWidth}
-          title={title}
-        />
-        <HeatmapYAxis
-          hourLabels={hourLabels}
-          yScale={scales.yScale}
-          cellHeight={scales.cellHeight}
-        />
-        <HeatmapColorbarLegend
-          gradientId={gradientId}
-          unitLabel={unitLabel}
-          legendTicks={legendProps.legendTicks}
-          legendScale={legendProps.legendScale}
-          formatFn={legendProps.formatFn}
-        />
-      </g>
-    </svg>
+          )}
+        </g>
+      </svg>
+      {horizontalColorbar && (
+        <div className="temporal-heatmap__inline-legend">
+          <div className="temporal-heatmap__inline-legend-bar-row">
+            <span className="temporal-heatmap__inline-legend-bound">
+              {mode === 'opportunity' ? 'Lower' : legendProps.formatFn(0)}
+            </span>
+            <div
+              className="temporal-heatmap__inline-legend-bar"
+              style={{ background: `linear-gradient(to right, ${colorPalette.join(', ')})` }}
+            />
+            <span className="temporal-heatmap__inline-legend-bound">
+              {mode === 'opportunity' ? 'Higher' : legendProps.formatFn(legendDomainMax)}
+            </span>
+          </div>
+          <div className="temporal-heatmap__inline-legend-unit">{unitLabel}</div>
+        </div>
+      )}
+    </>
   );
 });
