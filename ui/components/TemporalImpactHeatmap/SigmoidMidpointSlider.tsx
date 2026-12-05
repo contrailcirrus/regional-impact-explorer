@@ -18,10 +18,6 @@ export const SigmoidMidpointSlider = React.memo(
 
     return (
       <div className="temporal-heatmap__slider">
-        <Flex justify="space-between" align="baseline">
-          <div className="temporal-heatmap__slider-label">{label}</div>
-          <div className="temporal-heatmap__slider-value">{formatMidpointPercent(clamped)}</div>
-        </Flex>
         <div className="temporal-heatmap__slider-track">
           <div className="temporal-heatmap__slider-gradient" style={{ background: gradient }} />
           <div
@@ -41,6 +37,10 @@ export const SigmoidMidpointSlider = React.memo(
             className="temporal-heatmap__slider-input"
           />
         </div>
+        <Flex justify="space-between" align="baseline">
+          <div className="temporal-heatmap__slider-label">{label}</div>
+          <div className="temporal-heatmap__slider-value">{formatMidpointPercent(clamped)}</div>
+        </Flex>
       </div>
     );
   }
