@@ -17,6 +17,7 @@ import {
   decodeGzipBufferIfNeeded,
   deduplicateInFlightGridRequest,
   extractFirArea,
+  extractFirManagingCountryIso2s,
   extractFirIcao,
   extractFirId,
   extractFirName,
@@ -50,6 +51,25 @@ import {
 } from '../../components/MapControlsOverlay';
 
 describe('dashboard_geo_utils', () => {
+  describe('extractFirManagingCountryIso2s', () => {
+    it('parses and normalizes the FIR managing-country ISO codes', () => {
+      expect(
+        extractFirManagingCountryIso2s({
+          properties: { fir_to_country_iso2s: ' us,  jp ' },
+        })
+      ).toEqual(['US', 'JP']);
+    });
+
+    it('ignores malformed country codes and missing FIR properties', () => {
+      expect(
+        extractFirManagingCountryIso2s({
+          properties: { fir_to_country_iso2s: 'USA, --, NZ' },
+        })
+      ).toEqual(['NZ']);
+      expect(extractFirManagingCountryIso2s(undefined)).toEqual([]);
+    });
+  });
+
   describe('normalizeRasterMetadata & parseGridMetaHeader', () => {
     it('validates well-formed RasterMetadata objects', () => {
       expect(normalizeRasterMetadata({ width: 1200, height: 600 })).toEqual({

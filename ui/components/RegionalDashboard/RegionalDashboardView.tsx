@@ -20,6 +20,7 @@ import {
   computeHighestCachedLod,
   computeIsSequenceFullyLoaded,
   deduplicateInFlightGridRequest,
+  extractFirManagingCountryIso2s,
   FirFeature,
   FirFeatureCollection,
   getCachedGridEntry,
@@ -233,15 +234,21 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
 
   const handleMapFeatureClick = useCallback(
     (firCandidates: readonly FirFeature[], countryCandidates: readonly WorldCountryFeature[]) => {
-      const clickedFir = selectClickedFirFeature(firCandidates, selectedFirIdRef.current);
-      if (clickedFir) {
-        setSelectedFirId(clickedFir.firId);
-        return;
-      }
-
       const clickedCountry = findNewCountrySelection(countryCandidates, currentCountryRef.current);
       if (clickedCountry) {
         handleSelectCountry(clickedCountry);
+        return;
+      }
+
+      const clickedFir = selectClickedFirFeature(firCandidates, selectedFirIdRef.current);
+      if (clickedFir) {
+        const managingCountry = extractFirManagingCountryIso2s(clickedFir.feature)[0];
+        if (managingCountry && managingCountry !== currentCountryRef.current.trim().toUpperCase()) {
+          currentCountryRef.current = managingCountry;
+          setFilters((prev) => ({ ...prev, country: managingCountry }));
+        }
+        setSelectedFirId(clickedFir.firId);
+        return;
       }
     },
     [handleSelectCountry]
@@ -1059,6 +1066,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
           selectedCountryFeatures={selectedCountryFeatures}
           domesticFirs={selectedFirGeoJsons.domestic}
           internationalFirs={selectedFirGeoJsons.international}
+          globalFirs={globalFirData ?? { type: 'FeatureCollection', features: [] }}
           selectedFir={selectedFirHighlight}
           grid={displayedGrid}
           onZoomChange={handleDeckZoomChange}

@@ -54,6 +54,7 @@ describe('RegionalDashboardDeckMap', () => {
         selectedCountryFeatures={[]}
         domesticFirs={{ type: 'FeatureCollection', features: [] }}
         internationalFirs={{ type: 'FeatureCollection', features: [] }}
+        globalFirs={{ type: 'FeatureCollection', features: [] }}
         selectedFir={{ type: 'FeatureCollection', features: [] }}
         grid={null}
         onMapReady={onMapReady}
@@ -65,6 +66,7 @@ describe('RegionalDashboardDeckMap', () => {
     expect(mockDeck.props?.layers.map(({ id }) => id)).toEqual([
       'regional-dark-basemap',
       'regional-country-picker',
+      'regional-fir-picker',
       'regional-country-borders',
       'regional-selected-country',
       'regional-domestic-firs',
@@ -128,6 +130,7 @@ describe('RegionalDashboardDeckMap', () => {
         selectedCountryFeatures={[]}
         domesticFirs={domesticFirs}
         internationalFirs={{ type: 'FeatureCollection', features: [] }}
+        globalFirs={{ type: 'FeatureCollection', features: [fir] }}
         selectedFir={{ type: 'FeatureCollection', features: [] }}
         grid={null}
         onMapReady={vi.fn()}
@@ -136,6 +139,15 @@ describe('RegionalDashboardDeckMap', () => {
       />
     );
 
+    expect(
+      mockDeck.props?.layers.find((layer) => layer.id === 'regional-fir-picker')
+    ).toMatchObject({
+      props: {
+        data: { features: [fir] },
+        opacity: 0.001,
+        pickable: true,
+      },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Map' }));
 
     expect(onFeatureClick).toHaveBeenCalledWith([fir], [country]);
@@ -149,6 +161,7 @@ describe('RegionalDashboardDeckMap', () => {
       selectedCountryFeatures: [],
       domesticFirs: { type: 'FeatureCollection' as const, features: [] },
       internationalFirs: { type: 'FeatureCollection' as const, features: [] },
+      globalFirs: { type: 'FeatureCollection' as const, features: [] },
       selectedFir: { type: 'FeatureCollection' as const, features: [] },
       onMapReady: vi.fn(),
       onZoomChange: vi.fn(),
@@ -178,6 +191,7 @@ describe('RegionalDashboardDeckMap', () => {
     for (const id of [
       'regional-dark-basemap',
       'regional-country-picker',
+      'regional-fir-picker',
       'regional-country-borders',
       'regional-selected-country',
       'regional-domestic-firs',
