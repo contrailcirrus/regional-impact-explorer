@@ -35,7 +35,6 @@
   height: 100vh;
   overflow: hidden;
   width: 100%;
-  --metrics-column-width: clamp(450px, 42%, 620px);
 
   &__header {
     box-sizing: border-box;
@@ -75,8 +74,7 @@
   &__content {
     height: 100%;
     inset: 0;
-    margin-inline: auto;
-    max-width: var(--max-width);
+    margin-inline: 0;
     pointer-events: none;
     position: absolute;
     width: 100%;
@@ -139,6 +137,13 @@
 
     .contrail-metrics-panel__tile {
       background-color: rgba(75, 81, 97, 0.72);
+    }
+
+    .contrail-metrics-panel {
+      margin-left: auto;
+      max-width: calc(
+        var(--metrics-column-max-width) - var(--spacing-4) - var(--spacing-4)
+      );
     }
 
     // todo why is this here and not metriccell.scss?

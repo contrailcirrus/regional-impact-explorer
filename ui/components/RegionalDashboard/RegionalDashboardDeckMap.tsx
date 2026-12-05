@@ -24,6 +24,7 @@ interface RegionalDashboardDeckMapProps {
   selectedCountryFeatures: readonly WorldCountryFeature[];
   domesticFirs: FirFeatureCollection;
   internationalFirs: FirFeatureCollection;
+  globalFirs: FirFeatureCollection;
   selectedFir: FirFeatureCollection;
   grid: CachedGridItem | null;
   onMapReady: () => void;
@@ -85,6 +86,7 @@ export const RegionalDashboardDeckMap = ({
   selectedCountryFeatures,
   domesticFirs,
   internationalFirs,
+  globalFirs,
   selectedFir,
   grid,
   onMapReady,
@@ -212,6 +214,16 @@ export const RegionalDashboardDeckMap = ({
     return {
       baseMap,
       countryPicker,
+      firPicker: new GeoJsonLayer<GeoJsonProperties>({
+        id: 'regional-fir-picker',
+        data: toDeckGeoJson(globalFirs),
+        filled: true,
+        stroked: false,
+        getFillColor: [0, 0, 0, 255],
+        opacity: 0.001,
+        pickable: true,
+        autoHighlight: false,
+      }),
       overlays: [
         new GeoJsonLayer<GeoJsonProperties>({
           id: 'regional-country-borders',
@@ -272,7 +284,14 @@ export const RegionalDashboardDeckMap = ({
         }),
       ],
     };
-  }, [worldCountries, selectedCountryGeoJson, domesticFirs, internationalFirs, selectedFir]);
+  }, [
+    worldCountries,
+    selectedCountryGeoJson,
+    domesticFirs,
+    internationalFirs,
+    globalFirs,
+    selectedFir,
+  ]);
 
   const gridLayer = useMemo(
     () =>
@@ -297,6 +316,7 @@ export const RegionalDashboardDeckMap = ({
     () => [
       staticLayers.baseMap,
       staticLayers.countryPicker,
+      staticLayers.firPicker,
       ...(gridLayer ? [gridLayer] : []),
       ...staticLayers.overlays,
     ],

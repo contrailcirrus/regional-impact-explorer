@@ -57,6 +57,9 @@ export interface HeatmapSvgGridProps {
   } | null;
   readonly onCellHover: (cell: HeatmapCell) => void;
   readonly onCellLeave: () => void;
+  readonly hideAxes?: boolean;
+  readonly horizontalColorbar?: boolean;
+  readonly gridHeight?: number;
 }
 
 export interface HeatmapCellRectsProps {
@@ -67,6 +70,7 @@ export interface HeatmapCellRectsProps {
   readonly yScale: (hourStr: string) => number | undefined;
   readonly cellWidth: number;
   readonly cellHeight: number;
+  readonly highlightRule?: CellHighlightRule;
   readonly onCellHover: (cell: HeatmapCell) => void;
   readonly onCellLeave: () => void;
 }

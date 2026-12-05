@@ -17,12 +17,14 @@
 
   &__slider {
     margin-top: 2px;
+    width: 100%;
   }
 
   &__slider-label {
     color: var(--color-text-secondary);
     font-size: 11px;
     font-weight: 500;
+    white-space: nowrap;
   }
 
   &__slider-value {
@@ -156,18 +158,18 @@
 
   &__hover-info {
     align-items: center;
+    background-color: rgba(22, 26, 38, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: var(--radius-primary);
+    box-sizing: border-box;
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-1) var(--spacing-2);
-    height: auto;
-    justify-content: flex-end;
-    min-height: 32px;
-    padding: 4px 14px;
-
-    &--active {
-      background-color: var(--color-bg-secondary);
-    }
+    justify-content: flex-start;
+    line-height: 1.35;
+    min-height: 50px;
+    padding: 6px 14px;
+    width: 100%;
   }
 
   &__hover-info-text {
@@ -240,20 +242,94 @@
   }
 
   &__charts {
-    align-items: flex-start;
-    display: flex;
-    gap: var(--spacing-4);
-    justify-content: space-between;
-    min-height: 340px;
-    overflow-x: auto;
+    align-items: center;
+    display: grid;
+    gap: var(--spacing-3);
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
     padding-bottom: 6px;
     width: 100%;
   }
 
-  &__chart-column {
-    flex: 1 1 300px;
-    max-width: 380px;
-    min-width: 270px;
+  &__inline-legend {
+    margin: 4px 0 2px;
+    width: 100%;
+  }
+
+  &__inline-legend-bar-row {
+    align-items: center;
+    display: flex;
+    gap: 6px;
+  }
+
+  &__inline-legend-bar {
+    border: 1px solid var(--color-border-primary);
+    border-radius: 3px;
+    flex: 1 1 auto;
+    height: 7px;
+  }
+
+  &__inline-legend-bound {
+    color: var(--color-text-secondary);
+    font-family: monospace;
+    font-size: 11px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  &__inline-legend-unit {
+    color: var(--color-text-secondary);
+    font-size: 10.5px;
+    line-height: 1.25;
+    margin-top: 2px;
+    text-align: center;
+  }
+
+  &__inputs-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    min-width: 0;
+
+    .temporal-heatmap__x-tick,
+    .temporal-heatmap__y-tick {
+      font-size: 16px;
+    }
+
+    .temporal-heatmap__axis-title {
+      font-size: 16.5px;
+    }
+
+    .temporal-heatmap__chart-title {
+      font-size: 21px;
+    }
+
+    .temporal-heatmap__legend-tick {
+      font-size: 13.5px;
+    }
+  }
+
+  &__input-item {
+    min-width: 0;
+  }
+
+  &__primary-column {
+    min-width: 0;
+  }
+
+  &__opportunity-sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  &__sliders-title {
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin-top: var(--spacing-3);
+    margin-bottom: var(--spacing-2);
   }
 
   &__export-container {

@@ -924,6 +924,14 @@ export function extractFirArea(feat: FirFeature | null | undefined): number {
 }
 
 /** @visibleForTesting */
+export function extractFirManagingCountryIso2s(feat: FirFeature | null | undefined): string[] {
+  return String(feat?.properties?.fir_to_country_iso2s ?? '')
+    .split(',')
+    .map((iso2) => iso2.trim().toUpperCase())
+    .filter((iso2) => /^[A-Z]{2}$/.test(iso2));
+}
+
+/** @visibleForTesting */
 export function matchFirFeatures(
   allFeatures: readonly FirFeature[],
   firIds?: readonly string[] | null,

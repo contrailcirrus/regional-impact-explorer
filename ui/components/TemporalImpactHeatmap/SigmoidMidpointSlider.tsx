@@ -7,7 +7,6 @@ import {
 import { formatMidpointPercent } from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
 import './TemporalImpactHeatmap.scss';
 import { SigmoidMidpointSliderProps } from './TemporalImpactHeatmap.types';
-import { SLIDER_INSET_LEFT, SLIDER_TRACK_WIDTH } from './utils/utils';
 
 export const SigmoidMidpointSlider = React.memo(
   ({ label, ariaLabel, midpoint, direction, band, onChange }: SigmoidMidpointSliderProps) => {
@@ -18,14 +17,7 @@ export const SigmoidMidpointSlider = React.memo(
     );
 
     return (
-      <div
-        className="temporal-heatmap__slider"
-        style={{ marginLeft: SLIDER_INSET_LEFT, width: SLIDER_TRACK_WIDTH }}
-      >
-        <Flex justify="space-between" align="baseline">
-          <div className="temporal-heatmap__slider-label">{label}</div>
-          <div className="temporal-heatmap__slider-value">{formatMidpointPercent(clamped)}</div>
-        </Flex>
+      <div className="temporal-heatmap__slider">
         <div className="temporal-heatmap__slider-track">
           <div className="temporal-heatmap__slider-gradient" style={{ background: gradient }} />
           <div
@@ -45,6 +37,10 @@ export const SigmoidMidpointSlider = React.memo(
             className="temporal-heatmap__slider-input"
           />
         </div>
+        <Flex justify="space-between" align="baseline">
+          <div className="temporal-heatmap__slider-label">{label}</div>
+          <div className="temporal-heatmap__slider-value">{formatMidpointPercent(clamped)}</div>
+        </Flex>
       </div>
     );
   }
