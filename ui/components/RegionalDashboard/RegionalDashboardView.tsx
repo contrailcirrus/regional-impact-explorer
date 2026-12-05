@@ -82,7 +82,10 @@ import {
 } from './utils/utils';
 import type { RegionalDashboardViewProps } from './RegionalDashboard.types';
 import { LogoWithTitle } from '../LogoWithTitle';
-import { RegionalDashboardDeckMap } from './RegionalDashboardDeckMap';
+import {
+  RegionalDashboardDeckMap,
+  RegionalDashboardMapConfigAlert,
+} from './RegionalDashboardDeckMap';
 import { INITIAL_ZOOM } from '../../utils/dashboard_geo/dashboard_camera_utils';
 
 export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
@@ -1053,6 +1056,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
         <LogoWithTitle />
 
         <RegionalFilterControls filters={filters} onChange={handleFilterChange} />
+        <RegionalDashboardMapConfigAlert />
       </div>
 
       <div className="regional-dashboard__header-border" />

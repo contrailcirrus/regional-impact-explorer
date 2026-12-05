@@ -2,6 +2,7 @@ import { FlyToInterpolator, MapView, type MapViewState, type PickingInfo } from 
 import { TileLayer } from '@deck.gl/geo-layers';
 import { BitmapLayer, GeoJsonLayer, type BitmapBoundingBox } from '@deck.gl/layers';
 import { DeckGL, type DeckGLRef } from '@deck.gl/react';
+import { notification } from 'antd';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Feature, GeoJSON, GeoJsonProperties, Geometry } from 'geojson';
 import type {
@@ -47,6 +48,28 @@ const MAPBOX_TILES_URL =
     ? `https://api.mapbox.com/styles/v1/${MAPBOX_STYLE}/tiles/512/{z}/{x}/{y}?access_token=${MAPBOX_TOKEN}`
     : null;
 const COUNTRY_PICKER_LAYER_ID = 'regional-country-picker';
+
+export const RegionalDashboardMapConfigAlert = () => {
+  const [api, contextHolder] = notification.useNotification();
+
+  useEffect(() => {
+    if (MAPBOX_TILES_URL) return;
+
+    const key = 'regional-dashboard-map-config-error';
+    api.warning({
+      key,
+      title: 'Mapbox basemap unavailable',
+      description: 'Set VITE_MAPBOX_TOKEN and VITE_MAPBOX_STYLE.',
+      placement: 'bottomLeft',
+      duration: 0,
+      role: 'alert',
+    });
+
+    return () => api.destroy(key);
+  }, [api]);
+
+  return contextHolder;
+};
 const CAMERA_VIEWPORT_HEIGHT_RATIO = 0.85;
 const MIN_CAMERA_VIEWPORT_DIMENSION = 320;
 const FALLBACK_CAMERA_VIEWPORT_WIDTH = 1200;
@@ -345,11 +368,6 @@ export const RegionalDashboardDeckMap = ({
         layers={layers}
       />
       <div className="regional-deck-map__attribution">© Mapbox © OpenStreetMap</div>
-      {!MAPBOX_TILES_URL && (
-        <div className="regional-deck-map__config-error" role="alert">
-          Mapbox basemap unavailable. Set VITE_MAPBOX_TOKEN and VITE_MAPBOX_STYLE.
-        </div>
-      )}
     </div>
   );
 };
