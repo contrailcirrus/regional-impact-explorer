@@ -2,6 +2,8 @@
   --color-bg-primary: #161a26;
   --color-bg-secondary: #4b5161;
   --color-bg-tertiary: #2d2d58;
+  --color-bg-light-rgb: 75 81 97;
+  --color-bg-primary-rgb: 22 26 38;
   --color-border-primary: rgba(255, 255, 255, 0.3);
   --color-country-selected-border: #cbd5e1;
   --color-density: #1172c4;
@@ -14,7 +16,7 @@
   --color-fir-international-background: rgba(171, 71, 188, 0.08);
   --color-fir-international-border: #ab47bc;
   --color-fir-international-text: #e1bee7;
-  --color-map-overlay-background: rgba(22, 26, 38, 0.92);
+  --color-map-overlay-background: rgba(var(--color-bg-primary-rgb) / 0.92);
   --color-palette-blue-dark-disabled: #272e43;
   --color-text-primary: #ffffff;
   --color-text-primary-inverse: #1f1f1f;

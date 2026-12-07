@@ -123,7 +123,7 @@
 
   &__metrics-column {
     backdrop-filter: blur(3px);
-    background-color: rgba(22, 26, 38, 0.55);
+    background-color: rgba(var(--color-bg-primary-rgb / 0.55);
     border-right: 1px solid rgba(255, 255, 255, 0.18);
     box-sizing: border-box;
     display: flex;
@@ -134,22 +134,6 @@
     overflow-y: auto;
     padding: var(--spacing-4);
     pointer-events: auto;
-
-    .contrail-metrics-panel__tile {
-      background-color: rgba(75, 81, 97, 0.72);
-    }
-
-    .contrail-metrics-panel {
-      margin-left: auto;
-      max-width: calc(
-        var(--metrics-column-max-width) - var(--spacing-4) - var(--spacing-4)
-      );
-    }
-
-    // todo why is this here and not metriccell.scss?
-    .mpw-metric-group__panel {
-      background-color: rgba(22, 26, 38, 0.74);
-    }
   }
 
   &__bottom-spacer {
