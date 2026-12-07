@@ -1,5 +1,7 @@
 .contrail-metrics-panel {
   padding-bottom: 0;
+  margin-left: auto;
+  max-width: calc(var(--metrics-column-max-width) - var(--spacing-4) - var(--spacing-4));
   width: 100%;
 
   &__heading {
@@ -45,7 +47,7 @@
   }
 
   &__tile {
-    background-color: var(--color-bg-secondary);
+    background-color: rgba(var(--color-bg-light-rgb) / 0.72);
     border: 1px solid var(--color-border-primary);
     border-radius: var(--radius-primary);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);

@@ -27,7 +27,7 @@
     }
 
     &--no-data {
-      background-color: rgba(22, 26, 38, 0.94);
+      background-color: rgba(var(--color-bg-primary-rgb) / 0.94);
       border: 1px solid var(--color-border-primary);
       border-radius: var(--radius-primary);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
