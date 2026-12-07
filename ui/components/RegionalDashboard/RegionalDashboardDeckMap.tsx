@@ -2,7 +2,6 @@ import { FlyToInterpolator, MapView, type MapViewState, type PickingInfo } from 
 import { TileLayer } from '@deck.gl/geo-layers';
 import { BitmapLayer, GeoJsonLayer, type BitmapBoundingBox } from '@deck.gl/layers';
 import { DeckGL, type DeckGLRef } from '@deck.gl/react';
-import { notification } from 'antd';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Feature, GeoJSON, GeoJsonProperties, Geometry } from 'geojson';
 import type {
@@ -16,6 +15,7 @@ import {
   computeCameraTarget,
   INITIAL_ZOOM,
 } from '../../utils/dashboard_geo/dashboard_camera_utils';
+import { MAPBOX_TILES_URL } from './RegionalDashboardMapConfig';
 import './RegionalDashboardDeckMap.scss';
 
 interface RegionalDashboardDeckMapProps {
@@ -41,43 +41,8 @@ const EMPTY_COUNTRIES: WorldCountriesGeoJson = {
   features: [],
 };
 
-const MAPBOX_STYLE = import.meta.env['VITE_MAPBOX_STYLE'] as string | undefined;
-const MAPBOX_TOKEN = import.meta.env['VITE_MAPBOX_TOKEN'] as string | undefined;
-const MAPBOX_TILES_URL =
-  MAPBOX_STYLE && MAPBOX_TOKEN
-    ? `https://api.mapbox.com/styles/v1/${MAPBOX_STYLE}/tiles/512/{z}/{x}/{y}?access_token=${MAPBOX_TOKEN}`
-    : null;
 const COUNTRY_PICKER_LAYER_ID = 'regional-country-picker';
 
-export const RegionalDashboardMapConfigAlert = () => {
-  const [api, contextHolder] = notification.useNotification({
-    classNames: { list: 'regional-dashboard-map-config-notification-list' },
-  });
-
-  useEffect(() => {
-    if (MAPBOX_TILES_URL) return;
-
-    const key = 'regional-dashboard-map-config-error';
-    api.warning({
-      key,
-      title: 'Mapbox basemap unavailable',
-      description: 'Set VITE_MAPBOX_TOKEN and VITE_MAPBOX_STYLE.',
-      placement: 'topRight',
-      duration: 0,
-      role: 'alert',
-      styles: {
-        root: {
-          backgroundColor: 'rgb(var(--color-bg-light-rgb) / 1)',
-          border: '1px solid var(--color-border-primary)',
-        },
-      },
-    });
-
-    return () => api.destroy(key);
-  }, [api]);
-
-  return contextHolder;
-};
 const CAMERA_VIEWPORT_HEIGHT_RATIO = 0.85;
 const MIN_CAMERA_VIEWPORT_DIMENSION = 320;
 const FALLBACK_CAMERA_VIEWPORT_WIDTH = 1200;
