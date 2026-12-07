@@ -50,7 +50,9 @@ const MAPBOX_TILES_URL =
 const COUNTRY_PICKER_LAYER_ID = 'regional-country-picker';
 
 export const RegionalDashboardMapConfigAlert = () => {
-  const [api, contextHolder] = notification.useNotification();
+  const [api, contextHolder] = notification.useNotification({
+    classNames: { list: 'regional-dashboard-map-config-notification-list' },
+  });
 
   useEffect(() => {
     if (MAPBOX_TILES_URL) return;
@@ -60,9 +62,15 @@ export const RegionalDashboardMapConfigAlert = () => {
       key,
       title: 'Mapbox basemap unavailable',
       description: 'Set VITE_MAPBOX_TOKEN and VITE_MAPBOX_STYLE.',
-      placement: 'bottomLeft',
+      placement: 'topRight',
       duration: 0,
       role: 'alert',
+      styles: {
+        root: {
+          backgroundColor: 'rgb(var(--color-bg-light-rgb) / 1)',
+          border: '1px solid var(--color-border-primary)',
+        },
+      },
     });
 
     return () => api.destroy(key);
