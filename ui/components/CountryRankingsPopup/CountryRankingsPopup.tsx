@@ -69,6 +69,7 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
 }) => {
   const [data, setData] = useState<RankingsData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [requestFailed, setRequestFailed] = useState(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   const listContainerRef = useRef<HTMLDivElement | null>(null);
@@ -79,12 +80,14 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
     if (!isOpen) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setData(null);
+      setRequestFailed(false);
       setSearchQuery('');
       return;
     }
 
     const abortController = new AbortController();
     setData(null);
+    setRequestFailed(false);
     setLoading(true);
 
     void fetchRankingsFromBackend({
@@ -102,6 +105,7 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
       .catch((err) => {
         if (!abortController.signal.aborted) {
           setLoading(false);
+          setRequestFailed(true);
           console.warn('Failed to load country rankings:', err);
         }
       });
@@ -391,7 +395,9 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
         ) : filteredItems.length === 0 ? (
           <Flex align="center" justify="center" className="country-rankings-popup__empty">
             {!searchQuery.trim()
-              ? 'No ranking data available.'
+              ? requestFailed
+                ? 'Could not load ranking data.'
+                : 'No ranking data available.'
               : isFirRanking
                 ? `No FIRs match "${searchQuery}"`
                 : `No countries match "${searchQuery}"`}

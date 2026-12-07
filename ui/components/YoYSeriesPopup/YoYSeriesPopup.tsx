@@ -59,6 +59,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
 }) => {
   const [data, setData] = useState<TimeSeriesData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [requestFailed, setRequestFailed] = useState(false);
   const [hoveredYear, setHoveredYear] = useState<number | null>(null);
 
   // Fetch multi-year data series on open or prop changes
@@ -66,12 +67,14 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
     if (!isOpen) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setData(null);
+      setRequestFailed(false);
       setHoveredYear(null);
       return;
     }
 
     const abortController = new AbortController();
     setData(null);
+    setRequestFailed(false);
     setHoveredYear(null);
     setLoading(true);
 
@@ -90,6 +93,7 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
       .catch((err) => {
         if (!abortController.signal.aborted) {
           setLoading(false);
+          setRequestFailed(true);
           console.warn('Failed to fetch time series from backend:', err);
         }
       });
@@ -194,7 +198,9 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
         ) : points.length === 0 || validLinePoints.length === 0 ? (
           <Flex align="center" justify="center" className="yoy-series-popup__status">
             <div className="yoy-series-popup__empty-label">
-              No historical time-series data available.
+              {requestFailed
+                ? 'Could not load historical time-series data.'
+                : 'No historical time-series data available.'}
             </div>
           </Flex>
         ) : (
