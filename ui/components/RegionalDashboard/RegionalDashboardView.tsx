@@ -82,10 +82,9 @@ import {
 } from './utils/utils';
 import type { RegionalDashboardViewProps } from './RegionalDashboard.types';
 import { LogoWithTitle } from '../LogoWithTitle';
-import {
-  RegionalDashboardDeckMap,
-  RegionalDashboardMapConfigAlert,
-} from './RegionalDashboardDeckMap';
+import { useAppNotification } from '../Notification';
+import { RegionalDashboardDeckMap } from './RegionalDashboardDeckMap';
+import { HAS_MAPBOX_BASEMAP_CONFIG } from './RegionalDashboardMapConfig';
 import { INITIAL_ZOOM } from '../../utils/dashboard_geo/dashboard_camera_utils';
 
 export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
@@ -95,6 +94,20 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
 }) => {
   const metricsColumnRef = useRef<HTMLDivElement>(null);
   const [cameraLeftInset, setCameraLeftInset] = useState(0);
+  const notify = useAppNotification();
+
+  useEffect(() => {
+    if (HAS_MAPBOX_BASEMAP_CONFIG) return;
+
+    notify({
+      key: 'regional-dashboard-map-config-error',
+      title: 'Mapbox basemap unavailable',
+      description: 'Set VITE_MAPBOX_TOKEN and VITE_MAPBOX_STYLE.',
+      type: 'warning',
+      duration: 0,
+    });
+  }, [notify]);
+
   useLayoutEffect(() => {
     const metricsColumn = metricsColumnRef.current;
     if (!metricsColumn) return;
@@ -1056,7 +1069,6 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
         <LogoWithTitle />
 
         <RegionalFilterControls filters={filters} onChange={handleFilterChange} />
-        <RegionalDashboardMapConfigAlert />
       </div>
 
       <div className="regional-dashboard__header-border" />
