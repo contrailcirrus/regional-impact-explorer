@@ -22,30 +22,51 @@ export const HeatmapCellRects: React.FC<HeatmapCellRectsProps> = ({
   highlightRule,
   onCellHover,
   onCellLeave,
-}) => (
-  <>
-    {cells.map((cell) => {
-      const fill = resolveHeatmapCellFill(cell, mode, colorScale);
-      const isDimmed = highlightRule ? !shouldHighlightCell(cell, highlightRule) : false;
-      return (
-        <rect
-          key={`cell-h-${cell.hourIdx}-m-${cell.monthIdx}`}
-          className={`${getHeatmapCellClassName(cell.hourIdx, cell.monthIdx)} temporal-heatmap__cell`}
-          data-cell-coord={`cell-h-${cell.hourIdx}-m-${cell.monthIdx}`}
-          x={xScale(cell.monthStr) ?? 0}
-          y={yScale(cell.hourStr) ?? 0}
-          width={cellWidth}
-          height={cellHeight}
-          fill={fill}
-          style={isDimmed ? { filter: 'grayscale(55%) brightness(0.75)' } : undefined}
-          stroke={CELL_STROKE_COLOR}
-          strokeWidth={CELL_STROKE_WIDTH}
-          onMouseEnter={() => {
-            onCellHover(cell);
-          }}
-          onMouseLeave={onCellLeave}
-        />
-      );
-    })}
-  </>
-);
+}) => {
+  const hatchPatternId = `dimmed-hatch-${React.useId().replace(/:/g, '')}`;
+
+  return (
+    <>
+      <defs>
+        <pattern id={hatchPatternId} width="8" height="8" patternUnits="userSpaceOnUse">
+          <path d="M0 8L8 0" fill="none" stroke="rgba(0, 0, 0, 0.65)" strokeWidth="1" />
+        </pattern>
+      </defs>
+      {cells.map((cell) => {
+        const fill = resolveHeatmapCellFill(cell, mode, colorScale);
+        const isDimmed = highlightRule ? !shouldHighlightCell(cell, highlightRule) : false;
+        const cellKey = `cell-h-${cell.hourIdx}-m-${cell.monthIdx}`;
+
+        return (
+          <React.Fragment key={cellKey}>
+            <rect
+              className={`${getHeatmapCellClassName(cell.hourIdx, cell.monthIdx)} temporal-heatmap__cell`}
+              data-cell-coord={cellKey}
+              x={xScale(cell.monthStr) ?? 0}
+              y={yScale(cell.hourStr) ?? 0}
+              width={cellWidth}
+              height={cellHeight}
+              fill={fill}
+              stroke={CELL_STROKE_COLOR}
+              strokeWidth={CELL_STROKE_WIDTH}
+              onMouseEnter={() => {
+                onCellHover(cell);
+              }}
+              onMouseLeave={onCellLeave}
+            />
+            {isDimmed && (
+              <rect
+                x={xScale(cell.monthStr) ?? 0}
+                y={yScale(cell.hourStr) ?? 0}
+                width={cellWidth}
+                height={cellHeight}
+                fill={`url(#${hatchPatternId})`}
+                pointerEvents="none"
+              />
+            )}
+          </React.Fragment>
+        );
+      })}
+    </>
+  );
+};
