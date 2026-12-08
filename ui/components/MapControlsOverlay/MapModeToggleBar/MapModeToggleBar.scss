@@ -11,6 +11,50 @@
     height: 32px;
     padding: 2px;
     user-select: none;
+
+    .ant-radio-button-wrapper {
+      align-items: center;
+      background-color: transparent;
+      border: none;
+      border-radius: var(--radius-primary);
+      box-shadow: none;
+      color: var(--color-text-secondary);
+      display: inline-flex;
+      font-size: 12px;
+      font-weight: 500;
+      height: 26px;
+      justify-content: center;
+      line-height: normal;
+      padding: 0 10px;
+      transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+      user-select: none;
+      white-space: nowrap;
+
+      &::before {
+        display: none;
+      }
+
+      &:hover:not(.ant-radio-button-wrapper-checked):not(
+          .ant-radio-button-wrapper-disabled
+        ) {
+        background-color: var(--color-bg-secondary);
+        color: var(--color-text-primary);
+      }
+
+      &.ant-radio-button-wrapper-checked {
+        background-color: var(--color-emphasis-subtle);
+        border-color: transparent;
+        color: var(--color-emphasis);
+        font-weight: 600;
+      }
+
+      &.ant-radio-button-wrapper-disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+      }
+    }
   }
 
   &__mode-bar.ant-flex {
