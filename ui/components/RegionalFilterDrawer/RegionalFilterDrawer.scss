@@ -11,6 +11,29 @@
     }
   }
 
+  &__view-mode.ant-segmented {
+    background-color: transparent;
+    border: 1px solid #fff;
+    border-radius: 0;
+    color: var(--color-text-primary);
+
+    .ant-segmented-item,
+    .ant-segmented-item:hover,
+    .ant-segmented-item-selected {
+      border-radius: 0;
+      color: var(--color-text-primary);
+    }
+
+    .ant-segmented-item-selected,
+    .ant-segmented-thumb {
+      background-color: var(--color-emphasis);
+    }
+
+    .ant-segmented-thumb {
+      border-radius: 0;
+    }
+  }
+
   &__dropdown {
     background-color: white;
 

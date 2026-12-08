@@ -17,7 +17,12 @@ export interface FilterState {
 export interface RegionalFilterProps {
   readonly filters: FilterState;
   readonly onChange: (newFilters: FilterState) => void;
+  readonly viewMode: RegionalMetricsViewMode;
+  readonly onViewModeChange: (viewMode: RegionalMetricsViewMode) => void;
 }
+
+/** Whether the metrics panel displays country or FIR metrics. */
+export type RegionalMetricsViewMode = 'country' | 'fir';
 
 /** Props for `SearchableCountryPicker`. */
 export interface SearchableCountryPickerProps {

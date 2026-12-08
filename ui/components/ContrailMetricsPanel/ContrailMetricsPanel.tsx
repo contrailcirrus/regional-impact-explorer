@@ -21,7 +21,7 @@ import {
 import type { CountryRankingsPopupRequest } from '../CountryRankingsPopup/CountryRankingsPopup';
 import type { YoYSeriesPopupRequest } from '../YoYSeriesPopup/YoYSeriesPopup';
 import { computeFirIndex, resolveSettledLoadingState } from '../MetricsPanelWidgets';
-import type { FilterState } from '../RegionalFilterDrawer/index';
+import type { FilterState, RegionalMetricsViewMode } from '../RegionalFilterDrawer/index';
 import { ConsolidatedMetricsSection } from './ConsolidatedMetricsSection';
 import { SelectedFirSection } from './SelectedFirSection';
 
@@ -30,6 +30,7 @@ import './ContrailMetricsPanel.scss';
 /** Props for the ContrailMetricsPanel component. */
 export interface ContrailMetricsPanelProps {
   readonly filters: FilterState;
+  readonly viewMode: RegionalMetricsViewMode;
   readonly onSelectCountry?: (countryName: string) => void;
   readonly onSelectFir?: (firId: string | null) => void;
   readonly selectedFirId?: string | null;
@@ -39,6 +40,7 @@ export interface ContrailMetricsPanelProps {
 
 const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
   filters,
+  viewMode,
   onSelectCountry,
   onSelectFir,
   selectedFirId,
@@ -253,34 +255,37 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
 
   return (
     <div className="contrail-metrics-panel">
-      {/* Country Heading just above the first tile */}
-      <Flex align="center" className="contrail-metrics-panel__heading">
-        <span className="contrail-metrics-panel__heading-marker" />
-        <div className="contrail-metrics-panel__heading-title">{countryDisplayName}</div>
-      </Flex>
+      {viewMode === 'country' ? (
+        <>
+          <Flex align="center" className="contrail-metrics-panel__heading">
+            <span className="contrail-metrics-panel__heading-marker" />
+            <div className="contrail-metrics-panel__heading-title">{countryDisplayName}</div>
+          </Flex>
 
-      <ConsolidatedMetricsSection
-        data={data}
-        countryDisplayName={countryDisplayName}
-        gwpLabel={gwpLabel}
-        outgoingExplorerUrl={outgoingExplorerUrl}
-        activeFir={activeFir}
-        computedFirIdx={computedFirIdx}
-        onSelectFir={onSelectFir}
-        onSelectIdx={setSelectedFirIdx}
-        openRanking={openRanking}
-        openYoYSeries={openYoYSeries}
-      />
-
-      <SelectedFirSection
-        activeFir={activeFir}
-        filters={filters}
-        firRankDenominator={firRankDenominator}
-        gwpLabel={gwpLabel}
-        onSelectCountry={onSelectCountry}
-        openRanking={openRanking}
-        openYoYSeries={openYoYSeries}
-      />
+          <ConsolidatedMetricsSection
+            data={data}
+            countryDisplayName={countryDisplayName}
+            gwpLabel={gwpLabel}
+            outgoingExplorerUrl={outgoingExplorerUrl}
+            activeFir={activeFir}
+            computedFirIdx={computedFirIdx}
+            onSelectFir={onSelectFir}
+            onSelectIdx={setSelectedFirIdx}
+            openRanking={openRanking}
+            openYoYSeries={openYoYSeries}
+          />
+        </>
+      ) : (
+        <SelectedFirSection
+          activeFir={activeFir}
+          filters={filters}
+          firRankDenominator={firRankDenominator}
+          gwpLabel={gwpLabel}
+          onSelectCountry={onSelectCountry}
+          openRanking={openRanking}
+          openYoYSeries={openYoYSeries}
+        />
+      )}
 
     </div>
   );
