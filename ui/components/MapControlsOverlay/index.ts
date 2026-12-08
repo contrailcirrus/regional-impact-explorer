@@ -20,7 +20,6 @@ export type {
   OverlayMode,
   OverlayModeSwitchProps,
   PlaybackMode,
-  TemporalModeOptionButtonProps,
   TimelineHeaderRowProps,
   TimelineScrubberCardProps,
   TimelineStepButtonProps,

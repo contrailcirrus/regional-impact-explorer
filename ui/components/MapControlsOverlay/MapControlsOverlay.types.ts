@@ -37,14 +37,6 @@ export interface OverlayModeSwitchProps {
   readonly onToggleOverlayMode: () => void;
 }
 
-export interface TemporalModeOptionButtonProps {
-  readonly modeKey: PlaybackMode;
-  readonly label: string;
-  readonly isSelected: boolean;
-  readonly isDisabled: boolean;
-  readonly onSelectPlaybackMode: (mode: PlaybackMode) => void;
-}
-
 export interface TimelineStepButtonProps {
   readonly label: string;
   readonly title: string;
