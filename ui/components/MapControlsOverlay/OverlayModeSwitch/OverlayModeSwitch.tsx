@@ -2,6 +2,7 @@ import * as React from 'react';
 import './OverlayModeSwitch.scss';
 import type { OverlayModeSwitchProps } from '../MapControlsOverlay.types';
 
+// todo replace this with Ant's Switch component
 export const OverlayModeSwitch: React.FC<OverlayModeSwitchProps> = (props) => {
   const { overlayMode, onToggleOverlayMode } = props;
   return (
