@@ -18,10 +18,7 @@ import {
 
 import './RegionalFilterDrawer.scss';
 import { SearchableCountryPicker } from './SearchableCountryPicker';
-import type {
-  RegionalFilterProps,
-  RegionalMetricsViewMode,
-} from './RegionalFilterDrawer.types';
+import type { RegionalFilterProps, RegionalMetricsViewMode } from './RegionalFilterDrawer.types';
 import { parseSelectedYear, reconcileSelectedYear } from './utils/utils';
 
 const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({

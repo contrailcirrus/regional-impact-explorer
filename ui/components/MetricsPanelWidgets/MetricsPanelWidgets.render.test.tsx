@@ -142,31 +142,19 @@ describe('MetricsPanelWidgets render', () => {
 
     it('uses the selected size variant and centers the modal in its overlay', () => {
       const { container } = render(
-        <ModalShell
-          isOpen
-          onClose={vi.fn()}
-          size="rankings"
-          headerContent="Header title"
-        >
+        <ModalShell isOpen onClose={vi.fn()} size="rankings" headerContent="Header title">
           Body content
         </ModalShell>
       );
 
       expect(container.querySelector('.mpw-modal-overlay')).toHaveClass('mpw-modal-overlay');
-      expect(container.querySelector('.mpw-modal-card')).toHaveClass(
-        'mpw-modal-card--rankings'
-      );
+      expect(container.querySelector('.mpw-modal-card')).toHaveClass('mpw-modal-card--rankings');
     });
 
     it('closes on backdrop click but not on card click', () => {
       const onClose = vi.fn();
       const { container } = render(
-        <ModalShell
-          isOpen
-          onClose={onClose}
-          size="series"
-          headerContent="Header title"
-        >
+        <ModalShell isOpen onClose={onClose} size="series" headerContent="Header title">
           <span>Body content</span>
         </ModalShell>
       );
@@ -186,12 +174,7 @@ describe('MetricsPanelWidgets render', () => {
       const onClose = vi.fn();
       const removeEventListener = vi.spyOn(window, 'removeEventListener');
       const { unmount } = render(
-        <ModalShell
-          isOpen
-          onClose={onClose}
-          size="series"
-          headerContent="Header title"
-        >
+        <ModalShell isOpen onClose={onClose} size="series" headerContent="Header title">
           Body content
         </ModalShell>
       );

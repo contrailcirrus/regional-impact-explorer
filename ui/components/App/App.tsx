@@ -40,11 +40,7 @@ export const App = () => {
           />
         )}
         {activeYoYSeries && (
-          <YoYSeriesPopup
-            isOpen
-            onClose={() => setActiveYoYSeries(null)}
-            {...activeYoYSeries}
-          />
+          <YoYSeriesPopup isOpen onClose={() => setActiveYoYSeries(null)} {...activeYoYSeries} />
         )}
       </AntdApp>
     </ConfigProvider>

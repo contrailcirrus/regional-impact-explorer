@@ -1,1 +1,1 @@
-export { LogoWithTitle } from './LogoWithTitle'
+export { LogoWithTitle } from './LogoWithTitle';

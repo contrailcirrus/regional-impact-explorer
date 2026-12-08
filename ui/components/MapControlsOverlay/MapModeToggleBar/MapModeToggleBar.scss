@@ -36,9 +36,7 @@
         display: none;
       }
 
-      &:hover:not(.ant-radio-button-wrapper-checked):not(
-          .ant-radio-button-wrapper-disabled
-        ) {
+      &:hover:not(.ant-radio-button-wrapper-checked):not(.ant-radio-button-wrapper-disabled) {
         background-color: var(--color-bg-secondary);
         color: var(--color-text-primary);
       }

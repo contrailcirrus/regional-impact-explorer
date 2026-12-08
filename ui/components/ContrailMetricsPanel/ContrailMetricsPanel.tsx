@@ -286,7 +286,6 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
           openYoYSeries={openYoYSeries}
         />
       )}
-
     </div>
   );
 };
