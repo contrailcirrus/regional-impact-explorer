@@ -72,10 +72,7 @@ import {
   FIR_TYPE_INTERNATIONAL,
 } from '../../utils/metric_formatters/metric_formatters';
 import { RegionalFilterControls } from '../RegionalFilterDrawer/index';
-import type {
-  FilterState,
-  RegionalMetricsViewMode,
-} from '../RegionalFilterDrawer/index';
+import type { FilterState, RegionalMetricsViewMode } from '../RegionalFilterDrawer/index';
 import { apiUrl } from '../../api/url';
 import { AppErrorBoundary } from './AppErrorBoundary';
 import {
