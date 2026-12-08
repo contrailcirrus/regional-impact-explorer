@@ -3,7 +3,7 @@
  * reconciliation helpers, and the regional filter toolbar component.
  */
 
-import { Flex, Select } from 'antd';
+import { Flex, Segmented, Select } from 'antd';
 import React, { useEffect, useState } from 'react';
 import {
   CountryListStatus,
@@ -18,10 +18,18 @@ import {
 
 import './RegionalFilterDrawer.scss';
 import { SearchableCountryPicker } from './SearchableCountryPicker';
-import type { RegionalFilterProps } from './RegionalFilterDrawer.types';
+import type {
+  RegionalFilterProps,
+  RegionalMetricsViewMode,
+} from './RegionalFilterDrawer.types';
 import { parseSelectedYear, reconcileSelectedYear } from './utils/utils';
 
-const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, onChange }) => {
+const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({
+  filters,
+  onChange,
+  viewMode,
+  onViewModeChange,
+}) => {
   const [countryList, setCountryList] = useState<readonly CountryOption[]>(getAllCountries());
   const [listStatus, setListStatus] = useState<CountryListStatus>(getCountryListStatus);
   const [availableYears, setAvailableYears] = useState<readonly number[]>(() =>
@@ -125,6 +133,17 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ filters, o
           ]}
         />
       </Flex>
+
+      <Segmented<RegionalMetricsViewMode>
+        aria-label="Metrics view"
+        className="regional-filter-controls__view-mode"
+        value={viewMode}
+        onChange={onViewModeChange}
+        options={[
+          { value: 'country', label: 'Country' },
+          { value: 'fir', label: 'FIR' },
+        ]}
+      />
     </Flex>
   );
 };

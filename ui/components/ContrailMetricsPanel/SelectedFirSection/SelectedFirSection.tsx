@@ -59,10 +59,7 @@ export const SelectedFirSection: React.FC<SelectedFirSectionProps> = ({
     {activeFir ? (
       <>
         {/* Selected FIR Heading Bar */}
-        <Flex
-          align="center"
-          className="contrail-metrics-panel__heading contrail-metrics-panel__heading--fir"
-        >
+        <Flex align="center" className="contrail-metrics-panel__heading">
           <span
             className={`contrail-metrics-panel__heading-marker${
               activeFir.type === FIR_TYPE_INTERNATIONAL

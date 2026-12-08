@@ -72,7 +72,10 @@ import {
   FIR_TYPE_INTERNATIONAL,
 } from '../../utils/metric_formatters/metric_formatters';
 import { RegionalFilterControls } from '../RegionalFilterDrawer/index';
-import type { FilterState } from '../RegionalFilterDrawer/index';
+import type {
+  FilterState,
+  RegionalMetricsViewMode,
+} from '../RegionalFilterDrawer/index';
 import { apiUrl } from '../../api/url';
 import { AppErrorBoundary } from './AppErrorBoundary';
 import {
@@ -145,6 +148,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
       gwp: 'GWP50',
     };
   });
+  const [metricsViewMode, setMetricsViewMode] = useState<RegionalMetricsViewMode>('country');
   const gwpRef = useRef<GwpHorizon>(filters.gwp ?? 'GWP50');
   useEffect(() => {
     gwpRef.current = filters.gwp ?? 'GWP50';
@@ -1068,7 +1072,12 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
       <div className="regional-dashboard__header">
         <LogoWithTitle />
 
-        <RegionalFilterControls filters={filters} onChange={handleFilterChange} />
+        <RegionalFilterControls
+          filters={filters}
+          onChange={handleFilterChange}
+          viewMode={metricsViewMode}
+          onViewModeChange={setMetricsViewMode}
+        />
       </div>
 
       <div className="regional-dashboard__header-border" />
@@ -1098,6 +1107,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
               <AppErrorBoundary>
                 <ContrailMetricsPanel
                   filters={filters}
+                  viewMode={metricsViewMode}
                   onSelectCountry={handleSelectCountry}
                   onSelectFir={handleSelectFir}
                   selectedFirId={selectedFirId}

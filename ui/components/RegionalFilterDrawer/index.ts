@@ -2,6 +2,7 @@ export { RegionalFilterControls } from './RegionalFilterDrawer';
 export type {
   FilterState,
   RegionalFilterProps,
+  RegionalMetricsViewMode,
   SearchableCountryPickerProps,
 } from './RegionalFilterDrawer.types';
 export {
