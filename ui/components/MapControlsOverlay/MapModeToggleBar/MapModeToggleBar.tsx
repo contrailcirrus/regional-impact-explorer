@@ -2,7 +2,7 @@ import { Flex } from 'antd';
 import * as React from 'react';
 import './MapModeToggleBar.scss';
 import { OverlayModeSwitch } from '../OverlayModeSwitch/OverlayModeSwitch';
-import { TemporalModeOptionButton } from '../TemporalModeOptionButton/TemporalModeOptionButton';
+import { TemporalModeOptionButton } from '../TemporalModeOptionButton';
 import type { MapModeToggleBarProps } from '../MapControlsOverlay.types';
 import { isTemporalOptionDisabled, TEMPORAL_MODE_OPTIONS } from '../utils/utils';
 
@@ -13,6 +13,7 @@ const MapModeToggleBarInner: React.FC<MapModeToggleBarProps> = (props) => (
         overlayMode={props.overlayMode}
         onToggleOverlayMode={props.onToggleOverlayMode}
       />
+
       <div role="group" aria-label="Temporal view mode" className="map-controls__temporal-group">
         {TEMPORAL_MODE_OPTIONS.map(({ key, label }) => (
           <TemporalModeOptionButton
