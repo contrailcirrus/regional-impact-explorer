@@ -1,7 +1,7 @@
 import { Flex, Radio } from 'antd';
 import * as React from 'react';
 import './MapModeToggleBar.scss';
-import { OverlayModeSwitch } from '../OverlayModeSwitch/OverlayModeSwitch';
+import { OverlayModeSwitch } from '../OverlayModeSwitch';
 import type { MapModeToggleBarProps } from '../MapControlsOverlay.types';
 import { isTemporalOptionDisabled, TEMPORAL_MODE_OPTIONS } from '../utils/utils';
 
