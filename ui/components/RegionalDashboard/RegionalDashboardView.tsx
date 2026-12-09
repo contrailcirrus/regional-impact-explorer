@@ -254,7 +254,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
       const clickedCountry = findNewCountrySelection(countryCandidates, currentCountryRef.current);
       if (clickedCountry) {
         handleSelectCountry(clickedCountry);
-        return;
+        return null;
       }
 
       const clickedFir = selectClickedFirFeature(firCandidates, selectedFirIdRef.current);
@@ -265,8 +265,9 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
           setFilters((prev) => ({ ...prev, country: managingCountry }));
         }
         setSelectedFirId(clickedFir.firId);
-        return;
+        return clickedFir.feature;
       }
+      return null;
     },
     [handleSelectCountry]
   );

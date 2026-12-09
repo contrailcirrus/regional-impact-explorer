@@ -14,6 +14,7 @@ import type {
 import {
   computeCameraTarget,
   INITIAL_ZOOM,
+  type CameraTarget,
 } from '../../utils/dashboard_geo/dashboard_camera_utils';
 import { MAPBOX_TILES_URL } from './RegionalDashboardMapConfig';
 import './RegionalDashboardDeckMap.scss';
@@ -33,7 +34,7 @@ interface RegionalDashboardDeckMapProps {
   onFeatureClick: (
     firCandidates: readonly FirFeature[],
     countryCandidates: readonly WorldCountryFeature[]
-  ) => void;
+  ) => FirFeature | null;
 }
 
 const EMPTY_COUNTRIES: WorldCountriesGeoJson = {
@@ -98,47 +99,78 @@ export const RegionalDashboardDeckMap = ({
     [selectedCountryFeatures]
   );
 
+  const getCameraTarget = useCallback(
+    (features: readonly unknown[]) => {
+      const viewportWidth = Math.max(
+        MIN_CAMERA_VIEWPORT_DIMENSION,
+        typeof window === 'undefined' ? FALLBACK_CAMERA_VIEWPORT_WIDTH : window.innerWidth
+      );
+      const viewportHeight = Math.max(
+        MIN_CAMERA_VIEWPORT_DIMENSION,
+        (typeof window === 'undefined' ? FALLBACK_CAMERA_VIEWPORT_HEIGHT : window.innerHeight) *
+          CAMERA_VIEWPORT_HEIGHT_RATIO
+      );
+      return computeCameraTarget(
+        features,
+        { width: viewportWidth, height: viewportHeight },
+        Math.min(viewportWidth, viewportHeight) * CAMERA_PADDING_RATIO,
+        cameraLeftInset
+      );
+    },
+    [cameraLeftInset]
+  );
+
+  const transitionToCameraTarget = useCallback((cameraTarget: CameraTarget) => {
+    setViewState({
+      ...cameraTarget,
+      bearing: 0,
+      pitch: 0,
+      transitionInterpolator: new FlyToInterpolator({ speed: CAMERA_TRANSITION_SPEED }),
+      transitionDuration: CAMERA_TRANSITION_DURATION_MS,
+    });
+  }, []);
+
   useEffect(() => {
     const allFirFeatures = [...domesticFirs.features, ...internationalFirs.features];
     const preferredFirFeatures =
       domesticFirs.features.length > 0 ? domesticFirs.features : allFirFeatures;
+    const hasSelectedFir = selectedFir.features.length > 0;
     const targetFeatures =
-      preferredFirFeatures.length > 0 ? preferredFirFeatures : selectedCountryFeatures;
+      hasSelectedFir
+        ? selectedFir.features
+        : preferredFirFeatures.length > 0
+          ? preferredFirFeatures
+          : selectedCountryFeatures;
     if (targetFeatures.length === 0) return;
 
-    const boundsKind = preferredFirFeatures.length > 0 ? 'FIR' : 'COUNTRY';
+    const selectedFirKey = selectedFir.features
+      .map((feature) => String(feature.properties?.fir_id ?? feature.id ?? ''))
+      .join(',');
+    const boundsKind = hasSelectedFir
+      ? `FIR:${selectedFirKey}`
+      : preferredFirFeatures.length > 0
+        ? 'FIR'
+        : 'COUNTRY';
     const targetKey = `${country}:${boundsKind}`;
     if (lastCameraTargetKeyRef.current === targetKey) return;
 
-    const viewportWidth = Math.max(
-      MIN_CAMERA_VIEWPORT_DIMENSION,
-      typeof window === 'undefined' ? FALLBACK_CAMERA_VIEWPORT_WIDTH : window.innerWidth
-    );
-    const viewportHeight = Math.max(
-      MIN_CAMERA_VIEWPORT_DIMENSION,
-      (typeof window === 'undefined' ? FALLBACK_CAMERA_VIEWPORT_HEIGHT : window.innerHeight) *
-        CAMERA_VIEWPORT_HEIGHT_RATIO
-    );
-    const cameraTarget = computeCameraTarget(
-      targetFeatures,
-      { width: viewportWidth, height: viewportHeight },
-      Math.min(viewportWidth, viewportHeight) * CAMERA_PADDING_RATIO,
-      cameraLeftInset
-    );
+    const cameraTarget = getCameraTarget(targetFeatures);
     if (!cameraTarget) return;
 
     const frame = window.requestAnimationFrame(() => {
       lastCameraTargetKeyRef.current = targetKey;
-      setViewState({
-        ...cameraTarget,
-        bearing: 0,
-        pitch: 0,
-        transitionInterpolator: new FlyToInterpolator({ speed: CAMERA_TRANSITION_SPEED }),
-        transitionDuration: CAMERA_TRANSITION_DURATION_MS,
-      });
+      transitionToCameraTarget(cameraTarget);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [cameraLeftInset, country, domesticFirs, internationalFirs, selectedCountryFeatures]);
+  }, [
+    country,
+    domesticFirs,
+    getCameraTarget,
+    internationalFirs,
+    selectedCountryFeatures,
+    selectedFir,
+    transitionToCameraTarget,
+  ]);
 
   const handleClick = useCallback(
     (info: PickingInfo) => {
@@ -168,10 +200,14 @@ export const RegionalDashboardDeckMap = ({
           countryCandidates.push(feature as WorldCountryFeature);
         }
       }
-      onFeatureClick(firCandidates, countryCandidates);
+      const selectedFirFeature = onFeatureClick(firCandidates, countryCandidates);
+      if (selectedFirFeature) {
+        const cameraTarget = getCameraTarget([selectedFirFeature]);
+        if (cameraTarget) transitionToCameraTarget(cameraTarget);
+      }
       return true;
     },
-    [onFeatureClick]
+    [getCameraTarget, onFeatureClick, transitionToCameraTarget]
   );
 
   const staticLayers = useMemo(() => {
