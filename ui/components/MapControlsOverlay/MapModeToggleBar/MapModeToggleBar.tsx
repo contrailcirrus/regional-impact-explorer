@@ -1,4 +1,4 @@
-import { Flex, Radio } from 'antd';
+import { Flex, Segmented } from 'antd';
 import * as React from 'react';
 import './MapModeToggleBar.scss';
 import { OverlayModeSwitch } from '../OverlayModeSwitch';
@@ -13,29 +13,20 @@ const MapModeToggleBarInner: React.FC<MapModeToggleBarProps> = (props) => (
         onToggleOverlayMode={props.onToggleOverlayMode}
       />
 
-      <Radio.Group
+      <Segmented
         aria-label="Temporal view mode"
         className="map-controls__temporal-group"
         value={props.playbackMode}
-        onChange={(event) => props.onSelectPlaybackMode(event.target.value)}
-        optionType="button"
-        buttonStyle="solid"
-      >
-        {TEMPORAL_MODE_OPTIONS.map(({ key, label }) => (
-          <Radio.Button
-            key={key}
-            value={key}
-            disabled={isTemporalOptionDisabled(key, props.gridAvailability)}
-            title={
-              isTemporalOptionDisabled(key, props.gridAvailability)
-                ? `Temporal data not available for ${label}`
-                : `Select ${label} view`
-            }
-          >
-            {label}
-          </Radio.Button>
-        ))}
-      </Radio.Group>
+        onChange={props.onSelectPlaybackMode}
+        options={TEMPORAL_MODE_OPTIONS.map(({ key, label }) => ({
+          value: key,
+          label,
+          disabled: isTemporalOptionDisabled(key, props.gridAvailability),
+          title: isTemporalOptionDisabled(key, props.gridAvailability)
+            ? `Temporal data not available for ${label}`
+            : `Select ${label} view`,
+        }))}
+      />
     </Flex>
   </Flex>
 );
