@@ -47,6 +47,10 @@
     &--multiple-firs {
       padding: 20px 20px var(--spacing-4);
     }
+
+    &--selected-fir {
+      margin-top: var(--spacing-4);
+    }
   }
 
   &__row {
