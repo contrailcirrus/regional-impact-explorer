@@ -10,6 +10,7 @@ import type { TimelineTrackGridProps } from '../MapControlsOverlay.types';
 
 export const TimelineTrackGrid: React.FC<TimelineTrackGridProps> = (props) => {
   const { isMonthly, currentMonthIdx, currentHourIdx, year } = props;
+
   return (
     <div
       className={`map-controls__timeline-grid${
