@@ -1,4 +1,5 @@
-import { Flex } from 'antd';
+import { PauseOutlined, CaretRightFilled } from '@ant-design/icons';
+import { Button, Flex } from 'antd';
 import * as React from 'react';
 import './TimelineHeaderRow.scss';
 import type { TimelineHeaderRowProps } from '../MapControlsOverlay.types';
@@ -14,16 +15,17 @@ export const TimelineHeaderRow: React.FC<TimelineHeaderRowProps> = (props) => {
       </Flex>
       <Flex align="center" className="map-controls__timeline-actions">
         {!isBufferingSequence && (
-          <button
+          <Button
             onClick={onTogglePlaying}
+            size="small"
             className={`map-controls__play-pause${
               isPlaying ? ' map-controls__play-pause--playing' : ''
             }`}
             title={playTitle}
+            icon={isPlaying ? <PauseOutlined /> : <CaretRightFilled />}
           >
-            <span>{isPlaying ? '⏸' : '▶'}</span>
-            <span>{isPlaying ? 'Pause' : 'Play'}</span>
-          </button>
+            {isPlaying ? 'Pause' : 'Play'}
+          </Button>
         )}
       </Flex>
     </Flex>
