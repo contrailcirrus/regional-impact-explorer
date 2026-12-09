@@ -5,6 +5,12 @@ const mockDeck = vi.hoisted(() => ({
   props: null as null | {
     controller: { dragRotate: boolean; touchRotate: boolean };
     layers: Array<{ id: string }>;
+    viewState: {
+      longitude: number;
+      latitude: number;
+      zoom: number;
+      transitionDuration?: number;
+    };
     onLoad: () => void;
     onClick: (info: { x: number; y: number }) => boolean;
   },
@@ -18,6 +24,12 @@ vi.mock('@deck.gl/react', async () => {
     {
       controller: { dragRotate: boolean; touchRotate: boolean };
       layers: Array<{ id: string }>;
+      viewState: {
+        longitude: number;
+        latitude: number;
+        zoom: number;
+        transitionDuration?: number;
+      };
       onLoad: () => void;
       onClick: (info: { x: number; y: number }) => boolean;
     }
@@ -37,6 +49,7 @@ import type {
   WorldCountriesGeoJson,
   WorldCountryFeature,
 } from '../../utils/dashboard_geo/dashboard_geo_utils';
+import { computeCameraTarget } from '../../utils/dashboard_geo/dashboard_camera_utils';
 
 describe('RegionalDashboardDeckMap', () => {
   beforeEach(() => {
@@ -151,6 +164,59 @@ describe('RegionalDashboardDeckMap', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Map' }));
 
     expect(onFeatureClick).toHaveBeenCalledWith([fir], [country]);
+  });
+
+  it('flies to the selected FIR returned by the click handler', () => {
+    const fir: FirFeature = {
+      type: 'Feature',
+      properties: { fir_id: 'KZAK' },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [-160, 50],
+            [-130, 50],
+            [-130, 30],
+            [-160, 30],
+            [-160, 50],
+          ],
+        ],
+      },
+    };
+    const onFeatureClick = vi.fn(() => fir);
+    mockDeck.picks = [{ object: fir }];
+    render(
+      <RegionalDashboardDeckMap
+        country=""
+        cameraLeftInset={0}
+        worldCountries={null}
+        selectedCountryFeatures={[]}
+        domesticFirs={{ type: 'FeatureCollection', features: [] }}
+        internationalFirs={{ type: 'FeatureCollection', features: [] }}
+        globalFirs={{ type: 'FeatureCollection', features: [fir] }}
+        selectedFir={{ type: 'FeatureCollection', features: [] }}
+        grid={null}
+        onMapReady={vi.fn()}
+        onZoomChange={vi.fn()}
+        onFeatureClick={onFeatureClick}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Map' }));
+
+    const viewportWidth = Math.max(320, window.innerWidth);
+    const viewportHeight = Math.max(320, window.innerHeight * 0.85);
+    const expectedTarget = computeCameraTarget(
+      [fir],
+      { width: viewportWidth, height: viewportHeight },
+      Math.min(viewportWidth, viewportHeight) * 0.15
+    );
+    expect(expectedTarget).not.toBeNull();
+    expect(mockDeck.props?.viewState).toMatchObject({
+      longitude: expectedTarget?.longitude,
+      latitude: expectedTarget?.latitude,
+      transitionDuration: 1200,
+    });
   });
 
   it('reuses static layers when only the rendered grid changes', () => {
