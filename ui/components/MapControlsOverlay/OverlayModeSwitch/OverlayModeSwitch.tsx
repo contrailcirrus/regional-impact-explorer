@@ -12,6 +12,7 @@ export const OverlayModeSwitch: React.FC<OverlayModeSwitchProps> = (props) => {
         className={`map-controls__overlay-label map-controls__overlay-label--impact${
           overlayMode === 'impact' ? ' map-controls__overlay-label--active' : ''
         }`}
+        style={{ width: '115px' }}
       >
         🔥 Contrail Impact
       </span>
@@ -26,6 +27,7 @@ export const OverlayModeSwitch: React.FC<OverlayModeSwitchProps> = (props) => {
         className={`map-controls__overlay-label map-controls__overlay-label--density${
           overlayMode === 'density' ? ' map-controls__overlay-label--active' : ''
         }`}
+        style={{ width: '110px' }}
       >
         ✈️ Flight Density
       </span>
