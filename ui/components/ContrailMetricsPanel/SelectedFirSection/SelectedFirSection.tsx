@@ -16,6 +16,7 @@ import {
   NOT_AVAILABLE_LABEL,
 } from '../../../utils/metric_formatters/metric_formatters';
 import {
+  FirChipSelector,
   FirTypeLabelWithModal,
   HeroImpactCard,
   MetricValue,
@@ -26,9 +27,13 @@ import { TemporalImpactHeatmap } from '../../TemporalImpactHeatmap/TemporalImpac
 
 interface SelectedFirSectionProps {
   readonly activeFir: FirRecord | null;
+  readonly controlledFirRecords: readonly FirRecord[];
+  readonly computedFirIdx: number;
   readonly filters: FilterState;
   readonly firRankDenominator: number | null;
   readonly gwpLabel: string;
+  readonly onSelectFir?: (firId: string | null) => void;
+  readonly onSelectIdx: (idx: number) => void;
   readonly onSelectCountry?: (countryName: string) => void;
   readonly openRanking: (
     metricKey: string,
@@ -47,9 +52,13 @@ interface SelectedFirSectionProps {
 
 export const SelectedFirSection: React.FC<SelectedFirSectionProps> = ({
   activeFir,
+  controlledFirRecords,
+  computedFirIdx,
   filters,
   firRankDenominator,
   gwpLabel,
+  onSelectFir,
+  onSelectIdx,
   onSelectCountry,
   openRanking,
   openYoYSeries,
@@ -72,8 +81,20 @@ export const SelectedFirSection: React.FC<SelectedFirSectionProps> = ({
           </div>
         </Flex>
 
+        {controlledFirRecords.length > 1 && (
+          <div className="contrail-metrics-panel__fir-selector">
+            <FirChipSelector
+              records={controlledFirRecords}
+              computedFirIdx={computedFirIdx}
+              activeFir={activeFir}
+              onSelectFir={onSelectFir}
+              onSelectIdx={onSelectIdx}
+            />
+          </div>
+        )}
+
         {/* New Selected FIR Tile */}
-        <div className="contrail-metrics-panel__tile">
+        <div className="contrail-metrics-panel__tile contrail-metrics-panel__tile--selected-fir">
           {/* Section 1: All Individual FIR Metrics */}
           <Flex wrap="wrap" className="contrail-metrics-panel__row">
             {/* Column 1: FIR Metadata (ICAO, type, controlled by with values

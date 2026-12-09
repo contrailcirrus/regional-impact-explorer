@@ -278,9 +278,13 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
       ) : (
         <SelectedFirSection
           activeFir={activeFir}
+          controlledFirRecords={data.controlledFirRecords}
+          computedFirIdx={computedFirIdx}
           filters={filters}
           firRankDenominator={firRankDenominator}
           gwpLabel={gwpLabel}
+          onSelectFir={onSelectFir}
+          onSelectIdx={setSelectedFirIdx}
           onSelectCountry={onSelectCountry}
           openRanking={openRanking}
           openYoYSeries={openYoYSeries}
