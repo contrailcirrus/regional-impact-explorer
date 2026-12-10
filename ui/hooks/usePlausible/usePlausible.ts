@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from 'react';
 
-import { useFilters } from './useFilters';
-import { useViewMode } from './useViewMode';
-import type { PlausibleEventName } from '../types';
+import { useFilters } from '../useFilters';
+import { useViewMode } from '../useViewMode';
+import type { PlausibleEventName } from '../../types';
 
 export interface PlausibleEventOptions {
   readonly callback?: (
