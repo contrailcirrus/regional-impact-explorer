@@ -1,6 +1,6 @@
 import type { GridAvailability } from '../../utils/dashboard_geo/dashboard_geo_utils';
 import type { GwpTonnesPerMj } from '../../utils/geo_raster/geo_raster_utils';
-import type { FilterState } from '../RegionalFilterDrawer/RegionalFilterDrawer.types';
+import type { GwpHorizon } from '../../utils/country_metadata';
 
 /** Active raster metric overlay mode on the map. */
 export type OverlayMode = 'impact' | 'density';
@@ -106,7 +106,7 @@ export interface ColorbarAxisTicksProps {
 
 export interface DensityColorbarLegendProps {
   readonly overlayMode: OverlayMode;
-  readonly gwp: NonNullable<FilterState['gwp']>;
+  readonly gwp: GwpHorizon;
   readonly gridValueMax: number | undefined;
   readonly gridGwpFactors: GwpTonnesPerMj | undefined;
   readonly activeGridDimensions: GridDimensions;
@@ -126,9 +126,6 @@ export interface MapControlsOverlayProps {
   readonly gridStatus: GridStatus;
   readonly gridLoadProgress: GridLoadProgress;
   readonly overlayMode: OverlayMode;
-  readonly country: string;
-  readonly year: number;
-  readonly gwp?: FilterState['gwp'];
   readonly selectedFirId: string | null;
   readonly gridValueMax: number | undefined;
   readonly gridGwpFactors: GwpTonnesPerMj | undefined;

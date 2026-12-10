@@ -9,6 +9,8 @@ import {
 import type { YearListStatus } from '../../utils/country_metadata';
 import type { CountryRankingsPopupRequest } from '../CountryRankingsPopup/CountryRankingsPopup';
 import type { YoYSeriesPopupRequest } from '../YoYSeriesPopup/YoYSeriesPopup';
+import { FilterProvider } from '../../context/FilterContext';
+import { ViewModeProvider } from '../../context/ViewModeContext';
 import {
   resolveYearGate,
   YEARS_EMPTY_TEXT,
@@ -57,11 +59,15 @@ const RegionalDashboardInner: React.FC<{
 
   if (gate.kind === 'ready') {
     return (
-      <RegionalDashboardView
-        initialYear={gate.initialYear}
-        onOpenRankings={onOpenRankings}
-        onOpenYoYSeries={onOpenYoYSeries}
-      />
+      <FilterProvider initialYear={gate.initialYear}>
+        <ViewModeProvider>
+          <RegionalDashboardView
+            initialYear={gate.initialYear}
+            onOpenRankings={onOpenRankings}
+            onOpenYoYSeries={onOpenYoYSeries}
+          />
+        </ViewModeProvider>
+      </FilterProvider>
     );
   }
 

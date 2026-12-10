@@ -5,24 +5,26 @@ import { TimelineScrubberCard } from '../TimelineScrubberCard/TimelineScrubberCa
 import { BoundaryKeyLegend } from '../BoundaryKeyLegend/BoundaryKeyLegend';
 import { MapStatusBanners } from '../MapStatusBanners/MapStatusBanners';
 import { DensityColorbarLegend } from '../DensityColorbarLegend/DensityColorbarLegend';
+import { useFilters } from '../../../hooks/useFilters';
 
 const MapControlsOverlayInner: React.FC<MapControlsOverlayProps> = (props) => {
   const { isMapReady } = props;
+  const { filters } = useFilters();
   return (
     <>
-      {props.playbackMode !== 'all' && <TimelineScrubberCard {...props} />}
-      {isMapReady && Boolean(props.country) && (
+      {props.playbackMode !== 'all' && <TimelineScrubberCard {...props} year={filters.year} />}
+      {isMapReady && Boolean(filters.country) && (
         <BoundaryKeyLegend
-          country={props.country}
-          year={props.year}
+          country={filters.country}
+          year={filters.year}
           selectedFirId={props.selectedFirId}
         />
       )}
-      <MapStatusBanners {...props} />
+      <MapStatusBanners {...props} year={filters.year} />
       {isMapReady && props.gridStatus === 'ready' && (
         <DensityColorbarLegend
           overlayMode={props.overlayMode}
-          gwp={props.gwp ?? 'GWP50'}
+          gwp={filters.gwp}
           gridValueMax={props.gridValueMax}
           gridGwpFactors={props.gridGwpFactors}
           activeGridDimensions={props.activeGridDimensions}

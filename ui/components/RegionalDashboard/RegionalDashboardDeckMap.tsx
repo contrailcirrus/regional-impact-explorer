@@ -16,11 +16,11 @@ import {
   INITIAL_ZOOM,
   type CameraTarget,
 } from '../../utils/dashboard_geo/dashboard_camera_utils';
+import { useFilters } from '../../hooks/useFilters';
 import { MAPBOX_TILES_URL } from './RegionalDashboardMapConfig';
 import './RegionalDashboardDeckMap.scss';
 
 interface RegionalDashboardDeckMapProps {
-  country: string;
   cameraLeftInset: number;
   worldCountries: WorldCountriesGeoJson | null;
   selectedCountryFeatures: readonly WorldCountryFeature[];
@@ -75,7 +75,6 @@ const toDeckGeoJson = (data: WorldCountriesGeoJson | FirFeatureCollection): GeoJ
   data as unknown as GeoJSON;
 
 export const RegionalDashboardDeckMap = ({
-  country,
   cameraLeftInset,
   worldCountries,
   selectedCountryFeatures,
@@ -88,6 +87,9 @@ export const RegionalDashboardDeckMap = ({
   onZoomChange,
   onFeatureClick,
 }: RegionalDashboardDeckMapProps) => {
+  const {
+    filters: { country },
+  } = useFilters();
   const deckRef = useRef<DeckGLRef>(null);
   const [viewState, setViewState] = useState<MapViewState>(INITIAL_VIEW_STATE);
   const lastCameraTargetKeyRef = useRef('');

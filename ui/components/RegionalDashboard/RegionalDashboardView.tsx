@@ -6,7 +6,6 @@ import {
   getBoundedCacheEntry,
   getCountryFirBoundaryInfo,
   getFirRecordsForCountry,
-  guessUserCountry,
   GwpHorizon,
   setBoundedCacheEntry,
   subscribeToCountryCache,
@@ -72,7 +71,7 @@ import {
   FIR_TYPE_INTERNATIONAL,
 } from '../../utils/metric_formatters/metric_formatters';
 import { RegionalFilterControls } from '../RegionalFilterDrawer/index';
-import type { FilterState, RegionalMetricsViewMode } from '../RegionalFilterDrawer/index';
+import type { FilterState } from '../RegionalFilterDrawer/index';
 import { apiUrl } from '../../api/url';
 import { AppErrorBoundary } from './AppErrorBoundary';
 import {
@@ -86,6 +85,7 @@ import { useAppNotification } from '../Notification';
 import { RegionalDashboardDeckMap } from './RegionalDashboardDeckMap';
 import { HAS_MAPBOX_BASEMAP_CONFIG } from './RegionalDashboardMapConfig';
 import { INITIAL_ZOOM } from '../../utils/dashboard_geo/dashboard_camera_utils';
+import { useFilters } from '../../hooks/useFilters';
 
 export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
   initialYear,
@@ -95,6 +95,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
   const metricsColumnRef = useRef<HTMLDivElement>(null);
   const [cameraLeftInset, setCameraLeftInset] = useState(0);
   const notify = useAppNotification();
+  const { filters, setFilters } = useFilters();
 
   useEffect(() => {
     if (HAS_MAPBOX_BASEMAP_CONFIG) return;
@@ -135,20 +136,10 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
   // rank in the latest published year's country list (see
   // `takeInitialCountryResolution`). Null once resolved or after the user
   // picked a country, so the fallback never re-runs on year or GWP changes.
-  const pendingCountryRef = useRef<string | null>(null);
-  const [filters, setFilters] = useState<FilterState>(() => {
-    const initialCountry = guessUserCountry() ?? '';
-    pendingCountryRef.current = initialCountry;
-    return {
-      country: initialCountry,
-      year: initialYear,
-      gwp: 'GWP50',
-    };
-  });
-  const [metricsViewMode, setMetricsViewMode] = useState<RegionalMetricsViewMode>('fir');
-  const gwpRef = useRef<GwpHorizon>(filters.gwp ?? 'GWP50');
+  const pendingCountryRef = useRef<string | null>(filters.country);
+  const gwpRef = useRef<GwpHorizon>(filters.gwp);
   useEffect(() => {
-    gwpRef.current = filters.gwp ?? 'GWP50';
+    gwpRef.current = filters.gwp;
   }, [filters.gwp]);
 
   const [countryCacheTick, setCountryCacheTick] = useState<number>(0);
@@ -159,7 +150,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
       const resolution = takeInitialCountryResolution(pendingCountryRef, gwpRef.current);
       setFilters((prev) => reconcileFiltersWithCountryCache(prev, pendingCountry, resolution));
     });
-  }, []);
+  }, [setFilters]);
 
   const [selectedFirId, setSelectedFirId] = useState<string | null>(
     () => getFirRecordsForCountry(filters.country, filters.year, filters.gwp)[0]?.firId ?? null
@@ -229,25 +220,31 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
     setSelectedFirId(firId);
   }, []);
 
-  const handleFilterChange = useCallback((newFilters: FilterState) => {
-    if (newFilters.country !== pendingCountryRef.current) {
-      pendingCountryRef.current = null;
-    }
-    if (currentCountryRef.current.toUpperCase() !== newFilters.country.toUpperCase()) {
-      currentCountryRef.current = newFilters.country;
-      setSelectedFirId(null);
-    }
-    setFilters(newFilters);
-  }, []);
+  const handleFilterChange = useCallback(
+    (newFilters: FilterState) => {
+      if (newFilters.country !== pendingCountryRef.current) {
+        pendingCountryRef.current = null;
+      }
+      if (currentCountryRef.current.toUpperCase() !== newFilters.country.toUpperCase()) {
+        currentCountryRef.current = newFilters.country;
+        setSelectedFirId(null);
+      }
+      setFilters(newFilters);
+    },
+    [setFilters]
+  );
 
-  const handleSelectCountry = useCallback((countryName: string) => {
-    pendingCountryRef.current = null;
-    if (currentCountryRef.current.toUpperCase() !== countryName.toUpperCase()) {
-      currentCountryRef.current = countryName;
-      setSelectedFirId(null);
-    }
-    setFilters((prev) => ({ ...prev, country: countryName }));
-  }, []);
+  const handleSelectCountry = useCallback(
+    (countryName: string) => {
+      pendingCountryRef.current = null;
+      if (currentCountryRef.current.toUpperCase() !== countryName.toUpperCase()) {
+        currentCountryRef.current = countryName;
+        setSelectedFirId(null);
+      }
+      setFilters((prev) => ({ ...prev, country: countryName }));
+    },
+    [setFilters]
+  );
 
   const handleMapFeatureClick = useCallback(
     (firCandidates: readonly FirFeature[], countryCandidates: readonly WorldCountryFeature[]) => {
@@ -269,7 +266,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
       }
       return null;
     },
-    [handleSelectCountry]
+    [handleSelectCountry, setFilters]
   );
 
   const [globalFirData, setGlobalFirData] = useState<FirFeatureCollection | null>(
@@ -1070,12 +1067,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
       <div className="regional-dashboard__header">
         <LogoWithTitle />
 
-        <RegionalFilterControls
-          filters={filters}
-          onChange={handleFilterChange}
-          viewMode={metricsViewMode}
-          onViewModeChange={setMetricsViewMode}
-        />
+        <RegionalFilterControls onChange={handleFilterChange} />
       </div>
 
       <div className="regional-dashboard__header-border" />
@@ -1083,7 +1075,6 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
       {/* Main Content Area: Full-size map with a translucent metrics overlay */}
       <div className="regional-dashboard__main">
         <RegionalDashboardDeckMap
-          country={filters.country}
           cameraLeftInset={cameraLeftInset}
           worldCountries={worldCountriesGeoJson}
           selectedCountryFeatures={selectedCountryFeatures}
@@ -1104,8 +1095,6 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
               {/* Metrics, Explanatory Text and Country Summary */}
               <AppErrorBoundary>
                 <ContrailMetricsPanel
-                  filters={filters}
-                  viewMode={metricsViewMode}
                   onSelectCountry={handleSelectCountry}
                   onSelectFir={handleSelectFir}
                   selectedFirId={selectedFirId}
@@ -1143,9 +1132,6 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
             gridStatus={gridStatus}
             gridLoadProgress={gridLoadProgress}
             overlayMode={overlayMode}
-            country={filters.country}
-            year={filters.year}
-            gwp={filters.gwp}
             selectedFirId={selectedFirId}
             gridValueMax={gridValueMax}
             gridGwpFactors={gridGwpFactors}

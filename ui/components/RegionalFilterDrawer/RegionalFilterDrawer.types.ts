@@ -10,15 +10,12 @@ export interface FilterState {
    */
   readonly country: string;
   readonly year: number;
-  readonly gwp?: GwpHorizon;
+  readonly gwp: GwpHorizon;
 }
 
 /** Props for the `RegionalFilterControls` component. */
 export interface RegionalFilterProps {
-  readonly filters: FilterState;
   readonly onChange: (newFilters: FilterState) => void;
-  readonly viewMode: RegionalMetricsViewMode;
-  readonly onViewModeChange: (viewMode: RegionalMetricsViewMode) => void;
 }
 
 /** Whether the metrics panel displays country or FIR metrics. */
