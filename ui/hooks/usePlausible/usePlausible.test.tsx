@@ -1,11 +1,11 @@
 import { act, renderHook } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 
-import { FilterProvider } from '../context/FilterContext';
-import { ViewModeProvider } from '../context/ViewModeContext';
-import { useFilters } from './useFilters';
+import { FilterProvider } from '../../context/FilterContext';
+import { ViewModeProvider } from '../../context/ViewModeContext';
+import { useFilters } from '../useFilters';
 import { usePlausible } from './usePlausible';
-import { useViewMode } from './useViewMode';
+import { useViewMode } from '../useViewMode';
 
 const TestProviders = ({ children }: PropsWithChildren) => (
   <FilterProvider initialYear={2025}>

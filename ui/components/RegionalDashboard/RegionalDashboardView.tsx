@@ -86,6 +86,7 @@ import { RegionalDashboardDeckMap } from './RegionalDashboardDeckMap';
 import { HAS_MAPBOX_BASEMAP_CONFIG } from './RegionalDashboardMapConfig';
 import { INITIAL_ZOOM } from '../../utils/dashboard_geo/dashboard_camera_utils';
 import { useFilters } from '../../hooks/useFilters';
+import { usePlausible } from '../../hooks/usePlausible';
 
 export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
   initialYear,
@@ -96,6 +97,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
   const [cameraLeftInset, setCameraLeftInset] = useState(0);
   const notify = useAppNotification();
   const { filters, setFilters } = useFilters();
+  const emitEvent = usePlausible();
 
   useEffect(() => {
     if (HAS_MAPBOX_BASEMAP_CONFIG) return;
@@ -1037,15 +1039,19 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
     setOverlayMode((prev) => (prev === 'impact' ? 'density' : 'impact'));
   }, []);
 
-  const handleSelectPlaybackMode = useCallback((mode: PlaybackMode) => {
-    setPlaybackMode(mode);
-    setIsPlaying(mode !== 'all');
-    if (mode === 'monthly') {
-      setCurrentMonthIdx(0);
-    } else if (mode === 'hourly') {
-      setCurrentHourIdx(0);
-    }
-  }, []);
+  const handleSelectPlaybackMode = useCallback(
+    (mode: PlaybackMode) => {
+      setPlaybackMode(mode);
+      setIsPlaying(mode !== 'all');
+      if (mode === 'monthly') {
+        setCurrentMonthIdx(0);
+      } else if (mode === 'hourly') {
+        setCurrentHourIdx(0);
+      }
+      emitEvent('temporal-mode-select', { mode });
+    },
+    [emitEvent]
+  );
 
   const handleTogglePlaying = useCallback(() => {
     setIsPlaying((prev) => !prev);
