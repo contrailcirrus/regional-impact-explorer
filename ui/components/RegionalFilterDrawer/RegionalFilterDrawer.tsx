@@ -137,8 +137,8 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({
         value={viewMode}
         onChange={onViewModeChange}
         options={[
-          { value: 'country', label: 'Country' },
           { value: 'fir', label: 'FIR' },
+          { value: 'country', label: 'Country' },
         ]}
       />
     </Flex>
