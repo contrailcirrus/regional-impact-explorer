@@ -60,9 +60,7 @@ const getCursor = ({ isDragging, isHovering }: { isDragging: boolean; isHovering
 const getSelectedFirFillColor = (
   feature: Feature<Geometry | null, GeoJsonProperties>
 ): [number, number, number, number] => {
-  return feature.properties?.firType === 'international'
-    ? [171, 71, 188, 110]
-    : [128, 222, 234, 110];
+  return feature.properties?.firType === 'international' ? [171, 71, 188, 80] : [128, 222, 234, 80];
 };
 
 const INITIAL_VIEW_STATE: MapViewState = {
@@ -135,12 +133,11 @@ export const RegionalDashboardDeckMap = ({
     const preferredFirFeatures =
       domesticFirs.features.length > 0 ? domesticFirs.features : allFirFeatures;
     const hasSelectedFir = selectedFir.features.length > 0;
-    const targetFeatures =
-      hasSelectedFir
-        ? selectedFir.features
-        : preferredFirFeatures.length > 0
-          ? preferredFirFeatures
-          : selectedCountryFeatures;
+    const targetFeatures = hasSelectedFir
+      ? selectedFir.features
+      : preferredFirFeatures.length > 0
+        ? preferredFirFeatures
+        : selectedCountryFeatures;
     if (targetFeatures.length === 0) return;
 
     const selectedFirKey = selectedFir.features
