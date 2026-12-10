@@ -145,7 +145,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
       gwp: 'GWP50',
     };
   });
-  const [metricsViewMode, setMetricsViewMode] = useState<RegionalMetricsViewMode>('country');
+  const [metricsViewMode, setMetricsViewMode] = useState<RegionalMetricsViewMode>('fir');
   const gwpRef = useRef<GwpHorizon>(filters.gwp ?? 'GWP50');
   useEffect(() => {
     gwpRef.current = filters.gwp ?? 'GWP50';
