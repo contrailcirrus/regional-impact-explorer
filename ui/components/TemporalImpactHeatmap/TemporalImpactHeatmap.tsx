@@ -60,6 +60,7 @@ import './TemporalImpactHeatmap.scss';
 import { SigmoidMidpointSlider } from './SigmoidMidpointSlider';
 import { HeatmapSvgGrid } from './HeatmapSvgGrid';
 import type { TemporalImpactHeatmapProps } from './TemporalImpactHeatmap.types';
+import { useFilters } from '../../hooks/useFilters';
 
 export type {
   HeatmapCellRectsProps,
@@ -73,11 +74,11 @@ export type {
 } from './TemporalImpactHeatmap.types';
 
 const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
-  filters,
   selectedFirId,
   embedded = false,
   hideTitleFirName = false,
 }) => {
+  const { filters } = useFilters();
   const [temporalData, setTemporalData] = useState<TemporalDataResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [hoveredCoord, setHoveredCoord] = useState<{
@@ -93,7 +94,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
 
   const hoverClearRafRef = useRef<number | null>(null);
 
-  const activeGwp = filters.gwp || 'GWP50';
+  const activeGwp = filters.gwp;
 
   const [cacheVersion, setCacheVersion] = useState(0);
   useEffect(() => {

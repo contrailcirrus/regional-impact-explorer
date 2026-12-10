@@ -1,5 +1,4 @@
 import type * as d3 from 'd3';
-import type { FilterState } from '../RegionalFilterDrawer/RegionalFilterDrawer.types';
 import type { SigmoidAxisDirection } from '../../utils/opportunity_scale/opportunity_scale';
 import type {
   CellHighlightRule,
@@ -9,7 +8,6 @@ import type {
 
 /** Props for the `TemporalImpactHeatmap` component. */
 export interface TemporalImpactHeatmapProps {
-  readonly filters: FilterState;
   readonly selectedFirId?: string | null;
   readonly embedded?: boolean;
   readonly hideTitleFirName?: boolean;

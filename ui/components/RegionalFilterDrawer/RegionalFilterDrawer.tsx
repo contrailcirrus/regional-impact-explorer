@@ -20,13 +20,12 @@ import './RegionalFilterDrawer.scss';
 import { SearchableCountryPicker } from './SearchableCountryPicker';
 import type { RegionalFilterProps, RegionalMetricsViewMode } from './RegionalFilterDrawer.types';
 import { parseSelectedYear, reconcileSelectedYear } from './utils/utils';
+import { useFilters } from '../../hooks/useFilters';
+import { useViewMode } from '../../hooks/useViewMode';
 
-const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({
-  filters,
-  onChange,
-  viewMode,
-  onViewModeChange,
-}) => {
+const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ onChange }) => {
+  const { filters } = useFilters();
+  const { viewMode, setViewMode } = useViewMode();
   const [countryList, setCountryList] = useState<readonly CountryOption[]>(getAllCountries());
   const [listStatus, setListStatus] = useState<CountryListStatus>(getCountryListStatus);
   const [availableYears, setAvailableYears] = useState<readonly number[]>(() =>
@@ -119,7 +118,7 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({
       {/* GWP dropdown */}
       <Flex vertical>
         <Select<GwpHorizon>
-          value={filters.gwp ?? 'GWP50'}
+          value={filters.gwp}
           onChange={handleGwpChange}
           rootClassName="regional-filter-controls__select"
           classNames={{ popup: { root: 'regional-filter-controls__dropdown' } }}
@@ -135,7 +134,7 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({
         aria-label="Metrics view"
         className="regional-filter-controls__view-mode"
         value={viewMode}
-        onChange={onViewModeChange}
+        onChange={setViewMode}
         options={[
           { value: 'fir', label: 'FIR' },
           { value: 'country', label: 'Country' },

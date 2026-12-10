@@ -21,7 +21,8 @@ import {
 import type { CountryRankingsPopupRequest } from '../CountryRankingsPopup/CountryRankingsPopup';
 import type { YoYSeriesPopupRequest } from '../YoYSeriesPopup/YoYSeriesPopup';
 import { computeFirIndex, resolveSettledLoadingState } from '../MetricsPanelWidgets';
-import type { FilterState, RegionalMetricsViewMode } from '../RegionalFilterDrawer/index';
+import { useFilters } from '../../hooks/useFilters';
+import { useViewMode } from '../../hooks/useViewMode';
 import { ConsolidatedMetricsSection } from './ConsolidatedMetricsSection';
 import { SelectedFirSection } from './SelectedFirSection';
 
@@ -29,8 +30,6 @@ import './ContrailMetricsPanel.scss';
 
 /** Props for the ContrailMetricsPanel component. */
 export interface ContrailMetricsPanelProps {
-  readonly filters: FilterState;
-  readonly viewMode: RegionalMetricsViewMode;
   readonly onSelectCountry?: (countryName: string) => void;
   readonly onSelectFir?: (firId: string | null) => void;
   readonly selectedFirId?: string | null;
@@ -39,15 +38,15 @@ export interface ContrailMetricsPanelProps {
 }
 
 const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
-  filters,
-  viewMode,
   onSelectCountry,
   onSelectFir,
   selectedFirId,
   onOpenRankings,
   onOpenYoYSeries,
 }) => {
-  const gwpLabel = filters.gwp || 'GWP50';
+  const { filters } = useFilters();
+  const { viewMode } = useViewMode();
+  const gwpLabel = filters.gwp;
 
   const [data, setData] = useState<CountryData>(() =>
     getCountryMetrics(filters.country, filters.year, gwpLabel)
@@ -133,7 +132,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
     let isFetchSettled = false;
     const currentIsoOrName = filters.country;
     const currentYear = filters.year;
-    const currentGwp = filters.gwp || 'GWP50';
+    const currentGwp = filters.gwp;
     const prevYear = previousAvailableYear(currentYear);
 
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -232,7 +231,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
     getIso2FromCountry(filters.country, selectedYear) ||
     ''
   ).toUpperCase();
-  const gwpParam = (filters.gwp || 'GWP50').toLowerCase();
+  const gwpParam = filters.gwp.toLowerCase();
   const outgoingExplorerUrl = useMemo(() => {
     if (!isoCode) return '';
     const explorerUrl = new URL('https://explore.contrails.org/explorer');
@@ -280,7 +279,6 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
           activeFir={activeFir}
           controlledFirRecords={data.controlledFirRecords}
           computedFirIdx={computedFirIdx}
-          filters={filters}
           firRankDenominator={firRankDenominator}
           gwpLabel={gwpLabel}
           onSelectFir={onSelectFir}

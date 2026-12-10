@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import type { PropsWithChildren } from 'react';
 import { vi } from 'vitest';
 
 const mockDeck = vi.hoisted(() => ({
@@ -42,6 +43,7 @@ vi.mock('@deck.gl/react', async () => {
 });
 
 import { RegionalDashboardDeckMap } from './RegionalDashboardDeckMap';
+import { FilterContext } from '../../context/FilterContext';
 import type {
   CachedGridItem,
   FirFeature,
@@ -50,6 +52,17 @@ import type {
   WorldCountryFeature,
 } from '../../utils/dashboard_geo/dashboard_geo_utils';
 import { computeCameraTarget } from '../../utils/dashboard_geo/dashboard_camera_utils';
+
+const TestFilterProvider = ({ children }: PropsWithChildren) => (
+  <FilterContext.Provider
+    value={{
+      filters: { country: '', year: 2025, gwp: 'GWP50' },
+      setFilters: () => {},
+    }}
+  >
+    {children}
+  </FilterContext.Provider>
+);
 
 describe('RegionalDashboardDeckMap', () => {
   beforeEach(() => {
@@ -60,20 +73,21 @@ describe('RegionalDashboardDeckMap', () => {
   it('keeps map layers in the intended draw order and disables map rotation', () => {
     const onMapReady = vi.fn();
     render(
-      <RegionalDashboardDeckMap
-        country=""
-        cameraLeftInset={0}
-        worldCountries={null}
-        selectedCountryFeatures={[]}
-        domesticFirs={{ type: 'FeatureCollection', features: [] }}
-        internationalFirs={{ type: 'FeatureCollection', features: [] }}
-        globalFirs={{ type: 'FeatureCollection', features: [] }}
-        selectedFir={{ type: 'FeatureCollection', features: [] }}
-        grid={null}
-        onMapReady={onMapReady}
-        onZoomChange={vi.fn()}
-        onFeatureClick={vi.fn()}
-      />
+      <TestFilterProvider>
+        <RegionalDashboardDeckMap
+          cameraLeftInset={0}
+          worldCountries={null}
+          selectedCountryFeatures={[]}
+          domesticFirs={{ type: 'FeatureCollection', features: [] }}
+          internationalFirs={{ type: 'FeatureCollection', features: [] }}
+          globalFirs={{ type: 'FeatureCollection', features: [] }}
+          selectedFir={{ type: 'FeatureCollection', features: [] }}
+          grid={null}
+          onMapReady={onMapReady}
+          onZoomChange={vi.fn()}
+          onFeatureClick={vi.fn()}
+        />
+      </TestFilterProvider>
     );
 
     expect(mockDeck.props?.layers.map(({ id }) => id)).toEqual([
@@ -136,20 +150,21 @@ describe('RegionalDashboardDeckMap', () => {
     ];
 
     render(
-      <RegionalDashboardDeckMap
-        country=""
-        cameraLeftInset={0}
-        worldCountries={worldCountries}
-        selectedCountryFeatures={[]}
-        domesticFirs={domesticFirs}
-        internationalFirs={{ type: 'FeatureCollection', features: [] }}
-        globalFirs={{ type: 'FeatureCollection', features: [fir] }}
-        selectedFir={{ type: 'FeatureCollection', features: [] }}
-        grid={null}
-        onMapReady={vi.fn()}
-        onZoomChange={vi.fn()}
-        onFeatureClick={onFeatureClick}
-      />
+      <TestFilterProvider>
+        <RegionalDashboardDeckMap
+          cameraLeftInset={0}
+          worldCountries={worldCountries}
+          selectedCountryFeatures={[]}
+          domesticFirs={domesticFirs}
+          internationalFirs={{ type: 'FeatureCollection', features: [] }}
+          globalFirs={{ type: 'FeatureCollection', features: [fir] }}
+          selectedFir={{ type: 'FeatureCollection', features: [] }}
+          grid={null}
+          onMapReady={vi.fn()}
+          onZoomChange={vi.fn()}
+          onFeatureClick={onFeatureClick}
+        />
+      </TestFilterProvider>
     );
 
     expect(
@@ -186,20 +201,21 @@ describe('RegionalDashboardDeckMap', () => {
     const onFeatureClick = vi.fn(() => fir);
     mockDeck.picks = [{ object: fir }];
     render(
-      <RegionalDashboardDeckMap
-        country=""
-        cameraLeftInset={0}
-        worldCountries={null}
-        selectedCountryFeatures={[]}
-        domesticFirs={{ type: 'FeatureCollection', features: [] }}
-        internationalFirs={{ type: 'FeatureCollection', features: [] }}
-        globalFirs={{ type: 'FeatureCollection', features: [fir] }}
-        selectedFir={{ type: 'FeatureCollection', features: [] }}
-        grid={null}
-        onMapReady={vi.fn()}
-        onZoomChange={vi.fn()}
-        onFeatureClick={onFeatureClick}
-      />
+      <TestFilterProvider>
+        <RegionalDashboardDeckMap
+          cameraLeftInset={0}
+          worldCountries={null}
+          selectedCountryFeatures={[]}
+          domesticFirs={{ type: 'FeatureCollection', features: [] }}
+          internationalFirs={{ type: 'FeatureCollection', features: [] }}
+          globalFirs={{ type: 'FeatureCollection', features: [fir] }}
+          selectedFir={{ type: 'FeatureCollection', features: [] }}
+          grid={null}
+          onMapReady={vi.fn()}
+          onZoomChange={vi.fn()}
+          onFeatureClick={onFeatureClick}
+        />
+      </TestFilterProvider>
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Map' }));
@@ -221,7 +237,6 @@ describe('RegionalDashboardDeckMap', () => {
 
   it('reuses static layers when only the rendered grid changes', () => {
     const commonProps = {
-      country: '',
       cameraLeftInset: 0,
       worldCountries: null,
       selectedCountryFeatures: [],
@@ -245,12 +260,16 @@ describe('RegionalDashboardDeckMap', () => {
       valueMax: 1,
     });
     const { rerender } = render(
-      <RegionalDashboardDeckMap {...commonProps} grid={makeGrid('data:image/png;base64,AAA')} />
+      <TestFilterProvider>
+        <RegionalDashboardDeckMap {...commonProps} grid={makeGrid('data:image/png;base64,AAA')} />
+      </TestFilterProvider>
     );
     const previousLayers = mockDeck.props!.layers;
 
     rerender(
-      <RegionalDashboardDeckMap {...commonProps} grid={makeGrid('data:image/png;base64,BBB')} />
+      <TestFilterProvider>
+        <RegionalDashboardDeckMap {...commonProps} grid={makeGrid('data:image/png;base64,BBB')} />
+      </TestFilterProvider>
     );
     const nextLayers = mockDeck.props!.layers;
 
