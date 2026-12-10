@@ -426,6 +426,11 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               'below. The score indicates when FIR control resources could ' +
               'be available for high impact contrail avoidance.'}
           </div>
+          <div className="temporal-heatmap__year-caveat">
+            <strong>Year-specific data:</strong> These monthly patterns reflect data for{' '}
+            {filters.year}, not long-term monthly averages. Contrail impacts in a given month may
+            differ from year to year.
+          </div>
         </Flex>
 
         {/* Hover Info Badge */}

@@ -156,6 +156,12 @@
     margin-top: 3px;
   }
 
+  &__year-caveat {
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    margin-top: var(--spacing-4);
+  }
+
   &__hover-info {
     align-items: center;
     background-color: rgba(var(--color-bg-primary-rgb) / 0.72);
