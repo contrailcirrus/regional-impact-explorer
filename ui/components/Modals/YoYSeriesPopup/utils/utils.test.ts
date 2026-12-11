@@ -1,4 +1,4 @@
-import type { TimeSeriesPoint } from '../../../utils/country_metadata';
+import type { TimeSeriesPoint } from '../../../../utils/country_metadata';
 import {
   buildSeriesSvgPaths,
   computeSeriesScale,

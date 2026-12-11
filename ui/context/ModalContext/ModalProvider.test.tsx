@@ -1,11 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import type { CountryRankingsPopupRequest } from '../../components/CountryRankingsPopup/CountryRankingsPopup';
-import type { YoYSeriesPopupRequest } from '../../components/YoYSeriesPopup/YoYSeriesPopup';
+import type { CountryRankingsPopupRequest } from '../../components/Modals/CountryRankingsPopup/CountryRankingsPopup';
+import type { YoYSeriesPopupRequest } from '../../components/Modals/YoYSeriesPopup/YoYSeriesPopup';
 import { useModal } from '../../hooks/useModal';
 import { ModalProvider } from './ModalProvider';
 
-vi.mock('../../components/CountryRankingsPopup/CountryRankingsPopup', () => ({
+vi.mock('../../components/Modals/CountryRankingsPopup/CountryRankingsPopup', () => ({
   CountryRankingsPopup: ({
     metricTitle,
     onClose,

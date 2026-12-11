@@ -1,4 +1,4 @@
-import type { RankingItem } from '../../../utils/country_metadata';
+import type { RankingItem } from '../../../../utils/country_metadata';
 import {
   calculateTargetScroll,
   countRankedItems,
@@ -8,7 +8,7 @@ import {
   isRankingItemSelected,
   resolveRankingTotalCount,
 } from './utils';
-import { getRankBadgeColors } from '../../MetricsPanelWidgets';
+import { getRankBadgeColors } from '../../../MetricsPanelWidgets';
 
 describe('CountryRankingsPopup utilities', () => {
   const sampleItems: RankingItem[] = [

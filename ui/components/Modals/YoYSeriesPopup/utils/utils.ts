@@ -1,4 +1,4 @@
-import type { TimeSeriesPoint } from '../../../utils/country_metadata';
+import type { TimeSeriesPoint } from '../../../../utils/country_metadata';
 
 /**
  * Computed vertical axis bounds for a multi-year time series chart.
