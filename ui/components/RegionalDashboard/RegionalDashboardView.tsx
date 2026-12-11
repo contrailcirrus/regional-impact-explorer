@@ -88,11 +88,7 @@ import { INITIAL_ZOOM } from '../../utils/dashboard_geo/dashboard_camera_utils';
 import { useFilters } from '../../hooks/useFilters';
 import { usePlausible } from '../../hooks/usePlausible/usePlausible';
 
-export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
-  initialYear,
-  onOpenRankings,
-  onOpenYoYSeries,
-}) => {
+export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ initialYear }) => {
   const metricsColumnRef = useRef<HTMLDivElement>(null);
   const [cameraLeftInset, setCameraLeftInset] = useState(0);
   const notify = useAppNotification();
@@ -1135,8 +1131,6 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
                   onSelectCountry={handleSelectCountry}
                   onSelectFir={handleSelectFir}
                   selectedFirId={selectedFirId}
-                  onOpenRankings={onOpenRankings}
-                  onOpenYoYSeries={onOpenYoYSeries}
                 />
               </AppErrorBoundary>
 

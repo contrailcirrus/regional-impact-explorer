@@ -7,8 +7,6 @@ import {
   subscribeToCountryCache,
 } from '../../utils/country_metadata';
 import type { YearListStatus } from '../../utils/country_metadata';
-import type { CountryRankingsPopupRequest } from '../CountryRankingsPopup/CountryRankingsPopup';
-import type { YoYSeriesPopupRequest } from '../YoYSeriesPopup/YoYSeriesPopup';
 import { FilterProvider } from '../../context/FilterContext';
 import { ViewModeProvider } from '../../context/ViewModeContext';
 import { usePlausible } from '../../hooks/usePlausible/usePlausible';
@@ -27,10 +25,7 @@ import { RegionalDashboardView } from './RegionalDashboardView';
  * layout only once a year is known, or displays a loading/error status view,
  * so no downstream request is ever issued without a year.
  */
-const RegionalDashboardInner: React.FC<{
-  readonly onOpenRankings: (request: CountryRankingsPopupRequest) => void;
-  readonly onOpenYoYSeries: (request: YoYSeriesPopupRequest) => void;
-}> = ({ onOpenRankings, onOpenYoYSeries }) => {
+const RegionalDashboardInner: React.FC = () => {
   const emitEvent = usePlausible();
   const [yearState, setYearState] = useState<{
     readonly status: YearListStatus;
@@ -63,11 +58,7 @@ const RegionalDashboardInner: React.FC<{
     return (
       <FilterProvider initialYear={gate.initialYear}>
         <ViewModeProvider>
-          <RegionalDashboardView
-            initialYear={gate.initialYear}
-            onOpenRankings={onOpenRankings}
-            onOpenYoYSeries={onOpenYoYSeries}
-          />
+          <RegionalDashboardView initialYear={gate.initialYear} />
         </ViewModeProvider>
       </FilterProvider>
     );
