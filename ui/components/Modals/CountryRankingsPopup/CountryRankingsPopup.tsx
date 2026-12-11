@@ -13,14 +13,14 @@ import {
   RankingItem,
   RankingsData,
   resolveCountryIdentifier,
-} from '../../utils/country_metadata';
+} from '../../../utils/country_metadata';
 import {
   FIR_TYPE_INTERNATIONAL,
   formatMetricValue,
   formatSecondaryValue,
   NOT_AVAILABLE_LABEL,
-} from '../../utils/metric_formatters/metric_formatters';
-import { getRankBadgeColors, ModalShell } from '../MetricsPanelWidgets';
+} from '../../../utils/metric_formatters/metric_formatters';
+import { getRankBadgeColors, ModalShell } from '../../MetricsPanelWidgets';
 import {
   calculateTargetScroll,
   filterRankingItems,

@@ -1,10 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { CountryRankingsPopup } from '../../components/CountryRankingsPopup/CountryRankingsPopup';
-import type { CountryRankingsPopupRequest } from '../../components/CountryRankingsPopup/CountryRankingsPopup';
-import { YoYSeriesPopup } from '../../components/YoYSeriesPopup/YoYSeriesPopup';
-import type { YoYSeriesPopupRequest } from '../../components/YoYSeriesPopup/YoYSeriesPopup';
+import { CountryRankingsPopup } from '../../components/Modals/CountryRankingsPopup/CountryRankingsPopup';
+import type { CountryRankingsPopupRequest } from '../../components/Modals/CountryRankingsPopup/CountryRankingsPopup';
+import { YoYSeriesPopup } from '../../components/Modals/YoYSeriesPopup/YoYSeriesPopup';
+import type { YoYSeriesPopupRequest } from '../../components/Modals/YoYSeriesPopup/YoYSeriesPopup';
 import { ModalContext } from './ModalContext';
 
 type ActiveModal =

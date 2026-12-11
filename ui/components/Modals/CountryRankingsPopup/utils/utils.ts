@@ -3,8 +3,8 @@ import {
   getTotalFirCount,
   isCountrySelectionMatch,
   RankingItem,
-} from '../../../utils/country_metadata';
-import { NOT_AVAILABLE_LABEL } from '../../../utils/metric_formatters/metric_formatters';
+} from '../../../../utils/country_metadata';
+import { NOT_AVAILABLE_LABEL } from '../../../../utils/metric_formatters/metric_formatters';
 
 /**
  * Returns the popup subtitle, naming the entity count only when it is known.

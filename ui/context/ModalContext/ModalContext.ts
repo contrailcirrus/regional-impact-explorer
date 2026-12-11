@@ -1,7 +1,7 @@
 import { createContext } from 'react';
 
-import type { CountryRankingsPopupRequest } from '../../components/CountryRankingsPopup/CountryRankingsPopup';
-import type { YoYSeriesPopupRequest } from '../../components/YoYSeriesPopup/YoYSeriesPopup';
+import type { CountryRankingsPopupRequest } from '../../components/Modals/CountryRankingsPopup/CountryRankingsPopup';
+import type { YoYSeriesPopupRequest } from '../../components/Modals/YoYSeriesPopup/YoYSeriesPopup';
 
 export interface ModalContextValue {
   readonly openRankings: (request: CountryRankingsPopupRequest) => void;
