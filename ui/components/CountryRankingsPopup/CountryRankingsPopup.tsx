@@ -42,6 +42,7 @@ export interface CountryRankingsPopupRequest {
   readonly gwp?: string;
   readonly onSelectCountry: (countryName: string) => void;
   readonly onSelectFir?: (firId: string) => void;
+  readonly onSearchCommit?: () => void;
 }
 
 /** Props for the `CountryRankingsPopup` component. */
@@ -66,6 +67,7 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
   gwp = 'GWP50',
   onSelectCountry,
   onSelectFir,
+  onSearchCommit,
 }) => {
   const [data, setData] = useState<RankingsData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -74,6 +76,14 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
 
   const listContainerRef = useRef<HTMLDivElement | null>(null);
   const selectedRowRef = useRef<HTMLDivElement | null>(null);
+  const lastCommittedSearchRef = useRef('');
+
+  const handleSearchCommit = useCallback(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query || query === lastCommittedSearchRef.current) return;
+    lastCommittedSearchRef.current = query;
+    onSearchCommit?.();
+  }, [onSearchCommit, searchQuery]);
 
   // Fetch rankings whenever the popup is opened or parameters change
   useEffect(() => {
@@ -82,6 +92,7 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
       setData(null);
       setRequestFailed(false);
       setSearchQuery('');
+      lastCommittedSearchRef.current = '';
       return;
     }
 
@@ -353,7 +364,17 @@ export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
             }
             value={searchQuery}
             onChange={(e) => {
-              setSearchQuery(e.target.value);
+              const nextSearchQuery = e.target.value;
+              setSearchQuery(nextSearchQuery);
+              if (!nextSearchQuery.trim()) {
+                lastCommittedSearchRef.current = '';
+              }
+            }}
+            onBlur={handleSearchCommit}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                handleSearchCommit();
+              }
             }}
             className="country-rankings-popup__search"
           />

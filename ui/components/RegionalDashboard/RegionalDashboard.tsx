@@ -11,6 +11,7 @@ import type { CountryRankingsPopupRequest } from '../CountryRankingsPopup/Countr
 import type { YoYSeriesPopupRequest } from '../YoYSeriesPopup/YoYSeriesPopup';
 import { FilterProvider } from '../../context/FilterContext';
 import { ViewModeProvider } from '../../context/ViewModeContext';
+import { usePlausible } from '../../hooks/usePlausible/usePlausible';
 import {
   resolveYearGate,
   YEARS_EMPTY_TEXT,
@@ -30,6 +31,7 @@ const RegionalDashboardInner: React.FC<{
   readonly onOpenRankings: (request: CountryRankingsPopupRequest) => void;
   readonly onOpenYoYSeries: (request: YoYSeriesPopupRequest) => void;
 }> = ({ onOpenRankings, onOpenYoYSeries }) => {
+  const emitEvent = usePlausible();
   const [yearState, setYearState] = useState<{
     readonly status: YearListStatus;
     readonly years: readonly number[];
@@ -84,7 +86,13 @@ const RegionalDashboardInner: React.FC<{
       )}
       <div className="regional-dashboard-gate__message">{message}</div>
       {gate.kind === 'error' && (
-        <button type="button" onClick={loadYears}>
+        <button
+          type="button"
+          onClick={() => {
+            loadYears();
+            emitEvent('available-years-retry');
+          }}
+        >
           Retry
         </button>
       )}

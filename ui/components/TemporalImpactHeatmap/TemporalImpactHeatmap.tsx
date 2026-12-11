@@ -61,6 +61,7 @@ import { SigmoidMidpointSlider } from './SigmoidMidpointSlider';
 import { HeatmapSvgGrid } from './HeatmapSvgGrid';
 import type { TemporalImpactHeatmapProps } from './TemporalImpactHeatmap.types';
 import { useFilters } from '../../hooks/useFilters';
+import { usePlausible } from '../../hooks/usePlausible/usePlausible';
 
 export type {
   HeatmapCellRectsProps,
@@ -79,6 +80,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   hideTitleFirName = false,
 }) => {
   const { filters } = useFilters();
+  const emitEvent = usePlausible();
   const [temporalData, setTemporalData] = useState<TemporalDataResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [hoveredCoord, setHoveredCoord] = useState<{
@@ -109,6 +111,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     const firRecords = getFirRecordsForCountry(filters.country, filters.year, activeGwp);
     return resolveTargetFir(selectedFirId, firRecords);
   }, [filters.country, filters.year, activeGwp, selectedFirId, cacheVersion]);
+  const analyticsFirId = targetFir?.firId ?? selectedFirId;
 
   // Fetch real temporal data from backend API
   useEffect(() => {
@@ -402,7 +405,22 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     link.click();
     document.body?.removeChild(link);
     URL.revokeObjectURL(objectUrl);
-  }, [temporalData, activeGwp, opportunityData.matrix, targetFir, selectedFirId, filters.year]);
+    const firId = targetFir?.firId ?? selectedFirId;
+    emitEvent('temporal-csv-export', {
+      country: filters.country,
+      year: filters.year,
+      ...(firId ? { 'fir-id': firId } : {}),
+    });
+  }, [
+    emitEvent,
+    filters.country,
+    filters.year,
+    temporalData,
+    activeGwp,
+    opportunityData.matrix,
+    targetFir,
+    selectedFirId,
+  ]);
 
   return (
     <div className={`temporal-heatmap${embedded ? ' temporal-heatmap--embedded' : ''}`}>
@@ -587,6 +605,13 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               direction="higher-is-better"
               band={IMPACT_SIGMOID_BAND}
               onChange={setImpactMidpoint}
+              onChangeComplete={(value) =>
+                emitEvent('temporal-threshold-change', {
+                  threshold: 'impact',
+                  value,
+                  ...(analyticsFirId ? { 'fir-id': analyticsFirId } : {}),
+                })
+              }
             />
             <SigmoidMidpointSlider
               label="Max airspace traffic (% of peak)"
@@ -595,6 +620,13 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               direction="lower-is-better"
               band={CONGESTION_SIGMOID_BAND}
               onChange={setCongestionMidpoint}
+              onChangeComplete={(value) =>
+                emitEvent('temporal-threshold-change', {
+                  threshold: 'traffic',
+                  value,
+                  ...(analyticsFirId ? { 'fir-id': analyticsFirId } : {}),
+                })
+              }
             />
           </div>
           <div className="temporal-heatmap__export-container">

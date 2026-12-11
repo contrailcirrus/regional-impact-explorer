@@ -45,6 +45,7 @@ export interface HeroImpactCardProps {
    */
   readonly variant?: 'country' | 'fir';
   readonly onYoYClick?: (event: React.MouseEvent<HTMLElement>) => void;
+  readonly onDetailsToggle?: (expanded: boolean) => void;
   readonly onAbsoluteRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
   readonly onPerCapitaRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
   readonly onNationalGhgRankClick?: (event: React.MouseEvent<HTMLElement>) => void;

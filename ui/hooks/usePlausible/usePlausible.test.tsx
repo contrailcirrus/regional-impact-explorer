@@ -14,6 +14,18 @@ const TestProviders = ({ children }: PropsWithChildren) => (
 );
 
 describe('usePlausible', () => {
+  it('emits events without providers and omits unavailable dashboard properties', () => {
+    const plausible = vi.fn();
+    window.plausible = plausible;
+    const { result } = renderHook(() => usePlausible());
+
+    act(() => {
+      result.current('available-years-retry');
+    });
+
+    expect(plausible).toHaveBeenCalledWith('available-years-retry', {});
+  });
+
   it('emits events with current dashboard filters and caller properties', () => {
     const plausible = vi.fn();
     window.plausible = plausible;
@@ -32,7 +44,11 @@ describe('usePlausible', () => {
     });
 
     act(() => {
-      result.current.emitEvent('temporal-mode-select', { source: 'map' }, { interactive: false });
+      result.current.emitEvent(
+        'temporal-mode-select',
+        { interval: 'hourly', source: 'map' },
+        { interactive: false }
+      );
     });
 
     expect(plausible).toHaveBeenCalledWith('temporal-mode-select', {
@@ -42,17 +58,21 @@ describe('usePlausible', () => {
         year: 2024,
         gwp: 'GWP20',
         'view-mode': 'country',
+        interval: 'hourly',
         source: 'map',
       },
     });
   });
 
-  it('reports when the Plausible client is unavailable', () => {
+  it('warns and skips events when the Plausible client is unavailable', () => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     delete window.plausible;
     const { result } = renderHook(() => usePlausible(), { wrapper: TestProviders });
 
-    expect(() => result.current('temporal-mode-select')).toThrow(
-      'Plausible is not available on window'
+    expect(() => result.current('temporal-mode-select')).not.toThrow();
+    expect(warning).toHaveBeenCalledWith(
+      'Plausible is not available on window; skipped event "temporal-mode-select".'
     );
+    warning.mockRestore();
   });
 });

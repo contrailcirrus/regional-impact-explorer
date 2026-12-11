@@ -24,6 +24,7 @@ import {
 } from '../../MetricsPanelWidgets';
 import { useFilters } from '../../../hooks/useFilters';
 import { TemporalImpactHeatmap } from '../../TemporalImpactHeatmap/TemporalImpactHeatmap';
+import type { MetricDetailsSection } from '../MetricDetailsToggle.types';
 
 interface SelectedFirSectionProps {
   readonly activeFir: FirRecord | null;
@@ -34,6 +35,7 @@ interface SelectedFirSectionProps {
   readonly onSelectFir?: (firId: string | null) => void;
   readonly onSelectIdx: (idx: number) => void;
   readonly onSelectCountry?: (countryName: string) => void;
+  readonly onMetricDetailsToggle: (section: MetricDetailsSection, expanded: boolean) => void;
   readonly openRanking: (
     metricKey: string,
     metricTitle: string,
@@ -58,6 +60,7 @@ export const SelectedFirSection: React.FC<SelectedFirSectionProps> = ({
   onSelectFir,
   onSelectIdx,
   onSelectCountry,
+  onMetricDetailsToggle,
   openRanking,
   openYoYSeries,
 }) => {
@@ -175,6 +178,9 @@ export const SelectedFirSection: React.FC<SelectedFirSectionProps> = ({
                     absoluteRankNum: activeFir.co2eRank ?? undefined,
                     totalCount: firRankDenominator ?? undefined,
                   }}
+                  onDetailsToggle={(expanded) =>
+                    onMetricDetailsToggle('FIR total impact', expanded)
+                  }
                   onYoYClick={(e) => {
                     openYoYSeries(
                       'fir_individual_co2e_gwp_tonnes',

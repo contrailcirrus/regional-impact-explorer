@@ -8,6 +8,8 @@ export type OverlayMode = 'impact' | 'density';
 /** Grid playback modes offered by the timeline controls. */
 export type PlaybackMode = 'all' | 'monthly' | 'hourly';
 
+export type TimelineInteractionSource = 'button' | 'keyboard';
+
 /** Loading state of the currently selected heatmap raster grid. */
 export type GridStatus = 'loading' | 'ready' | 'no_data';
 
@@ -42,14 +44,14 @@ export interface TimelineStepButtonProps {
   readonly title: string;
   readonly isActive: boolean;
   readonly isHourly: boolean;
-  readonly onClick: () => void;
+  readonly onClick: (source: TimelineInteractionSource) => void;
 }
 
 export interface TimelineHeaderRowProps {
   readonly titleText: string;
   readonly isBufferingSequence: boolean;
   readonly isPlaying: boolean;
-  readonly onTogglePlaying: () => void;
+  readonly onTogglePlaying: (source: TimelineInteractionSource) => void;
 }
 
 export interface TimelineTrackGridProps {
@@ -57,8 +59,8 @@ export interface TimelineTrackGridProps {
   readonly currentMonthIdx: number;
   readonly currentHourIdx: number;
   readonly year: number;
-  readonly onSelectMonthIdx: (idx: number) => void;
-  readonly onSelectHourIdx: (idx: number) => void;
+  readonly onSelectMonthIdx: (idx: number, source: TimelineInteractionSource) => void;
+  readonly onSelectHourIdx: (idx: number, source: TimelineInteractionSource) => void;
 }
 
 export interface TimelineScrubberCardProps {
@@ -68,9 +70,9 @@ export interface TimelineScrubberCardProps {
   readonly year: number;
   readonly isPlaying: boolean;
   readonly isBufferingSequence: boolean;
-  readonly onTogglePlaying: () => void;
-  readonly onSelectMonthIdx: (idx: number) => void;
-  readonly onSelectHourIdx: (idx: number) => void;
+  readonly onTogglePlaying: (source: TimelineInteractionSource) => void;
+  readonly onSelectMonthIdx: (idx: number, source: TimelineInteractionSource) => void;
+  readonly onSelectHourIdx: (idx: number, source: TimelineInteractionSource) => void;
 }
 
 export interface BoundaryLegendRowProps {
@@ -119,9 +121,9 @@ export interface MapControlsOverlayProps {
   readonly currentHourIdx: number;
   readonly isPlaying: boolean;
   readonly isBufferingSequence: boolean;
-  readonly onTogglePlaying: () => void;
-  readonly onSelectMonthIdx: (idx: number) => void;
-  readonly onSelectHourIdx: (idx: number) => void;
+  readonly onTogglePlaying: (source: TimelineInteractionSource) => void;
+  readonly onSelectMonthIdx: (idx: number, source: TimelineInteractionSource) => void;
+  readonly onSelectHourIdx: (idx: number, source: TimelineInteractionSource) => void;
   readonly isMapReady: boolean;
   readonly gridStatus: GridStatus;
   readonly gridLoadProgress: GridLoadProgress;

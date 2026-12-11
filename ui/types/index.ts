@@ -1,2 +1,21 @@
 // Each event name must also be configured as a goal in Plausible.
-export type PlausibleEventName = 'temporal-mode-select';
+export type PlausibleEventName =
+  | 'available-years-retry'
+  | 'country-filter-select'
+  | 'country-picker-open'
+  | 'country-search-use'
+  | 'fir-select'
+  | 'gwp-filter-select'
+  | 'map-overlay-mode-toggle'
+  | 'metric-details-toggle'
+  | 'metric-ranking-open'
+  | 'metric-yoy-open'
+  | 'metrics-view-mode-select'
+  | 'outgoing-explorer-link-click'
+  | 'rankings-search'
+  | 'temporal-csv-export'
+  | 'temporal-mode-select'
+  | 'temporal-threshold-change'
+  | 'timeline-playback-toggle'
+  | 'timeline-step-select'
+  | 'year-filter-select';

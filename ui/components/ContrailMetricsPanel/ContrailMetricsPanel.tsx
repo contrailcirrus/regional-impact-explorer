@@ -23,8 +23,10 @@ import type { YoYSeriesPopupRequest } from '../YoYSeriesPopup/YoYSeriesPopup';
 import { computeFirIndex, resolveSettledLoadingState } from '../MetricsPanelWidgets';
 import { useFilters } from '../../hooks/useFilters';
 import { useViewMode } from '../../hooks/useViewMode';
+import { usePlausible } from '../../hooks/usePlausible/usePlausible';
 import { ConsolidatedMetricsSection } from './ConsolidatedMetricsSection';
 import { SelectedFirSection } from './SelectedFirSection';
+import type { MetricDetailsSection } from './MetricDetailsToggle.types';
 
 import './ContrailMetricsPanel.scss';
 
@@ -46,7 +48,41 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
 }) => {
   const { filters } = useFilters();
   const { viewMode } = useViewMode();
+  const emitEvent = usePlausible();
   const gwpLabel = filters.gwp;
+
+  const handleMetricDetailsToggle = useCallback(
+    (section: MetricDetailsSection, expanded: boolean) => {
+      emitEvent('metric-details-toggle', { section, expanded });
+    },
+    [emitEvent]
+  );
+
+  const handleOutgoingExplorerClick = useCallback(() => {
+    emitEvent('outgoing-explorer-link-click', { destination: 'outgoing-flights-explorer' });
+  }, [emitEvent]);
+
+  const handleManualFirSelect = useCallback(
+    (firId: string | null) => {
+      if (firId && firId.trim().toUpperCase() !== (selectedFirId ?? '').trim().toUpperCase()) {
+        onSelectFir?.(firId);
+        emitEvent('fir-select', { 'fir-id': firId, source: 'metrics-panel' });
+        return;
+      }
+      onSelectFir?.(firId);
+    },
+    [emitEvent, onSelectFir, selectedFirId]
+  );
+
+  const handlePanelCountrySelect = useCallback(
+    (countryName: string) => {
+      onSelectCountry?.(countryName);
+      if (countryName.trim().toUpperCase() !== filters.country.trim().toUpperCase()) {
+        emitEvent('country-filter-select', { country: countryName, source: 'metrics-panel' });
+      }
+    },
+    [emitEvent, filters.country, onSelectCountry]
+  );
 
   const [data, setData] = useState<CountryData>(() =>
     getCountryMetrics(filters.country, filters.year, gwpLabel)
@@ -75,11 +111,35 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
         gwp: gwpLabel,
         onSelectCountry: (country) => {
           onSelectCountry?.(country);
+          if (country.trim().toUpperCase() !== filters.country.trim().toUpperCase()) {
+            emitEvent('country-filter-select', { country, source: 'rankings' });
+          }
         },
-        onSelectFir,
+        onSelectFir: onSelectFir
+          ? (firId) => {
+              onSelectFir(firId);
+              if (firId.trim().toUpperCase() !== (selectedFirId ?? '').trim().toUpperCase()) {
+                emitEvent('fir-select', { 'fir-id': firId, source: 'rankings' });
+              }
+            }
+          : undefined,
+        onSearchCommit: () => emitEvent('rankings-search'),
+      });
+      emitEvent('metric-ranking-open', {
+        metric: metricKey,
+        entity: firId || metricKey.startsWith('fir_') ? 'fir' : 'country',
       });
     },
-    [filters.country, filters.year, gwpLabel, onOpenRankings, onSelectCountry, onSelectFir]
+    [
+      emitEvent,
+      filters.country,
+      filters.year,
+      gwpLabel,
+      onOpenRankings,
+      onSelectCountry,
+      onSelectFir,
+      selectedFirId,
+    ]
   );
 
   const openYoYSeries = useCallback(
@@ -102,8 +162,12 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
         year: filters.year,
         gwp: gwpLabel,
       });
+      emitEvent('metric-yoy-open', {
+        metric: metricKey,
+        entity: options.firId || metricKey.startsWith('fir_') ? 'fir' : 'country',
+      });
     },
-    [filters.country, filters.year, gwpLabel, onOpenYoYSeries]
+    [emitEvent, filters.country, filters.year, gwpLabel, onOpenYoYSeries]
   );
 
   const computedFirIdx = useMemo(() => {
@@ -268,8 +332,10 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
             outgoingExplorerUrl={outgoingExplorerUrl}
             activeFir={activeFir}
             computedFirIdx={computedFirIdx}
-            onSelectFir={onSelectFir}
+            onSelectFir={handleManualFirSelect}
             onSelectIdx={setSelectedFirIdx}
+            onMetricDetailsToggle={handleMetricDetailsToggle}
+            onOutgoingExplorerClick={handleOutgoingExplorerClick}
             openRanking={openRanking}
             openYoYSeries={openYoYSeries}
           />
@@ -281,9 +347,10 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
           computedFirIdx={computedFirIdx}
           firRankDenominator={firRankDenominator}
           gwpLabel={gwpLabel}
-          onSelectFir={onSelectFir}
+          onSelectFir={handleManualFirSelect}
           onSelectIdx={setSelectedFirIdx}
-          onSelectCountry={onSelectCountry}
+          onSelectCountry={handlePanelCountrySelect}
+          onMetricDetailsToggle={handleMetricDetailsToggle}
           openRanking={openRanking}
           openYoYSeries={openYoYSeries}
         />

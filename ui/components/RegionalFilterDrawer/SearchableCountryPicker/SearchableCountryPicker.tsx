@@ -16,6 +16,8 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
   countryList,
   listStatus,
   onSelect,
+  onOpen,
+  onSearchCommit,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -23,6 +25,7 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastCommittedSearchRef = useRef('');
 
   const selectedCountryName = useMemo(
     () => resolveSelectedCountryName(selectedCountry, countryList, listStatus),
@@ -83,9 +86,17 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
         );
         setIsOpen(false);
       }
+      commitSearch();
     } else if (e.key === 'Escape') {
       setIsOpen(false);
     }
+  };
+
+  const commitSearch = () => {
+    const query = search.trim().toLowerCase();
+    if (!query || query === lastCommittedSearchRef.current) return;
+    lastCommittedSearchRef.current = query;
+    onSearchCommit?.();
   };
 
   const selUpper = selectedCountry.trim().toUpperCase();
@@ -94,13 +105,16 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
     <div ref={containerRef} className="searchable-country-picker">
       <Flex
         onClick={() => {
-          setIsOpen(!isOpen);
-          if (!isOpen) {
+          const willOpen = !isOpen;
+          setIsOpen(willOpen);
+          if (willOpen) {
             setSearch('');
+            lastCommittedSearchRef.current = '';
             if (focusTimerRef.current !== null) {
               clearTimeout(focusTimerRef.current);
             }
             focusTimerRef.current = setTimeout(() => inputRef.current?.focus(), 10);
+            onOpen?.();
           }
         }}
         align="center"
@@ -134,6 +148,7 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
               onChange={(e) => {
                 setSearch(e.target.value);
               }}
+              onBlur={commitSearch}
               onKeyDown={handleKeyDown}
               className="searchable-country-picker__search"
             />

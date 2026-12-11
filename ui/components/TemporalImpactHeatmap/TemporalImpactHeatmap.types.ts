@@ -27,6 +27,7 @@ export interface SigmoidMidpointSliderProps {
   /** Transition half-width of this axis's sigmoid; see `IMPACT_SIGMOID_BAND`. */
   readonly band: number;
   readonly onChange: (next: number) => void;
+  readonly onChangeComplete: (next: number) => void;
 }
 
 /** Props for rendering a single declarative SVG heatmap column. */

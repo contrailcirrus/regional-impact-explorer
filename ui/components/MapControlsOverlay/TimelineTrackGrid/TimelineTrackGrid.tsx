@@ -25,8 +25,8 @@ export const TimelineTrackGrid: React.FC<TimelineTrackGridProps> = (props) => {
               title={`Jump to ${MONTH_FULL_NAMES[idx]} ${year} ` + '(pauses playback)'}
               isActive={idx === currentMonthIdx}
               isHourly={false}
-              onClick={() => {
-                props.onSelectMonthIdx(idx);
+              onClick={(source) => {
+                props.onSelectMonthIdx(idx, source);
               }}
             />
           ))
@@ -37,8 +37,8 @@ export const TimelineTrackGrid: React.FC<TimelineTrackGridProps> = (props) => {
               title={`Jump to Local Hour ${hCode}:00 (pauses playback)`}
               isActive={idx === currentHourIdx}
               isHourly={true}
-              onClick={() => {
-                props.onSelectHourIdx(idx);
+              onClick={(source) => {
+                props.onSelectHourIdx(idx, source);
               }}
             />
           ))}

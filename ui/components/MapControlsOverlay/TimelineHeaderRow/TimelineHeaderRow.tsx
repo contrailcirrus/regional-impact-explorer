@@ -16,7 +16,9 @@ export const TimelineHeaderRow: React.FC<TimelineHeaderRowProps> = (props) => {
       <Flex align="center" className="map-controls__timeline-actions">
         {!isBufferingSequence && (
           <Button
-            onClick={onTogglePlaying}
+            onClick={(event) => {
+              onTogglePlaying(event.detail === 0 ? 'keyboard' : 'button');
+            }}
             size="small"
             className={`map-controls__play-pause${
               isPlaying ? ' map-controls__play-pause--playing' : ''

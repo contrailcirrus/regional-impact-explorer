@@ -27,4 +27,6 @@ export interface SearchableCountryPickerProps {
   readonly countryList: readonly CountryOption[];
   readonly listStatus: CountryListStatus;
   readonly onSelect: (countryIso: string) => void;
+  readonly onOpen?: () => void;
+  readonly onSearchCommit?: () => void;
 }

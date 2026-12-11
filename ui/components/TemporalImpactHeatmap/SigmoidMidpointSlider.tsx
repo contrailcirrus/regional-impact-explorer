@@ -1,5 +1,5 @@
 import { Flex } from 'antd';
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import {
   buildSigmoidTrackGradient,
   clampSigmoidMidpoint,
@@ -9,12 +9,28 @@ import './TemporalImpactHeatmap.scss';
 import { SigmoidMidpointSliderProps } from './TemporalImpactHeatmap.types';
 
 export const SigmoidMidpointSlider = React.memo(
-  ({ label, ariaLabel, midpoint, direction, band, onChange }: SigmoidMidpointSliderProps) => {
+  ({
+    label,
+    ariaLabel,
+    midpoint,
+    direction,
+    band,
+    onChange,
+    onChangeComplete,
+  }: SigmoidMidpointSliderProps) => {
     const clamped = clampSigmoidMidpoint(midpoint);
+    const inputRef = useRef<HTMLInputElement | null>(null);
+    const lastCommittedValueRef = useRef(clamped);
     const gradient = useMemo(
       () => buildSigmoidTrackGradient(clamped, direction, band),
       [clamped, direction, band]
     );
+    const commitChange = () => {
+      const next = clampSigmoidMidpoint(Number(inputRef.current?.value ?? clamped));
+      if (next === lastCommittedValueRef.current) return;
+      lastCommittedValueRef.current = next;
+      onChangeComplete(next);
+    };
 
     return (
       <div className="temporal-heatmap__slider">
@@ -25,6 +41,7 @@ export const SigmoidMidpointSlider = React.memo(
             style={{ left: `calc(6px + ${clamped} * (100% - 12px))` }}
           />
           <input
+            ref={inputRef}
             type="range"
             aria-label={ariaLabel}
             min={0}
@@ -34,6 +51,8 @@ export const SigmoidMidpointSlider = React.memo(
             onChange={(event) => {
               onChange(clampSigmoidMidpoint(Number(event.target.value)));
             }}
+            onPointerUp={commitChange}
+            onBlur={commitChange}
             className="temporal-heatmap__slider-input"
           />
         </div>
