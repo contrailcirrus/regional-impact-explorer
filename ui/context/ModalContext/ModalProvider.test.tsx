@@ -1,43 +1,19 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import type { CountryRankingsModalRequest } from '../../components/Modals/CountryRankingsModal/CountryRankingsModal';
-import type { YoYSeriesModalRequest } from '../../components/Modals/YoYSeriesModal/YoYSeriesModal';
-import { useModal } from '../../hooks/useModal';
+import { Modals } from '../../components/Modals/Modals';
+import type { CountryRankingsModalRequest } from '../../components/Modals/CountryRankingsModal';
+import type { YoYSeriesModalRequest } from '../../components/Modals/YoYSeriesModal';
+import { useActiveModal, useModal } from '../../hooks/useModal';
 import { ModalProvider } from './ModalProvider';
 
-vi.mock('../../components/Modals/CountryRankingsModal/CountryRankingsModal', () => ({
-  CountryRankingsModal: ({
-    metricTitle,
-    onClose,
-  }: {
-    readonly metricTitle: string;
-    readonly onClose: () => void;
-  }) => (
-    <div data-testid="rankings-popup">
-      <span>{metricTitle}</span>
-      <button type="button" onClick={onClose}>
-        Close rankings
-      </button>
-    </div>
-  ),
-}));
-
-vi.mock('../../components/YoYSeriesModal/YoYSeriesModal', () => ({
-  YoYSeriesModal: ({
-    metricTitle,
-    onClose,
-  }: {
-    readonly metricTitle: string;
-    readonly onClose: () => void;
-  }) => (
-    <div data-testid="yoy-series-popup">
-      <span>{metricTitle}</span>
-      <button type="button" onClick={onClose}>
-        Close series
-      </button>
-    </div>
-  ),
-}));
+vi.mock('../../utils/country_metadata', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../utils/country_metadata')>();
+  return {
+    ...actual,
+    fetchRankingsFromBackend: vi.fn(() => new Promise<never>(() => undefined)),
+    fetchTimeSeriesFromBackend: vi.fn(() => new Promise<never>(() => undefined)),
+  };
+});
 
 const rankingsRequest: CountryRankingsModalRequest = {
   metricKey: 'metric',
@@ -54,7 +30,7 @@ const yoySeriesRequest: YoYSeriesModalRequest = {
 };
 
 const ModalActions = () => {
-  const { openRankings, openYoYSeries } = useModal();
+  const { closeModal, openRankings, openYoYSeries } = useModal();
 
   return (
     <>
@@ -64,7 +40,20 @@ const ModalActions = () => {
       <button type="button" onClick={() => openYoYSeries(yoySeriesRequest)}>
         Open series
       </button>
+      <button type="button" onClick={closeModal}>
+        Close active modal
+      </button>
     </>
+  );
+};
+
+const ActiveModalDetails = () => {
+  const activeModal = useActiveModal();
+
+  return (
+    <output data-testid="active-modal">
+      {activeModal ? `${activeModal.type}: ${activeModal.request.metricTitle}` : 'none'}
+    </output>
   );
 };
 
@@ -72,6 +61,8 @@ const renderModalProvider = () =>
   render(
     <ModalProvider>
       <ModalActions />
+      <ActiveModalDetails />
+      <Modals />
     </ModalProvider>
   );
 
@@ -80,14 +71,18 @@ describe('ModalProvider', () => {
     renderModalProvider();
 
     fireEvent.click(screen.getByRole('button', { name: 'Open rankings' }));
-    expect(screen.getByTestId('rankings-popup')).toHaveTextContent('Rankings');
-    fireEvent.click(screen.getByRole('button', { name: 'Close rankings' }));
-    expect(screen.queryByTestId('rankings-popup')).not.toBeInTheDocument();
+    expect(screen.getByTestId('active-modal')).toHaveTextContent('rankings: Rankings');
+    expect(document.querySelector('.mpw-modal-card--rankings')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close active modal' }));
+    expect(screen.getByTestId('active-modal')).toHaveTextContent('none');
+    expect(document.querySelector('.mpw-modal-card--rankings')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Open series' }));
-    expect(screen.getByTestId('yoy-series-popup')).toHaveTextContent('YoY series');
-    fireEvent.click(screen.getByRole('button', { name: 'Close series' }));
-    expect(screen.queryByTestId('yoy-series-popup')).not.toBeInTheDocument();
+    expect(screen.getByTestId('active-modal')).toHaveTextContent('yoYSeries: YoY series');
+    expect(document.querySelector('.mpw-modal-card--series')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close active modal' }));
+    expect(screen.getByTestId('active-modal')).toHaveTextContent('none');
+    expect(document.querySelector('.mpw-modal-card--series')).not.toBeInTheDocument();
   });
 
   it('replaces the active modal when another is opened', () => {
@@ -96,7 +91,8 @@ describe('ModalProvider', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open rankings' }));
     fireEvent.click(screen.getByRole('button', { name: 'Open series' }));
 
-    expect(screen.queryByTestId('rankings-popup')).not.toBeInTheDocument();
-    expect(screen.getByTestId('yoy-series-popup')).toHaveTextContent('YoY series');
+    expect(screen.getByTestId('active-modal')).toHaveTextContent('yoYSeries: YoY series');
+    expect(document.querySelector('.mpw-modal-card--rankings')).not.toBeInTheDocument();
+    expect(document.querySelector('.mpw-modal-card--series')).toBeInTheDocument();
   });
 });

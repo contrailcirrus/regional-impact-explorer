@@ -1,2 +1,2 @@
-export { ModalContext } from './ModalContext';
+export { ActiveModalContext, ModalContext } from './ModalContext';
 export { ModalProvider } from './ModalProvider';

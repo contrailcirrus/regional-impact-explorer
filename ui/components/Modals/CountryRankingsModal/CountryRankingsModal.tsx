@@ -20,6 +20,7 @@ import {
   formatSecondaryValue,
   NOT_AVAILABLE_LABEL,
 } from '../../../utils/metric_formatters/metric_formatters';
+import { useActiveModal, useModal } from '../../../hooks/useModal';
 import { getRankBadgeColors, ModalShell } from '../../MetricsPanelWidgets';
 import {
   calculateTargetScroll,
@@ -45,9 +46,7 @@ export interface CountryRankingsModalRequest {
   readonly onSearchCommit?: () => void;
 }
 
-/** Props for the `CountryRankingsModal` component. */
-export interface CountryRankingsModalProps extends CountryRankingsModalRequest {
-  readonly isOpen: boolean;
+interface CountryRankingsModalContentProps extends CountryRankingsModalRequest {
   readonly onClose: () => void;
 }
 
@@ -56,9 +55,15 @@ export interface CountryRankingsModalProps extends CountryRankingsModalRequest {
  * query, scrolls the active country or FIR row into view, and invokes
  * selection callbacks when a row is clicked.
  */
-export const CountryRankingsModal: React.FC<CountryRankingsModalProps> = ({
-  isOpen,
-  onClose,
+export const CountryRankingsModal: React.FC = () => {
+  const activeModal = useActiveModal();
+  const { closeModal } = useModal();
+  if (activeModal?.type !== 'rankings') return null;
+
+  return <CountryRankingsModalContent {...activeModal.request} onClose={closeModal} />;
+};
+
+const CountryRankingsModalContent: React.FC<CountryRankingsModalContentProps> = ({
   metricKey,
   metricTitle,
   selectedCountry,
@@ -68,6 +73,7 @@ export const CountryRankingsModal: React.FC<CountryRankingsModalProps> = ({
   onSelectCountry,
   onSelectFir,
   onSearchCommit,
+  onClose,
 }) => {
   const [data, setData] = useState<RankingsData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -87,15 +93,6 @@ export const CountryRankingsModal: React.FC<CountryRankingsModalProps> = ({
 
   // Fetch rankings whenever the popup is opened or parameters change
   useEffect(() => {
-    if (!isOpen) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setData(null);
-      setRequestFailed(false);
-      setSearchQuery('');
-      lastCommittedSearchRef.current = '';
-      return;
-    }
-
     const abortController = new AbortController();
     setData(null);
     setRequestFailed(false);
@@ -124,7 +121,7 @@ export const CountryRankingsModal: React.FC<CountryRankingsModalProps> = ({
     return () => {
       abortController.abort();
     };
-  }, [isOpen, metricKey, year, gwp]);
+  }, [metricKey, year, gwp]);
 
   // Filter items by search query
   const filteredItems = useMemo(() => {
@@ -157,7 +154,7 @@ export const CountryRankingsModal: React.FC<CountryRankingsModalProps> = ({
 
   // Auto-scroll so selected country/FIR is in the middle of the popup list
   useLayoutEffect(() => {
-    if (!isOpen || loading || !data) return;
+    if (loading || !data) return;
 
     const timer = setTimeout(() => {
       if (selectedRowRef.current && listContainerRef.current) {
@@ -175,9 +172,7 @@ export const CountryRankingsModal: React.FC<CountryRankingsModalProps> = ({
     return () => {
       clearTimeout(timer);
     };
-  }, [isOpen, loading, data, searchQuery]);
-
-  if (!isOpen) return null;
+  }, [loading, data, searchQuery]);
 
   const renderRankingRow = (item: RankingItem, rank: number | null) => {
     const selected = item === selectedItem;
@@ -338,7 +333,7 @@ export const CountryRankingsModal: React.FC<CountryRankingsModalProps> = ({
 
   return (
     <ModalShell
-      isOpen={isOpen}
+      isOpen
       onClose={onClose}
       size="rankings"
       headerPadding="16px 20px 12px 20px"

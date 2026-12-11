@@ -1,5 +1,5 @@
 import { App as AntdApp, ConfigProvider } from 'antd';
-
+import { Modals } from '../Modals/Modals';
 import { ModalProvider } from '../../context/ModalContext';
 import '../Notification/Notification.scss';
 import { PageMetadata } from '../PageMetadata';
@@ -23,6 +23,7 @@ export const App = () => {
         <PageMetadata />
         <ModalProvider>
           <RegionalDashboard />
+          <Modals />
         </ModalProvider>
       </AntdApp>
     </ConfigProvider>

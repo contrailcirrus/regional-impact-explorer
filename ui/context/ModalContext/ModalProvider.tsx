@@ -1,15 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { CountryRankingsModal } from '../../components/Modals/CountryRankingsModal/CountryRankingsModal';
-import type { CountryRankingsModalRequest } from '../../components/Modals/CountryRankingsModal/CountryRankingsModal';
-import { YoYSeriesModal } from '../../components/Modals/YoYSeriesModal/YoYSeriesModal';
-import type { YoYSeriesModalRequest } from '../../components/Modals/YoYSeriesModal/YoYSeriesModal';
-import { ModalContext } from './ModalContext';
-
-type ActiveModal =
-  | { readonly type: 'rankings'; readonly request: CountryRankingsModalRequest }
-  | { readonly type: 'yoYSeries'; readonly request: YoYSeriesModalRequest };
+import type { ActiveModal } from './ModalContext';
+import type { CountryRankingsModalRequest } from '../../components/Modals/CountryRankingsModal';
+import type { YoYSeriesModalRequest } from '../../components/Modals/YoYSeriesModal';
+import { ActiveModalContext, ModalContext } from './ModalContext';
 
 export const ModalProvider = ({ children }: { readonly children: ReactNode }) => {
   const [activeModal, setActiveModal] = useState<ActiveModal | null>(null);
@@ -26,17 +21,14 @@ export const ModalProvider = ({ children }: { readonly children: ReactNode }) =>
     setActiveModal(null);
   }, []);
 
-  const value = useMemo(() => ({ openRankings, openYoYSeries }), [openRankings, openYoYSeries]);
+  const value = useMemo(
+    () => ({ openRankings, openYoYSeries, closeModal }),
+    [closeModal, openRankings, openYoYSeries]
+  );
 
   return (
     <ModalContext.Provider value={value}>
-      {children}
-      {activeModal?.type === 'rankings' && (
-        <CountryRankingsModal isOpen onClose={closeModal} {...activeModal.request} />
-      )}
-      {activeModal?.type === 'yoYSeries' && (
-        <YoYSeriesModal isOpen onClose={closeModal} {...activeModal.request} />
-      )}
+      <ActiveModalContext.Provider value={activeModal}>{children}</ActiveModalContext.Provider>
     </ModalContext.Provider>
   );
 };
