@@ -22,10 +22,12 @@ import type { RegionalFilterProps, RegionalMetricsViewMode } from './RegionalFil
 import { parseSelectedYear, reconcileSelectedYear } from './utils/utils';
 import { useFilters } from '../../hooks/useFilters';
 import { useViewMode } from '../../hooks/useViewMode';
+import { usePlausible } from '../../hooks/usePlausible/usePlausible';
 
 const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ onChange }) => {
   const { filters } = useFilters();
   const { viewMode, setViewMode } = useViewMode();
+  const emitEvent = usePlausible();
   const [countryList, setCountryList] = useState<readonly CountryOption[]>(getAllCountries());
   const [listStatus, setListStatus] = useState<CountryListStatus>(getCountryListStatus);
   const [availableYears, setAvailableYears] = useState<readonly number[]>(() =>
@@ -75,18 +77,34 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ onChange }
 
   const handleCountrySelect = (newCountry: string) => {
     onChange({ ...filters, country: newCountry });
+    if (newCountry.trim().toUpperCase() !== filters.country.trim().toUpperCase()) {
+      emitEvent('country-filter-select', { country: newCountry, source: 'filter-bar' });
+    }
   };
 
   const handleYearChange = (selectedYearValue: number) => {
     const selectedYear = parseSelectedYear(selectedYearValue);
     if (selectedYear !== null) {
       onChange({ ...filters, year: selectedYear });
+      if (selectedYear !== filters.year) {
+        emitEvent('year-filter-select', { year: selectedYear });
+      }
     }
   };
 
   const handleGwpChange = (selectedGwp: GwpHorizon) => {
     if (selectedGwp === 'GWP20' || selectedGwp === 'GWP50' || selectedGwp === 'GWP100') {
       onChange({ ...filters, gwp: selectedGwp });
+      if (selectedGwp !== filters.gwp) {
+        emitEvent('gwp-filter-select', { gwp: selectedGwp });
+      }
+    }
+  };
+
+  const handleViewModeChange = (nextViewMode: RegionalMetricsViewMode) => {
+    setViewMode(nextViewMode);
+    if (nextViewMode !== viewMode) {
+      emitEvent('metrics-view-mode-select', { 'view-mode': nextViewMode });
     }
   };
 
@@ -99,6 +117,8 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ onChange }
           countryList={countryList}
           listStatus={listStatus}
           onSelect={handleCountrySelect}
+          onOpen={() => emitEvent('country-picker-open', { source: 'filter-bar' })}
+          onSearchCommit={() => emitEvent('country-search-use')}
         />
       </Flex>
 
@@ -134,7 +154,7 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ onChange }
         aria-label="Metrics view"
         className="regional-filter-controls__view-mode"
         value={viewMode}
-        onChange={setViewMode}
+        onChange={handleViewModeChange}
         options={[
           { value: 'fir', label: 'FIR' },
           { value: 'country', label: 'Country' },

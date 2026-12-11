@@ -19,6 +19,7 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
   metrics,
   variant = 'country',
   onYoYClick,
+  onDetailsToggle,
   onAbsoluteRankClick,
   onPerCapitaRankClick,
   onNationalGhgRankClick,
@@ -99,7 +100,9 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
             metrics={countryMetrics}
             isExpanded={isExpanded}
             onToggle={() => {
-              setIsExpanded((prev) => !prev);
+              const nextExpanded = !isExpanded;
+              setIsExpanded(nextExpanded);
+              onDetailsToggle?.(nextExpanded);
             }}
           />
         )}
@@ -110,7 +113,9 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
         <FirMoreMetricsSection
           isExpanded={isExpanded}
           onToggle={() => {
-            setIsExpanded((prev) => !prev);
+            const nextExpanded = !isExpanded;
+            setIsExpanded(nextExpanded);
+            onDetailsToggle?.(nextExpanded);
           }}
           optionalMetrics={
             <>

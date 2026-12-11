@@ -86,7 +86,7 @@ import { RegionalDashboardDeckMap } from './RegionalDashboardDeckMap';
 import { HAS_MAPBOX_BASEMAP_CONFIG } from './RegionalDashboardMapConfig';
 import { INITIAL_ZOOM } from '../../utils/dashboard_geo/dashboard_camera_utils';
 import { useFilters } from '../../hooks/useFilters';
-import { usePlausible } from '../../hooks/usePlausible';
+import { usePlausible } from '../../hooks/usePlausible/usePlausible';
 
 export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
   initialYear,
@@ -253,6 +253,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
       const clickedCountry = findNewCountrySelection(countryCandidates, currentCountryRef.current);
       if (clickedCountry) {
         handleSelectCountry(clickedCountry);
+        emitEvent('country-filter-select', { country: clickedCountry, source: 'map' });
         return null;
       }
 
@@ -260,15 +261,18 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
       if (clickedFir) {
         const managingCountry = extractFirManagingCountryIso2s(clickedFir.feature)[0];
         if (managingCountry && managingCountry !== currentCountryRef.current.trim().toUpperCase()) {
-          currentCountryRef.current = managingCountry;
-          setFilters((prev) => ({ ...prev, country: managingCountry }));
+          handleSelectCountry(managingCountry);
+          emitEvent('country-filter-select', { country: managingCountry, source: 'map' });
         }
         setSelectedFirId(clickedFir.firId);
+        if (clickedFir.firId !== selectedFirIdRef.current) {
+          emitEvent('fir-select', { 'fir-id': clickedFir.firId, source: 'map' });
+        }
         return clickedFir.feature;
       }
       return null;
     },
-    [handleSelectCountry, setFilters]
+    [emitEvent, handleSelectCountry]
   );
 
   const [globalFirData, setGlobalFirData] = useState<FirFeatureCollection | null>(
@@ -1036,8 +1040,10 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
   }, [isMapReady, playbackMode, gridStatus, filters.year, overlayMode, fetchAndRenderGridData]);
 
   const handleToggleOverlayMode = useCallback(() => {
-    setOverlayMode((prev) => (prev === 'impact' ? 'density' : 'impact'));
-  }, []);
+    const nextOverlayMode = overlayMode === 'impact' ? 'density' : 'impact';
+    setOverlayMode(nextOverlayMode);
+    emitEvent('map-overlay-mode-toggle', { 'overlay-mode': nextOverlayMode });
+  }, [emitEvent, overlayMode]);
 
   const handleSelectPlaybackMode = useCallback(
     (mode: PlaybackMode) => {
@@ -1048,24 +1054,49 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({
       } else if (mode === 'hourly') {
         setCurrentHourIdx(0);
       }
-      emitEvent('temporal-mode-select', { mode });
+      emitEvent('temporal-mode-select', { interval: mode });
     },
     [emitEvent]
   );
 
-  const handleTogglePlaying = useCallback(() => {
-    setIsPlaying((prev) => !prev);
-  }, []);
+  const handleTogglePlaying = useCallback(
+    (source: 'button' | 'keyboard') => {
+      const nextPlaying = !isPlaying;
+      setIsPlaying(nextPlaying);
+      emitEvent('timeline-playback-toggle', {
+        playing: nextPlaying,
+        interval: playbackMode,
+        source,
+      });
+    },
+    [emitEvent, isPlaying, playbackMode]
+  );
 
-  const handleSelectMonthIdx = useCallback((idx: number) => {
-    setIsPlaying(false);
-    setCurrentMonthIdx(idx);
-  }, []);
+  const handleSelectMonthIdx = useCallback(
+    (idx: number, source: 'button' | 'keyboard') => {
+      setIsPlaying(false);
+      setCurrentMonthIdx(idx);
+      emitEvent('timeline-step-select', {
+        interval: playbackMode,
+        value: MONTH_CODES[idx],
+        source,
+      });
+    },
+    [emitEvent, playbackMode]
+  );
 
-  const handleSelectHourIdx = useCallback((idx: number) => {
-    setIsPlaying(false);
-    setCurrentHourIdx(idx);
-  }, []);
+  const handleSelectHourIdx = useCallback(
+    (idx: number, source: 'button' | 'keyboard') => {
+      setIsPlaying(false);
+      setCurrentHourIdx(idx);
+      emitEvent('timeline-step-select', {
+        interval: playbackMode,
+        value: HOUR_CODES[idx],
+        source,
+      });
+    },
+    [emitEvent, playbackMode]
+  );
 
   return (
     <div className="regional-dashboard">

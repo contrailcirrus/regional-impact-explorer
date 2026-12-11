@@ -1,7 +1,7 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useContext } from 'react';
 
-import { useFilters } from '../useFilters';
-import { useViewMode } from '../useViewMode';
+import { FilterContext } from '../../context/FilterContext';
+import { ViewModeContext } from '../../context/ViewModeContext';
 import type { PlausibleEventName } from '../../types';
 
 export interface PlausibleEventOptions {
@@ -21,18 +21,28 @@ declare global {
   }
 }
 
+const dispatchPlausibleEvent = (
+  eventName: PlausibleEventName,
+  props?: PlausibleEventOptions['props'],
+  options?: Omit<PlausibleEventOptions, 'props'>
+) => {
+  if (typeof window === 'undefined' || typeof window.plausible !== 'function') {
+    console.warn(`Plausible is not available on window; skipped event "${eventName}".`);
+    return;
+  }
+
+  window.plausible(eventName, {
+    ...options,
+    ...(props ? { props } : {}),
+  });
+};
+
 export const usePlausible = () => {
-  const { filters } = useFilters();
-  const { viewMode } = useViewMode();
-  const formattedFilters = useMemo(
-    () => ({
-      country: filters.country,
-      year: filters.year,
-      gwp: filters.gwp,
-      'view-mode': viewMode,
-    }),
-    [filters.country, filters.gwp, filters.year, viewMode]
-  );
+  const filters = useContext(FilterContext)?.filters;
+  const country = filters?.country;
+  const year = filters?.year;
+  const gwp = filters?.gwp;
+  const viewMode = useContext(ViewModeContext)?.viewMode;
 
   const emitEvent = useCallback(
     (
@@ -40,19 +50,20 @@ export const usePlausible = () => {
       props?: PlausibleEventOptions['props'],
       options?: Omit<PlausibleEventOptions, 'props'>
     ) => {
-      if (typeof window.plausible !== 'function') {
-        throw new Error('Plausible is not available on window');
-      }
-
-      window.plausible(eventName, {
-        ...options,
-        props: {
-          ...formattedFilters,
-          ...props,
-        },
-      });
+      const eventProps = {
+        ...(country !== undefined ? { country } : {}),
+        ...(year !== undefined ? { year } : {}),
+        ...(gwp !== undefined ? { gwp } : {}),
+        ...(viewMode !== undefined ? { 'view-mode': viewMode } : {}),
+        ...props,
+      };
+      dispatchPlausibleEvent(
+        eventName,
+        Object.keys(eventProps).length > 0 ? eventProps : undefined,
+        options
+      );
     },
-    [formattedFilters]
+    [country, gwp, viewMode, year]
   );
 
   return emitEvent;

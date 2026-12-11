@@ -6,7 +6,9 @@ export const TimelineStepButton: React.FC<TimelineStepButtonProps> = (props) => 
   const { label, title, isActive, isHourly, onClick } = props;
   return (
     <button
-      onClick={onClick}
+      onClick={(event) => {
+        onClick(event.detail === 0 ? 'keyboard' : 'button');
+      }}
       title={title}
       className={`map-controls__timeline-step${
         isActive ? ' map-controls__timeline-step--active' : ''

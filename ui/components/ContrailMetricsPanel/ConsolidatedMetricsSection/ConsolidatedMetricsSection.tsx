@@ -1,6 +1,7 @@
 import { Flex, Spin } from 'antd';
 import type { MouseEvent } from 'react';
 import type { CountryData, FirRecord } from '../../../utils/country_metadata';
+import type { MetricDetailsSection } from '../MetricDetailsToggle.types';
 import {
   AboveCountryIcon,
   ControlledFirsIcon,
@@ -21,6 +22,8 @@ interface ConsolidatedMetricsSectionProps {
   readonly computedFirIdx: number;
   readonly onSelectFir?: (firId: string | null) => void;
   readonly onSelectIdx: (idx: number) => void;
+  readonly onMetricDetailsToggle: (section: MetricDetailsSection, expanded: boolean) => void;
+  readonly onOutgoingExplorerClick: () => void;
   readonly openRanking: (
     metricKey: string,
     metricTitle: string,
@@ -45,6 +48,8 @@ export const ConsolidatedMetricsSection: React.FC<ConsolidatedMetricsSectionProp
   computedFirIdx,
   onSelectFir,
   onSelectIdx,
+  onMetricDetailsToggle,
+  onOutgoingExplorerClick,
   openRanking,
   openYoYSeries,
 }) => (
@@ -81,6 +86,7 @@ export const ConsolidatedMetricsSection: React.FC<ConsolidatedMetricsSectionProp
             title={`Total contrail impact (${gwpLabel})`}
             isLoading={Boolean(data.isLoading)}
             metrics={data.aboveCountryHero}
+            onDetailsToggle={(expanded) => onMetricDetailsToggle('above country', expanded)}
             onYoYClick={(e) => {
               openYoYSeries(
                 'co2e_gwp_tonnes',
@@ -154,6 +160,7 @@ export const ConsolidatedMetricsSection: React.FC<ConsolidatedMetricsSectionProp
                 target="_blank"
                 rel="noopener noreferrer"
                 className="contrail-metrics-panel__external-link"
+                onClick={onOutgoingExplorerClick}
               >
                 departing flights
               </a>
@@ -173,6 +180,7 @@ export const ConsolidatedMetricsSection: React.FC<ConsolidatedMetricsSectionProp
             title={`Total contrail impact (${gwpLabel})`}
             isLoading={Boolean(data.isLoading)}
             metrics={data.outgoingHero}
+            onDetailsToggle={(expanded) => onMetricDetailsToggle('all outgoing flights', expanded)}
             onYoYClick={(e) => {
               openYoYSeries(
                 'outgoing_flight_co2e_gwp_tonnes',
@@ -215,6 +223,7 @@ export const ConsolidatedMetricsSection: React.FC<ConsolidatedMetricsSectionProp
                           target="_blank"
                           rel="noopener noreferrer"
                           className="contrail-metrics-panel__explore-link"
+                          onClick={onOutgoingExplorerClick}
                           onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')}
                           onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}
                         >
@@ -261,6 +270,7 @@ export const ConsolidatedMetricsSection: React.FC<ConsolidatedMetricsSectionProp
               title={`Total contrail impact (${gwpLabel})`}
               isLoading={Boolean(data.isLoading)}
               metrics={data.firTotalHero}
+              onDetailsToggle={(expanded) => onMetricDetailsToggle('all controlled FIRs', expanded)}
               onYoYClick={(e) => {
                 openYoYSeries(
                   'fir_total_co2e_gwp_tonnes',

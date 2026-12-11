@@ -61,7 +61,6 @@ export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
   const [loading, setLoading] = useState<boolean>(true);
   const [requestFailed, setRequestFailed] = useState(false);
   const [hoveredYear, setHoveredYear] = useState<number | null>(null);
-
   // Fetch multi-year data series on open or prop changes
   useEffect(() => {
     if (!isOpen) {
