@@ -13,6 +13,7 @@ import {
   unitDisplayLabel,
 } from '../../../utils/metric_formatters/metric_formatters';
 import { ModalShell } from '../../MetricsPanelWidgets';
+import { useActiveModal, useModal } from '../../../hooks/useModal';
 import {
   buildSeriesSvgPaths,
   computeSeriesScale,
@@ -35,9 +36,7 @@ export interface YoYSeriesModalRequest {
   readonly gwp?: string;
 }
 
-/** Props for the `YoYSeriesModal` component. */
-export interface YoYSeriesModalProps extends YoYSeriesModalRequest {
-  readonly isOpen: boolean;
+interface YoYSeriesModalContentProps extends YoYSeriesModalRequest {
   readonly onClose: () => void;
 }
 
@@ -46,9 +45,15 @@ export interface YoYSeriesModalProps extends YoYSeriesModalRequest {
  * centers the modal dialog in the viewport, and renders the SVG trend chart with
  * interactive year hover readouts.
  */
-export const YoYSeriesModal: React.FC<YoYSeriesModalProps> = ({
-  isOpen,
-  onClose,
+export const YoYSeriesModal: React.FC = () => {
+  const activeModal = useActiveModal();
+  const { closeModal } = useModal();
+  if (activeModal?.type !== 'yoYSeries') return null;
+
+  return <YoYSeriesModalContent {...activeModal.request} onClose={closeModal} />;
+};
+
+const YoYSeriesModalContent: React.FC<YoYSeriesModalContentProps> = ({
   metricKey,
   metricTitle,
   categoryTitle = 'Above country',
@@ -56,6 +61,7 @@ export const YoYSeriesModal: React.FC<YoYSeriesModalProps> = ({
   selectedFirId,
   year,
   gwp = 'GWP50',
+  onClose,
 }) => {
   const [data, setData] = useState<TimeSeriesData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -63,14 +69,6 @@ export const YoYSeriesModal: React.FC<YoYSeriesModalProps> = ({
   const [hoveredYear, setHoveredYear] = useState<number | null>(null);
   // Fetch multi-year data series on open or prop changes
   useEffect(() => {
-    if (!isOpen) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setData(null);
-      setRequestFailed(false);
-      setHoveredYear(null);
-      return;
-    }
-
     const abortController = new AbortController();
     setData(null);
     setRequestFailed(false);
@@ -100,9 +98,7 @@ export const YoYSeriesModal: React.FC<YoYSeriesModalProps> = ({
     return () => {
       abortController.abort();
     };
-  }, [isOpen, metricKey, selectedCountry, selectedFirId, gwp]);
-
-  if (!isOpen) return null;
+  }, [metricKey, selectedCountry, selectedFirId, gwp]);
 
   const points = data?.points ?? [];
   const { minVal, yUpper } = computeSeriesScale(points);
@@ -167,7 +163,7 @@ export const YoYSeriesModal: React.FC<YoYSeriesModalProps> = ({
 
   return (
     <ModalShell
-      isOpen={isOpen}
+      isOpen
       onClose={onClose}
       size="series"
       headerContent={

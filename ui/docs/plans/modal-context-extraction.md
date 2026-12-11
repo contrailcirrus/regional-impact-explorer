@@ -24,8 +24,8 @@ through the dashboard.
   declares and consumes the callbacks. `openRanking` builds the ranking request,
   including current selection and selection/search callbacks; `openYoYSeries`
   builds the series request. Both retain their existing analytics events.
-- [`CountryRankingsModal.tsx`](../../components/CountryRankingsModal/CountryRankingsModal.tsx)
-  and [`YoYSeriesModal.tsx`](../../components/YoYSeriesModal/YoYSeriesModal.tsx)
+- [`CountryRankingsModal.tsx`](../../components/CountryRankingsModal.tsx)
+  and [`YoYSeriesModal.tsx`](../../components/YoYSeriesModal.tsx)
   define the request types consumed by these callbacks and popup props.
 
 ## Implementation progress
