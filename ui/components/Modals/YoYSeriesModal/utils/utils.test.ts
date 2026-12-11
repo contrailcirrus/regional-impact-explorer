@@ -8,7 +8,7 @@ import {
   hasFiniteValue,
 } from './utils';
 
-describe('YoYSeriesPopup utilities', () => {
+describe('YoYSeriesModal utilities', () => {
   const samplePoints: TimeSeriesPoint[] = [
     { year: 2022, value: 1631769.2 },
     { year: 2023, value: 1545125.0 },

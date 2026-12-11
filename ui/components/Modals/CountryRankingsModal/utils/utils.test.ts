@@ -10,7 +10,7 @@ import {
 } from './utils';
 import { getRankBadgeColors } from '../../../MetricsPanelWidgets';
 
-describe('CountryRankingsPopup utilities', () => {
+describe('CountryRankingsModal utilities', () => {
   const sampleItems: RankingItem[] = [
     { rank: 1, name: 'Switzerland', isoA2: 'CH', value: 50.2 },
     { rank: 2, name: 'Germany', isoA2: 'DE', value: 45.1 },
