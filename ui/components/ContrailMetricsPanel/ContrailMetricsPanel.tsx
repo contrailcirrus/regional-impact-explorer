@@ -18,9 +18,8 @@ import {
   previousAvailableYear,
   subscribeToCountryCache,
 } from '../../utils/country_metadata';
-import type { CountryRankingsPopupRequest } from '../CountryRankingsPopup/CountryRankingsPopup';
-import type { YoYSeriesPopupRequest } from '../YoYSeriesPopup/YoYSeriesPopup';
 import { computeFirIndex, resolveSettledLoadingState } from '../MetricsPanelWidgets';
+import { useModal } from '../../hooks/useModal';
 import { useFilters } from '../../hooks/useFilters';
 import { useViewMode } from '../../hooks/useViewMode';
 import { usePlausible } from '../../hooks/usePlausible/usePlausible';
@@ -35,19 +34,16 @@ export interface ContrailMetricsPanelProps {
   readonly onSelectCountry?: (countryName: string) => void;
   readonly onSelectFir?: (firId: string | null) => void;
   readonly selectedFirId?: string | null;
-  readonly onOpenRankings: (request: CountryRankingsPopupRequest) => void;
-  readonly onOpenYoYSeries: (request: YoYSeriesPopupRequest) => void;
 }
 
 const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
   onSelectCountry,
   onSelectFir,
   selectedFirId,
-  onOpenRankings,
-  onOpenYoYSeries,
 }) => {
   const { filters } = useFilters();
   const { viewMode } = useViewMode();
+  const { openRankings, openYoYSeries: openYoYSeriesModal } = useModal();
   const emitEvent = usePlausible();
   const gwpLabel = filters.gwp;
 
@@ -102,7 +98,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
       firId?: string | null
     ) => {
       e.stopPropagation();
-      onOpenRankings({
+      openRankings({
         metricKey,
         metricTitle,
         selectedCountry: filters.country,
@@ -135,7 +131,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
       filters.country,
       filters.year,
       gwpLabel,
-      onOpenRankings,
+      openRankings,
       onSelectCountry,
       onSelectFir,
       selectedFirId,
@@ -153,7 +149,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
       } = {}
     ) => {
       e.stopPropagation();
-      onOpenYoYSeries({
+      openYoYSeriesModal({
         metricKey,
         metricTitle,
         categoryTitle,
@@ -167,7 +163,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
         entity: options.firId || metricKey.startsWith('fir_') ? 'fir' : 'country',
       });
     },
-    [emitEvent, filters.country, filters.year, gwpLabel, onOpenYoYSeries]
+    [emitEvent, filters.country, filters.year, gwpLabel, openYoYSeriesModal]
   );
 
   const computedFirIdx = useMemo(() => {

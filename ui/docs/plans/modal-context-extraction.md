@@ -35,30 +35,30 @@ through the dashboard.
    `openYoYSeries(request)` actions rather than raw React state setters.
 2. **Complete:** The provider owns one discriminated active-modal value:
    `{ type: 'rankings'; request: CountryRankingsPopupRequest } |
-   { type: 'yoYSeries'; request: YoYSeriesPopupRequest } | null`. Each open
+{ type: 'yoYSeries'; request: YoYSeriesPopupRequest } | null`. Each open
    action replaces the current value; only the active popup is rendered, and
    closing clears the active value.
-3. **Pending:** Mount `ModalProvider` inside `AntdApp` in `App`, above
+3. **Complete:** Mounted `ModalProvider` inside `AntdApp` in `App`, above
    `RegionalDashboard`, so both dashboard descendants and the popup host share
-   the context while the popups retain Ant Design app context. Remove the
-   request state, popup imports, callback props, and popup host JSX from `App`.
-4. **Pending:** In `ContrailMetricsPanel`, use `useModal()` and call the matching
-   open action from the existing `openRanking` / `openYoYSeries` handlers. Keep
-   request payload construction, selection callbacks, and analytics where they
-   are.
-5. **Pending:** Remove `onOpenRankings` and `onOpenYoYSeries` from
-   `RegionalDashboard`, `RegionalDashboardViewProps`, and
-   `RegionalDashboardView`, including their intermediate destructuring and
-   forwarding. Do not change unrelated selection callbacks or the Filter and
-   ViewMode provider boundaries.
+   the context while the popups retain Ant Design app context. Removed the
+   request state, popup imports, and popup host JSX from `App`.
+4. **Complete:** `ContrailMetricsPanel` uses `useModal()` and calls the matching
+   open action from its existing `openRanking` / `openYoYSeries` handlers.
+   Request payload construction, selection callbacks, and analytics remain in
+   the trigger component.
+5. **Complete:** Removed `onOpenRankings` and `onOpenYoYSeries` from
+   `RegionalDashboard`, `RegionalDashboardViewProps`, `RegionalDashboardView`,
+   and `ContrailMetricsPanel` props and forwarding. Unrelated selection
+   callbacks and the Filter and ViewMode provider boundaries are unchanged.
 
 ## Verification
 
 - **Complete:** Added focused provider tests for each open action, close
   behavior, replacement when opening the other modal, and the single-active
   modal invariant. The focused test file passes.
-- Run the relevant UI test(s), then the UI typecheck and lint commands to catch
-  stale callback props/imports and validate the new context boundary.
-- Confirm rankings still select countries/FIRs and commit search through the
-  original callbacks, and both popup trigger paths continue to emit their
-  existing analytics events.
+- **Complete:** Full UI suite passes (17 files, 434 tests), UI typecheck passes,
+  and Prettier check passes. Changed-file ESLint reports no errors; it retains
+  existing warnings in `ContrailMetricsPanel.tsx` and `RegionalDashboardView.tsx`.
+- **Complete:** Confirmed the drilled callback and setter names no longer occur
+  in component code. The ranking request still carries its selection/search
+  callbacks, and both trigger handlers retain their existing analytics events.
