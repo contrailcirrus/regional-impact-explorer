@@ -1,12 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import type { CountryRankingsPopupRequest } from '../../components/Modals/CountryRankingsPopup/CountryRankingsPopup';
-import type { YoYSeriesPopupRequest } from '../../components/Modals/YoYSeriesPopup/YoYSeriesPopup';
+import type { CountryRankingsModalRequest } from '../../components/Modals/CountryRankingsModal/CountryRankingsModal';
+import type { YoYSeriesModalRequest } from '../../components/Modals/YoYSeriesModal/YoYSeriesModal';
 import { useModal } from '../../hooks/useModal';
 import { ModalProvider } from './ModalProvider';
 
-vi.mock('../../components/Modals/CountryRankingsPopup/CountryRankingsPopup', () => ({
-  CountryRankingsPopup: ({
+vi.mock('../../components/Modals/CountryRankingsModal/CountryRankingsModal', () => ({
+  CountryRankingsModal: ({
     metricTitle,
     onClose,
   }: {
@@ -22,8 +22,8 @@ vi.mock('../../components/Modals/CountryRankingsPopup/CountryRankingsPopup', () 
   ),
 }));
 
-vi.mock('../../components/YoYSeriesPopup/YoYSeriesPopup', () => ({
-  YoYSeriesPopup: ({
+vi.mock('../../components/YoYSeriesModal/YoYSeriesModal', () => ({
+  YoYSeriesModal: ({
     metricTitle,
     onClose,
   }: {
@@ -39,7 +39,7 @@ vi.mock('../../components/YoYSeriesPopup/YoYSeriesPopup', () => ({
   ),
 }));
 
-const rankingsRequest: CountryRankingsPopupRequest = {
+const rankingsRequest: CountryRankingsModalRequest = {
   metricKey: 'metric',
   metricTitle: 'Rankings',
   selectedCountry: 'CH',
@@ -47,7 +47,7 @@ const rankingsRequest: CountryRankingsPopupRequest = {
   onSelectCountry: vi.fn(),
 };
 
-const yoySeriesRequest: YoYSeriesPopupRequest = {
+const yoySeriesRequest: YoYSeriesModalRequest = {
   metricKey: 'metric',
   metricTitle: 'YoY series',
   year: 2025,

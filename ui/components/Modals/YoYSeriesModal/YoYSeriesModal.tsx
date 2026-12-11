@@ -22,10 +22,10 @@ import {
   hasFiniteValue,
 } from './utils/utils';
 
-import './YoYSeriesPopup.scss';
+import './YoYSeriesModal.scss';
 
 /** Request data used to open the app-level YoY popup. */
-export interface YoYSeriesPopupRequest {
+export interface YoYSeriesModalRequest {
   readonly metricKey: string;
   readonly metricTitle: string;
   readonly categoryTitle?: string;
@@ -35,8 +35,8 @@ export interface YoYSeriesPopupRequest {
   readonly gwp?: string;
 }
 
-/** Props for the `YoYSeriesPopup` component. */
-export interface YoYSeriesPopupProps extends YoYSeriesPopupRequest {
+/** Props for the `YoYSeriesModal` component. */
+export interface YoYSeriesModalProps extends YoYSeriesModalRequest {
   readonly isOpen: boolean;
   readonly onClose: () => void;
 }
@@ -46,7 +46,7 @@ export interface YoYSeriesPopupProps extends YoYSeriesPopupRequest {
  * centers the modal dialog in the viewport, and renders the SVG trend chart with
  * interactive year hover readouts.
  */
-export const YoYSeriesPopup: React.FC<YoYSeriesPopupProps> = ({
+export const YoYSeriesModal: React.FC<YoYSeriesModalProps> = ({
   isOpen,
   onClose,
   metricKey,

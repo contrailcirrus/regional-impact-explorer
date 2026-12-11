@@ -30,10 +30,10 @@ import {
   resolveRankingTotalCount,
 } from './utils/utils';
 
-import './CountryRankingsPopup.scss';
+import './CountryRankingsModal.scss';
 
 /** Ranking request data passed from the metrics panel to the app-level popup. */
-export interface CountryRankingsPopupRequest {
+export interface CountryRankingsModalRequest {
   readonly metricKey: string;
   readonly metricTitle: string;
   readonly selectedCountry: string;
@@ -45,8 +45,8 @@ export interface CountryRankingsPopupRequest {
   readonly onSearchCommit?: () => void;
 }
 
-/** Props for the `CountryRankingsPopup` component. */
-export interface CountryRankingsPopupProps extends CountryRankingsPopupRequest {
+/** Props for the `CountryRankingsModal` component. */
+export interface CountryRankingsModalProps extends CountryRankingsModalRequest {
   readonly isOpen: boolean;
   readonly onClose: () => void;
 }
@@ -56,7 +56,7 @@ export interface CountryRankingsPopupProps extends CountryRankingsPopupRequest {
  * query, scrolls the active country or FIR row into view, and invokes
  * selection callbacks when a row is clicked.
  */
-export const CountryRankingsPopup: React.FC<CountryRankingsPopupProps> = ({
+export const CountryRankingsModal: React.FC<CountryRankingsModalProps> = ({
   isOpen,
   onClose,
   metricKey,

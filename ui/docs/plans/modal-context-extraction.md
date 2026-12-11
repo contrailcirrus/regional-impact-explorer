@@ -24,8 +24,8 @@ through the dashboard.
   declares and consumes the callbacks. `openRanking` builds the ranking request,
   including current selection and selection/search callbacks; `openYoYSeries`
   builds the series request. Both retain their existing analytics events.
-- [`CountryRankingsPopup.tsx`](../../components/CountryRankingsPopup/CountryRankingsPopup.tsx)
-  and [`YoYSeriesPopup.tsx`](../../components/YoYSeriesPopup/YoYSeriesPopup.tsx)
+- [`CountryRankingsModal.tsx`](../../components/CountryRankingsModal/CountryRankingsModal.tsx)
+  and [`YoYSeriesModal.tsx`](../../components/YoYSeriesModal/YoYSeriesModal.tsx)
   define the request types consumed by these callbacks and popup props.
 
 ## Implementation progress
@@ -34,8 +34,8 @@ through the dashboard.
    `useModal` hook. The context exposes typed `openRankings(request)` and
    `openYoYSeries(request)` actions rather than raw React state setters.
 2. **Complete:** The provider owns one discriminated active-modal value:
-   `{ type: 'rankings'; request: CountryRankingsPopupRequest } |
-{ type: 'yoYSeries'; request: YoYSeriesPopupRequest } | null`. Each open
+   `{ type: 'rankings'; request: CountryRankingsModalRequest } |
+{ type: 'yoYSeries'; request: YoYSeriesModalRequest } | null`. Each open
    action replaces the current value; only the active popup is rendered, and
    closing clears the active value.
 3. **Complete:** Mounted `ModalProvider` inside `AntdApp` in `App`, above
