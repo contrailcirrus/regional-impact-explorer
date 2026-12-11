@@ -65,7 +65,12 @@ describe('MetricsPanelWidgets render', () => {
       expect(screen.queryByRole('button', { name: /vs\. National GHG/ })).not.toBeInTheDocument();
       fireEvent.click(screen.getByText('vs. National GHG'));
       expect(screen.getByText('Per capita')).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: 'Hide metrics' }));
+      const hideMetricsButton = screen.getByRole('button', { name: 'Hide metrics' });
+      hideMetricsButton.focus();
+      fireEvent.click(hideMetricsButton);
+      expect(document.activeElement).toBe(hideMetricsButton);
+      expect(hideMetricsButton.closest('[aria-hidden="true"]')).toBeNull();
+      expect(screen.getByRole('button', { name: 'More metrics' })).toBe(hideMetricsButton);
       expect(screen.getByText('Per capita').closest('[aria-hidden="true"]')).toBeInTheDocument();
     });
 

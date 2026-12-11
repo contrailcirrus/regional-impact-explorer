@@ -134,22 +134,25 @@ export const MetricGroup: React.FC<MetricGroupProps> = (props) => {
             {metrics.slice(1).map((metric) => (
               <MetricItem key={metric.id} metric={{ ...metric, isExpanded: true }} />
             ))}
-            <button
-              onClick={isExpanded ? props.onToggle : undefined}
-              title={isExpanded ? 'Hide metrics' : 'Expand more metrics'}
-              aria-label={isExpanded ? 'Hide metrics' : 'More metrics'}
-              aria-expanded={isExpanded}
-              className="mpw-metric-group__toggle"
-            >
-              <span>Hide metrics</span>
-              <CaretUpOutlined
-                className={`mpw-metric-group__chevron${
-                  isExpanded ? '' : ' mpw-metric-group__chevron--down'
-                }`}
-              />
-            </button>
           </div>
         </div>
+        <button
+          onClick={(event) => {
+            event.stopPropagation();
+            props.onToggle();
+          }}
+          title={isExpanded ? 'Hide metrics' : 'Expand more metrics'}
+          aria-label={isExpanded ? 'Hide metrics' : 'More metrics'}
+          aria-expanded={isExpanded}
+          className="mpw-metric-group__toggle"
+        >
+          <span>{isExpanded ? 'Hide metrics' : 'More metrics'}</span>
+          <CaretUpOutlined
+            className={`mpw-metric-group__chevron${
+              isExpanded ? '' : ' mpw-metric-group__chevron--down'
+            }`}
+          />
+        </button>
       </div>
       {!isExpanded && (
         <ExpandAltOutlined aria-hidden="true" className="mpw-metric-group__expand-icon" />
