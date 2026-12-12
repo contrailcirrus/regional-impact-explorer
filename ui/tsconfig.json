@@ -10,18 +10,15 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
-    "jsx": "react",
+    "jsx": "react-jsx",
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
-    "baseUrl": ".",
-    "paths": {
-      "material-ui": ["./node_modules/@material-ui/core"]
-    }
+    "types": ["vite/client", "vitest/globals"]
   },
-  "include": ["*.ts", "*.tsx"],
-  "exclude": ["vite.config.ts", "dist", "node_modules"]
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["vite.config.ts", "vitest.config.ts", "dist", "node_modules"]
 }

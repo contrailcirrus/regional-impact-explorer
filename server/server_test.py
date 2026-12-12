@@ -2995,15 +2995,6 @@ class UnsupportedYearAndLifespanTest(DashboardTestBase):
 class StaticAssetTest(DashboardTestBase):
   """Tests the static asset routes and relative path resolution."""
 
-  def test_serve_favicon(self):
-    response = self.client.get("/favicon.ico")
-    self.assertEqual(response.status_code, 200)
-    self.assertIn("image", response.headers.get("content-type", ""))
-
-    response_svg = self.client.get("/favicon.svg")
-    self.assertEqual(response_svg.status_code, 200)
-    self.assertIn("svg", response_svg.headers.get("content-type", ""))
-
   def test_serve_static_index(self):
     response = self.client.get("/")
     self.assertEqual(response.status_code, 200)
@@ -5303,8 +5294,6 @@ class ExplicitYearTest(DashboardTestBase):
       "/series/{metric}",
       "/",
       "/index.html",
-      "/favicon.ico",
-      "/favicon.svg",
       "/assets/{asset_path:path}",
   })
 

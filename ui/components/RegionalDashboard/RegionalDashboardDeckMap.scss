@@ -1,0 +1,25 @@
+.regional-deck-map {
+  background-color: var(--color-bg-primary);
+  height: 100%;
+  inset: 0;
+  overflow: hidden;
+  position: absolute;
+  width: 100%;
+
+  > div:first-child {
+    height: 100% !important;
+    width: 100% !important;
+  }
+
+  &__attribution {
+    background: var(--color-map-overlay-background);
+    border-radius: 3px;
+    bottom: 4px;
+    color: var(--color-text-secondary);
+    font-size: 9px;
+    padding: 2px 4px;
+    pointer-events: none;
+    position: absolute;
+    right: 4px;
+  }
+}

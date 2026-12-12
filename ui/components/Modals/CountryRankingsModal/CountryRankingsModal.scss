@@ -1,0 +1,280 @@
+.country-rankings-popup {
+  &__row {
+    align-items: center;
+    background-color: var(--color-bg-primary);
+    border-bottom: 1px solid var(--color-bg-secondary);
+    border-left: 4px solid transparent;
+    border-right: none;
+    box-sizing: border-box;
+    cursor: pointer;
+    display: flex;
+    flex-shrink: 0;
+    justify-content: space-between;
+    padding: 10px var(--spacing-4);
+    transition: background-color 0.12s ease;
+
+    &:hover {
+      background-color: var(--color-bg-primary);
+    }
+
+    &--selected {
+      background-color: var(--color-emphasis-subtle);
+      border-bottom: 1px solid var(--color-emphasis-border);
+      border-left: 4px solid var(--color-emphasis);
+      border-top: 1px solid var(--color-emphasis-border);
+      bottom: 0;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+
+      &:hover {
+        background-color: var(--color-emphasis-subtle);
+      }
+    }
+  }
+
+  &__row-content {
+    flex: 1;
+    gap: var(--spacing-2);
+    min-width: 0;
+  }
+
+  &__rank-badge {
+    align-items: center;
+    border: 1px solid;
+    border-radius: 4px;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 700;
+    height: 24px;
+    justify-content: center;
+    min-width: 32px;
+    padding: 0 4px;
+  }
+
+  &__metadata {
+    min-width: 0;
+  }
+
+  &__metadata-items {
+    gap: var(--spacing-2);
+  }
+
+  &__name {
+    color: var(--color-text-primary);
+    font-size: 13.5px;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &--selected {
+      color: var(--color-emphasis);
+      font-weight: 700;
+    }
+  }
+
+  &__fir-icao {
+    background-color: var(--color-bg-secondary);
+    border-radius: 3px;
+    color: var(--color-text-primary);
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 5px;
+
+    &--selected {
+      background-color: var(--color-emphasis-subtle);
+      color: var(--color-emphasis);
+    }
+  }
+
+  &__fir-type {
+    border-radius: 3px;
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 1px 5px;
+    text-transform: uppercase;
+
+    &--international {
+      background-color: #f8e8fc;
+      color: #8e24aa;
+    }
+
+    &--domestic {
+      background-color: #e0f7fa;
+      color: #00838f;
+    }
+  }
+
+  &__country-tags {
+    align-items: center;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-1);
+  }
+
+  &__country-tag {
+    align-items: center;
+    background-color: var(--color-emphasis-subtle);
+    border: 1px solid var(--color-emphasis-border);
+    border-radius: var(--radius-primary);
+    color: var(--color-emphasis);
+    cursor: pointer;
+    display: inline-flex;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    gap: var(--spacing-1);
+    outline: none;
+    padding: 2px 7px;
+    transition: all 0.15s ease;
+
+    &:hover {
+      background-color: var(--color-emphasis-subtle);
+      border-color: var(--color-emphasis);
+    }
+
+    &--active,
+    &--active:hover {
+      background-color: var(--color-emphasis);
+      border-color: var(--color-emphasis);
+      color: var(--color-bg-primary);
+    }
+  }
+
+  &__country-iso {
+    background-color: var(--color-bg-secondary);
+    border-radius: 3px;
+    color: var(--color-text-secondary);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 4px;
+
+    &--selected {
+      background-color: var(--color-emphasis-subtle);
+      color: var(--color-emphasis);
+    }
+  }
+
+  &__country-tag-iso {
+    font-size: 9px;
+    opacity: 0.85;
+  }
+
+  &__active-label {
+    background-color: var(--color-bg-primary);
+    border: 1px solid var(--color-emphasis);
+    border-radius: 3px;
+    color: var(--color-emphasis);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 0 4px;
+  }
+
+  &__value-container {
+    flex-shrink: 0;
+    margin-left: var(--spacing-3);
+    text-align: right;
+  }
+
+  &__value {
+    color: var(--color-text-primary);
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+
+    &--selected {
+      color: var(--color-emphasis);
+      font-weight: 700;
+    }
+  }
+
+  &__secondary-value {
+    color: var(--color-text-secondary);
+    display: block;
+    font-size: 11px;
+    margin-top: 1px;
+  }
+
+  &__title {
+    color: var(--color-text-primary);
+    font-size: var(--spacing-4);
+    font-weight: 600;
+    line-height: 1.3;
+    word-break: break-word;
+  }
+
+  &__subtitle {
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    margin-top: 2px;
+  }
+
+  &__search-container {
+    background-color: var(--color-bg-primary);
+    border-bottom: 1px solid var(--color-bg-secondary);
+    padding: 10px var(--spacing-4);
+  }
+
+  &__search {
+    background-color: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-primary);
+    box-sizing: border-box;
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    height: 36px;
+    outline: none;
+    padding: 0 var(--spacing-3);
+    width: 100%;
+
+    &:focus {
+      background-color: var(--color-bg-primary);
+      border-color: var(--color-emphasis);
+      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+    }
+  }
+
+  &__footer {
+    align-items: center;
+    background-color: var(--color-bg-secondary);
+    border-top: 1px solid var(--color-bg-secondary);
+    color: var(--color-text-secondary);
+    display: flex;
+    font-size: 11.5px;
+    justify-content: space-between;
+    padding: var(--spacing-2) var(--spacing-4);
+  }
+
+  &__selection {
+    font-weight: 500;
+  }
+
+  &__list {
+    background-color: var(--color-bg-primary);
+    flex: 1;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  &__loading {
+    gap: var(--spacing-4);
+    height: 240px;
+  }
+
+  &__loading-label {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  &__empty {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    height: 200px;
+  }
+}

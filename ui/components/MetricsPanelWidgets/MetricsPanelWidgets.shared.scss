@@ -1,0 +1,8 @@
+.mpw-metric-icon {
+  margin-right: 6px;
+  vertical-align: middle;
+
+  &--no-shrink {
+    flex-shrink: 0;
+  }
+}
