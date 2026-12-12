@@ -35,7 +35,9 @@ vi.mock('@deck.gl/react', async () => {
       onClick: (info: { x: number; y: number }) => boolean;
     }
   >((props, ref) => {
-    mockDeck.props = props;
+    React.useEffect(() => {
+      mockDeck.props = props;
+    }, [props]);
     React.useImperativeHandle(ref, () => ({ pickMultipleObjects: () => mockDeck.picks }) as never);
     return <button onClick={() => props.onClick({ x: 30, y: 40 })}>Map</button>;
   });
