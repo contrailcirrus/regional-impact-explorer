@@ -74,10 +74,12 @@ import { RegionalFilterControls } from '../RegionalFilterDrawer/index';
 import type { FilterState } from '../RegionalFilterDrawer/index';
 import { apiUrl } from '../../api/url';
 import { AppErrorBoundary } from './AppErrorBoundary';
+import { CollapsibleMetricsColumn } from './CollapsibleMetricsColumn';
 import {
   decodeResponseBuffer,
   findNewCountrySelection,
   reconcileFiltersWithCountryCache,
+  getMetricsColumnCameraInset,
 } from './utils/utils';
 import type { RegionalDashboardViewProps } from './RegionalDashboard.types';
 import { LogoWithTitle } from '../LogoWithTitle';
@@ -91,6 +93,11 @@ import { usePlausible } from '../../hooks/usePlausible/usePlausible';
 export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ initialYear }) => {
   const metricsColumnRef = useRef<HTMLDivElement>(null);
   const [cameraLeftInset, setCameraLeftInset] = useState(0);
+  const [isMetricsCollapsed, setIsMetricsCollapsed] = useState(false);
+  const handleToggleMetricsCollapsed = useCallback(
+    () => setIsMetricsCollapsed((collapsed) => !collapsed),
+    []
+  );
   const notify = useAppNotification();
   const { filters, setFilters } = useFilters();
   const emitEvent = usePlausible();
@@ -112,7 +119,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     if (!metricsColumn) return;
 
     const updateCameraLeftInset = () => {
-      const nextInset = metricsColumn.getBoundingClientRect().right;
+      const nextInset = getMetricsColumnCameraInset(metricsColumn, isMetricsCollapsed);
       setCameraLeftInset((previous) => (previous === nextInset ? previous : nextInset));
     };
 
@@ -125,7 +132,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
       resizeObserver.disconnect();
       window.removeEventListener('resize', updateCameraLeftInset);
     };
-  }, []);
+  }, [isMetricsCollapsed]);
 
   // The initial country still awaiting the backend's country list: the
   // locale-based guess (e.g. `de-CH` -> CH), or '' (no country known yet) when
@@ -1106,7 +1113,11 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
       <div className="regional-dashboard__header-border" />
 
       {/* Main Content Area: Full-size map with a translucent metrics overlay */}
-      <div className="regional-dashboard__main">
+      <div
+        className={`regional-dashboard__main${
+          isMetricsCollapsed ? ' regional-dashboard__main--metrics-collapsed' : ''
+        }`}
+      >
         <RegionalDashboardDeckMap
           cameraLeftInset={cameraLeftInset}
           worldCountries={worldCountriesGeoJson}
@@ -1124,7 +1135,11 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
         <div className="regional-dashboard__content">
           <Flex className="regional-dashboard__columns">
             {/* LEFT COLUMN: Translucent metrics & temporal analysis */}
-            <div className="regional-dashboard__metrics-column" ref={metricsColumnRef}>
+            <CollapsibleMetricsColumn
+              ref={metricsColumnRef}
+              isCollapsed={isMetricsCollapsed}
+              onToggleCollapsed={handleToggleMetricsCollapsed}
+            >
               {/* Metrics, Explanatory Text and Country Summary */}
               <AppErrorBoundary>
                 <ContrailMetricsPanel
@@ -1136,7 +1151,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
 
               {/* Extra spacing at the bottom of the scrollable metrics */}
               <div className="regional-dashboard__bottom-spacer" />
-            </div>
+            </CollapsibleMetricsColumn>
 
             {/* Map controls float over the open side of the map */}
             <div className="regional-dashboard__map-column">
