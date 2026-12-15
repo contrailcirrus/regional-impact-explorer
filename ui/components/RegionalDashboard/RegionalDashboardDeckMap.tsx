@@ -258,6 +258,29 @@ export const RegionalDashboardDeckMap = ({
         autoHighlight: false,
       }),
       overlays: [
+        // Near-invisible fill so any FIR gets a subtle hover highlight. It is kept separate from
+        // the outline layer so the highlight doesn't replace the outline colour.
+        new GeoJsonLayer<GeoJsonProperties>({
+          id: 'regional-all-fir-hover',
+          data: toDeckGeoJson(globalFirs),
+          filled: true,
+          stroked: false,
+          getFillColor: [0, 0, 0, 1],
+          autoHighlight: true,
+          highlightColor: [203, 213, 225, 60],
+          pickable: true,
+        }),
+        // Faint outlines of every FIR for context; the selected country's FIRs are drawn above.
+        new GeoJsonLayer<GeoJsonProperties>({
+          id: 'regional-all-fir-outlines',
+          data: toDeckGeoJson(globalFirs),
+          filled: false,
+          stroked: true,
+          getLineColor: [148, 163, 184, 150],
+          getLineWidth: 1,
+          lineWidthMinPixels: 0.75,
+          pickable: false,
+        }),
         new GeoJsonLayer<GeoJsonProperties>({
           id: 'regional-country-borders',
           data: toDeckGeoJson(worldCountries ?? EMPTY_COUNTRIES),

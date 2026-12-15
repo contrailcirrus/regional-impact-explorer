@@ -99,12 +99,25 @@ describe('RegionalDashboardDeckMap', () => {
       'regional-dark-basemap',
       'regional-country-picker',
       'regional-fir-picker',
+      'regional-all-fir-hover',
+      'regional-all-fir-outlines',
       'regional-country-borders',
       'regional-selected-country',
       'regional-domestic-firs',
       'regional-international-firs',
       'regional-selected-fir',
     ]);
+    expect(
+      mockDeck.props?.layers.find(({ id }) => id === 'regional-all-fir-outlines')
+    ).toMatchObject({ props: { filled: false, pickable: false } });
+    expect(mockDeck.props?.layers.find(({ id }) => id === 'regional-all-fir-hover')).toMatchObject({
+      props: {
+        stroked: false,
+        pickable: true,
+        autoHighlight: true,
+        highlightColor: [203, 213, 225, 60],
+      },
+    });
     expect(
       mockDeck.props?.layers.find(({ id }) => id === 'regional-country-borders')
     ).toMatchObject({
@@ -325,6 +338,8 @@ describe('RegionalDashboardDeckMap', () => {
       'regional-dark-basemap',
       'regional-country-picker',
       'regional-fir-picker',
+      'regional-all-fir-hover',
+      'regional-all-fir-outlines',
       'regional-country-borders',
       'regional-selected-country',
       'regional-domestic-firs',
