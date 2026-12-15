@@ -2,6 +2,7 @@ import { FlyToInterpolator, MapView, type MapViewState, type PickingInfo } from 
 import { TileLayer } from '@deck.gl/geo-layers';
 import { BitmapLayer, GeoJsonLayer, type BitmapBoundingBox } from '@deck.gl/layers';
 import { DeckGL, type DeckGLRef } from '@deck.gl/react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Feature, GeoJSON, GeoJsonProperties, Geometry } from 'geojson';
 import type {
@@ -17,6 +18,7 @@ import {
   type CameraTarget,
 } from '../../utils/dashboard_geo/dashboard_camera_utils';
 import { useFilters } from '../../hooks/useFilters';
+import { FirMapTooltip } from './FirMapTooltip';
 import { MAPBOX_TILES_URL } from './RegionalDashboardMapConfig';
 import './RegionalDashboardDeckMap.scss';
 
@@ -88,7 +90,7 @@ export const RegionalDashboardDeckMap = ({
   onFeatureClick,
 }: RegionalDashboardDeckMapProps) => {
   const {
-    filters: { country },
+    filters: { country, year },
   } = useFilters();
   const deckRef = useRef<DeckGLRef>(null);
   const [viewState, setViewState] = useState<MapViewState>(INITIAL_VIEW_STATE);
@@ -374,6 +376,20 @@ export const RegionalDashboardDeckMap = ({
         }}
         views={MAP_VIEW}
         layers={layers}
+        getTooltip={({ object }) => {
+          const properties = object?.properties;
+          if (
+            !properties ||
+            !('fir_id' in properties || 'fir_icao' in properties || 'firname' in properties)
+          ) {
+            return null;
+          }
+
+          return {
+            html: renderToStaticMarkup(<FirMapTooltip properties={properties} year={year} />),
+            style: { marginLeft: '12px', marginTop: '12px' },
+          };
+        }}
       />
       <div className="regional-deck-map__attribution">© Mapbox © OpenStreetMap</div>
     </div>
