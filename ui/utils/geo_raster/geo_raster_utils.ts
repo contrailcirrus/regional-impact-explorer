@@ -101,18 +101,46 @@ export function gridLogScale(valueMax: number): number {
 }
 
 /**
+ * Number of decades below `valueMax` that the impact colour ramp spans on each
+ * side of zero. Smaller magnitudes all take the colour at zero. Spreading the
+ * ramp over only the top decades, instead of every decade down to 1, keeps the
+ * meaningful range of impact from being squeezed into one band of colour.
+ */
+export const IMPACT_LOG_DECADES = 5;
+
+/**
+ * Encoded `log10(|v| + 1)` magnitude at which the impact ramp starts: values at
+ * or below it take the colour at zero.
+ * @visibleForTesting
+ */
+export function impactLogFloor(valueMax: number): number {
+  return Math.max(0, gridLogScale(valueMax) - IMPACT_LOG_DECADES);
+}
+
+/**
+ * Maps an encoded impact magnitude `|log10(|v| + 1)|` to its fraction of one
+ * half of the ramp, in [0, 1]: 0 at or below the floor, 1 at `valueMax`.
+ */
+function impactRampFraction(absLogVal: number, logFloor: number, logScale: number): number {
+  const span = Math.max(logScale - logFloor, 1e-6);
+  return Math.max(0, Math.min(1, (absLogVal - logFloor) / span));
+}
+
+/**
  * Reference-scaled impact values at `count` evenly spaced legend positions,
  * top (+valueMax) to bottom (-valueMax), with 0 in the middle.
  *
- * Inverts the renderer's `norm = 0.5 +/- 0.5 * |log10(|v| + 1)| / logScale`,
+ * Inverts the renderer's
+ * `norm = 0.5 +/- 0.5 * (|log10(|v| + 1)| - logFloor) / (logScale - logFloor)`,
  * so each label sits exactly where its colour is on the bar.
  */
 export function impactLegendTickValues(valueMax: number, count = 11): number[] {
   const logScale = gridLogScale(valueMax);
+  const logFloor = impactLogFloor(valueMax);
   const ticks: number[] = [];
   for (let k = 0; k < count; k++) {
     const signedFraction = 1 - (2 * k) / (count - 1); // +1 .. -1
-    const magnitude = Math.pow(10, Math.abs(signedFraction) * logScale) - 1;
+    const magnitude = Math.pow(10, logFloor + Math.abs(signedFraction) * (logScale - logFloor)) - 1;
     ticks.push(signedFraction === 0 ? 0 : Math.sign(signedFraction) * magnitude);
   }
   return ticks;
@@ -412,6 +440,7 @@ interface UniformLocations {
   readonly uVMin: WebGLUniformLocation | null;
   readonly uMode: WebGLUniformLocation | null;
   readonly uLogScale: WebGLUniformLocation | null;
+  readonly uLogFloor: WebGLUniformLocation | null;
 }
 
 /** Single stop in a normalized `[0, 1]` raster colour palette. */
@@ -425,7 +454,9 @@ interface PaletteStop {
 const IMPACT_PALETTE_STOPS: readonly PaletteStop[] = [
   { node: 0.0, red: 15, green: 82, blue: 186 },
   { node: 0.5, red: 255, green: 255, blue: 255 },
-  { node: 1.0, red: 220, green: 87, blue: 20 },
+  { node: 0.65, red: 252, green: 187, blue: 161 },
+  { node: 0.82, red: 239, green: 59, blue: 44 },
+  { node: 1.0, red: 153, green: 0, blue: 13 },
 ];
 
 const DENSITY_PALETTE_STOPS: readonly PaletteStop[] = [
@@ -504,6 +535,7 @@ const GRID_FRAGMENT_SHADER_SOURCE = `#version 300 es
         uniform float u_vMin;
         uniform int u_mode;
         uniform float u_logScale;
+        uniform float u_logFloor;
 
         const float PI = 3.141592653589793;
 
@@ -570,9 +602,10 @@ const GRID_FRAGMENT_SHADER_SOURCE = `#version 300 es
               outColor = vec4(0.0);
               return;
             }
-            float norm = 0.5 +
-              (logVal > 0.0 ? 0.5 : -0.5) * (abs(logVal) / u_logScale);
-            norm = clamp(norm, 0.0, 1.0);
+            float rampFraction = clamp(
+              (abs(logVal) - u_logFloor) / max(u_logScale - u_logFloor, 1e-6),
+              0.0, 1.0);
+            float norm = 0.5 + (logVal > 0.0 ? 0.5 : -0.5) * rampFraction;
             outColor = sampleImpactPalette(norm);
           } else {
             if (isnan(logVal) || isinf(logVal) || logVal <= 0.0) {
@@ -738,6 +771,7 @@ export class SharedGridGpuRenderer {
         uVMin: gl.getUniformLocation(prog, 'u_vMin'),
         uMode: gl.getUniformLocation(prog, 'u_mode'),
         uLogScale: gl.getUniformLocation(prog, 'u_logScale'),
+        uLogFloor: gl.getUniformLocation(prog, 'u_logFloor'),
       };
 
       return true;
@@ -872,6 +906,7 @@ export class SharedGridGpuRenderer {
         gl.uniform1f(uniformLocs.uVMin, vMin);
         gl.uniform1i(uniformLocs.uMode, mode === 'impact' ? 0 : 1);
         gl.uniform1f(uniformLocs.uLogScale, logScale);
+        gl.uniform1f(uniformLocs.uLogFloor, impactLogFloor(params.valueMax));
 
         gl.viewport(0, 0, meta.width, meta.height);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -945,7 +980,12 @@ const DENSITY_CPU_LUT = buildStaticCpuColorLut(false);
  * left transparent: non-finite values, near-zero impact, or non-positive
  * density.
  */
-function normalizeCpuLogValue(logVal: number, isImpact: boolean, logScale: number): number | null {
+function normalizeCpuLogValue(
+  logVal: number,
+  isImpact: boolean,
+  logScale: number,
+  logFloor: number
+): number | null {
   if (!Number.isFinite(logVal)) {
     return null;
   }
@@ -953,7 +993,9 @@ function normalizeCpuLogValue(logVal: number, isImpact: boolean, logScale: numbe
     if (Math.abs(logVal) < 1e-4) {
       return null;
     }
-    return 0.5 + (logVal > 0 ? 0.5 : -0.5) * (Math.abs(logVal) / logScale);
+    return (
+      0.5 + (logVal > 0 ? 0.5 : -0.5) * impactRampFraction(Math.abs(logVal), logFloor, logScale)
+    );
   }
   if (logVal <= 0) {
     return null;
@@ -993,6 +1035,7 @@ export const renderGridOnCpu = async (params: GridRenderParams): Promise<string 
   const isImpact = mode === 'impact';
   const lut = isImpact ? IMPACT_CPU_LUT : DENSITY_CPU_LUT;
   const logScale = gridLogScale(params.valueMax);
+  const logFloor = impactLogFloor(params.valueMax);
   const safeLatRange = Number.isFinite(latRange) && Math.abs(latRange) >= 1e-6 ? latRange : 180;
 
   for (let canvasY = 0; canvasY < meta.height; canvasY++) {
@@ -1010,7 +1053,7 @@ export const renderGridOnCpu = async (params: GridRenderParams): Promise<string 
     for (let c = 0; c < meta.width; c++, pixelIdx += 4) {
       // Values hold signed_log10 of the ref-scaled value.
       const logVal = FLOAT16_TO_FLOAT32_LUT[float16Data[rowDataOffset + c]];
-      const norm = normalizeCpuLogValue(logVal, isImpact, logScale);
+      const norm = normalizeCpuLogValue(logVal, isImpact, logScale, logFloor);
       if (norm === null) {
         continue;
       }
