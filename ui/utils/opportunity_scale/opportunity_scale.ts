@@ -182,18 +182,18 @@ export function getImpactColor(normImpact: number): string {
  */
 export const CONGESTION_DIAGRAM_LABELS = {
   title: 'Airspace traffic',
-  unitLabel: 'Total Flight km / day',
+  unitLabel: 'Flight km per day',
 } as const;
 
 /**
- * Formats hover badge text for flight distance, appending `(Y% of maximum)`
+ * Formats hover badge text for flight distance, appending `(Y% of busiest hour)`
  * from the cell's `rawCongestion` ratio (`dailyTraffic / capacityProxy`) so the
  * percentage matches the denominator used by the traffic slider.
  */
 export function formatBadgeFlightText(distanceKm: number, rawCongestion?: number): string {
-  const mainText = Math.round(distanceKm).toLocaleString() + ' total flight kilometers';
+  const mainText = Math.round(distanceKm).toLocaleString() + ' flight km per day';
   if (rawCongestion !== undefined && Number.isFinite(rawCongestion)) {
-    return `${mainText} (${Math.round(rawCongestion * 100)}% of maximum)`;
+    return `${mainText} (${Math.round(rawCongestion * 100)}% of busiest hour)`;
   }
   return mainText;
 }

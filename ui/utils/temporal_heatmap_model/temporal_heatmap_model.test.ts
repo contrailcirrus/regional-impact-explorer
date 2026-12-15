@@ -31,6 +31,7 @@ import {
   getDaysInMonth,
   getHeatmapCellClassName,
   getOpportunityFootnoteText,
+  formatOrdinal,
   getTemporalCacheEntry,
   HEATMAP_ZERO_IMPACT_FILL,
   normalizeTemporalData,
@@ -734,10 +735,10 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
       expect(opp.rawCongestionMatrix[10][5]).toBeCloseTo(1.0, 6);
       expect(opp.rawCongestionMatrix[0][0]).toBeCloseTo(0.25, 6);
       expect(formatBadgeFlightText(400, opp.rawCongestionMatrix[10][5])).toBe(
-        '400 total flight kilometers (100% of maximum)'
+        '400 flight km per day (100% of busiest hour)'
       );
       expect(formatBadgeFlightText(100, opp.rawCongestionMatrix[0][0])).toBe(
-        '100 total flight kilometers (25% of maximum)'
+        '100 flight km per day (25% of busiest hour)'
       );
     });
   });
@@ -1044,13 +1045,26 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         DEFAULT_CONGESTION_MIDPOINT,
         DEFAULT_IMPACT_PERCENTILE_MIDPOINT
       );
-      expect(footnote).toContain('currently centred at 80%');
-      expect(footnote).toContain('currently centred at 50%');
-      expect(footnote).toContain('percentile rank');
+      expect(footnote).toContain('0.5 at the 80% limit');
+      expect(footnote).toContain('0.5 at the 50th percentile');
+      expect(footnote).toContain('ranks the hour');
+
+      expect([1, 2, 3, 4, 11, 12, 13, 21, 50, 100].map(formatOrdinal)).toEqual([
+        '1st',
+        '2nd',
+        '3rd',
+        '4th',
+        '11th',
+        '12th',
+        '13th',
+        '21st',
+        '50th',
+        '100th',
+      ]);
 
       const moved = getOpportunityFootnoteText(0.6, 0.4);
-      expect(moved).toContain('currently centred at 60%');
-      expect(moved).toContain('currently centred at 40%');
+      expect(moved).toContain('0.5 at the 60% limit');
+      expect(moved).toContain('0.5 at the 40th percentile');
     });
 
     it('computes opportunity scores from impact percentile rank, resisting peak outlier compression', () => {

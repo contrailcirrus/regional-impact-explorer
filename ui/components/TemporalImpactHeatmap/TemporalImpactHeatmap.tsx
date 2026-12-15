@@ -438,12 +438,14 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               : `${displayTitle}: Contrail avoidance opportunity`}
           </div>
           <div className="temporal-heatmap__description">
-            {'Explore the contrail avoidance opportunities by month and ' +
-              `hour for ${firName}. A high opportunity score is assigned ` +
-              'for windows above the contrail impact percentile midpoint ' +
-              'and below the airspace traffic midpoint set by the sliders ' +
-              'below. The score indicates when FIR control resources could ' +
-              'be available for high impact contrail avoidance.'}
+            {`When could rerouting flights in ${firName} avoid the most ` +
+              'contrail warming? Each square is one hour of the day in one ' +
+              'month. The two small charts show the inputs: how much warming ' +
+              'contrails caused at that hour (top), and how busy the airspace ' +
+              'was (bottom). The large chart combines them. The darkest green ' +
+              'squares are hours with a lot of contrail warming and enough ' +
+              'spare airspace for controllers to reroute flights, so they are ' +
+              'the best places to start.'}
           </div>
           <div className="temporal-heatmap__year-caveat">
             <strong>Year-specific data:</strong> These monthly patterns reflect data for{' '}
@@ -461,40 +463,45 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
           {hoveredCell ? (
             <span className="temporal-heatmap__hover-info-text">
               <strong className="temporal-heatmap__hover-info-label">
-                {hoveredCell.month} @ {hoveredCell.hour}:
+                {hoveredCell.month}, {hoveredCell.hour}:
               </strong>{' '}
               <span
                 className="temporal-heatmap__hover-opportunity"
+                title="0 = poor time to reroute, 1 = best time to reroute"
                 style={{ color: getOpportunityScoreColor(hoveredCell.score ?? 0) }}
               >
-                Opportunity: {(hoveredCell.score ?? 0).toFixed(2)}
+                Opportunity {(hoveredCell.score ?? 0).toFixed(2)}
               </span>{' '}
               <span className="temporal-heatmap__hover-detail">
                 (
                 <span
-                  title="Airspace Traffic Ratio (lower is better for avoidance)"
-                  className="temporal-heatmap__hover-data"
-                  style={{ color: getCongestionColor(hoveredCell.congestion ?? 0) }}
-                >
-                  Traffic: {(hoveredCell.congestion ?? 0).toFixed(2)}
-                </span>
-                {', '}
-                <span
-                  title={'Normalized Contrail Warming Impact ' + '(higher is better for avoidance)'}
+                  title="0 = below your minimum warming, 1 = well above it (higher is better)"
                   className="temporal-heatmap__hover-data"
                   style={{ color: getImpactColor(hoveredCell.normImpact ?? 0) }}
                 >
-                  Impact: {(hoveredCell.normImpact ?? 0).toFixed(2)}
+                  warming score {(hoveredCell.normImpact ?? 0).toFixed(2)}
+                </span>
+                {', '}
+                <span
+                  title="0 = well under your traffic limit, 1 = at or over it (lower is better)"
+                  className="temporal-heatmap__hover-data"
+                  style={{ color: getCongestionColor(hoveredCell.congestion ?? 0) }}
+                >
+                  traffic score {(hoveredCell.congestion ?? 0).toFixed(2)}
                 </span>
                 )
               </span>
               {' | '}
-              {formatTonnesCo2e(hoveredCell.dailyCo2e, `CO₂e (${activeGwp})/day`)} |{' '}
+              {formatTonnesCo2e(
+                hoveredCell.dailyCo2e,
+                `CO₂e (${activeGwp}) per day from contrails`
+              )}{' '}
+              |{' '}
               {formatBadgeFlightText(hoveredCell.dailyFlightDistanceKm, hoveredCell.rawCongestion)}
             </span>
           ) : (
             <span className="temporal-heatmap__hover-hint">
-              Hover over any cell to cross-inspect opportunity, impact & traffic
+              Hover over a square to see its numbers in all three charts
             </span>
           )}
         </div>
@@ -534,7 +541,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               monthLabels={monthLabels}
               hourLabels={hourLabels}
               title="Contrail impact"
-              unitLabel={`Impact (tCO₂e ${activeGwp} / day)`}
+              unitLabel={`Contrail warming (t CO₂e ${activeGwp} per day)`}
               gradientId="gradient-impact-orrd"
               colorPalette={OR_RD_PALETTE}
               mode="impact"
@@ -582,7 +589,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
             monthLabels={monthLabels}
             hourLabels={hourLabels}
             title="Contrail avoidance opportunity"
-            unitLabel="Relative Avoidance Opportunity"
+            unitLabel="Avoidance opportunity (0 = low, 1 = high)"
             gradientId="gradient-opportunity-algae"
             colorPalette={OPPORTUNITY_PALETTE}
             mode="opportunity"
@@ -597,9 +604,13 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
             horizontalColorbar
           />
           <div className="temporal-heatmap__opportunity-sliders">
-            <div className="temporal-heatmap__sliders-title">Adjust target window thresholds</div>
+            <div className="temporal-heatmap__sliders-title">Choose which hours to target</div>
+            <div className="temporal-heatmap__sliders-hint">
+              Hours outside these limits are hatched out on the small charts and score lower on the
+              opportunity chart.
+            </div>
             <SigmoidMidpointSlider
-              label="Min contrail impact (percentile)"
+              label="Minimum contrail warming (percentile of hours)"
               ariaLabel="Contrail impact percentile sigmoid midpoint"
               midpoint={impactMidpoint}
               direction="higher-is-better"
@@ -614,7 +625,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               }
             />
             <SigmoidMidpointSlider
-              label="Max airspace traffic (% of peak)"
+              label="Maximum airspace traffic (% of busiest hour)"
               ariaLabel="Airspace traffic sigmoid midpoint"
               midpoint={congestionMidpoint}
               direction="lower-is-better"

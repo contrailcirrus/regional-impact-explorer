@@ -1008,6 +1008,14 @@ export function formatMidpointPercent(value: number): string {
   return `${Math.round(value * 100)}%`;
 }
 
+/** Formats a non-negative integer as an English ordinal (1st, 2nd, 50th). */
+export function formatOrdinal(value: number): string {
+  const mod100 = value % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${value}th`;
+  const suffix = ['th', 'st', 'nd', 'rd'][value % 10] ?? 'th';
+  return `${value}${suffix}`;
+}
+
 /**
  * Describes where the ~0 / 0.5 / ~1 points of a sigmoid sit for a given
  * midpoint and transition half-width. Midpoints span the full [0, 1] range, so
@@ -1040,26 +1048,24 @@ export function getOpportunityFootnoteText(
 ): string {
   const congestion = clampSigmoidMidpoint(congestionMidpoint);
   const impact = clampSigmoidMidpoint(impactMidpoint);
-  const congestionCalibration = formatSigmoidCalibration(congestion, CONGESTION_SIGMOID_BAND);
-  const impactCalibration = formatSigmoidCalibration(impact, IMPACT_SIGMOID_BAND);
+  const impactBandPoints = Math.round(IMPACT_SIGMOID_BAND * 100);
+  const congestionBandPoints = Math.round(CONGESTION_SIGMOID_BAND * 100);
   return (
-    '* Contrail Avoidance Opportunity Index highlights hours with high ' +
-    'contrail warming potential occurring during low-congestion traffic ' +
-    'windows (Score = [1 - Congestion] × Normalized Impact). Both factors ' +
-    'are logistic transforms of a normalized input, and the slider under ' +
-    'each grid sets that transform\u2019s inflection point. Congestion is ' +
-    'daily traffic as a share of a peak-capacity proxy, currently centred ' +
-    `at ${formatMidpointPercent(congestion)} (${congestionCalibration}); ` +
-    'contrail impact is the percentile rank of a cell\u2019s daily impact, ' +
-    `currently centred at ${formatMidpointPercent(impact)} ` +
-    `(${impactCalibration}). The impact transform is the shallower of the ` +
-    'two, so it grades across a wider span rather than acting as a ' +
-    'near-hard threshold. Cells on the favourable side of a midpoint - ' +
-    'below it for congestion, above it for impact - are outlined in the ' +
-    'grid above that slider. In the hover status badge, component scores ' +
-    'are color-coded: Congestion is green when low (favorable airspace ' +
-    'capacity) and red when high (airspace saturated); Contrail Impact is ' +
-    'green when high (large warming mitigation potential) and red when low.'
+    'How the score is calculated: each hour gets two scores from 0 to 1. ' +
+    'The warming score ranks the hour’s daily contrail warming against ' +
+    'every other hour of the year in this airspace. It is 0.5 at the ' +
+    `${formatOrdinal(Math.round(impact * 100))} percentile you set and ` +
+    `changes gradually, reaching about 0 and 1 roughly ${impactBandPoints} ` +
+    'percentile points either side. The traffic score compares the ' +
+    'hour’s flight distance with the busiest hour of the year here. It ' +
+    `is 0.5 at the ${formatMidpointPercent(congestion)} limit you set and ` +
+    `changes sharply, from about 0 to about 1 within ${congestionBandPoints} ` +
+    'points either side. Opportunity = warming score × (1 − traffic ' +
+    'score). Both scores are relative to this airspace, so use them to ' +
+    'compare hours within one FIR, not score values between FIRs. The ' +
+    'busiest hour stands in for capacity; it is not a measured air traffic ' +
+    'control limit. Changing the GWP time horizon changes the tonnes shown ' +
+    'but not the opportunity scores.'
   );
 }
 
