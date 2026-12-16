@@ -143,13 +143,14 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
         }`}
       >
         <span
+          title={selectedFirLabel ?? selectedCountryName}
           className={`searchable-country-picker__selected${
             selectedCountryName === COUNTRY_LIST_LOADING_TEXT
               ? ' searchable-country-picker__selected--loading'
               : ''
           }`}
         >
-          {selectedFirLabel ? `${selectedCountryName} — ${selectedFirLabel}` : selectedCountryName}
+          {selectedFirLabel ?? selectedCountryName}
         </span>
         <DownOutlined aria-hidden="true" className="searchable-country-picker__caret" />
       </Flex>

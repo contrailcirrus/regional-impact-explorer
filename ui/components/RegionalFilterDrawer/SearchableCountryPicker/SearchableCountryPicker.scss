@@ -1,8 +1,11 @@
 @use '../regional-filter-select' as filter-select;
 
 .searchable-country-picker {
-  min-width: 240px;
+  // Fixed so a long country or FIR name never shifts the other filters;
+  // the label is cut off with an ellipsis instead.
+  flex: none;
   position: relative;
+  width: 260px;
 
   &__trigger {
     @include filter-select.regional-filter-select;
@@ -33,6 +36,7 @@
   }
 
   &__selected {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     transition: opacity 0.3s ease;
