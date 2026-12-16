@@ -162,50 +162,6 @@
     margin-top: var(--spacing-4);
   }
 
-  &__hover-info {
-    align-items: center;
-    background-color: rgba(var(--color-bg-primary-rgb) / 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: var(--radius-primary);
-    box-sizing: border-box;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-1) var(--spacing-2);
-    justify-content: flex-start;
-    line-height: 1.35;
-    min-height: 50px;
-    padding: 6px 14px;
-    width: 100%;
-  }
-
-  &__hover-info-text {
-    color: var(--color-text-primary);
-    font-size: 12.5px;
-    font-weight: 500;
-  }
-
-  &__hover-info-label {
-    color: var(--color-text-secondary);
-    font-weight: 400;
-  }
-
-  &__hover-opportunity,
-  &__hover-data {
-    font-weight: 600;
-  }
-
-  &__hover-detail {
-    color: var(--color-text-secondary);
-    font-size: 11.5px;
-    font-weight: 400;
-  }
-
-  &__hover-hint {
-    color: var(--color-text-secondary);
-    font-size: 12px;
-    font-style: italic;
-  }
-
   &__overlay {
     align-items: center;
     bottom: 0;

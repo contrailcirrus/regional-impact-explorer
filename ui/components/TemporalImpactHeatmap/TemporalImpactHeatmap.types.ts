@@ -3,6 +3,7 @@ import type { SigmoidAxisDirection } from '../../utils/opportunity_scale/opportu
 import type {
   CellHighlightRule,
   HeatmapCell,
+  HoveredCellInfo,
   TemporalDataResponse,
 } from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
 
@@ -112,4 +113,11 @@ export interface HeatmapGridOverlaysProps {
   readonly outlinePath: string;
   readonly activeHoveredCell: HeatmapCell | undefined;
   readonly scales: HeatmapGridScaleData;
+}
+
+export interface HeatmapHoverTableProps {
+  /** The hovered cell, or `null` to show the hover hint and placeholder dashes. */
+  readonly hoveredCell: HoveredCellInfo | null;
+  /** Active GWP horizon label (e.g. `GWP100`) for the CO₂e value. */
+  readonly gwp: string;
 }

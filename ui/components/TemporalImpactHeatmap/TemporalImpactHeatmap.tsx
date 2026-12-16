@@ -13,7 +13,6 @@ import {
   subscribeToCountryCache,
 } from '../../utils/country_metadata';
 import {
-  formatTonnesCo2e,
   MONTH_SHORT_NAMES,
   parseNonNegativeInteger,
 } from '../../utils/metric_formatters/metric_formatters';
@@ -22,10 +21,6 @@ import {
   CONGESTION_SIGMOID_BAND,
   DEFAULT_CONGESTION_MIDPOINT,
   DEFAULT_IMPACT_PERCENTILE_MIDPOINT,
-  formatBadgeFlightText,
-  getCongestionColor,
-  getImpactColor,
-  getOpportunityScoreColor,
   IMPACT_SIGMOID_BAND,
   OPPORTUNITY_PALETTE,
   OR_RD_PALETTE,
@@ -57,6 +52,7 @@ import {
 } from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
 
 import './TemporalImpactHeatmap.scss';
+import { HeatmapHoverTable } from './HeatmapHoverTable';
 import { SigmoidMidpointSlider } from './SigmoidMidpointSlider';
 import { HeatmapSvgGrid } from './HeatmapSvgGrid';
 import type { TemporalImpactHeatmapProps } from './TemporalImpactHeatmap.types';
@@ -454,57 +450,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
           </div>
         </Flex>
 
-        {/* Hover Info Badge */}
-        <div
-          className={`temporal-heatmap__hover-info${
-            hoveredCell ? ' temporal-heatmap__hover-info--active' : ''
-          }`}
-        >
-          {hoveredCell ? (
-            <span className="temporal-heatmap__hover-info-text">
-              <strong className="temporal-heatmap__hover-info-label">
-                {hoveredCell.month}, {hoveredCell.hour}:
-              </strong>{' '}
-              <span
-                className="temporal-heatmap__hover-opportunity"
-                title="0 = poor time to reroute, 1 = best time to reroute"
-                style={{ color: getOpportunityScoreColor(hoveredCell.score ?? 0) }}
-              >
-                Opportunity {(hoveredCell.score ?? 0).toFixed(2)}
-              </span>{' '}
-              <span className="temporal-heatmap__hover-detail">
-                (
-                <span
-                  title="0 = below your minimum warming, 1 = well above it (higher is better)"
-                  className="temporal-heatmap__hover-data"
-                  style={{ color: getImpactColor(hoveredCell.normImpact ?? 0) }}
-                >
-                  warming score {(hoveredCell.normImpact ?? 0).toFixed(2)}
-                </span>
-                {', '}
-                <span
-                  title="0 = well under your traffic limit, 1 = at or over it (lower is better)"
-                  className="temporal-heatmap__hover-data"
-                  style={{ color: getCongestionColor(hoveredCell.congestion ?? 0) }}
-                >
-                  traffic score {(hoveredCell.congestion ?? 0).toFixed(2)}
-                </span>
-                )
-              </span>
-              {' | '}
-              {formatTonnesCo2e(
-                hoveredCell.dailyCo2e,
-                `CO₂e (${activeGwp}) per day from contrails`
-              )}{' '}
-              |{' '}
-              {formatBadgeFlightText(hoveredCell.dailyFlightDistanceKm, hoveredCell.rawCongestion)}
-            </span>
-          ) : (
-            <span className="temporal-heatmap__hover-hint">
-              Hover over a square to see its numbers in all three charts
-            </span>
-          )}
-        </div>
+        <HeatmapHoverTable hoveredCell={hoveredCell} gwp={activeGwp} />
       </Flex>
 
       {/* Loading Overlay */}
