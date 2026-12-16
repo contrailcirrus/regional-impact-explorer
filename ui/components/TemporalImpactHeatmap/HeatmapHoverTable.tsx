@@ -1,6 +1,6 @@
 /**
  * @fileoverview Hover readout for the temporal heatmaps: one row per chart
- * (warming, traffic, and the opportunity score computed from them) showing the
+ * (impact, traffic, and the opportunity score computed from them) showing the
  * hovered cell's score and underlying value.
  */
 
@@ -47,7 +47,7 @@ export const HeatmapHoverTable = React.memo(({ hoveredCell, gwp }: HeatmapHoverT
       </thead>
       <tbody>
         <tr>
-          <th scope="row">Warming</th>
+          <th scope="row">Impact</th>
           <td
             className="temporal-heatmap__hover-score"
             style={hoveredCell ? { color: getImpactColor(hoveredCell.normImpact ?? 0) } : undefined}
@@ -111,7 +111,7 @@ export const HeatmapHoverTable = React.memo(({ hoveredCell, gwp }: HeatmapHoverT
                 {')'}
               </>
             ) : (
-              'Warming × (1 − traffic)'
+              'Impact × (1 − traffic)'
             )}
           </td>
         </tr>

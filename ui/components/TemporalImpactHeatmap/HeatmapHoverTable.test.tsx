@@ -28,16 +28,16 @@ describe('HeatmapHoverTable', () => {
     render(<HeatmapHoverTable hoveredCell={null} gwp="GWP100" />);
 
     expect(screen.getByText(/Hover over a square/)).toBeInTheDocument();
-    expect(rowCells('Warming')).toEqual(['–', '–']);
+    expect(rowCells('Impact')).toEqual(['–', '–']);
     expect(rowCells('Traffic')).toEqual(['–', '–']);
-    expect(rowCells('Opportunity')).toEqual(['–', 'Warming × (1 − traffic)']);
+    expect(rowCells('Opportunity')).toEqual(['–', 'Impact × (1 − traffic)']);
   });
 
   it('shows scores, underlying values and the opportunity calculation for a hovered cell', () => {
     render(<HeatmapHoverTable hoveredCell={CELL} gwp="GWP100" />);
 
     expect(screen.getByText('Jul, 14:00')).toBeInTheDocument();
-    expect(rowCells('Warming')).toEqual(['0.91', '12.3 t CO₂e (GWP100) per day from contrails']);
+    expect(rowCells('Impact')).toEqual(['0.91', '12.3 t CO₂e (GWP100) per day from contrails']);
     expect(rowCells('Traffic')).toEqual([
       '0.10',
       `${(45_000).toLocaleString()} flight km per day (62% of busiest hour)`,
@@ -50,7 +50,7 @@ describe('HeatmapHoverTable', () => {
 
     const rows = screen.getAllByRole('row').map((row) => row.textContent ?? '');
     const after = (label: string) => rows[rows.findIndex((r) => r.startsWith(label)) + 1];
-    expect(after('Warming')).toBe('Higher = more warming to avoid');
+    expect(after('Impact')).toBe('Higher = more warming to avoid');
     expect(after('Traffic')).toBe('Higher = less room to reroute');
     expect(after('Opportunity')).toBe('Higher = better time to reroute');
   });
