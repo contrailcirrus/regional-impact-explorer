@@ -10,6 +10,12 @@ import type {
 /** Props for the `TemporalImpactHeatmap` component. */
 export interface TemporalImpactHeatmapProps {
   readonly selectedFirId?: string | null;
+  /**
+   * `'fir'` (default) charts one FIR: `selectedFirId`, or the country's first
+   * FIR. `'country'` charts the airspace above the selected country and ignores
+   * `selectedFirId`.
+   */
+  readonly scope?: 'fir' | 'country';
   readonly embedded?: boolean;
   readonly hideTitleFirName?: boolean;
 }

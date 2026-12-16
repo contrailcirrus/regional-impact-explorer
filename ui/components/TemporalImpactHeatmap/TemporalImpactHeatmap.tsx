@@ -7,6 +7,7 @@
 import { Flex, Spin } from 'antd';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  getCountryNameFromIso2,
   getFirRecordsForCountry,
   getIso2FromCountry,
   requireYear,
@@ -72,9 +73,13 @@ export type {
 
 const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   selectedFirId,
+  scope = 'fir',
   embedded = false,
   hideTitleFirName = false,
 }) => {
+  const isCountryScope = scope === 'country';
+  // A country-scoped chart is not about any FIR, so it reports none.
+  const scopedFirId = isCountryScope ? null : selectedFirId;
   const { filters } = useFilters();
   const emitEvent = usePlausible();
   const [temporalData, setTemporalData] = useState<TemporalDataResponse | null>(null);
@@ -104,10 +109,11 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   // Determine the target FIR: matching selectedFirId, or defaulting to #1 FIR
   // for the selected country
   const targetFir = useMemo<TargetFir | null>(() => {
+    if (isCountryScope) return null;
     const firRecords = getFirRecordsForCountry(filters.country, filters.year, activeGwp);
     return resolveTargetFir(selectedFirId, firRecords);
-  }, [filters.country, filters.year, activeGwp, selectedFirId, cacheVersion]);
-  const analyticsFirId = targetFir?.firId ?? selectedFirId;
+  }, [isCountryScope, filters.country, filters.year, activeGwp, selectedFirId, cacheVersion]);
+  const analyticsFirId = targetFir?.firId ?? scopedFirId;
 
   // Fetch real temporal data from backend API
   useEffect(() => {
@@ -348,15 +354,19 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
       }),
     [temporalData?.name, temporalData?.isFir, targetFir, filters.country]
   );
+  const countryDisplayName =
+    getCountryNameFromIso2(filters.country, filters.year) || filters.country;
   const firName = useMemo(
     () =>
-      resolveTemporalEntityLabel({
-        temporalData,
-        targetFir,
-        selectedFirId,
-        country: filters.country,
-      }),
-    [temporalData, targetFir, selectedFirId, filters.country]
+      isCountryScope
+        ? temporalData?.name || countryDisplayName
+        : resolveTemporalEntityLabel({
+            temporalData,
+            targetFir,
+            selectedFirId,
+            country: filters.country,
+          }),
+    [isCountryScope, temporalData, targetFir, selectedFirId, filters.country, countryDisplayName]
   );
 
   const hasData = useMemo(
@@ -380,7 +390,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
       resolveTemporalCsvFilenameOptions({
         temporalData,
         targetFir,
-        selectedFirId,
+        selectedFirId: scopedFirId,
         fallbackYear: filters.year,
       })
     );
@@ -401,7 +411,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     link.click();
     document.body?.removeChild(link);
     URL.revokeObjectURL(objectUrl);
-    const firId = targetFir?.firId ?? selectedFirId;
+    const firId = targetFir?.firId ?? scopedFirId;
     emitEvent('temporal-csv-export', {
       country: filters.country,
       year: filters.year,
@@ -415,7 +425,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     activeGwp,
     opportunityData.matrix,
     targetFir,
-    selectedFirId,
+    scopedFirId,
   ]);
 
   return (
@@ -434,7 +444,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               : `${displayTitle}: Contrail avoidance opportunity`}
           </div>
           <div className="temporal-heatmap__description">
-            {`When could rerouting flights in ${firName} avoid the most ` +
+            {`When could rerouting flights ${isCountryScope ? 'over' : 'in'} ${firName} avoid the most ` +
               'contrail warming? Each square is one hour of the day in one ' +
               'month. The two small charts show the inputs: how much warming ' +
               'contrails caused at that hour (top), and how busy the airspace ' +
@@ -443,6 +453,14 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               'spare airspace for controllers to reroute flights, so they are ' +
               'the best places to start.'}
           </div>
+          {isCountryScope && (
+            <div className="temporal-heatmap__year-caveat">
+              <strong>Country-wide view:</strong> Contrail avoidance rules are set for each Flight
+              Information Region (FIR), not for a whole country. These charts show when contrail
+              warming happens over {firName}; switch to FIR view to see the airspace where
+              controllers can act on it.
+            </div>
+          )}
           <div className="temporal-heatmap__year-caveat">
             <strong>Year-specific data:</strong> These monthly patterns reflect data for{' '}
             {filters.year}, not long-term monthly averages. Contrail impacts in a given month may
