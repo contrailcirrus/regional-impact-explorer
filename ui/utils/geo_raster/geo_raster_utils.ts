@@ -126,38 +126,93 @@ function impactRampFraction(absLogVal: number, logFloor: number, logScale: numbe
   return Math.max(0, Math.min(1, (absLogVal - logFloor) / span));
 }
 
-/**
- * Reference-scaled impact values at `count` evenly spaced legend positions,
- * top (+valueMax) to bottom (-valueMax), with 0 in the middle.
- *
- * Inverts the renderer's
- * `norm = 0.5 +/- 0.5 * (|log10(|v| + 1)| - logFloor) / (logScale - logFloor)`,
- * so each label sits exactly where its colour is on the bar.
- */
-export function impactLegendTickValues(valueMax: number, count = 11): number[] {
-  const logScale = gridLogScale(valueMax);
-  const logFloor = impactLogFloor(valueMax);
-  const ticks: number[] = [];
-  for (let k = 0; k < count; k++) {
-    const signedFraction = 1 - (2 * k) / (count - 1); // +1 .. -1
-    const magnitude = Math.pow(10, logFloor + Math.abs(signedFraction) * (logScale - logFloor)) - 1;
-    ticks.push(signedFraction === 0 ? 0 : Math.sign(signedFraction) * magnitude);
-  }
-  return ticks;
+/** One legend tick: its reference-scaled value and where it sits on the bar. */
+export interface LegendTick {
+  /** Reference-scaled value (on the 1200x600 base grid). */
+  readonly refVal: number;
+  /** Position on the bar, 0 at the top to 1 at the bottom. */
+  readonly position: number;
 }
 
 /**
- * Reference-scaled density values at `count` evenly spaced legend positions,
- * top (valueMax) to bottom (0). Inverts `norm = log10(v + 1) / logScale`.
+ * Reference-scaled values, largest first, whose displayed value
+ * (`refVal * displayPerRef`) is a power of ten, from the largest at or below
+ * `valueMax` down to where `fractionOf(refVal)` drops below `minFraction`.
+ * Values above `valueMax` (fraction > 1) are skipped.
  */
-export function densityLegendTickValues(valueMax: number, count = 9): number[] {
-  const logScale = gridLogScale(valueMax);
-  const ticks: number[] = [];
-  for (let k = 0; k < count; k++) {
-    const fraction = 1 - k / (count - 1); // 1 .. 0
-    ticks.push(Math.pow(10, fraction * logScale) - 1);
+function decadeRefValues(
+  valueMax: number,
+  displayPerRef: number,
+  fractionOf: (refVal: number) => number,
+  minFraction: number
+): number[] {
+  const factor = Number.isFinite(displayPerRef) && displayPerRef > 0 ? displayPerRef : 1;
+  const values: number[] = [];
+  for (let exp = Math.floor(Math.log10(valueMax * factor) + 1e-9); ; exp--) {
+    const refVal = Math.pow(10, exp) / factor;
+    const fraction = fractionOf(refVal);
+    if (!(fraction >= minFraction)) break;
+    if (fraction <= 1) values.push(refVal);
   }
-  return ticks;
+  return values;
+}
+
+/**
+ * Smallest ramp fraction (of one half of the bar) a decade tick may sit at;
+ * ticks closer to zero would overlap the zero label.
+ */
+const MIN_IMPACT_TICK_FRACTION = 0.15;
+
+/**
+ * Impact legend ticks at round powers of ten in the displayed unit, plus 0.
+ *
+ * `displayPerRef` converts a reference-scaled value to the unit the legend
+ * shows (e.g. `tonnesPerMj / resolutionScale`), so labels come out as 10 t,
+ * 100 t, 1 kt, ... rather than arbitrary values. Each tick's `position`
+ * inverts the renderer's
+ * `norm = 0.5 +/- 0.5 * (|log10(|v| + 1)| - logFloor) / (logScale - logFloor)`,
+ * so each label sits exactly where its colour is on the bar. Ticks are ordered
+ * top (+) to bottom (-).
+ */
+export function impactLegendTicks(valueMax: number, displayPerRef: number): LegendTick[] {
+  const logScale = gridLogScale(valueMax);
+  const logFloor = impactLogFloor(valueMax);
+  const span = Math.max(logScale - logFloor, 1e-6);
+  const fractionOf = (refVal: number): number => (Math.log10(refVal + 1) - logFloor) / span;
+  const positive = decadeRefValues(
+    valueMax,
+    displayPerRef,
+    fractionOf,
+    MIN_IMPACT_TICK_FRACTION
+  ).map((refVal) => ({ refVal, position: 0.5 - 0.5 * fractionOf(refVal) }));
+  return [
+    ...positive,
+    { refVal: 0, position: 0.5 },
+    ...positive.map((t) => ({ refVal: -t.refVal, position: 1 - t.position })).reverse(),
+  ];
+}
+
+/**
+ * Smallest ramp fraction a density decade tick may sit at; ticks closer to the
+ * bottom would overlap the zero label.
+ */
+const MIN_DENSITY_TICK_FRACTION = 0.08;
+
+/**
+ * Density legend ticks at round powers of ten in the displayed unit (flights
+ * per cell, i.e. `displayPerRef = 1 / resolutionScale`), plus 0 at the bottom.
+ * Each `position` inverts the renderer's `norm = log10(v + 1) / logScale`.
+ * Ticks are ordered top to bottom.
+ */
+export function densityLegendTicks(valueMax: number, displayPerRef: number): LegendTick[] {
+  const logScale = Math.max(gridLogScale(valueMax), 1e-6);
+  const fractionOf = (refVal: number): number => Math.log10(refVal + 1) / logScale;
+  return [
+    ...decadeRefValues(valueMax, displayPerRef, fractionOf, MIN_DENSITY_TICK_FRACTION).map(
+      (refVal) => ({ refVal, position: 1 - fractionOf(refVal) })
+    ),
+    { refVal: 0, position: 1 },
+  ];
 }
 
 /**
@@ -242,6 +297,14 @@ function formatTickMantissa(value: number): string {
 }
 
 /**
+ * Rounds off floating-point noise from unit conversion, so a decade tick
+ * prints as e.g. 1 kt rather than 1000 t (from 999.9999999).
+ */
+function roundOffNoise(value: number): number {
+  return Number(value.toPrecision(10));
+}
+
+/**
  * Formats one impact legend tick.
  *
  * `refMj` is the tick's reference value on the 1200x600 base grid; dividing by
@@ -262,14 +325,14 @@ export function formatImpactLegendTick(
   const sign = perCellMj > 0 ? '+' : '-';
 
   if (tonnesPerMj === undefined) {
-    const absMj = Math.abs(perCellMj);
+    const absMj = roundOffNoise(Math.abs(perCellMj));
     if (absMj >= 1e9) return `${sign}${formatTickMantissa(absMj / 1e9)}B`;
     if (absMj >= 1e6) return `${sign}${formatTickMantissa(absMj / 1e6)}M`;
     if (absMj >= 1e3) return `${sign}${formatTickMantissa(absMj / 1e3)}K`;
     return `${sign}${Math.round(absMj)}`;
   }
 
-  const absTonnes = Math.abs(perCellMj * tonnesPerMj);
+  const absTonnes = roundOffNoise(Math.abs(perCellMj * tonnesPerMj));
   if (absTonnes >= 1e9) return `${sign}${formatTickMantissa(absTonnes / 1e9)} Gt`;
   if (absTonnes >= 1e6) return `${sign}${formatTickMantissa(absTonnes / 1e6)} Mt`;
   if (absTonnes >= 1e3) return `${sign}${formatTickMantissa(absTonnes / 1e3)} kt`;
@@ -301,14 +364,14 @@ export function formatDensityLegendTick(
 ): string {
   if (refVal === 0 || !Number.isFinite(refVal)) return '0 flights';
   const scale = Number.isFinite(resolutionScale) && resolutionScale > 0 ? resolutionScale : 1;
-  const actualVal = refVal / scale;
+  const actualVal = roundOffNoise(refVal / scale);
   let formatted: string;
   if (actualVal >= 100) {
     formatted = Math.round(actualVal).toLocaleString('en-US');
   } else if (actualVal >= 1) {
     formatted = Number.isInteger(actualVal) ? actualVal.toString() : actualVal.toFixed(1);
   } else {
-    formatted = actualVal.toFixed(2);
+    formatted = `${Number(actualVal.toPrecision(2))}`;
   }
   return options.isTop ? `${formatted} flights` : formatted;
 }

@@ -1,13 +1,13 @@
 import {
   DENSITY_COLORBAR_GRADIENT,
-  densityLegendTickValues,
+  densityLegendTicks,
   FLOAT16_TO_FLOAT32_LUT,
   formatDensityLegendTick,
   formatImpactLegendTick,
   getLodForZoom,
   gridLogScale,
   IMPACT_COLORBAR_GRADIENT,
-  impactLegendTickValues,
+  impactLegendTicks,
   impactLogFloor,
   IMPACT_LOG_DECADES,
   impactLegendTitle,
@@ -50,31 +50,33 @@ describe('geo_raster_utils', () => {
       ).toBeUndefined();
     });
 
-    it('places impact ticks where the renderer puts their colour', () => {
+    it('places impact ticks at displayed powers of ten where the renderer puts their colour', () => {
       const valueMax = 1e10;
-      const ticks = impactLegendTickValues(valueMax);
-      expect(ticks.length).toBe(11);
-      expect(ticks[0]).toBeCloseTo(valueMax, -2);
-      expect(ticks[5]).toBe(0);
-      expect(ticks[10]).toBeCloseTo(-valueMax, -2);
+      const tonnesPerMj = 4.95e-7; // arbitrary non-decade factor
+      const ticks = impactLegendTicks(valueMax, tonnesPerMj);
       const logScale = gridLogScale(valueMax);
       const logFloor = impactLogFloor(valueMax);
       expect(logScale - logFloor).toBeCloseTo(IMPACT_LOG_DECADES, 9);
-      ticks.forEach((v, k) => {
-        // Renderer: norm = 0.5 +/- 0.5 * (log10(|v| + 1) - logFloor) /
-        // (logScale - logFloor); the bar shows norm 1 at the top, so position
-        // k / 10 must equal 1 - norm.
-        if (v === 0) {
-          expect(k).toBe(5);
-          return;
-        }
-        const fraction = (Math.log10(Math.abs(v) + 1) - logFloor) / (logScale - logFloor);
-        const norm = 0.5 + Math.sign(v) * 0.5 * fraction;
-        expect(1 - norm).toBeCloseTo(k / 10, 9);
+      const zeroIdx = ticks.findIndex((t) => t.refVal === 0);
+      expect(ticks[zeroIdx].position).toBe(0.5);
+      // Symmetric about zero.
+      expect(ticks.length).toBe(2 * zeroIdx + 1);
+      ticks.forEach(({ refVal, position }, k) => {
+        if (k > 0) expect(position).toBeGreaterThan(ticks[k - 1].position);
+        if (refVal === 0) return;
+        // Displayed value is an exact power of ten.
+        const displayed = Math.abs(refVal) * tonnesPerMj;
+        expect(Math.log10(displayed)).toBeCloseTo(Math.round(Math.log10(displayed)), 9);
+        // Renderer: norm = 0.5 +/- 0.5 * fraction; the bar shows norm 1 at the top.
+        const fraction = (Math.log10(Math.abs(refVal) + 1) - logFloor) / (logScale - logFloor);
+        expect(fraction).toBeGreaterThan(0);
+        expect(fraction).toBeLessThanOrEqual(1);
+        expect(1 - (0.5 + Math.sign(refVal) * 0.5 * fraction)).toBeCloseTo(position, 9);
       });
-      // Each tick between zero and the top is one decade apart.
-      expect(ticks[4] / 1e6).toBeCloseTo(1, 5);
-      expect(ticks[1] / 1e9).toBeCloseTo(1, 5);
+      // 1e10 MJ * 4.95e-7 = 4950 t: top tick is 1 kt, then one per decade.
+      expect(formatImpactLegendTick(ticks[0].refVal, 1, tonnesPerMj)).toBe('+1 kt');
+      expect(formatImpactLegendTick(ticks[1].refVal, 1, tonnesPerMj)).toBe('+100 t');
+      expect(formatImpactLegendTick(ticks[2].refVal, 1, tonnesPerMj)).toBe('+10 t');
     });
 
     it('spans every decade when valueMax is within IMPACT_LOG_DECADES of 1', () => {
@@ -82,16 +84,26 @@ describe('geo_raster_utils', () => {
       expect(impactLogFloor(1e10)).toBeCloseTo(Math.log10(1e10 + 1) - IMPACT_LOG_DECADES, 9);
     });
 
-    it('places density ticks where the renderer puts their colour', () => {
+    it('places density ticks at displayed powers of ten where the renderer puts their colour', () => {
       const valueMax = 2.5e6;
-      const ticks = densityLegendTickValues(valueMax);
-      expect(ticks.length).toBe(9);
-      expect(ticks[0]).toBeCloseTo(valueMax, 3);
-      expect(ticks[8]).toBe(0);
+      const resolutionScale = 4;
+      const ticks = densityLegendTicks(valueMax, 1 / resolutionScale);
       const logScale = gridLogScale(valueMax);
-      ticks.forEach((v, k) => {
-        expect(1 - Math.log10(v + 1) / logScale).toBeCloseTo(k / 8, 9);
+      expect(ticks[ticks.length - 1]).toEqual({ refVal: 0, position: 1 });
+      ticks.forEach(({ refVal, position }, k) => {
+        if (k > 0) expect(position).toBeGreaterThan(ticks[k - 1].position);
+        if (refVal === 0) return;
+        const displayed = refVal / resolutionScale;
+        expect(Math.log10(displayed)).toBeCloseTo(Math.round(Math.log10(displayed)), 9);
+        // Renderer: norm = log10(v + 1) / logScale; the bar shows norm 1 at the top.
+        expect(1 - Math.log10(refVal + 1) / logScale).toBeCloseTo(position, 9);
       });
+      // 2.5e6 / 4 = 625,000 flights per cell at most: top tick is 100,000; 0.1
+      // would sit almost on the zero label, so it is dropped.
+      const labels = ticks.map(({ refVal }, k) =>
+        formatDensityLegendTick(refVal, resolutionScale, { isTop: k === 0 })
+      );
+      expect(labels).toEqual(['100,000 flights', '10,000', '1,000', '100', '10', '1', '0 flights']);
     });
 
     it('derives CSS colorbar gradients from the raster palette stops', () => {
