@@ -251,6 +251,14 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     [setFilters]
   );
 
+  const handleSelectCountryAndFir = useCallback(
+    (country: string, firId: string) => {
+      handleSelectCountry(country);
+      setSelectedFirId(firId);
+    },
+    [handleSelectCountry]
+  );
+
   const handleMapFeatureClick = useCallback(
     (firCandidates: readonly FirFeature[], countryCandidates: readonly WorldCountryFeature[]) => {
       const clickedCountry = findNewCountrySelection(countryCandidates, currentCountryRef.current);
@@ -1107,7 +1115,11 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
       <div className="regional-dashboard__header">
         <LogoWithTitle />
 
-        <RegionalFilterControls onChange={handleFilterChange} />
+        <RegionalFilterControls
+          onChange={handleFilterChange}
+          selectedFirId={selectedFirId}
+          onSelectFir={handleSelectCountryAndFir}
+        />
       </div>
 
       <div className="regional-dashboard__header-border" />

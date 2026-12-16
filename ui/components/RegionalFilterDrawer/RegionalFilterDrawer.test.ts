@@ -1,5 +1,6 @@
 import { CountryOption, clearCountryDataCache } from '../../utils/country_metadata';
 import {
+  buildPickerRows,
   COUNTRY_LIST_ERROR_TEXT,
   COUNTRY_LIST_LOADING_TEXT,
   emptyCountryListMessage,
@@ -118,6 +119,59 @@ describe('RegionalFilterDrawer Unit Tests', () => {
         'Northern Cyprus'
       );
       expect(resolveSelectedCountryName('Somaliland', sentinelCountries)).toBe('Somaliland');
+    });
+  });
+
+  describe('buildPickerRows', () => {
+    const countries: CountryOption[] = [
+      { name: 'Canada', isoA2: 'CA' },
+      { name: 'United States', isoA2: 'US' },
+      { name: 'Mexico', isoA2: 'MX' },
+    ];
+    const firs: Record<string, { firId: string; label: string }[]> = {
+      CA: [
+        { firId: 'CZEG_EDMONTON', label: 'FIR EDMONTON (CZEG)' },
+        { firId: 'CZVR_VANCOUVER', label: 'FIR VANCOUVER (CZVR)' },
+      ],
+      US: [{ firId: 'KZAK_OAKLAND', label: 'FIR OAKLAND (KZAK)' }],
+      MX: [],
+    };
+    const firsForCountry = (c: CountryOption) => firs[c.isoA2] ?? [];
+    const describeRows = (rows: ReturnType<typeof buildPickerRows>) =>
+      rows.map((r) => (r.kind === 'country' ? r.country.name : `- ${r.fir.firId}`));
+
+    it('lists sorted countries only without a FIR lookup', () => {
+      expect(describeRows(buildPickerRows(countries, ''))).toEqual([
+        'Canada',
+        'Mexico',
+        'United States',
+      ]);
+    });
+
+    it('nests each country FIRs beneath it', () => {
+      expect(describeRows(buildPickerRows(countries, '', firsForCountry))).toEqual([
+        'Canada',
+        '- CZEG_EDMONTON',
+        '- CZVR_VANCOUVER',
+        'Mexico',
+        'United States',
+        '- KZAK_OAKLAND',
+      ]);
+    });
+
+    it('keeps all FIRs of a matching country', () => {
+      expect(describeRows(buildPickerRows(countries, 'canada', firsForCountry))).toEqual([
+        'Canada',
+        '- CZEG_EDMONTON',
+        '- CZVR_VANCOUVER',
+      ]);
+    });
+
+    it('keeps only matching FIRs under their country', () => {
+      expect(describeRows(buildPickerRows(countries, 'vancouver', firsForCountry))).toEqual([
+        'Canada',
+        '- CZVR_VANCOUVER',
+      ]);
     });
   });
 });

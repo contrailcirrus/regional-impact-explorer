@@ -5,7 +5,7 @@ import { resolveCountryIdentifier } from '../../../utils/country_metadata';
 import type { SearchableCountryPickerProps } from '../RegionalFilterDrawer.types';
 import {
   resolveSelectedCountryName,
-  filterCountryOptions,
+  buildPickerRows,
   COUNTRY_LIST_LOADING_TEXT,
   emptyCountryListMessage,
 } from '../utils/utils';
@@ -18,6 +18,9 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
   onSelect,
   onOpen,
   onSearchCommit,
+  firsForCountry,
+  selectedFirId,
+  onSelectFir,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -32,10 +35,36 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
     [countryList, selectedCountry, listStatus]
   );
 
-  const sortedCountries = useMemo(
-    () => filterCountryOptions(countryList, search),
-    [countryList, search]
+  const rows = useMemo(
+    () => buildPickerRows(countryList, search, firsForCountry),
+    [countryList, search, firsForCountry]
   );
+
+  const selUpper = selectedCountry.trim().toUpperCase();
+  const selFirUpper = (selectedFirId ?? '').trim().toUpperCase();
+
+  const selectedFirLabel = useMemo(() => {
+    if (!firsForCountry || !selFirUpper) return null;
+    const country = countryList.find(
+      (c) => resolveCountryIdentifier(c.isoA2, c.name).toUpperCase() === selUpper
+    );
+    if (!country) return null;
+    return (
+      firsForCountry(country).find((fir) => fir.firId.toUpperCase() === selFirUpper)?.label ?? null
+    );
+  }, [countryList, firsForCountry, selFirUpper, selUpper]);
+
+  const selectRow = (index: number) => {
+    const row = rows[index];
+    if (!row) return;
+    const countryIdentifier = resolveCountryIdentifier(row.country.isoA2, row.country.name);
+    if (row.kind === 'fir' && onSelectFir) {
+      onSelectFir(countryIdentifier, row.fir.firId);
+    } else {
+      onSelect(countryIdentifier);
+    }
+    setIsOpen(false);
+  };
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -71,21 +100,13 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setSelectedIndex((prev) => Math.min(prev + 1, sortedCountries.length - 1));
+      setSelectedIndex((prev) => Math.min(prev + 1, rows.length - 1));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setSelectedIndex((prev) => Math.max(prev - 1, 0));
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (sortedCountries[selectedIndex]) {
-        onSelect(
-          resolveCountryIdentifier(
-            sortedCountries[selectedIndex].isoA2,
-            sortedCountries[selectedIndex].name
-          )
-        );
-        setIsOpen(false);
-      }
+      selectRow(selectedIndex);
       commitSearch();
     } else if (e.key === 'Escape') {
       setIsOpen(false);
@@ -98,8 +119,6 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
     lastCommittedSearchRef.current = query;
     onSearchCommit?.();
   };
-
-  const selUpper = selectedCountry.trim().toUpperCase();
 
   return (
     <div ref={containerRef} className="searchable-country-picker">
@@ -130,7 +149,7 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
               : ''
           }`}
         >
-          {selectedCountryName}
+          {selectedFirLabel ? `${selectedCountryName} — ${selectedFirLabel}` : selectedCountryName}
         </span>
         <DownOutlined aria-hidden="true" className="searchable-country-picker__caret" />
       </Flex>
@@ -143,7 +162,7 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
               name="country-search"
               type="text"
               autoComplete="off"
-              placeholder="Search country..."
+              placeholder={firsForCountry ? 'Search country or FIR...' : 'Search country...'}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -154,34 +173,46 @@ export const SearchableCountryPicker: React.FC<SearchableCountryPickerProps> = (
             />
           </div>
           <div className="searchable-country-picker__list">
-            {sortedCountries.length === 0 ? (
+            {rows.length === 0 ? (
               <div role="status" aria-live="polite" className="searchable-country-picker__empty">
                 {countryList.length === 0
                   ? emptyCountryListMessage(listStatus)
                   : emptyCountryListMessage('ready')}
               </div>
             ) : (
-              sortedCountries.map((country, index) => {
+              rows.map((row, index) => {
+                const { country } = row;
                 const countryIdentifier = resolveCountryIdentifier(country.isoA2, country.name);
-                const isSelected =
+                const isSelectedCountry =
                   selUpper === countryIdentifier.toUpperCase() ||
                   selUpper === country.name.trim().toUpperCase();
+                const isFir = row.kind === 'fir';
+                const isSelected = isFir
+                  ? isSelectedCountry && row.fir.firId.toUpperCase() === selFirUpper
+                  : isSelectedCountry && !(firsForCountry && selectedFirLabel);
                 const isHighlighted = index === selectedIndex;
                 return (
                   <div
-                    key={`${country.isoA2}_${country.name}`}
+                    key={
+                      isFir
+                        ? `${country.isoA2}_${country.name}_${row.fir.firId}`
+                        : `${country.isoA2}_${country.name}`
+                    }
                     onClick={() => {
-                      onSelect(countryIdentifier);
-                      setIsOpen(false);
+                      selectRow(index);
                     }}
                     onMouseEnter={() => {
                       setSelectedIndex(index);
                     }}
                     className={`searchable-country-picker__option${
-                      isSelected ? ' searchable-country-picker__option--selected' : ''
-                    }${isHighlighted ? ' searchable-country-picker__option--highlighted' : ''}`}
+                      isFir ? ' searchable-country-picker__option--fir' : ''
+                    }${
+                      !isFir && firsForCountry ? ' searchable-country-picker__option--group' : ''
+                    }${isSelected ? ' searchable-country-picker__option--selected' : ''}${
+                      isHighlighted ? ' searchable-country-picker__option--highlighted' : ''
+                    }`}
                   >
-                    <span>{country.name}</span>
+                    <span>{isFir ? `— ${row.fir.label}` : country.name}</span>
                     {isSelected && <span className="searchable-country-picker__check">✓</span>}
                   </div>
                 );

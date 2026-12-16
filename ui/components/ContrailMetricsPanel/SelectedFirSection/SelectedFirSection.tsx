@@ -1,4 +1,4 @@
-import { Flex } from 'antd';
+import { Button, Flex } from 'antd';
 import type { MouseEvent } from 'react';
 import {
   getManagingCountriesForFir,
@@ -23,6 +23,8 @@ import {
   RankClickableBadge,
 } from '../../MetricsPanelWidgets';
 import { useFilters } from '../../../hooks/useFilters';
+import { usePlausible } from '../../../hooks/usePlausible/usePlausible';
+import { useViewMode } from '../../../hooks/useViewMode';
 import { TemporalImpactHeatmap } from '../../TemporalImpactHeatmap/TemporalImpactHeatmap';
 import type { MetricDetailsSection } from '../MetricDetailsToggle.types';
 
@@ -32,6 +34,10 @@ interface SelectedFirSectionProps {
   readonly computedFirIdx: number;
   readonly firRankDenominator: number | null;
   readonly gwpLabel: string;
+  /** Name shown when the selected country controls no FIRs. */
+  readonly countryDisplayName: string;
+  /** While true, an empty FIR list is not yet reported as "no FIRs". */
+  readonly isLoading: boolean;
   readonly onSelectFir?: (firId: string | null) => void;
   readonly onSelectIdx: (idx: number) => void;
   readonly onSelectCountry?: (countryName: string) => void;
@@ -57,6 +63,8 @@ export const SelectedFirSection: React.FC<SelectedFirSectionProps> = ({
   computedFirIdx,
   firRankDenominator,
   gwpLabel,
+  countryDisplayName,
+  isLoading,
   onSelectFir,
   onSelectIdx,
   onSelectCountry,
@@ -65,6 +73,8 @@ export const SelectedFirSection: React.FC<SelectedFirSectionProps> = ({
   openYoYSeries,
 }) => {
   const { filters } = useFilters();
+  const { setViewMode } = useViewMode();
+  const emitEvent = usePlausible();
   return (
     <>
       {/* Selected FIR Section: New Tile with Selected FIR Heading */}
@@ -264,7 +274,37 @@ export const SelectedFirSection: React.FC<SelectedFirSectionProps> = ({
             />
           </div>
         </>
-      ) : null}
+      ) : isLoading ? null : (
+        <>
+          <Flex align="center" className="contrail-metrics-panel__heading">
+            <span className="contrail-metrics-panel__heading-marker" />
+            <div className="contrail-metrics-panel__heading-title">{countryDisplayName}</div>
+          </Flex>
+          <div className="contrail-metrics-panel__tile">
+            <Flex
+              vertical
+              align="center"
+              justify="center"
+              role="status"
+              className="contrail-metrics-panel__empty-firs"
+            >
+              <span>
+                {countryDisplayName} doesn&apos;t control any FIRs, so there are no FIR metrics to
+                show.
+              </span>
+              <Button
+                type="link"
+                onClick={() => {
+                  setViewMode('country');
+                  emitEvent('metrics-view-mode-select', { 'view-mode': 'country' });
+                }}
+              >
+                See {countryDisplayName} in Country view
+              </Button>
+            </Flex>
+          </div>
+        </>
+      )}
     </>
   );
 };

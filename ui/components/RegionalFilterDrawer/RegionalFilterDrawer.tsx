@@ -4,9 +4,10 @@
  */
 
 import { Flex, Segmented, Select } from 'antd';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   CountryListStatus,
+  getFirRecordsForCountry,
   CountryOption,
   fetchCountriesFromBackend,
   getAllCountries,
@@ -20,11 +21,17 @@ import './RegionalFilterDrawer.scss';
 import { SearchableCountryPicker } from './SearchableCountryPicker';
 import type { RegionalFilterProps, RegionalMetricsViewMode } from './RegionalFilterDrawer.types';
 import { parseSelectedYear, reconcileSelectedYear } from './utils/utils';
+import type { PickerFirOption } from './utils/utils';
+import { formatFirDisplayName } from '../../utils/metric_formatters/metric_formatters';
 import { useFilters } from '../../hooks/useFilters';
 import { useViewMode } from '../../hooks/useViewMode';
 import { usePlausible } from '../../hooks/usePlausible/usePlausible';
 
-const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ onChange }) => {
+const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({
+  onChange,
+  selectedFirId,
+  onSelectFir,
+}) => {
   const { filters } = useFilters();
   const { viewMode, setViewMode } = useViewMode();
   const emitEvent = usePlausible();
@@ -33,6 +40,8 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ onChange }
   const [availableYears, setAvailableYears] = useState<readonly number[]>(() =>
     getAvailableYears()
   );
+  // Bumped on every country/FIR cache update so FIR rows are rebuilt.
+  const [cacheTick, setCacheTick] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -43,6 +52,7 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ onChange }
         setAvailableYears(getAvailableYears());
         setCountryList(getAllCountries());
         setListStatus(getCountryListStatus());
+        setCacheTick((prev) => prev + 1);
       }
     });
     return () => {
@@ -82,6 +92,33 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ onChange }
     }
   };
 
+  // FIR records come back sorted by impact (highest first), matching the
+  // metrics panel's FIR chips.
+  const firsForCountry = useCallback(
+    (country: CountryOption): readonly PickerFirOption[] =>
+      getFirRecordsForCountry(country.isoA2 || country.name, filters.year, filters.gwp).map(
+        (fir) => ({
+          firId: fir.firId,
+          label: formatFirDisplayName(fir.firName, fir.firIcao),
+        })
+      ),
+    // cacheTick: FIR records arrive after the country list.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [filters.year, filters.gwp, cacheTick]
+  );
+
+  const handleFirSelect = (country: string, firId: string) => {
+    if (country.trim().toUpperCase() !== filters.country.trim().toUpperCase()) {
+      emitEvent('country-filter-select', { country, source: 'filter-bar' });
+    }
+    if (firId.toUpperCase() !== (selectedFirId ?? '').toUpperCase()) {
+      emitEvent('fir-select', { 'fir-id': firId, source: 'filter-bar' });
+    }
+    onSelectFir?.(country, firId);
+  };
+
+  const isFirPicker = viewMode === 'fir' && onSelectFir !== undefined;
+
   const handleYearChange = (selectedYearValue: number) => {
     const selectedYear = parseSelectedYear(selectedYearValue);
     if (selectedYear !== null) {
@@ -119,6 +156,9 @@ const RegionalFilterControlsInner: React.FC<RegionalFilterProps> = ({ onChange }
           onSelect={handleCountrySelect}
           onOpen={() => emitEvent('country-picker-open', { source: 'filter-bar' })}
           onSearchCommit={() => emitEvent('country-search-use')}
+          firsForCountry={isFirPicker ? firsForCountry : undefined}
+          selectedFirId={isFirPicker ? selectedFirId : undefined}
+          onSelectFir={isFirPicker ? handleFirSelect : undefined}
         />
       </Flex>
 

@@ -102,3 +102,56 @@ export function filterCountryOptions(
   }
   return isAlreadySorted ? filtered : filtered.sort((a, b) => a.name.localeCompare(b.name));
 }
+
+/** A FIR listed under its controlling country in the picker. */
+export interface PickerFirOption {
+  readonly firId: string;
+  readonly label: string;
+}
+
+/** One row of the picker menu: a country, or a FIR nested under one. */
+export type PickerRow =
+  | { readonly kind: 'country'; readonly country: CountryOption }
+  | {
+      readonly kind: 'fir';
+      readonly country: CountryOption;
+      readonly fir: PickerFirOption;
+    };
+
+/**
+ * Builds the picker rows for `search`. Without `firsForCountry` this is the
+ * plain country list. With it, each country is followed by its FIRs: a country
+ * whose name matches keeps all its FIRs, otherwise only the FIRs whose label
+ * matches are kept, under their country.
+ * @visibleForTesting
+ */
+export function buildPickerRows(
+  countryList: readonly CountryOption[],
+  search: string,
+  firsForCountry?: (country: CountryOption) => readonly PickerFirOption[]
+): PickerRow[] {
+  if (!firsForCountry) {
+    return filterCountryOptions(countryList, search).map((country) => ({
+      kind: 'country',
+      country,
+    }));
+  }
+  const normalizedSearch = search.trim().toLowerCase();
+  const matchingCountries = new Set(filterCountryOptions(countryList, search));
+  const rows: PickerRow[] = [];
+  for (const country of filterCountryOptions(countryList, '')) {
+    const countryMatches = matchingCountries.has(country);
+    const firs = firsForCountry(country).filter(
+      (fir) =>
+        countryMatches ||
+        fir.label.toLowerCase().includes(normalizedSearch) ||
+        fir.firId.toLowerCase().includes(normalizedSearch)
+    );
+    if (!countryMatches && firs.length === 0) continue;
+    rows.push({ kind: 'country', country });
+    for (const fir of firs) {
+      rows.push({ kind: 'fir', country, fir });
+    }
+  }
+  return rows;
+}

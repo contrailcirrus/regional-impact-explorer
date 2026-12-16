@@ -112,6 +112,15 @@
     min-height: 32px;
     padding: 5px var(--spacing-3);
 
+    &--group {
+      font-weight: 600;
+    }
+
+    &--fir {
+      font-size: 13px;
+      padding-left: var(--spacing-5);
+    }
+
     &--highlighted {
       background-color: var(--color-emphasis-subtle);
     }
