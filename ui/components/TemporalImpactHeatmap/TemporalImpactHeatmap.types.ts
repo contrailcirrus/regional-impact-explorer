@@ -63,7 +63,11 @@ export interface HeatmapSvgGridProps {
   } | null;
   readonly onCellHover: (cell: HeatmapCell) => void;
   readonly onCellLeave: () => void;
-  readonly hideAxes?: boolean;
+  /**
+   * Draws light axes (an hour label every two hours, month initials) instead
+   * of the full axes, for the small input charts.
+   */
+  readonly compactAxes?: boolean;
   readonly horizontalColorbar?: boolean;
   readonly gridHeight?: number;
 }
@@ -86,6 +90,16 @@ export interface HeatmapXAxisAndTitleProps {
   readonly xScale: (monthStr: string) => number | undefined;
   readonly cellWidth: number;
   readonly title: string;
+}
+
+export interface HeatmapCompactAxesProps {
+  readonly monthLabels: readonly string[];
+  readonly hourLabels: readonly string[];
+  readonly xScale: (monthStr: string) => number | undefined;
+  readonly yScale: (hourStr: string) => number | undefined;
+  readonly cellWidth: number;
+  readonly cellHeight: number;
+  readonly gridHeight: number;
 }
 
 export interface HeatmapYAxisProps {

@@ -85,6 +85,10 @@
     text-anchor: start;
   }
 
+  &__x-tick--compact {
+    text-anchor: middle;
+  }
+
   &__y-tick {
     fill: var(--color-text-secondary);
     font-family: monospace;
@@ -263,6 +267,19 @@
 
     .temporal-heatmap__chart-title {
       font-size: 21px;
+    }
+
+    // Kept small so the axes stay secondary to the cells.
+    .temporal-heatmap__compact-axes {
+      .temporal-heatmap__x-tick,
+      .temporal-heatmap__y-tick {
+        font-size: 10px;
+      }
+
+      .temporal-heatmap__axis-title {
+        font-size: 10.5px;
+        font-weight: 500;
+      }
     }
 
     .temporal-heatmap__legend-tick {

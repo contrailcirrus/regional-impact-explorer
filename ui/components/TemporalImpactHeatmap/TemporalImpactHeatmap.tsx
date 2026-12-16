@@ -514,7 +514,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               hoveredCoord={hoveredCoord}
               onCellHover={handleCellHover}
               onCellLeave={handleCellLeave}
-              hideAxes
+              compactAxes
               horizontalColorbar
               gridHeight={216}
             />
@@ -538,7 +538,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               hoveredCoord={hoveredCoord}
               onCellHover={handleCellHover}
               onCellLeave={handleCellLeave}
-              hideAxes
+              compactAxes
               horizontalColorbar
               gridHeight={216}
             />

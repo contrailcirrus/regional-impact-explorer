@@ -1009,6 +1009,12 @@ export const HEATMAP_MARGIN = {
 export const HEATMAP_GRID_WIDTH = 250;
 
 /**
+ * Left and bottom margins in SVG user units around a grid drawn with compact
+ * axes (`HeatmapCompactAxes`): room for the hour ticks and titles.
+ */
+export const COMPACT_AXES_MARGIN = { left: 30, bottom: 30 } as const;
+
+/**
  * Height in SVG user units of the 24-hour cell grid area (12px per hourly row).
  */
 export const HEATMAP_GRID_HEIGHT = 288;
