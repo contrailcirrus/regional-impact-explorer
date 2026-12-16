@@ -56,6 +56,7 @@ import './TemporalImpactHeatmap.scss';
 import { HeatmapHoverTable } from './HeatmapHoverTable';
 import { SigmoidMidpointSlider } from './SigmoidMidpointSlider';
 import { HeatmapSvgGrid } from './HeatmapSvgGrid';
+import { HeatmapFlowConnector } from './HeatmapFlowConnector';
 import type { TemporalImpactHeatmapProps } from './TemporalImpactHeatmap.types';
 import { useFilters } from '../../hooks/useFilters';
 import { usePlausible } from '../../hooks/usePlausible/usePlausible';
@@ -96,6 +97,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   const [impactMidpoint, setImpactMidpoint] = useState<number>(DEFAULT_IMPACT_PERCENTILE_MIDPOINT);
 
   const hoverClearRafRef = useRef<number | null>(null);
+  const chartsRef = useRef<HTMLDivElement | null>(null);
 
   const activeGwp = filters.gwp;
 
@@ -495,7 +497,8 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
 
       {/* 2-column layout: stacked input heatmaps on the left, vertically
          centered Contrail Avoidance Opportunity heatmap on the right */}
-      <div className="temporal-heatmap__charts">
+      <div className="temporal-heatmap__charts" ref={chartsRef}>
+        <HeatmapFlowConnector containerRef={chartsRef} layoutKey={temporalData} />
         <div className="temporal-heatmap__inputs-column">
           <div className="temporal-heatmap__input-item">
             <HeatmapSvgGrid
@@ -546,27 +549,34 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
         </div>
 
         <div className="temporal-heatmap__primary-column">
-          <HeatmapSvgGrid
-            temporalData={temporalData}
-            matrix={activeImpactMatrix}
-            daysInMonths={daysInMonths}
-            monthLabels={monthLabels}
-            hourLabels={hourLabels}
-            title="Contrail avoidance opportunity"
-            unitLabel="Avoidance opportunity (0 = low, 1 = high)"
-            gradientId="gradient-opportunity-algae"
-            colorPalette={OPPORTUNITY_PALETTE}
-            mode="opportunity"
-            scoreMatrix={opportunityData.matrix}
-            congestionMatrix={opportunityData.congestionMatrix}
-            normImpactMatrix={opportunityData.normImpactMatrix}
-            rawCongestionMatrix={opportunityData.rawCongestionMatrix}
-            impactPercentileMatrix={opportunityData.impactPercentileMatrix}
-            hoveredCoord={hoveredCoord}
-            onCellHover={handleCellHover}
-            onCellLeave={handleCellLeave}
-            horizontalColorbar
-          />
+          {/* The result chart, set apart on its own panel; the sliders below it
+             act on all three charts */}
+          <div className="temporal-heatmap__result-panel">
+            <HeatmapSvgGrid
+              temporalData={temporalData}
+              matrix={activeImpactMatrix}
+              daysInMonths={daysInMonths}
+              monthLabels={monthLabels}
+              hourLabels={hourLabels}
+              title="Contrail avoidance opportunity"
+              unitLabel="Avoidance opportunity (0 = low, 1 = high)"
+              gradientId="gradient-opportunity-algae"
+              colorPalette={OPPORTUNITY_PALETTE}
+              mode="opportunity"
+              scoreMatrix={opportunityData.matrix}
+              congestionMatrix={opportunityData.congestionMatrix}
+              normImpactMatrix={opportunityData.normImpactMatrix}
+              rawCongestionMatrix={opportunityData.rawCongestionMatrix}
+              impactPercentileMatrix={opportunityData.impactPercentileMatrix}
+              hoveredCoord={hoveredCoord}
+              onCellHover={handleCellHover}
+              onCellLeave={handleCellLeave}
+              horizontalColorbar
+              // Shorter than the default so the result doesn't tower over
+              // the two input charts beside it.
+              gridHeight={240}
+            />
+          </div>
           <div className="temporal-heatmap__opportunity-sliders">
             <div className="temporal-heatmap__sliders-title">Choose which hours to target</div>
             <div className="temporal-heatmap__sliders-hint">

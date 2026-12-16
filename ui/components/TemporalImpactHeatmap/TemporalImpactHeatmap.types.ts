@@ -90,6 +90,10 @@ export interface HeatmapXAxisAndTitleProps {
   readonly xScale: (monthStr: string) => number | undefined;
   readonly cellWidth: number;
   readonly title: string;
+  /** Height in SVG user units of the cell grid the axis sits under. */
+  readonly gridHeight: number;
+  /** Horizontal centre of the chart title, in grid coordinates. */
+  readonly titleX: number;
 }
 
 export interface HeatmapCompactAxesProps {
@@ -106,6 +110,8 @@ export interface HeatmapYAxisProps {
   readonly hourLabels: readonly string[];
   readonly yScale: (hourStr: string) => number | undefined;
   readonly cellHeight: number;
+  /** Height in SVG user units of the cell grid the axis runs beside. */
+  readonly gridHeight: number;
 }
 
 export interface HeatmapColorbarLegendProps {

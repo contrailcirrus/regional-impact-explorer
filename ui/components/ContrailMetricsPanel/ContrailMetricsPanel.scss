@@ -51,6 +51,9 @@
     &--selected-fir,
     &--temporal {
       margin-top: var(--spacing-4);
+      // The column already pads the panel, so these tiles keep a thin inset
+      // and leave the width to the heatmaps.
+      padding: var(--spacing-4) var(--spacing-2);
     }
   }
 

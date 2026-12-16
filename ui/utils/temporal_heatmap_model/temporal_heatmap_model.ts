@@ -1002,7 +1002,7 @@ export const HEATMAP_MARGIN = {
   top: 40,
   right: 78,
   bottom: 68,
-  left: 60,
+  left: 48,
 } as const;
 
 /** Width in SVG user units of the 12-month cell grid area. */
@@ -1194,4 +1194,81 @@ export function resolveHeatmapCellFill(
   return !Number.isFinite(cell.val) || cell.val <= 0
     ? HEATMAP_ZERO_IMPACT_FILL
     : colorScale(cell.val);
+}
+
+/**
+ * Selector for the invisible rect that `HeatmapSvgGrid` draws over its cell
+ * grid; `HeatmapFlowConnector` measures these to place its lines.
+ */
+export const FLOW_CONNECTOR_GRID_SELECTOR = '.temporal-heatmap__grid-bounds';
+
+/** Gap in pixels between a chart's edge and the connector line. */
+const FLOW_CONNECTOR_INSET = 4;
+
+/** Corner radius in pixels where a branch turns toward the junction. */
+const FLOW_CONNECTOR_CORNER_RADIUS = 6;
+
+/** The page-space box of an element, as `getBoundingClientRect` gives it. */
+export interface FlowConnectorRect {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+/** SVG paths, in the container's coordinates, of the input-to-result connector. */
+export interface FlowConnectorGeometry {
+  /** One path per input chart, from its right edge to the junction. */
+  readonly branchPaths: readonly string[];
+  /** From the junction to the opportunity chart; carries the arrowhead. */
+  readonly trunkPath: string;
+  readonly junction: { readonly x: number; readonly y: number };
+}
+
+/**
+ * Lays out the connector from the two input charts to the opportunity chart.
+ * Each branch leaves its input grid at mid-height, turns at the middle of the
+ * gap between the columns, and meets the others level with the middle of the
+ * opportunity grid, where the trunk carries on to the chart. Returns null when
+ * the opportunity chart is not to the right of the inputs, so there is no gap
+ * to draw in.
+ * @visibleForTesting
+ */
+export function computeFlowConnectorGeometry(options: {
+  readonly container: FlowConnectorRect;
+  readonly inputGrids: readonly FlowConnectorRect[];
+  readonly targetGrid: FlowConnectorRect;
+  /** The opportunity chart's panel, whose left edge the arrow stops at. */
+  readonly targetBox: FlowConnectorRect;
+}): FlowConnectorGeometry | null {
+  const { container, inputGrids, targetGrid, targetBox } = options;
+  if (inputGrids.length === 0) return null;
+  const startX =
+    Math.max(...inputGrids.map((r) => r.right)) - container.left + FLOW_CONNECTOR_INSET;
+  const endX = targetBox.left - container.left - FLOW_CONNECTOR_INSET;
+  if (endX - startX < 4 * FLOW_CONNECTOR_INSET) return null;
+  const junctionX = (startX + endX) / 2;
+  const junctionY = (targetGrid.top + targetGrid.bottom) / 2 - container.top;
+  const round = (n: number) => Math.round(n * 10) / 10;
+
+  const branchPaths = inputGrids.map((grid) => {
+    const y = (grid.top + grid.bottom) / 2 - container.top;
+    const dy = junctionY - y;
+    const r = Math.min(FLOW_CONNECTOR_CORNER_RADIUS, Math.abs(dy), junctionX - startX);
+    if (r < 0.5) {
+      return `M${round(startX)},${round(y)} H${round(junctionX)}`;
+    }
+    const dir = Math.sign(dy);
+    return (
+      `M${round(startX)},${round(y)} H${round(junctionX - r)} ` +
+      `Q${round(junctionX)},${round(y)} ${round(junctionX)},${round(y + dir * r)} ` +
+      `V${round(junctionY)}`
+    );
+  });
+
+  return {
+    branchPaths,
+    trunkPath: `M${round(junctionX)},${round(junctionY)} H${round(endX)}`,
+    junction: { x: round(junctionX), y: round(junctionY) },
+  };
 }

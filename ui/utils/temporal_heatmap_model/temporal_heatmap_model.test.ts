@@ -13,6 +13,7 @@ import {
   MAX_SIGMOID_MIDPOINT,
   MIN_SIGMOID_MIDPOINT,
 } from '../opportunity_scale/opportunity_scale';
+import { computeFlowConnectorGeometry } from './temporal_heatmap_model';
 import {
   buildHeatmapCells,
   buildTemporalApiUrl,
@@ -1410,5 +1411,52 @@ describe('formatHatchLegendText', () => {
     expect(
       formatHatchLegendText({ source: 'rawCongestion', comparison: 'below', threshold: 0.704 })
     ).toBe('Hatched: above your traffic limit (70% of busiest hour)');
+  });
+});
+
+describe('computeFlowConnectorGeometry', () => {
+  const container = { left: 100, right: 800, top: 50, bottom: 750 };
+  const inputGrids = [
+    { left: 130, right: 370, top: 80, bottom: 280 },
+    { left: 130, right: 370, top: 400, bottom: 600 },
+  ];
+  const targetBox = { left: 410, right: 780, top: 60, bottom: 500 };
+  const targetGrid = { left: 470, right: 740, top: 100, bottom: 400 };
+
+  it('joins both inputs level with the middle of the opportunity grid', () => {
+    const geometry = computeFlowConnectorGeometry({
+      container,
+      inputGrids,
+      targetGrid,
+      targetBox,
+    });
+    // Starts 4px right of the inputs (274) and stops 4px short of the target
+    // panel (306), so the junction sits halfway at 290, level with y = 200.
+    expect(geometry).toEqual({
+      branchPaths: ['M274,130 H284 Q290,130 290,136 V200', 'M274,450 H284 Q290,450 290,444 V200'],
+      trunkPath: 'M290,200 H306',
+      junction: { x: 290, y: 200 },
+    });
+  });
+
+  it('draws a straight branch when an input is level with the junction', () => {
+    const geometry = computeFlowConnectorGeometry({
+      container,
+      inputGrids: [{ left: 130, right: 370, top: 100, bottom: 400 }],
+      targetGrid,
+      targetBox,
+    });
+    expect(geometry?.branchPaths).toEqual(['M274,200 H290']);
+  });
+
+  it('draws nothing when the opportunity chart is not to the right of the inputs', () => {
+    expect(
+      computeFlowConnectorGeometry({
+        container,
+        inputGrids,
+        targetGrid: { ...targetGrid, left: 130 },
+        targetBox: { ...targetBox, left: 130 },
+      })
+    ).toBeNull();
   });
 });

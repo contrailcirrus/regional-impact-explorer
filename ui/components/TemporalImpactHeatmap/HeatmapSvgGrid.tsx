@@ -121,7 +121,7 @@ export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
   }
   const marginTop = compactAxes ? 26 : HEATMAP_MARGIN.top;
   const marginLeft = compactAxes ? COMPACT_AXES_MARGIN.left : HEATMAP_MARGIN.left;
-  const marginRight = horizontalColorbar ? (compactAxes ? 4 : 10) : HEATMAP_MARGIN.right;
+  const marginRight = horizontalColorbar ? 4 : HEATMAP_MARGIN.right;
   const marginBottom = compactAxes ? COMPACT_AXES_MARGIN.bottom : HEATMAP_MARGIN.bottom;
   const totalWidth = HEATMAP_GRID_WIDTH + marginLeft + marginRight;
   const totalHeight = gridHeight + marginTop + marginBottom;
@@ -141,6 +141,14 @@ export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
           </linearGradient>
         </defs>
         <g className="heatmap-grid-group" transform={`translate(${marginLeft}, ${marginTop})`}>
+          {/* Marks the cell area for HeatmapFlowConnector to measure */}
+          <rect
+            className="temporal-heatmap__grid-bounds"
+            width={HEATMAP_GRID_WIDTH}
+            height={gridHeight}
+            fill="none"
+            pointerEvents="none"
+          />
           {cellRectsNode}
           <HeatmapGridOverlays
             outlinePath=""
@@ -169,11 +177,16 @@ export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
                 xScale={scales.xScale}
                 cellWidth={scales.cellWidth}
                 title={title}
+                gridHeight={gridHeight}
+                // Centred on the whole SVG, not the grid, which sits right of
+                // centre past the hour axis.
+                titleX={totalWidth / 2 - marginLeft}
               />
               <HeatmapYAxis
                 hourLabels={hourLabels}
                 yScale={scales.yScale}
                 cellHeight={scales.cellHeight}
+                gridHeight={gridHeight}
               />
             </>
           )}
