@@ -74,7 +74,7 @@ describe('MetricsPanelWidgets render', () => {
       expect(screen.getByText('Per capita').closest('[aria-hidden="true"]')).toBeInTheDocument();
     });
 
-    it('shows a More metrics toggle instead of a National GHG tile for FIRs', () => {
+    it('shows only the headline value and rank for FIRs, with no toggle or National GHG tile', () => {
       render(
         <HeroImpactCard
           title="Total contrail warming impact"
@@ -85,16 +85,14 @@ describe('MetricsPanelWidgets render', () => {
             totalCount: 298,
           }}
           variant="fir"
-          optionalMetrics={[{ id: 'additional-fir-metric', label: 'Additional FIR metrics' }]}
+          onAbsoluteRankClick={vi.fn()}
         />
       );
 
       expect(screen.getByText('Total contrail warming impact')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'More metrics' })).toBeInTheDocument();
+      expect(screen.getByText('#2 / 298 global FIRs')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'More metrics' })).not.toBeInTheDocument();
       expect(screen.queryByText('vs. National GHG')).not.toBeInTheDocument();
-
-      fireEvent.click(screen.getByRole('button', { name: 'More metrics' }));
-      expect(screen.getByText('Additional FIR metrics')).toBeInTheDocument();
     });
   });
 

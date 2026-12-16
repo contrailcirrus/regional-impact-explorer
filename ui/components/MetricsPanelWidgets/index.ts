@@ -17,7 +17,6 @@ export { HeroImpactCard } from './HeroImpactCard/HeroImpactCard';
 export type {
   FirChipSelectorProps,
   FirIdentifiable,
-  FirMoreMetricsSectionProps,
   HeroImpactCardProps,
   ModalShellProps,
   RankBadgeColors,

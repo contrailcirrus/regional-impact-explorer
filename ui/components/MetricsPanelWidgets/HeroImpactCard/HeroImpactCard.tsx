@@ -8,7 +8,6 @@ import { MetricValue } from '../MetricValue/MetricValue';
 import { PersonIcon } from '../PersonIcon/PersonIcon';
 import { YoYBadge } from '../YoYBadge/YoYBadge';
 import { RankClickableBadge } from '../RankClickableBadge/RankClickableBadge';
-import { FirMoreMetricsSection } from '../FirMoreMetricsSection/FirMoreMetricsSection';
 import type { HeroImpactCardProps } from '../MetricsPanelWidgets.types';
 import type { MetricGroupItem } from '../MetricGroup/MetricGroup';
 import { hasDisplayValue } from '../utils/utils';
@@ -25,7 +24,6 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
   onNationalGhgRankClick,
   heroIcon,
   optionalMetrics,
-  optionalMetricsContent,
 }) => {
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const { absoluteValue, absoluteYoY, absoluteRank, absoluteRankNum, totalCount } = metrics;
@@ -107,26 +105,6 @@ export const HeroImpactCard: React.FC<HeroImpactCardProps> = ({
           />
         )}
       </Flex>
-
-      {/* For individual FIR cards, render "More metrics" toggle */}
-      {!isCountryVariant && (optionalMetrics?.length || optionalMetricsContent) && (
-        <FirMoreMetricsSection
-          isExpanded={isExpanded}
-          onToggle={() => {
-            const nextExpanded = !isExpanded;
-            setIsExpanded(nextExpanded);
-            onDetailsToggle?.(nextExpanded);
-          }}
-          optionalMetrics={
-            <>
-              {optionalMetrics && optionalMetrics.length > 0 && (
-                <MetricGroup metrics={optionalMetrics} />
-              )}
-              {optionalMetricsContent}
-            </>
-          }
-        />
-      )}
     </div>
   );
 };

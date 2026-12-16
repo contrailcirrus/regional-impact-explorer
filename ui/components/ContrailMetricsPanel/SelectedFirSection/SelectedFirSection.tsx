@@ -26,7 +26,6 @@ import { useFilters } from '../../../hooks/useFilters';
 import { usePlausible } from '../../../hooks/usePlausible/usePlausible';
 import { useViewMode } from '../../../hooks/useViewMode';
 import { TemporalImpactHeatmap } from '../../TemporalImpactHeatmap/TemporalImpactHeatmap';
-import type { MetricDetailsSection } from '../MetricDetailsToggle.types';
 
 interface SelectedFirSectionProps {
   readonly activeFir: FirRecord | null;
@@ -41,7 +40,6 @@ interface SelectedFirSectionProps {
   readonly onSelectFir?: (firId: string | null) => void;
   readonly onSelectIdx: (idx: number) => void;
   readonly onSelectCountry?: (countryName: string) => void;
-  readonly onMetricDetailsToggle: (section: MetricDetailsSection, expanded: boolean) => void;
   readonly openRanking: (
     metricKey: string,
     metricTitle: string,
@@ -68,7 +66,6 @@ export const SelectedFirSection: React.FC<SelectedFirSectionProps> = ({
   onSelectFir,
   onSelectIdx,
   onSelectCountry,
-  onMetricDetailsToggle,
   openRanking,
   openYoYSeries,
 }) => {
@@ -172,8 +169,8 @@ export const SelectedFirSection: React.FC<SelectedFirSectionProps> = ({
                 })()}
               </div>
 
-              {/* Column 2: Total contrail impact + More metrics expandable
-                 section */}
+              {/* Column 2: Total contrail impact, share of controlled FIRs, and
+                 mean radiative forcing */}
               <div className="contrail-metrics-panel__selected-fir-hero">
                 <HeroImpactCard
                   title={`Total contrail impact (${gwpLabel})`}
@@ -188,9 +185,6 @@ export const SelectedFirSection: React.FC<SelectedFirSectionProps> = ({
                     absoluteRankNum: activeFir.co2eRank ?? undefined,
                     totalCount: firRankDenominator ?? undefined,
                   }}
-                  onDetailsToggle={(expanded) =>
-                    onMetricDetailsToggle('FIR total impact', expanded)
-                  }
                   onYoYClick={(e) => {
                     openYoYSeries(
                       'fir_individual_co2e_gwp_tonnes',
@@ -208,57 +202,56 @@ export const SelectedFirSection: React.FC<SelectedFirSectionProps> = ({
                       activeFir.firId
                     );
                   }}
-                  optionalMetricsContent={
-                    <>
-                      {/* Metric 1 (First): Standalone X% of controlled FIRs
-                         impact */}
-                      <div className="contrail-metrics-panel__selected-fir-metric">
-                        <span className="contrail-metrics-panel__selected-fir-label">
-                          Contrail impact of controlled FIRs
-                        </span>
-                        <MetricValue value={activeFir.percentOfFirTotal || '100%'} />
-                      </div>
-
-                      {/* Metric 2 (Second): Contrail mean radiative forcing */}
-                      <div className="contrail-metrics-panel__selected-fir-metric">
-                        <span className="contrail-metrics-panel__selected-fir-label">
-                          Contrail mean radiative forcing
-                        </span>
-                        <div className="contrail-metrics-panel__density-value">
-                          <MetricValue value={formatMwPerSqM(activeFir.meanRfMwPerSqM)} />
-                        </div>
-                        {activeFir.impactDensityRank != null && (
-                          <div className="contrail-metrics-panel__density-rank">
-                            <RankClickableBadge
-                              text={formatRankLabel(
-                                activeFir.impactDensityRank,
-                                firRankDenominator,
-                                'global FIRs'
-                              )}
-                              rankNum={activeFir.impactDensityRank}
-                              totalCount={firRankDenominator ?? undefined}
-                              onClick={(e) => {
-                                openRanking(
-                                  'fir_individual_mean_rf_mw_per_sq_m',
-                                  'Individual FIRs Mean Radiative Forcing',
-                                  e,
-                                  activeFir.firId
-                                );
-                              }}
-                            />
-                          </div>
-                        )}
-                        <span className="contrail-metrics-panel__selected-fir-note">
-                          (area:{' '}
-                          {activeFir.areaSqKm && activeFir.areaSqKm > 0
-                            ? Math.round(activeFir.areaSqKm).toLocaleString() + ' km²'
-                            : 'N/A'}
-                          )
-                        </span>
-                      </div>
-                    </>
-                  }
                 />
+                {/* Shown without a toggle so FIR impact reads at a glance */}
+                <Flex wrap="wrap" className="contrail-metrics-panel__selected-fir-metrics">
+                  {/* Metric 1 (First): Standalone X% of controlled FIRs
+                   impact */}
+                  <div className="contrail-metrics-panel__selected-fir-metric">
+                    <span className="contrail-metrics-panel__selected-fir-label">
+                      Contrail impact of controlled FIRs
+                    </span>
+                    <MetricValue value={activeFir.percentOfFirTotal || '100%'} />
+                  </div>
+
+                  {/* Metric 2 (Second): Contrail mean radiative forcing */}
+                  <div className="contrail-metrics-panel__selected-fir-metric">
+                    <span className="contrail-metrics-panel__selected-fir-label">
+                      Contrail mean radiative forcing
+                    </span>
+                    <div className="contrail-metrics-panel__density-value">
+                      <MetricValue value={formatMwPerSqM(activeFir.meanRfMwPerSqM)} />
+                    </div>
+                    {activeFir.impactDensityRank != null && (
+                      <div className="contrail-metrics-panel__density-rank">
+                        <RankClickableBadge
+                          text={formatRankLabel(
+                            activeFir.impactDensityRank,
+                            firRankDenominator,
+                            'global FIRs'
+                          )}
+                          rankNum={activeFir.impactDensityRank}
+                          totalCount={firRankDenominator ?? undefined}
+                          onClick={(e) => {
+                            openRanking(
+                              'fir_individual_mean_rf_mw_per_sq_m',
+                              'Individual FIRs Mean Radiative Forcing',
+                              e,
+                              activeFir.firId
+                            );
+                          }}
+                        />
+                      </div>
+                    )}
+                    <span className="contrail-metrics-panel__selected-fir-note">
+                      (area:{' '}
+                      {activeFir.areaSqKm && activeFir.areaSqKm > 0
+                        ? Math.round(activeFir.areaSqKm).toLocaleString() + ' km²'
+                        : 'N/A'}
+                      )
+                    </span>
+                  </div>
+                </Flex>
               </div>
             </Flex>
 

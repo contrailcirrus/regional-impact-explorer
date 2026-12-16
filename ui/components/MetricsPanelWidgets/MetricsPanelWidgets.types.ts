@@ -41,7 +41,7 @@ export interface HeroImpactCardProps {
   readonly metrics: HeroScopeMetrics;
   /**
    * Card layout variant: `'country'` renders the compact/expandable National
-   * GHG card; `'fir'` renders the bottom `'More metrics'` toggle button.
+   * GHG card; `'fir'` renders the headline value and badges only.
    */
   readonly variant?: 'country' | 'fir';
   readonly onYoYClick?: (event: React.MouseEvent<HTMLElement>) => void;
@@ -51,13 +51,6 @@ export interface HeroImpactCardProps {
   readonly onNationalGhgRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
   readonly heroIcon?: React.ReactNode;
   readonly optionalMetrics?: readonly MetricGroupItem[];
-  readonly optionalMetricsContent?: React.ReactNode;
-}
-
-export interface FirMoreMetricsSectionProps {
-  readonly isExpanded: boolean;
-  readonly onToggle: () => void;
-  readonly optionalMetrics: React.ReactNode;
 }
 
 /** Minimal FIR record shape required by `computeFirIndex`. */

@@ -354,7 +354,6 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
           onSelectFir={handleManualFirSelect}
           onSelectIdx={setSelectedFirIdx}
           onSelectCountry={handlePanelCountrySelect}
-          onMetricDetailsToggle={handleMetricDetailsToggle}
           openRanking={openRanking}
           openYoYSeries={openYoYSeries}
         />
