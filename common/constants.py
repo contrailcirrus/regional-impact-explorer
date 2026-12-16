@@ -52,6 +52,84 @@ def split_iso2_codes(raw_codes: str | None) -> list[str]:
   return list(dict.fromkeys(code for code in codes if code))
 
 
+_ISO_A2_RE = re.compile(r"^[A-Z]{2}$")
+_ISO_A3_RE = re.compile(r"^[A-Z]{3}$")
+
+# Natural Earth admin-0 keys holding the codes to use when `ISO_A2`/`ISO_A3`
+# are a placeholder. Natural Earth sets `ISO_A2 = "-99"` for France and Norway
+# (their overseas territories make the sovereign code ambiguous in its data
+# model), `"-99"` for Kosovo and `"CN-TW"` for Taiwan, and publishes the codes
+# everything else uses (airports, population, FIR ownership) as `ISO_A2_EH` /
+# `ISO_A3_EH`.
+NE_KEY_ISO_A2_EH = "ISO_A2_EH"
+NE_KEY_ISO_A3_EH = "ISO_A3_EH"
+
+# Natural Earth territories with no ISO 3166-1 alpha-2 code in any field
+# (`ISO_A2` and `ISO_A2_EH` are both `"-99"`). They keep the placeholder and
+# are keyed by `(iso_a2, name)` downstream; see `UNASSIGNED_ISO`.
+NATURAL_EARTH_UNCODED_TERRITORIES: Final[frozenset[str]] = frozenset({
+    "N. CYPRUS",
+    "SOMALILAND",
+})
+
+
+def _clean_code(value: object) -> str:
+  """Returns `value` as a stripped upper-case string, `""` for None."""
+  return str(value or "").strip().upper()
+
+
+def resolve_country_iso_codes(
+    name: str | None,
+    iso_a2: str | None,
+    iso_a3: str | None,
+    iso_a2_eh: str | None = None,
+    iso_a3_eh: str | None = None,
+) -> tuple[str, str]:
+  """Returns a country feature's `(iso_a2, iso_a3)`, replacing placeholders.
+
+  A code that is not plain letters of the right length (e.g. `"-99"` or
+  `"CN-TW"`) is replaced by the matching Natural Earth `_EH` code when that one
+  is valid. Territories in `NATURAL_EARTH_UNCODED_TERRITORIES` keep their
+  placeholder `iso_a2`; any other feature without a valid alpha-2 code is an
+  error, since its overflight metrics would be split from its airport,
+  population and FIR data. An `iso_a3` that cannot be resolved is kept as is:
+  boundary `iso_a3` values are not joined on (Kosovo has none).
+
+  Args:
+    name: Feature name, used to recognise uncoded territories and in errors.
+    iso_a2: The feature's `ISO_A2` / `iso_a2` value.
+    iso_a3: The feature's `ISO_A3` / `iso_a3` value.
+    iso_a2_eh: The feature's `ISO_A2_EH` value, if any.
+    iso_a3_eh: The feature's `ISO_A3_EH` value, if any.
+
+  Returns:
+    Upper-cased `(iso_a2, iso_a3)`; `iso_a3` is `""` when none was given.
+
+  Raises:
+    ValueError: If neither `iso_a2` nor `iso_a2_eh` is a valid alpha-2 code and
+      the feature is not a known uncoded territory.
+  """
+  a2, a3 = _clean_code(iso_a2), _clean_code(iso_a3)
+  if not _ISO_A2_RE.match(a2):
+    a2_eh = _clean_code(iso_a2_eh)
+    if _ISO_A2_RE.match(a2_eh):
+      a2 = a2_eh
+    elif _clean_code(name) not in NATURAL_EARTH_UNCODED_TERRITORIES:
+      raise ValueError(
+          f"Country {name!r} has no valid ISO alpha-2 code (iso_a2={iso_a2!r},"
+          f" {NE_KEY_ISO_A2_EH}={iso_a2_eh!r}). Its metrics would not join its"
+          " airport, population and FIR data. If this countries.geojson was"
+          " written by an older fetch_reference_data, regenerate it; otherwise"
+          " fix the feature's codes or, if it truly has no ISO code, add it to"
+          " constants.NATURAL_EARTH_UNCODED_TERRITORIES."
+      )
+  if a3 and not _ISO_A3_RE.match(a3):
+    a3_eh = _clean_code(iso_a3_eh)
+    if _ISO_A3_RE.match(a3_eh):
+      a3 = a3_eh
+  return a2, a3
+
+
 # Contrail GWP conversion multipliers (tonnes CO2e per MJ of energy forcing):
 #   epsilon * 1e6 / (A_Earth * AGWP_CO2(H) * tau_yr) / 1e3
 # with epsilon = 0.42 (dimensionless contrail ERF/RF efficacy factor),

@@ -179,9 +179,20 @@ python -m data_extraction.fetch_reference_data \
 ```
 
 It normalizes Natural Earth's uppercase `NAME`, `ISO_A2`, and `ISO_A3` feature
-properties to lowercase `name`, `iso_a2`, and `iso_a3` in `countries.geojson`
-(and validates Shapely geometry and spatial-index construction via
-`metadata_loader.load_country_geojson` after writing), fetches up to 100 pages
+properties to lowercase `name`, `iso_a2`, and `iso_a3` in `countries.geojson`.
+Natural Earth gives France and Norway `ISO_A2 = "-99"`, Kosovo `"-99"` and
+Taiwan `"CN-TW"`; those are replaced with the `ISO_A2_EH` / `ISO_A3_EH` codes
+(`FR`, `NO`, `XK`, `TW`) that airports, population and FIR ownership use, so
+each country's overflight metrics join its other data. The pipeline's boundary
+loader applies the same fix to raw Natural Earth files. Only territories with
+no code at all (N. Cyprus, Somaliland, listed in
+`constants.NATURAL_EARTH_UNCODED_TERRITORIES`) keep `-99`; any other country
+without a valid `iso_a2` stops the run. A `countries.geojson` written by an
+older `fetch_reference_data` still has France and Norway at `-99` and no
+`_EH` keys, so it fails: regenerate it with `fetch_reference_data`.
+
+It also validates Shapely geometry and spatial-index construction via
+`metadata_loader.load_country_geojson` after writing, fetches up to 100 pages
 from the Climate Watch historical GHG emissions endpoint (verifying that
 matching `Total excluding LULUCF` / `All GHG` / `Climate Watch` records are
 present; filtering happens on load in `metadata_loader`), and validates each

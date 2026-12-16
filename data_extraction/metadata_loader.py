@@ -138,23 +138,32 @@ def _normalize_country_properties(properties: MutableMapping[str, Any]) -> None:
   values taking precedence. ISO codes are upper-cased. `iso_a3` is only written
   when a value or either spelling of the key was present.
 
+  Placeholder codes (France and Norway are `-99`, Taiwan is `CN-TW`) are
+  replaced via `constants.resolve_country_iso_codes` with `ISO_A2_EH` /
+  `ISO_A3_EH`. Without this those countries' overflight metrics land on a
+  `-99` entity while their airport, population and FIR data sit under the
+  real code. A country left without a valid alpha-2 code raises `ValueError`
+  (surfaced by `load_country_geojson` as `RuntimeError`), e.g. for a file
+  normalized by an older `fetch_reference_data` that dropped the `_EH` keys.
+
   Args:
     properties: The feature's `properties` mapping; modified in place.
   """
   raw_name = properties.pop(_NE_KEY_NAME, None)
   raw_iso2 = properties.pop(_NE_KEY_ISO_A2, None)
   raw_iso3 = properties.pop(_NE_KEY_ISO_A3, None)
-  properties[constants.KEY_NAME] = str(
-      properties.get(constants.KEY_NAME) or raw_name or ""
-  ).strip()
-  properties[constants.KEY_ISO_A2] = (
-      str(properties.get(constants.KEY_ISO_A2) or raw_iso2 or "")
-      .strip()
-      .upper()
-  )
+  name = str(properties.get(constants.KEY_NAME) or raw_name or "").strip()
+  properties[constants.KEY_NAME] = name
   existing_iso3 = properties.get(constants.KEY_ISO_A3, _MISSING)
   iso3_val = None if existing_iso3 is _MISSING else existing_iso3
-  iso_a3 = str(iso3_val or raw_iso3 or "").strip().upper()
+  iso_a2, iso_a3 = constants.resolve_country_iso_codes(
+      name,
+      properties.get(constants.KEY_ISO_A2) or raw_iso2,
+      iso3_val or raw_iso3,
+      iso_a2_eh=properties.get(constants.NE_KEY_ISO_A2_EH),
+      iso_a3_eh=properties.get(constants.NE_KEY_ISO_A3_EH),
+  )
+  properties[constants.KEY_ISO_A2] = iso_a2
   if iso_a3 or existing_iso3 is not _MISSING or raw_iso3 is not None:
     properties[constants.KEY_ISO_A3] = iso_a3
 
