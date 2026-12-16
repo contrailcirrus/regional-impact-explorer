@@ -10,6 +10,7 @@ import { HeatmapGridOverlays } from './HeatmapGridOverlays';
 import { HeatmapXAxisAndTitle } from './HeatmapXAxisAndTitle';
 import { HeatmapYAxis } from './HeatmapYAxis';
 import { HeatmapColorbarLegend } from './HeatmapColorbarLegend';
+import { HeatmapHatchLegend } from './HeatmapHatchLegend';
 import type { HeatmapSvgGridProps } from './TemporalImpactHeatmap.types';
 import {
   buildHeatmapBandScales,
@@ -191,6 +192,7 @@ export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
           <div className="temporal-heatmap__inline-legend-unit">{unitLabel}</div>
         </div>
       )}
+      {highlightRule && <HeatmapHatchLegend rule={highlightRule} />}
     </>
   );
 });

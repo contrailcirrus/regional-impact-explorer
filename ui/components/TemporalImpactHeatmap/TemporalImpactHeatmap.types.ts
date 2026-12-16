@@ -121,3 +121,8 @@ export interface HeatmapHoverTableProps {
   /** Active GWP horizon label (e.g. `GWP100`) for the CO₂e value. */
   readonly gwp: string;
 }
+
+export interface HeatmapHatchLegendProps {
+  /** The slider rule whose left-out cells are hatched on this chart. */
+  readonly rule: CellHighlightRule;
+}

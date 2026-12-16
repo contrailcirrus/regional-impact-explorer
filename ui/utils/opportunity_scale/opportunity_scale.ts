@@ -244,6 +244,13 @@ export const RD_YL_GN_PALETTE: readonly string[] = [
 export const CELL_STROKE_COLOR = '#ffffff';
 /** Stroke width paired with `CELL_STROKE_COLOR`. */
 export const CELL_STROKE_WIDTH = '0.5px';
+/**
+ * Diagonal hatching laid over cells outside the slider limits on the input
+ * grids. Shared by the cells and their legend swatch so the two always match.
+ */
+export const HATCH_PATTERN_SIZE = 8;
+/** Stroke colour of the hatch lines. */
+export const HATCH_STROKE_COLOR = 'rgba(0, 0, 0, 0.65)';
 /** Stroke colour of the threshold-region outline. */
 export const THRESHOLD_STROKE_COLOR = '#202124';
 /** Stroke width of the threshold-region outline. */

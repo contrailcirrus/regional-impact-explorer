@@ -777,6 +777,19 @@ export function shouldHighlightCell(
 }
 
 /**
+ * Legend text for the hatching drawn over cells that `shouldHighlightCell`
+ * leaves out, naming the slider limit they fall outside and its current value.
+ * @visibleForTesting
+ */
+export function formatHatchLegendText(rule: CellHighlightRule): string {
+  const percent = Math.round(rule.threshold * 100);
+  if (rule.source === 'impactPercentile') {
+    return `Hatched: below your minimum warming (${formatOrdinal(percent)} percentile)`;
+  }
+  return `Hatched: above your traffic limit (${percent}% of busiest hour)`;
+}
+
+/**
  * One side of one cell, in grid index space. `top` is the side facing
  * `hourIdx - 1`; the hour scale runs downward, so `top` is the smaller y.
  */

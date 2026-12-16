@@ -29,6 +29,7 @@ import {
   formatSigmoidCalibration,
   formatTemporalNoDataText,
   getDaysInMonth,
+  formatHatchLegendText,
   getHeatmapCellClassName,
   getOpportunityFootnoteText,
   formatOrdinal,
@@ -1392,5 +1393,22 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         resolveHeatmapCellFill({ ...baseCell, score: undefined }, 'opportunity', colorScale)
       ).toBe('scaled(0)');
     });
+  });
+});
+
+describe('formatHatchLegendText', () => {
+  it('names the minimum warming limit as an ordinal percentile', () => {
+    expect(
+      formatHatchLegendText({ source: 'impactPercentile', comparison: 'above', threshold: 0.5 })
+    ).toBe('Hatched: below your minimum warming (50th percentile)');
+    expect(
+      formatHatchLegendText({ source: 'impactPercentile', comparison: 'above', threshold: 0.92 })
+    ).toBe('Hatched: below your minimum warming (92nd percentile)');
+  });
+
+  it('names the traffic limit as a share of the busiest hour', () => {
+    expect(
+      formatHatchLegendText({ source: 'rawCongestion', comparison: 'below', threshold: 0.704 })
+    ).toBe('Hatched: above your traffic limit (70% of busiest hour)');
   });
 });
