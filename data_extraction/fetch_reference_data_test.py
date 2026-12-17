@@ -104,6 +104,22 @@ class FetchReferenceDataTest(absltest.TestCase):
         {"name": "France", "iso_a2": "FR", "iso_a3": "FRA"},
     )
 
+  def test_normalize_country_geojson_applies_country_name_overrides(self):
+    normalized = fetch_reference_data.normalize_country_geojson({
+        "features": [{
+            "type": "Feature",
+            "properties": {"NAME": "eSwatini", "ISO_A2": "SZ", "ISO_A3": "SWZ"},
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [[[31, -27], [32, -27], [32, -26], [31, -27]]],
+            },
+        }]
+    })
+    self.assertEqual(
+        normalized["features"][0]["properties"],
+        {"name": "Eswatini", "iso_a2": "SZ", "iso_a3": "SWZ"},
+    )
+
   def test_normalize_country_geojson_rejects_invalid_payloads(self):
     with self.assertRaisesRegex(ValueError, "non-empty features"):
       fetch_reference_data.normalize_country_geojson({"features": []})

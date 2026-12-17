@@ -155,6 +155,20 @@ class MetadataLoaderTest(parameterized.TestCase):
         ],
     )
 
+  def test_load_country_geojson_applies_country_name_overrides(self):
+    geojson = self._write_firs(
+        "named_countries.geojson",
+        [
+            {"NAME": "eSwatini", "ISO_A2": "SZ", "ISO_A3": "SWZ"},
+            {"name": " Dem. Rep. Congo ", "iso_a2": "CD", "iso_a3": "COD"},
+        ],
+    )
+    names = [
+        f["properties"]["name"]
+        for f in metadata_loader.load_country_geojson(geojson)
+    ]
+    self.assertEqual(names, ["Eswatini", "Dem. Rep. Congo"])
+
   def test_load_country_geojson_rejects_country_without_iso_code(self):
     # Older fetch_reference_data output: `_EH` keys dropped, France at `-99`.
     stale_geojson = self._write_firs(

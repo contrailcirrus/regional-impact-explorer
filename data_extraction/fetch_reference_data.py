@@ -132,11 +132,12 @@ def _extract_country_feature_properties(
 
   Placeholder codes (France and Norway are `-99`, Taiwan is `CN-TW`) are
   replaced via `constants.resolve_country_iso_codes`, so the written file
-  carries the codes the rest of the pipeline joins on.
+  carries the codes the rest of the pipeline joins on. Names listed in
+  `constants.COUNTRY_NAME_OVERRIDES` (e.g. `eSwatini`) are replaced.
   """
-  name = str(
-      properties.get(constants.KEY_NAME) or properties.get("NAME") or ""
-  ).strip()
+  name = constants.resolve_country_name(
+      str(properties.get(constants.KEY_NAME) or properties.get("NAME") or "")
+  )
   raw_iso_a2 = properties.get(constants.KEY_ISO_A2) or properties.get("ISO_A2")
   if not name or not str(raw_iso_a2 or "").strip():
     raise ValueError(

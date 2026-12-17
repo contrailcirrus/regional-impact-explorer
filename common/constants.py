@@ -73,6 +73,20 @@ NATURAL_EARTH_UNCODED_TERRITORIES: Final[frozenset[str]] = frozenset({
 })
 
 
+# Display names replacing Natural Earth's `NAME` where it departs from common
+# usage. Natural Earth's abbreviated labels ("Dem. Rep. Congo") are kept; add
+# entries here as they come up.
+COUNTRY_NAME_OVERRIDES: Final[Mapping[str, str]] = types.MappingProxyType({
+    "eSwatini": "Eswatini",  # ISO 3166 / UN spelling; NE's NAME_EN agrees.
+})
+
+
+def resolve_country_name(name: str) -> str:
+  """Returns `name` stripped, replaced by its `COUNTRY_NAME_OVERRIDES` entry."""
+  name = name.strip()
+  return COUNTRY_NAME_OVERRIDES.get(name, name)
+
+
 def _clean_code(value: object) -> str:
   """Returns `value` as a stripped upper-case string, `""` for None."""
   return str(value or "").strip().upper()

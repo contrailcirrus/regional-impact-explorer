@@ -135,7 +135,8 @@ def _normalize_country_properties(properties: MutableMapping[str, Any]) -> None:
 
   Natural Earth uppercase keys (`NAME`, `ISO_A2`, `ISO_A3`) are removed and
   folded into lowercase `name`, `iso_a2` and `iso_a3`, with existing lowercase
-  values taking precedence. ISO codes are upper-cased. `iso_a3` is only written
+  values taking precedence. Names in `constants.COUNTRY_NAME_OVERRIDES` (e.g.
+  `eSwatini`) are replaced. ISO codes are upper-cased. `iso_a3` is only written
   when a value or either spelling of the key was present.
 
   Placeholder codes (France and Norway are `-99`, Taiwan is `CN-TW`) are
@@ -152,7 +153,9 @@ def _normalize_country_properties(properties: MutableMapping[str, Any]) -> None:
   raw_name = properties.pop(_NE_KEY_NAME, None)
   raw_iso2 = properties.pop(_NE_KEY_ISO_A2, None)
   raw_iso3 = properties.pop(_NE_KEY_ISO_A3, None)
-  name = str(properties.get(constants.KEY_NAME) or raw_name or "").strip()
+  name = constants.resolve_country_name(
+      str(properties.get(constants.KEY_NAME) or raw_name or "")
+  )
   properties[constants.KEY_NAME] = name
   existing_iso3 = properties.get(constants.KEY_ISO_A3, _MISSING)
   iso3_val = None if existing_iso3 is _MISSING else existing_iso3

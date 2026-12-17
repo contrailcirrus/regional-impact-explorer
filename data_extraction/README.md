@@ -189,7 +189,10 @@ no code at all (N. Cyprus, Somaliland, listed in
 `constants.NATURAL_EARTH_UNCODED_TERRITORIES`) keep `-99`; any other country
 without a valid `iso_a2` stops the run. A `countries.geojson` written by an
 older `fetch_reference_data` still has France and Norway at `-99` and no
-`_EH` keys, so it fails: regenerate it with `fetch_reference_data`.
+`_EH` keys, so it fails: regenerate it with `fetch_reference_data`. Country
+names listed in `constants.COUNTRY_NAME_OVERRIDES` are also replaced (Natural
+Earth's `eSwatini` becomes `Eswatini`); add an entry there to correct another
+name.
 
 It also validates Shapely geometry and spatial-index construction via
 `metadata_loader.load_country_geojson` after writing, fetches up to 100 pages
