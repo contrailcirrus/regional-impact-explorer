@@ -59,3 +59,16 @@ export function findNewCountrySelection(
 export async function decodeResponseBuffer(response: Response): Promise<ArrayBuffer> {
   return decodeGzipBufferIfNeeded(await response.arrayBuffer());
 }
+
+/**
+ * Left inset, in pixels, that keeps camera fits clear of the metrics column:
+ * the column's right edge, or 0 when it is collapsed and the whole map is
+ * open. Uses layout offsets rather than the bounding box so a column part way
+ * through its slide transform still reports where it will settle.
+ */
+export function getMetricsColumnCameraInset(
+  metricsColumn: Pick<HTMLElement, 'offsetLeft' | 'offsetWidth'>,
+  isCollapsed: boolean
+): number {
+  return isCollapsed ? 0 : metricsColumn.offsetLeft + metricsColumn.offsetWidth;
+}

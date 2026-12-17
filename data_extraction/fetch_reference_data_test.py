@@ -37,7 +37,13 @@ def _sample_natural_earth_geojson() -> dict[str, Any]:
               [[2.0, 49.0], [6.0, 49.0], [6.0, 52.0], [2.0, 52.0], [2.0, 49.0]],
           ),
           _polygon_feature(
-              {"NAME": "France", "ISO_A2": "-99", "ISO_A3": "-99"},
+              {
+                  "NAME": "France",
+                  "ISO_A2": "-99",
+                  "ISO_A2_EH": "FR",
+                  "ISO_A3": "-99",
+                  "ISO_A3_EH": "FRA",
+              },
               [
                   [-5.0, 42.0],
                   [8.0, 42.0],
@@ -95,7 +101,23 @@ class FetchReferenceDataTest(absltest.TestCase):
     )
     self.assertEqual(
         normalized["features"][1]["properties"],
-        {"name": "France", "iso_a2": "-99", "iso_a3": "-99"},
+        {"name": "France", "iso_a2": "FR", "iso_a3": "FRA"},
+    )
+
+  def test_normalize_country_geojson_applies_country_name_overrides(self):
+    normalized = fetch_reference_data.normalize_country_geojson({
+        "features": [{
+            "type": "Feature",
+            "properties": {"NAME": "eSwatini", "ISO_A2": "SZ", "ISO_A3": "SWZ"},
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [[[31, -27], [32, -27], [32, -26], [31, -27]]],
+            },
+        }]
+    })
+    self.assertEqual(
+        normalized["features"][0]["properties"],
+        {"name": "Eswatini", "iso_a2": "SZ", "iso_a3": "SWZ"},
     )
 
   def test_normalize_country_geojson_rejects_invalid_payloads(self):
@@ -207,6 +229,7 @@ class FetchReferenceDataTest(absltest.TestCase):
     self.assertLen(countries, 2)
     self.assertEqual(countries[0]["properties"]["iso_a2"], "BE")
     self.assertEqual(countries[0]["properties"]["name"], "Belgium")
+    self.assertEqual(countries[1]["properties"]["iso_a2"], "FR")
 
   def test_fetch_all_reference_data_writes_loader_compatible_stats_and_airports(
       self,

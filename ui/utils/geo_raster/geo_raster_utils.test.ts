@@ -1,13 +1,15 @@
 import {
   DENSITY_COLORBAR_GRADIENT,
-  densityLegendTickValues,
+  densityLegendTicks,
   FLOAT16_TO_FLOAT32_LUT,
   formatDensityLegendTick,
   formatImpactLegendTick,
   getLodForZoom,
   gridLogScale,
   IMPACT_COLORBAR_GRADIENT,
-  impactLegendTickValues,
+  impactLegendTicks,
+  impactLogFloor,
+  IMPACT_LOG_DECADES,
   impactLegendTitle,
   latDegToMercatorV,
   MAX_MERCATOR_LATITUDE,
@@ -48,38 +50,66 @@ describe('geo_raster_utils', () => {
       ).toBeUndefined();
     });
 
-    it('places impact ticks where the renderer puts their colour', () => {
+    it('places impact ticks at displayed powers of ten where the renderer puts their colour', () => {
       const valueMax = 1e10;
-      const ticks = impactLegendTickValues(valueMax);
-      expect(ticks.length).toBe(11);
-      expect(ticks[0]).toBeCloseTo(valueMax, -2);
-      expect(ticks[5]).toBe(0);
-      expect(ticks[10]).toBeCloseTo(-valueMax, -2);
+      const tonnesPerMj = 4.95e-7; // arbitrary non-decade factor
+      const ticks = impactLegendTicks(valueMax, tonnesPerMj);
       const logScale = gridLogScale(valueMax);
-      ticks.forEach((v, k) => {
-        // Renderer: norm = 0.5 +/- 0.5 * log10(|v| + 1) / logScale; the bar
-        // shows norm 1 at the top, so position k / 10 must equal 1 - norm.
-        const logVal = Math.sign(v) * Math.log10(Math.abs(v) + 1);
-        const norm = 0.5 + 0.5 * (logVal / logScale);
-        expect(1 - norm).toBeCloseTo(k / 10, 9);
+      const logFloor = impactLogFloor(valueMax);
+      expect(logScale - logFloor).toBeCloseTo(IMPACT_LOG_DECADES, 9);
+      const zeroIdx = ticks.findIndex((t) => t.refVal === 0);
+      expect(ticks[zeroIdx].position).toBe(0.5);
+      // Symmetric about zero.
+      expect(ticks.length).toBe(2 * zeroIdx + 1);
+      ticks.forEach(({ refVal, position }, k) => {
+        if (k > 0) expect(position).toBeGreaterThan(ticks[k - 1].position);
+        if (refVal === 0) return;
+        // Displayed value is an exact power of ten.
+        const displayed = Math.abs(refVal) * tonnesPerMj;
+        expect(Math.log10(displayed)).toBeCloseTo(Math.round(Math.log10(displayed)), 9);
+        // Renderer: norm = 0.5 +/- 0.5 * fraction; the bar shows norm 1 at the top.
+        const fraction = (Math.log10(Math.abs(refVal) + 1) - logFloor) / (logScale - logFloor);
+        expect(fraction).toBeGreaterThan(0);
+        expect(fraction).toBeLessThanOrEqual(1);
+        expect(1 - (0.5 + Math.sign(refVal) * 0.5 * fraction)).toBeCloseTo(position, 9);
       });
+      // 1e10 MJ * 4.95e-7 = 4950 t: top tick is 1 kt, then one per decade.
+      expect(formatImpactLegendTick(ticks[0].refVal, 1, tonnesPerMj)).toBe('+1 kt');
+      expect(formatImpactLegendTick(ticks[1].refVal, 1, tonnesPerMj)).toBe('+100 t');
+      expect(formatImpactLegendTick(ticks[2].refVal, 1, tonnesPerMj)).toBe('+10 t');
     });
 
-    it('places density ticks where the renderer puts their colour', () => {
+    it('spans every decade when valueMax is within IMPACT_LOG_DECADES of 1', () => {
+      expect(impactLogFloor(1e3)).toBe(0);
+      expect(impactLogFloor(1e10)).toBeCloseTo(Math.log10(1e10 + 1) - IMPACT_LOG_DECADES, 9);
+    });
+
+    it('places density ticks at displayed powers of ten where the renderer puts their colour', () => {
       const valueMax = 2.5e6;
-      const ticks = densityLegendTickValues(valueMax);
-      expect(ticks.length).toBe(9);
-      expect(ticks[0]).toBeCloseTo(valueMax, 3);
-      expect(ticks[8]).toBe(0);
+      const resolutionScale = 4;
+      const ticks = densityLegendTicks(valueMax, 1 / resolutionScale);
       const logScale = gridLogScale(valueMax);
-      ticks.forEach((v, k) => {
-        expect(1 - Math.log10(v + 1) / logScale).toBeCloseTo(k / 8, 9);
+      expect(ticks[ticks.length - 1]).toEqual({ refVal: 0, position: 1 });
+      ticks.forEach(({ refVal, position }, k) => {
+        if (k > 0) expect(position).toBeGreaterThan(ticks[k - 1].position);
+        if (refVal === 0) return;
+        const displayed = refVal / resolutionScale;
+        expect(Math.log10(displayed)).toBeCloseTo(Math.round(Math.log10(displayed)), 9);
+        // Renderer: norm = log10(v + 1) / logScale; the bar shows norm 1 at the top.
+        expect(1 - Math.log10(refVal + 1) / logScale).toBeCloseTo(position, 9);
       });
+      // 2.5e6 / 4 = 625,000 flights per cell at most: top tick is 100,000; 0.1
+      // would sit almost on the zero label, so it is dropped.
+      const labels = ticks.map(({ refVal }, k) =>
+        formatDensityLegendTick(refVal, resolutionScale, { isTop: k === 0 })
+      );
+      expect(labels).toEqual(['100,000 flights', '10,000', '1,000', '100', '10', '1', '0 flights']);
     });
 
     it('derives CSS colorbar gradients from the raster palette stops', () => {
       expect(IMPACT_COLORBAR_GRADIENT).toBe(
-        'linear-gradient(to bottom, #dc5714 0%, #ffffff 50%, #0f52ba 100%)'
+        'linear-gradient(to bottom, #99000d 0%, #ef3b2c 18%, #fcbba1 35%, #ffffff 50%, ' +
+          '#0f52ba 100%)'
       );
       expect(DENSITY_COLORBAR_GRADIENT).toBe(
         'linear-gradient(to bottom, #ffffff 0%, #ffff00 10%, #ff0000 20%, ' +
@@ -308,6 +338,48 @@ describe('geo_raster_utils', () => {
       expect(res).toBeNull();
     });
 
+    it('colours impact on a log ramp spanning the top IMPACT_LOG_DECADES, ending in deep red', async () => {
+      let lastImageData: { data: Uint8ClampedArray } | null = null;
+      vi.stubGlobal('document', {
+        createElement: () => ({
+          width: 0,
+          height: 0,
+          getContext: () => ({
+            createImageData: (w: number, h: number) => ({
+              data: new Uint8ClampedArray(w * h * 4),
+            }),
+            putImageData: (imgData: { data: Uint8ClampedArray }) => {
+              lastImageData = imgData;
+            },
+          }),
+          toDataURL: () => 'data:image/png;base64,mock',
+        }),
+      });
+
+      // valueMax 1e6 puts the ramp floor one decade above 1 (log10 value 1).
+      await renderGridOnCpu({
+        meta: { width: 4, height: 1 },
+        float16Data: toFloat16Array([6, 0.5, -6, 3.5]),
+        mode: 'impact',
+        valueMax: 1e6,
+        minLatBound: -85.05112878,
+        latRange: 170.10225756,
+      });
+      const rgba = Array.from(lastImageData!.data);
+      // At valueMax: the deep red end of the ramp.
+      expect(rgba.slice(0, 3)).toEqual([153, 0, 13]);
+      // Below the floor: the white colour at zero.
+      expect(rgba.slice(4, 7)).toEqual([255, 255, 255]);
+      // At -valueMax: the blue end of the ramp.
+      expect(rgba.slice(8, 11)).toEqual([15, 82, 186]);
+      // Halfway up the decade window: between the light and strong reds.
+      const [red, green, blue] = rgba.slice(12, 15);
+      expect(red).toBeGreaterThan(239);
+      expect(green).toBeGreaterThan(59);
+      expect(green).toBeLessThan(187);
+      expect(blue).toBeLessThan(161);
+    });
+
     it('rasterizes impact and density grids with LUT colors and masks NaN/Infinity/zero pixels', async () => {
       let lastImageData: { data: Uint8ClampedArray } | null = null;
       vi.stubGlobal('document', {
@@ -358,7 +430,7 @@ describe('geo_raster_utils', () => {
       expect(urlDensity).toBe('data:image/png;base64,mock');
     });
 
-    it('maps warming impact values through the impact explorer orange gradient', async () => {
+    it('maps warming impact values through the red gradient across the top decades', async () => {
       let lastImageData: { data: Uint8ClampedArray } | null = null;
       vi.stubGlobal('document', {
         createElement: () => ({
@@ -376,8 +448,8 @@ describe('geo_raster_utils', () => {
         }),
       });
 
-      const valueMax = 1e10 - 1; // logScale = 10
-      // norm = 0.5 + 0.5 * (logVal / 10)
+      const valueMax = 1e10 - 1; // logScale = 10, logFloor = 10 - IMPACT_LOG_DECADES = 5
+      // norm = 0.5 + 0.5 * (logVal - 5) / 5
       await renderGridOnCpu({
         meta: { width: 5, height: 1 },
         float16Data: toFloat16Array([6.4, 7.8, 8.2, 9.1, 10.0]),
@@ -388,29 +460,30 @@ describe('geo_raster_utils', () => {
       });
       expect(lastImageData).not.toBeNull();
       const px = lastImageData!.data;
-      // Pixel 0 (norm = 0.82): interpolated from white toward warming orange.
-      expect(px[0]).toBeCloseTo(233, -1);
-      expect(px[1]).toBeCloseTo(147, -1);
-      expect(px[2]).toBeCloseTo(105, -1);
-      expect(px[3]).toBeCloseTo(175, -1);
-      // Pixel 1 (norm = 0.89 -> LUT index 910/1023 = 0.8895).
-      expect(px[4]).toBeCloseTo(228, -1);
-      expect(px[5]).toBeCloseTo(124, -1);
-      expect(px[6]).toBeCloseTo(72, -1);
-      expect(px[7]).toBeCloseTo(250, -1);
-      // Pixel 2 (norm = 0.91).
-      expect(px[8]).toBeCloseTo(226, -1);
-      expect(px[9]).toBeCloseTo(117, -1);
-      expect(px[10]).toBeCloseTo(62, -1);
-      expect(px[11]).toBe(250);
-      // Pixel 3 (norm = 0.955).
-      expect(px[12]).toBeCloseTo(223, -1);
-      expect(px[13]).toBeCloseTo(102, -1);
-      expect(px[14]).toBeCloseTo(41, -1);
-      // Pixel 4 (norm = 1.00): impact explorer's high-intensity orange.
-      expect(px[16]).toBe(220);
-      expect(px[17]).toBe(87);
-      expect(px[18]).toBe(20);
+      // Pixel 0 (norm = 0.64): pale salmon.
+      expect(px[0]).toBeCloseTo(252, -1);
+      expect(px[1]).toBeCloseTo(191, -1);
+      expect(px[2]).toBeCloseTo(167, -1);
+      expect(px[3]).toBeCloseTo(113, -1);
+      // Pixel 1 (norm = 0.78): toward strong red.
+      expect(px[4]).toBeCloseTo(242, -1);
+      expect(px[5]).toBeCloseTo(89, -1);
+      expect(px[6]).toBeCloseTo(71, -1);
+      expect(px[7]).toBeCloseTo(161, -1);
+      // Pixel 2 (norm = 0.82): strong red.
+      expect(px[8]).toBeCloseTo(239, -1);
+      expect(px[9]).toBeCloseTo(59, -1);
+      expect(px[10]).toBeCloseTo(44, -1);
+      expect(px[11]).toBeCloseTo(175, -1);
+      // Pixel 3 (norm = 0.91): between strong and deep red.
+      expect(px[12]).toBeCloseTo(196, -1);
+      expect(px[13]).toBeCloseTo(29, -1);
+      expect(px[14]).toBeCloseTo(28, -1);
+      expect(px[15]).toBe(250);
+      // Pixel 4 (norm = 1.00): deep red.
+      expect(px[16]).toBe(153);
+      expect(px[17]).toBe(0);
+      expect(px[18]).toBe(13);
     });
   });
 

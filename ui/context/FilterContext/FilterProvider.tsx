@@ -15,7 +15,7 @@ export const FilterProvider = ({
   const [filters, setFilters] = useState<FilterState>(() => ({
     country: guessUserCountry() ?? '',
     year: initialYear,
-    gwp: 'GWP50',
+    gwp: 'GWP100',
   }));
 
   return (

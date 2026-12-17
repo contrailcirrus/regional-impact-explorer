@@ -11,6 +11,21 @@
     width: 100% !important;
   }
 
+  &__tooltip-row {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+    margin-top: var(--spacing-1);
+  }
+
+  &__tooltip-title {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: var(--spacing-2);
+  }
+
   &__attribution {
     background: var(--color-map-overlay-background);
     border-radius: 3px;

@@ -128,28 +128,28 @@ def _urlopen_bytes(url: str, timeout_seconds: float) -> bytes:
 def _extract_country_feature_properties(
     properties: Mapping[str, Any], index: int
 ) -> dict[str, Any]:
-  """Extracts lowercase name, iso_a2, and optional iso_a3 properties."""
-  name = str(
-      properties.get(constants.KEY_NAME) or properties.get("NAME") or ""
-  ).strip()
-  iso_a2 = (
-      str(
-          properties.get(constants.KEY_ISO_A2) or properties.get("ISO_A2") or ""
-      )
-      .strip()
-      .upper()
+  """Extracts lowercase name, iso_a2, and optional iso_a3 properties.
+
+  Placeholder codes (France and Norway are `-99`, Taiwan is `CN-TW`) are
+  replaced via `constants.resolve_country_iso_codes`, so the written file
+  carries the codes the rest of the pipeline joins on. Names listed in
+  `constants.COUNTRY_NAME_OVERRIDES` (e.g. `eSwatini`) are replaced.
+  """
+  name = constants.resolve_country_name(
+      str(properties.get(constants.KEY_NAME) or properties.get("NAME") or "")
   )
-  iso_a3 = (
-      str(
-          properties.get(constants.KEY_ISO_A3) or properties.get("ISO_A3") or ""
-      )
-      .strip()
-      .upper()
-  )
-  if not name or not iso_a2:
+  raw_iso_a2 = properties.get(constants.KEY_ISO_A2) or properties.get("ISO_A2")
+  if not name or not str(raw_iso_a2 or "").strip():
     raise ValueError(
         f"Country feature {index} is missing name or iso_a2: {properties!r}"
     )
+  iso_a2, iso_a3 = constants.resolve_country_iso_codes(
+      name,
+      raw_iso_a2,
+      properties.get(constants.KEY_ISO_A3) or properties.get("ISO_A3"),
+      iso_a2_eh=properties.get(constants.NE_KEY_ISO_A2_EH),
+      iso_a3_eh=properties.get(constants.NE_KEY_ISO_A3_EH),
+  )
   norm_props: dict[str, Any] = {
       constants.KEY_NAME: name,
       constants.KEY_ISO_A2: iso_a2,

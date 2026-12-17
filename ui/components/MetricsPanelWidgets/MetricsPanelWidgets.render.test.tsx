@@ -1,6 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { HeroScopeMetrics } from '../../utils/country_metadata';
-import { HeroImpactCard, ModalShell, RankClickableBadge } from '.';
+import {
+  ImpactCallouts,
+  ImpactDetailsCard,
+  ModalShell,
+  RankClickableBadge,
+  splitCalloutValue,
+} from '.';
 
 const sampleMetrics: HeroScopeMetrics = {
   absoluteValue: '12.3 Mt CO₂e',
@@ -19,14 +25,12 @@ const sampleMetrics: HeroScopeMetrics = {
 };
 
 describe('MetricsPanelWidgets render', () => {
-  describe('HeroImpactCard', () => {
+  describe('ImpactDetailsCard', () => {
     it('shows a collapsed National GHG tile by default and expands on toggle', () => {
       const onNationalGhgRankClick = vi.fn();
       const { container } = render(
-        <HeroImpactCard
-          title="Above country"
+        <ImpactDetailsCard
           metrics={sampleMetrics}
-          variant="country"
           onNationalGhgRankClick={onNationalGhgRankClick}
           optionalMetrics={[
             {
@@ -38,7 +42,7 @@ describe('MetricsPanelWidgets render', () => {
         />
       );
 
-      expect(screen.getByText('Above country')).toBeInTheDocument();
+      expect(screen.queryByText('12.3 Mt CO₂e')).not.toBeInTheDocument();
       expect(screen.getByText('vs. National GHG')).toBeInTheDocument();
       expect(screen.getByText('3.2%')).toBeInTheDocument();
       expect(screen.getByText('Per capita').closest('[aria-hidden="true"]')).toBeInTheDocument();
@@ -73,28 +77,53 @@ describe('MetricsPanelWidgets render', () => {
       expect(screen.getByRole('button', { name: 'More metrics' })).toBe(hideMetricsButton);
       expect(screen.getByText('Per capita').closest('[aria-hidden="true"]')).toBeInTheDocument();
     });
+  });
 
-    it('shows a More metrics toggle instead of a National GHG tile for FIRs', () => {
+  describe('ImpactCallouts', () => {
+    it('splits a formatted value into a large number and a small unit', () => {
+      expect(splitCalloutValue('10.3 Mt CO₂e')).toEqual(['10.3', 'Mt CO₂e']);
+      expect(splitCalloutValue('13.5 mW/m²')).toEqual(['13.5', 'mW/m²']);
+      expect(splitCalloutValue('15%')).toEqual(['15%', '']);
+      expect(splitCalloutValue('1,234 t CO₂e')).toEqual(['1,234', 't CO₂e']);
+      expect(splitCalloutValue('N/A')).toEqual(['N/A', '']);
+    });
+
+    it('renders each callout with its label, rank and year-over-year badges', () => {
+      const onRankClick = vi.fn();
+      const onYoYClick = vi.fn();
       render(
-        <HeroImpactCard
-          title="Total contrail warming impact"
-          metrics={{
-            absoluteValue: '5.0 Mt CO₂e',
-            absoluteRank: '#2 / 298 global FIRs',
-            absoluteRankNum: 2,
-            totalCount: 298,
-          }}
-          variant="fir"
-          optionalMetrics={[{ id: 'additional-fir-metric', label: 'Additional FIR metrics' }]}
+        <ImpactCallouts
+          ariaLabel="Summary"
+          items={[
+            {
+              id: 'total',
+              value: '10.3 Mt CO₂e',
+              label: 'Total contrail impact',
+              sublabel: '(CO₂e GWP50)',
+              yoy: { text: '+5%', direction: 'up', color: '#c5221f' },
+              onYoYClick,
+              rank: '#3 / 266 global FIRs',
+              rankNum: 3,
+              totalCount: 266,
+              onRankClick,
+            },
+            { id: 'share', value: '15%', label: 'Share of controlled FIRs' },
+            { id: 'loading', value: '', label: 'Loading one', isLoading: true },
+          ]}
         />
       );
 
-      expect(screen.getByText('Total contrail warming impact')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'More metrics' })).toBeInTheDocument();
-      expect(screen.queryByText('vs. National GHG')).not.toBeInTheDocument();
+      const region = screen.getByRole('region', { name: 'Summary' });
+      expect(region).toBeInTheDocument();
+      expect(screen.getByText('10.3')).toBeInTheDocument();
+      expect(screen.getByText('Mt CO₂e')).toBeInTheDocument();
+      expect(screen.getByText('15%')).toBeInTheDocument();
+      expect(screen.getByText('(CO₂e GWP50)')).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole('button', { name: 'More metrics' }));
-      expect(screen.getByText('Additional FIR metrics')).toBeInTheDocument();
+      fireEvent.click(screen.getByText('#3 / 266 global FIRs'));
+      expect(onRankClick).toHaveBeenCalledOnce();
+      fireEvent.click(screen.getByText('+5%'));
+      expect(onYoYClick).toHaveBeenCalledOnce();
     });
   });
 

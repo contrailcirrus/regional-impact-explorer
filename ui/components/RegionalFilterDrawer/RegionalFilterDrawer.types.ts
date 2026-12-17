@@ -1,4 +1,5 @@
 import type { CountryListStatus, CountryOption, GwpHorizon } from '../../utils/country_metadata';
+import type { PickerFirOption } from './utils/utils';
 
 /** Active country, year, and GWP horizon filter selections. */
 export interface FilterState {
@@ -16,6 +17,10 @@ export interface FilterState {
 /** Props for the `RegionalFilterControls` component. */
 export interface RegionalFilterProps {
   readonly onChange: (newFilters: FilterState) => void;
+  /** FIR highlighted in the picker while in FIR view. */
+  readonly selectedFirId?: string | null;
+  /** Called when a FIR is picked in FIR view, with its controlling country. */
+  readonly onSelectFir?: (country: string, firId: string) => void;
 }
 
 /** Whether the metrics panel displays country or FIR metrics. */
@@ -29,4 +34,11 @@ export interface SearchableCountryPickerProps {
   readonly onSelect: (countryIso: string) => void;
   readonly onOpen?: () => void;
   readonly onSearchCommit?: () => void;
+  /**
+   * When given, the menu lists each country's FIRs beneath it (FIR view).
+   * Must be referentially stable between renders.
+   */
+  readonly firsForCountry?: (country: CountryOption) => readonly PickerFirOption[];
+  readonly selectedFirId?: string | null;
+  readonly onSelectFir?: (country: string, firId: string) => void;
 }

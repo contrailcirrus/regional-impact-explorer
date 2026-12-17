@@ -7,13 +7,13 @@
 import { Flex, Spin } from 'antd';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  getCountryNameFromIso2,
   getFirRecordsForCountry,
   getIso2FromCountry,
   requireYear,
   subscribeToCountryCache,
 } from '../../utils/country_metadata';
 import {
-  formatTonnesCo2e,
   MONTH_SHORT_NAMES,
   parseNonNegativeInteger,
 } from '../../utils/metric_formatters/metric_formatters';
@@ -22,10 +22,6 @@ import {
   CONGESTION_SIGMOID_BAND,
   DEFAULT_CONGESTION_MIDPOINT,
   DEFAULT_IMPACT_PERCENTILE_MIDPOINT,
-  formatBadgeFlightText,
-  getCongestionColor,
-  getImpactColor,
-  getOpportunityScoreColor,
   IMPACT_SIGMOID_BAND,
   OPPORTUNITY_PALETTE,
   OR_RD_PALETTE,
@@ -57,8 +53,10 @@ import {
 } from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
 
 import './TemporalImpactHeatmap.scss';
+import { HeatmapHoverTable } from './HeatmapHoverTable';
 import { SigmoidMidpointSlider } from './SigmoidMidpointSlider';
 import { HeatmapSvgGrid } from './HeatmapSvgGrid';
+import { HeatmapFlowConnector } from './HeatmapFlowConnector';
 import type { TemporalImpactHeatmapProps } from './TemporalImpactHeatmap.types';
 import { useFilters } from '../../hooks/useFilters';
 import { usePlausible } from '../../hooks/usePlausible/usePlausible';
@@ -76,9 +74,13 @@ export type {
 
 const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   selectedFirId,
+  scope = 'fir',
   embedded = false,
   hideTitleFirName = false,
 }) => {
+  const isCountryScope = scope === 'country';
+  // A country-scoped chart is not about any FIR, so it reports none.
+  const scopedFirId = isCountryScope ? null : selectedFirId;
   const { filters } = useFilters();
   const emitEvent = usePlausible();
   const [temporalData, setTemporalData] = useState<TemporalDataResponse | null>(null);
@@ -95,6 +97,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   const [impactMidpoint, setImpactMidpoint] = useState<number>(DEFAULT_IMPACT_PERCENTILE_MIDPOINT);
 
   const hoverClearRafRef = useRef<number | null>(null);
+  const chartsRef = useRef<HTMLDivElement | null>(null);
 
   const activeGwp = filters.gwp;
 
@@ -108,10 +111,11 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
   // Determine the target FIR: matching selectedFirId, or defaulting to #1 FIR
   // for the selected country
   const targetFir = useMemo<TargetFir | null>(() => {
+    if (isCountryScope) return null;
     const firRecords = getFirRecordsForCountry(filters.country, filters.year, activeGwp);
     return resolveTargetFir(selectedFirId, firRecords);
-  }, [filters.country, filters.year, activeGwp, selectedFirId, cacheVersion]);
-  const analyticsFirId = targetFir?.firId ?? selectedFirId;
+  }, [isCountryScope, filters.country, filters.year, activeGwp, selectedFirId, cacheVersion]);
+  const analyticsFirId = targetFir?.firId ?? scopedFirId;
 
   // Fetch real temporal data from backend API
   useEffect(() => {
@@ -352,15 +356,19 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
       }),
     [temporalData?.name, temporalData?.isFir, targetFir, filters.country]
   );
+  const countryDisplayName =
+    getCountryNameFromIso2(filters.country, filters.year) || filters.country;
   const firName = useMemo(
     () =>
-      resolveTemporalEntityLabel({
-        temporalData,
-        targetFir,
-        selectedFirId,
-        country: filters.country,
-      }),
-    [temporalData, targetFir, selectedFirId, filters.country]
+      isCountryScope
+        ? temporalData?.name || countryDisplayName
+        : resolveTemporalEntityLabel({
+            temporalData,
+            targetFir,
+            selectedFirId,
+            country: filters.country,
+          }),
+    [isCountryScope, temporalData, targetFir, selectedFirId, filters.country, countryDisplayName]
   );
 
   const hasData = useMemo(
@@ -384,7 +392,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
       resolveTemporalCsvFilenameOptions({
         temporalData,
         targetFir,
-        selectedFirId,
+        selectedFirId: scopedFirId,
         fallbackYear: filters.year,
       })
     );
@@ -405,7 +413,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     link.click();
     document.body?.removeChild(link);
     URL.revokeObjectURL(objectUrl);
-    const firId = targetFir?.firId ?? selectedFirId;
+    const firId = targetFir?.firId ?? scopedFirId;
     emitEvent('temporal-csv-export', {
       country: filters.country,
       year: filters.year,
@@ -419,7 +427,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
     activeGwp,
     opportunityData.matrix,
     targetFir,
-    selectedFirId,
+    scopedFirId,
   ]);
 
   return (
@@ -438,13 +446,23 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               : `${displayTitle}: Contrail avoidance opportunity`}
           </div>
           <div className="temporal-heatmap__description">
-            {'Explore the contrail avoidance opportunities by month and ' +
-              `hour for ${firName}. A high opportunity score is assigned ` +
-              'for windows above the contrail impact percentile midpoint ' +
-              'and below the airspace traffic midpoint set by the sliders ' +
-              'below. The score indicates when FIR control resources could ' +
-              'be available for high impact contrail avoidance.'}
+            {`When could rerouting flights ${isCountryScope ? 'over' : 'in'} ${firName} avoid the most ` +
+              'contrail warming? Each square is one hour of the day in one ' +
+              'month. The two small charts show the inputs: how much warming ' +
+              'contrails caused at that hour (top), and how busy the airspace ' +
+              'was (bottom). The large chart combines them. The darkest green ' +
+              'squares are hours with a lot of contrail warming and enough ' +
+              'spare airspace for controllers to reroute flights, so they are ' +
+              'the best places to start.'}
           </div>
+          {isCountryScope && (
+            <div className="temporal-heatmap__year-caveat">
+              <strong>Country-wide view:</strong> Contrail avoidance rules are set for each Flight
+              Information Region (FIR), not for a whole country. These charts show when contrail
+              warming happens over {firName}; switch to FIR view to see the airspace where
+              controllers can act on it.
+            </div>
+          )}
           <div className="temporal-heatmap__year-caveat">
             <strong>Year-specific data:</strong> These monthly patterns reflect data for{' '}
             {filters.year}, not long-term monthly averages. Contrail impacts in a given month may
@@ -452,52 +470,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
           </div>
         </Flex>
 
-        {/* Hover Info Badge */}
-        <div
-          className={`temporal-heatmap__hover-info${
-            hoveredCell ? ' temporal-heatmap__hover-info--active' : ''
-          }`}
-        >
-          {hoveredCell ? (
-            <span className="temporal-heatmap__hover-info-text">
-              <strong className="temporal-heatmap__hover-info-label">
-                {hoveredCell.month} @ {hoveredCell.hour}:
-              </strong>{' '}
-              <span
-                className="temporal-heatmap__hover-opportunity"
-                style={{ color: getOpportunityScoreColor(hoveredCell.score ?? 0) }}
-              >
-                Opportunity: {(hoveredCell.score ?? 0).toFixed(2)}
-              </span>{' '}
-              <span className="temporal-heatmap__hover-detail">
-                (
-                <span
-                  title="Airspace Traffic Ratio (lower is better for avoidance)"
-                  className="temporal-heatmap__hover-data"
-                  style={{ color: getCongestionColor(hoveredCell.congestion ?? 0) }}
-                >
-                  Traffic: {(hoveredCell.congestion ?? 0).toFixed(2)}
-                </span>
-                {', '}
-                <span
-                  title={'Normalized Contrail Warming Impact ' + '(higher is better for avoidance)'}
-                  className="temporal-heatmap__hover-data"
-                  style={{ color: getImpactColor(hoveredCell.normImpact ?? 0) }}
-                >
-                  Impact: {(hoveredCell.normImpact ?? 0).toFixed(2)}
-                </span>
-                )
-              </span>
-              {' | '}
-              {formatTonnesCo2e(hoveredCell.dailyCo2e, `CO₂e (${activeGwp})/day`)} |{' '}
-              {formatBadgeFlightText(hoveredCell.dailyFlightDistanceKm, hoveredCell.rawCongestion)}
-            </span>
-          ) : (
-            <span className="temporal-heatmap__hover-hint">
-              Hover over any cell to cross-inspect opportunity, impact & traffic
-            </span>
-          )}
-        </div>
+        <HeatmapHoverTable hoveredCell={hoveredCell} gwp={activeGwp} />
       </Flex>
 
       {/* Loading Overlay */}
@@ -524,7 +497,8 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
 
       {/* 2-column layout: stacked input heatmaps on the left, vertically
          centered Contrail Avoidance Opportunity heatmap on the right */}
-      <div className="temporal-heatmap__charts">
+      <div className="temporal-heatmap__charts" ref={chartsRef}>
+        <HeatmapFlowConnector containerRef={chartsRef} layoutKey={temporalData} />
         <div className="temporal-heatmap__inputs-column">
           <div className="temporal-heatmap__input-item">
             <HeatmapSvgGrid
@@ -534,7 +508,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               monthLabels={monthLabels}
               hourLabels={hourLabels}
               title="Contrail impact"
-              unitLabel={`Impact (tCO₂e ${activeGwp} / day)`}
+              unitLabel={`Contrail warming (t CO₂e ${activeGwp} per day)`}
               gradientId="gradient-impact-orrd"
               colorPalette={OR_RD_PALETTE}
               mode="impact"
@@ -543,7 +517,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               hoveredCoord={hoveredCoord}
               onCellHover={handleCellHover}
               onCellLeave={handleCellLeave}
-              hideAxes
+              compactAxes
               horizontalColorbar
               gridHeight={216}
             />
@@ -567,7 +541,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               hoveredCoord={hoveredCoord}
               onCellHover={handleCellHover}
               onCellLeave={handleCellLeave}
-              hideAxes
+              compactAxes
               horizontalColorbar
               gridHeight={216}
             />
@@ -575,31 +549,42 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
         </div>
 
         <div className="temporal-heatmap__primary-column">
-          <HeatmapSvgGrid
-            temporalData={temporalData}
-            matrix={activeImpactMatrix}
-            daysInMonths={daysInMonths}
-            monthLabels={monthLabels}
-            hourLabels={hourLabels}
-            title="Contrail avoidance opportunity"
-            unitLabel="Relative Avoidance Opportunity"
-            gradientId="gradient-opportunity-algae"
-            colorPalette={OPPORTUNITY_PALETTE}
-            mode="opportunity"
-            scoreMatrix={opportunityData.matrix}
-            congestionMatrix={opportunityData.congestionMatrix}
-            normImpactMatrix={opportunityData.normImpactMatrix}
-            rawCongestionMatrix={opportunityData.rawCongestionMatrix}
-            impactPercentileMatrix={opportunityData.impactPercentileMatrix}
-            hoveredCoord={hoveredCoord}
-            onCellHover={handleCellHover}
-            onCellLeave={handleCellLeave}
-            horizontalColorbar
-          />
+          {/* The result chart, set apart on its own panel; the sliders below it
+             act on all three charts */}
+          <div className="temporal-heatmap__result-panel">
+            <HeatmapSvgGrid
+              temporalData={temporalData}
+              matrix={activeImpactMatrix}
+              daysInMonths={daysInMonths}
+              monthLabels={monthLabels}
+              hourLabels={hourLabels}
+              title="Contrail avoidance opportunity"
+              unitLabel="Avoidance opportunity (0 = low, 1 = high)"
+              gradientId="gradient-opportunity-algae"
+              colorPalette={OPPORTUNITY_PALETTE}
+              mode="opportunity"
+              scoreMatrix={opportunityData.matrix}
+              congestionMatrix={opportunityData.congestionMatrix}
+              normImpactMatrix={opportunityData.normImpactMatrix}
+              rawCongestionMatrix={opportunityData.rawCongestionMatrix}
+              impactPercentileMatrix={opportunityData.impactPercentileMatrix}
+              hoveredCoord={hoveredCoord}
+              onCellHover={handleCellHover}
+              onCellLeave={handleCellLeave}
+              horizontalColorbar
+              // Shorter than the default so the result doesn't tower over
+              // the two input charts beside it.
+              gridHeight={240}
+            />
+          </div>
           <div className="temporal-heatmap__opportunity-sliders">
-            <div className="temporal-heatmap__sliders-title">Adjust target window thresholds</div>
+            <div className="temporal-heatmap__sliders-title">Choose which hours to target</div>
+            <div className="temporal-heatmap__sliders-hint">
+              Hours outside these limits are hatched out on the small charts and score lower on the
+              opportunity chart.
+            </div>
             <SigmoidMidpointSlider
-              label="Min contrail impact (percentile)"
+              label="Minimum contrail warming (percentile of hours)"
               ariaLabel="Contrail impact percentile sigmoid midpoint"
               midpoint={impactMidpoint}
               direction="higher-is-better"
@@ -614,7 +599,7 @@ const TemporalImpactHeatmapInner: React.FC<TemporalImpactHeatmapProps> = ({
               }
             />
             <SigmoidMidpointSlider
-              label="Max airspace traffic (% of peak)"
+              label="Maximum airspace traffic (% of busiest hour)"
               ariaLabel="Airspace traffic sigmoid midpoint"
               midpoint={congestionMidpoint}
               direction="lower-is-better"

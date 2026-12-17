@@ -101,12 +101,12 @@ describe('opportunity_scale', () => {
     it('labels the traffic diagram and formats hover badge status text', () => {
       expect(CONGESTION_DIAGRAM_LABELS).toEqual({
         title: 'Airspace traffic',
-        unitLabel: 'Total Flight km / day',
+        unitLabel: 'Flight km per day',
       });
       expect(formatBadgeFlightText(6149, 0.8)).toBe(
-        '6,149 total flight kilometers (80% of maximum)'
+        '6,149 flight km per day (80% of busiest hour)'
       );
-      expect(formatBadgeFlightText(2795, undefined)).toBe('2,795 total flight kilometers');
+      expect(formatBadgeFlightText(2795, undefined)).toBe('2,795 flight km per day');
     });
   });
 

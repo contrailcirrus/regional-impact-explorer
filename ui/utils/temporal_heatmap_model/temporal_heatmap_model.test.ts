@@ -13,6 +13,7 @@ import {
   MAX_SIGMOID_MIDPOINT,
   MIN_SIGMOID_MIDPOINT,
 } from '../opportunity_scale/opportunity_scale';
+import { computeFlowConnectorGeometry } from './temporal_heatmap_model';
 import {
   buildHeatmapCells,
   buildTemporalApiUrl,
@@ -29,8 +30,10 @@ import {
   formatSigmoidCalibration,
   formatTemporalNoDataText,
   getDaysInMonth,
+  formatHatchLegendText,
   getHeatmapCellClassName,
   getOpportunityFootnoteText,
+  formatOrdinal,
   getTemporalCacheEntry,
   HEATMAP_ZERO_IMPACT_FILL,
   normalizeTemporalData,
@@ -734,10 +737,10 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
       expect(opp.rawCongestionMatrix[10][5]).toBeCloseTo(1.0, 6);
       expect(opp.rawCongestionMatrix[0][0]).toBeCloseTo(0.25, 6);
       expect(formatBadgeFlightText(400, opp.rawCongestionMatrix[10][5])).toBe(
-        '400 total flight kilometers (100% of maximum)'
+        '400 flight km per day (100% of busiest hour)'
       );
       expect(formatBadgeFlightText(100, opp.rawCongestionMatrix[0][0])).toBe(
-        '100 total flight kilometers (25% of maximum)'
+        '100 flight km per day (25% of busiest hour)'
       );
     });
   });
@@ -1044,13 +1047,26 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         DEFAULT_CONGESTION_MIDPOINT,
         DEFAULT_IMPACT_PERCENTILE_MIDPOINT
       );
-      expect(footnote).toContain('currently centred at 80%');
-      expect(footnote).toContain('currently centred at 50%');
-      expect(footnote).toContain('percentile rank');
+      expect(footnote).toContain('0.5 at the 80% limit');
+      expect(footnote).toContain('0.5 at the 50th percentile');
+      expect(footnote).toContain('ranks the hour');
+
+      expect([1, 2, 3, 4, 11, 12, 13, 21, 50, 100].map(formatOrdinal)).toEqual([
+        '1st',
+        '2nd',
+        '3rd',
+        '4th',
+        '11th',
+        '12th',
+        '13th',
+        '21st',
+        '50th',
+        '100th',
+      ]);
 
       const moved = getOpportunityFootnoteText(0.6, 0.4);
-      expect(moved).toContain('currently centred at 60%');
-      expect(moved).toContain('currently centred at 40%');
+      expect(moved).toContain('0.5 at the 60% limit');
+      expect(moved).toContain('0.5 at the 40th percentile');
     });
 
     it('computes opportunity scores from impact percentile rank, resisting peak outlier compression', () => {
@@ -1378,5 +1394,69 @@ describe('temporal_heatmap_model Data Contracts & Matrix Logic', () => {
         resolveHeatmapCellFill({ ...baseCell, score: undefined }, 'opportunity', colorScale)
       ).toBe('scaled(0)');
     });
+  });
+});
+
+describe('formatHatchLegendText', () => {
+  it('names the minimum warming limit as an ordinal percentile', () => {
+    expect(
+      formatHatchLegendText({ source: 'impactPercentile', comparison: 'above', threshold: 0.5 })
+    ).toBe('Hatched: below your minimum warming (50th percentile)');
+    expect(
+      formatHatchLegendText({ source: 'impactPercentile', comparison: 'above', threshold: 0.92 })
+    ).toBe('Hatched: below your minimum warming (92nd percentile)');
+  });
+
+  it('names the traffic limit as a share of the busiest hour', () => {
+    expect(
+      formatHatchLegendText({ source: 'rawCongestion', comparison: 'below', threshold: 0.704 })
+    ).toBe('Hatched: above your traffic limit (70% of busiest hour)');
+  });
+});
+
+describe('computeFlowConnectorGeometry', () => {
+  const container = { left: 100, right: 800, top: 50, bottom: 750 };
+  const inputGrids = [
+    { left: 130, right: 370, top: 80, bottom: 280 },
+    { left: 130, right: 370, top: 400, bottom: 600 },
+  ];
+  const targetBox = { left: 410, right: 780, top: 60, bottom: 500 };
+  const targetGrid = { left: 470, right: 740, top: 100, bottom: 400 };
+
+  it('joins both inputs level with the middle of the opportunity grid', () => {
+    const geometry = computeFlowConnectorGeometry({
+      container,
+      inputGrids,
+      targetGrid,
+      targetBox,
+    });
+    // Starts 4px right of the inputs (274) and stops 4px short of the target
+    // panel (306), so the junction sits halfway at 290, level with y = 200.
+    expect(geometry).toEqual({
+      branchPaths: ['M274,130 H284 Q290,130 290,136 V200', 'M274,450 H284 Q290,450 290,444 V200'],
+      trunkPath: 'M290,200 H306',
+      junction: { x: 290, y: 200 },
+    });
+  });
+
+  it('draws a straight branch when an input is level with the junction', () => {
+    const geometry = computeFlowConnectorGeometry({
+      container,
+      inputGrids: [{ left: 130, right: 370, top: 100, bottom: 400 }],
+      targetGrid,
+      targetBox,
+    });
+    expect(geometry?.branchPaths).toEqual(['M274,200 H290']);
+  });
+
+  it('draws nothing when the opportunity chart is not to the right of the inputs', () => {
+    expect(
+      computeFlowConnectorGeometry({
+        container,
+        inputGrids,
+        targetGrid: { ...targetGrid, left: 130 },
+        targetBox: { ...targetBox, left: 130 },
+      })
+    ).toBeNull();
   });
 });

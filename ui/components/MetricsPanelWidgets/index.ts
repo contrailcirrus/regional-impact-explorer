@@ -12,13 +12,14 @@ export { OverflightIcon } from './OverflightIcon/OverflightIcon';
 export { RadiativeForcingIcon } from './RadiativeForcingIcon/RadiativeForcingIcon';
 export { PopupIcon } from './PopupIcon/PopupIcon';
 export { RankClickableBadge } from './RankClickableBadge/RankClickableBadge';
-export { HeroImpactCard } from './HeroImpactCard/HeroImpactCard';
+export { ImpactDetailsCard } from './ImpactDetailsCard/ImpactDetailsCard';
+export { ImpactCallouts } from './ImpactCallouts/ImpactCallouts';
+export type { ImpactCalloutItem, ImpactCalloutsProps } from './ImpactCallouts/ImpactCallouts';
 
 export type {
   FirChipSelectorProps,
   FirIdentifiable,
-  FirMoreMetricsSectionProps,
-  HeroImpactCardProps,
+  ImpactDetailsCardProps,
   ModalShellProps,
   RankBadgeColors,
 } from './MetricsPanelWidgets.types';

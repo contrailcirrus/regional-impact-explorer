@@ -3,12 +3,19 @@ import type { SigmoidAxisDirection } from '../../utils/opportunity_scale/opportu
 import type {
   CellHighlightRule,
   HeatmapCell,
+  HoveredCellInfo,
   TemporalDataResponse,
 } from '../../utils/temporal_heatmap_model/temporal_heatmap_model';
 
 /** Props for the `TemporalImpactHeatmap` component. */
 export interface TemporalImpactHeatmapProps {
   readonly selectedFirId?: string | null;
+  /**
+   * `'fir'` (default) charts one FIR: `selectedFirId`, or the country's first
+   * FIR. `'country'` charts the airspace above the selected country and ignores
+   * `selectedFirId`.
+   */
+  readonly scope?: 'fir' | 'country';
   readonly embedded?: boolean;
   readonly hideTitleFirName?: boolean;
 }
@@ -56,7 +63,11 @@ export interface HeatmapSvgGridProps {
   } | null;
   readonly onCellHover: (cell: HeatmapCell) => void;
   readonly onCellLeave: () => void;
-  readonly hideAxes?: boolean;
+  /**
+   * Draws light axes (an hour label every two hours, month initials) instead
+   * of the full axes, for the small input charts.
+   */
+  readonly compactAxes?: boolean;
   readonly horizontalColorbar?: boolean;
   readonly gridHeight?: number;
 }
@@ -79,12 +90,28 @@ export interface HeatmapXAxisAndTitleProps {
   readonly xScale: (monthStr: string) => number | undefined;
   readonly cellWidth: number;
   readonly title: string;
+  /** Height in SVG user units of the cell grid the axis sits under. */
+  readonly gridHeight: number;
+  /** Horizontal centre of the chart title, in grid coordinates. */
+  readonly titleX: number;
+}
+
+export interface HeatmapCompactAxesProps {
+  readonly monthLabels: readonly string[];
+  readonly hourLabels: readonly string[];
+  readonly xScale: (monthStr: string) => number | undefined;
+  readonly yScale: (hourStr: string) => number | undefined;
+  readonly cellWidth: number;
+  readonly cellHeight: number;
+  readonly gridHeight: number;
 }
 
 export interface HeatmapYAxisProps {
   readonly hourLabels: readonly string[];
   readonly yScale: (hourStr: string) => number | undefined;
   readonly cellHeight: number;
+  /** Height in SVG user units of the cell grid the axis runs beside. */
+  readonly gridHeight: number;
 }
 
 export interface HeatmapColorbarLegendProps {
@@ -112,4 +139,16 @@ export interface HeatmapGridOverlaysProps {
   readonly outlinePath: string;
   readonly activeHoveredCell: HeatmapCell | undefined;
   readonly scales: HeatmapGridScaleData;
+}
+
+export interface HeatmapHoverTableProps {
+  /** The hovered cell, or `null` to show the hover hint and placeholder dashes. */
+  readonly hoveredCell: HoveredCellInfo | null;
+  /** Active GWP horizon label (e.g. `GWP100`) for the CO₂e value. */
+  readonly gwp: string;
+}
+
+export interface HeatmapHatchLegendProps {
+  /** The slider rule whose left-out cells are hatched on this chart. */
+  readonly rule: CellHighlightRule;
 }

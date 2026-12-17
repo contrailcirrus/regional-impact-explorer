@@ -1,10 +1,9 @@
-import { Flex } from 'antd';
 import * as React from 'react';
 import {
-  densityLegendTickValues,
+  densityLegendTicks,
   formatDensityLegendTick,
   formatImpactLegendTick,
-  impactLegendTickValues,
+  impactLegendTicks,
 } from '../../../utils/geo_raster/geo_raster_utils';
 import './ColorbarAxisTicks.scss';
 import type { ColorbarAxisTicksProps } from '../MapControlsOverlay.types';
@@ -12,33 +11,37 @@ import type { ColorbarAxisTicksProps } from '../MapControlsOverlay.types';
 export const ColorbarAxisTicks: React.FC<ColorbarAxisTicksProps> = (props) => {
   const { overlayMode, gridValueMax, activeResolutionScale, tonnesPerMj } = props;
   const isImpact = overlayMode === 'impact';
+  const scale =
+    Number.isFinite(activeResolutionScale) && activeResolutionScale > 0 ? activeResolutionScale : 1;
   const ticks = isImpact
-    ? impactLegendTickValues(gridValueMax)
-    : densityLegendTickValues(gridValueMax);
+    ? impactLegendTicks(gridValueMax, (tonnesPerMj ?? 1) / scale)
+    : densityLegendTicks(gridValueMax, 1 / scale);
+  const labels = ticks.map(({ refVal }, idx) => {
+    if (isImpact) {
+      return refVal === 0 ? '0' : formatImpactLegendTick(refVal, scale, tonnesPerMj);
+    }
+    return formatDensityLegendTick(refVal, scale, { isTop: idx === 0 });
+  });
+  const zeroClass = isImpact
+    ? 'map-controls__colorbar-zero'
+    : 'map-controls__colorbar-zero map-controls__colorbar-zero--density';
   return (
-    <Flex vertical justify="space-between" className="map-controls__colorbar-ticks">
-      {ticks.map((refVal, idx) => {
-        if (refVal === 0) {
-          return isImpact ? (
-            <span key={refVal} className="map-controls__colorbar-zero">
-              0
-            </span>
-          ) : (
-            <span
-              key={refVal}
-              className="map-controls__colorbar-zero map-controls__colorbar-zero--density"
-            >
-              0 flights
-            </span>
-          );
-        }
-        const label = isImpact
-          ? formatImpactLegendTick(refVal, activeResolutionScale, tonnesPerMj)
-          : formatDensityLegendTick(refVal, activeResolutionScale, {
-              isTop: idx === 0,
-            });
-        return <span key={refVal}>{label}</span>;
-      })}
-    </Flex>
+    <div className="map-controls__colorbar-ticks">
+      {/* Invisible in-flow copy of the labels so the column is as wide as the longest one. */}
+      <div className="map-controls__colorbar-ticks-sizer" aria-hidden="true">
+        {labels.map((label, idx) => (
+          <span key={idx}>{label}</span>
+        ))}
+      </div>
+      {ticks.map(({ refVal, position }, idx) => (
+        <span
+          key={refVal}
+          className={`map-controls__colorbar-tick${refVal === 0 ? ` ${zeroClass}` : ''}`}
+          style={{ top: `${position * 100}%` }}
+        >
+          {labels[idx]}
+        </span>
+      ))}
+    </div>
   );
 };
