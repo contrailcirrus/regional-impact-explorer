@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import {
+  COMPACT_AXES_MARGIN,
   HEATMAP_GRID_HEIGHT,
   HEATMAP_GRID_WIDTH,
   HEATMAP_MARGIN,
@@ -9,7 +10,9 @@ import { HeatmapCellRects } from './HeatmapCellRects';
 import { HeatmapGridOverlays } from './HeatmapGridOverlays';
 import { HeatmapXAxisAndTitle } from './HeatmapXAxisAndTitle';
 import { HeatmapYAxis } from './HeatmapYAxis';
+import { HeatmapCompactAxes } from './HeatmapCompactAxes';
 import { HeatmapColorbarLegend } from './HeatmapColorbarLegend';
+import { HeatmapHatchLegend } from './HeatmapHatchLegend';
 import type { HeatmapSvgGridProps } from './TemporalImpactHeatmap.types';
 import {
   buildHeatmapBandScales,
@@ -40,7 +43,7 @@ export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
     hoveredCoord,
     onCellHover,
     onCellLeave,
-    hideAxes = false,
+    compactAxes = false,
     horizontalColorbar = false,
     gridHeight = HEATMAP_GRID_HEIGHT,
   } = props;
@@ -116,10 +119,10 @@ export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
   if (!scales || !gridModel || !legendProps) {
     return <svg className="temporal-heatmap__svg" />;
   }
-  const marginTop = hideAxes ? 26 : HEATMAP_MARGIN.top;
-  const marginLeft = hideAxes ? 4 : HEATMAP_MARGIN.left;
-  const marginRight = horizontalColorbar ? (hideAxes ? 4 : 10) : HEATMAP_MARGIN.right;
-  const marginBottom = hideAxes ? 4 : HEATMAP_MARGIN.bottom;
+  const marginTop = compactAxes ? 26 : HEATMAP_MARGIN.top;
+  const marginLeft = compactAxes ? COMPACT_AXES_MARGIN.left : HEATMAP_MARGIN.left;
+  const marginRight = horizontalColorbar ? 4 : HEATMAP_MARGIN.right;
+  const marginBottom = compactAxes ? COMPACT_AXES_MARGIN.bottom : HEATMAP_MARGIN.bottom;
   const totalWidth = HEATMAP_GRID_WIDTH + marginLeft + marginRight;
   const totalHeight = gridHeight + marginTop + marginBottom;
   const legendDomainMax = mode === 'opportunity' ? 1.0 : gridModel.maxVal;
@@ -138,16 +141,35 @@ export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
           </linearGradient>
         </defs>
         <g className="heatmap-grid-group" transform={`translate(${marginLeft}, ${marginTop})`}>
+          {/* Marks the cell area for HeatmapFlowConnector to measure */}
+          <rect
+            className="temporal-heatmap__grid-bounds"
+            width={HEATMAP_GRID_WIDTH}
+            height={gridHeight}
+            fill="none"
+            pointerEvents="none"
+          />
           {cellRectsNode}
           <HeatmapGridOverlays
             outlinePath=""
             activeHoveredCell={activeHoveredCell}
             scales={scales}
           />
-          {hideAxes ? (
-            <text x={HEATMAP_GRID_WIDTH / 2} y={-10} className="temporal-heatmap__chart-title">
-              {title}
-            </text>
+          {compactAxes ? (
+            <>
+              <text x={HEATMAP_GRID_WIDTH / 2} y={-10} className="temporal-heatmap__chart-title">
+                {title}
+              </text>
+              <HeatmapCompactAxes
+                monthLabels={monthLabels}
+                hourLabels={hourLabels}
+                xScale={scales.xScale}
+                yScale={scales.yScale}
+                cellWidth={scales.cellWidth}
+                cellHeight={scales.cellHeight}
+                gridHeight={gridHeight}
+              />
+            </>
           ) : (
             <>
               <HeatmapXAxisAndTitle
@@ -155,11 +177,16 @@ export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
                 xScale={scales.xScale}
                 cellWidth={scales.cellWidth}
                 title={title}
+                gridHeight={gridHeight}
+                // Centred on the whole SVG, not the grid, which sits right of
+                // centre past the hour axis.
+                titleX={totalWidth / 2 - marginLeft}
               />
               <HeatmapYAxis
                 hourLabels={hourLabels}
                 yScale={scales.yScale}
                 cellHeight={scales.cellHeight}
+                gridHeight={gridHeight}
               />
             </>
           )}
@@ -191,6 +218,7 @@ export const HeatmapSvgGrid = React.memo((props: HeatmapSvgGridProps) => {
           <div className="temporal-heatmap__inline-legend-unit">{unitLabel}</div>
         </div>
       )}
+      {highlightRule && <HeatmapHatchLegend rule={highlightRule} />}
     </>
   );
 });

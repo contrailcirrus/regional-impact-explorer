@@ -34,30 +34,14 @@ export interface FirChipSelectorProps {
   readonly onSelectIdx: (idx: number) => void;
 }
 
-/** Props for `HeroImpactCard`. */
-export interface HeroImpactCardProps {
-  readonly title: string;
+/** Props for `ImpactDetailsCard`. */
+export interface ImpactDetailsCardProps {
   readonly isLoading?: boolean;
   readonly metrics: HeroScopeMetrics;
-  /**
-   * Card layout variant: `'country'` renders the compact/expandable National
-   * GHG card; `'fir'` renders the bottom `'More metrics'` toggle button.
-   */
-  readonly variant?: 'country' | 'fir';
-  readonly onYoYClick?: (event: React.MouseEvent<HTMLElement>) => void;
   readonly onDetailsToggle?: (expanded: boolean) => void;
-  readonly onAbsoluteRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
   readonly onPerCapitaRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
   readonly onNationalGhgRankClick?: (event: React.MouseEvent<HTMLElement>) => void;
-  readonly heroIcon?: React.ReactNode;
   readonly optionalMetrics?: readonly MetricGroupItem[];
-  readonly optionalMetricsContent?: React.ReactNode;
-}
-
-export interface FirMoreMetricsSectionProps {
-  readonly isExpanded: boolean;
-  readonly onToggle: () => void;
-  readonly optionalMetrics: React.ReactNode;
 }
 
 /** Minimal FIR record shape required by `computeFirIndex`. */

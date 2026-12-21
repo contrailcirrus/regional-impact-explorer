@@ -25,6 +25,7 @@ import { useViewMode } from '../../hooks/useViewMode';
 import { usePlausible } from '../../hooks/usePlausible/usePlausible';
 import { ConsolidatedMetricsSection } from './ConsolidatedMetricsSection';
 import { SelectedFirSection } from './SelectedFirSection';
+import { TemporalImpactHeatmap } from '../TemporalImpactHeatmap/TemporalImpactHeatmap';
 import type { MetricDetailsSection } from './MetricDetailsToggle.types';
 
 import './ContrailMetricsPanel.scss';
@@ -335,6 +336,11 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
             openRanking={openRanking}
             openYoYSeries={openYoYSeries}
           />
+
+          {/* Hour-by-month charts for the airspace above the country */}
+          <div className="contrail-metrics-panel__tile contrail-metrics-panel__tile--temporal">
+            <TemporalImpactHeatmap scope="country" embedded={true} hideTitleFirName={true} />
+          </div>
         </>
       ) : (
         <SelectedFirSection
@@ -343,10 +349,11 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
           computedFirIdx={computedFirIdx}
           firRankDenominator={firRankDenominator}
           gwpLabel={gwpLabel}
+          countryDisplayName={countryDisplayName}
+          isLoading={Boolean(data.isLoading) || isFirListLoading}
           onSelectFir={handleManualFirSelect}
           onSelectIdx={setSelectedFirIdx}
           onSelectCountry={handlePanelCountrySelect}
-          onMetricDetailsToggle={handleMetricDetailsToggle}
           openRanking={openRanking}
           openYoYSeries={openYoYSeries}
         />

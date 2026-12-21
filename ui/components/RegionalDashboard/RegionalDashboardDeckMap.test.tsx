@@ -14,6 +14,7 @@ const mockDeck = vi.hoisted(() => ({
     };
     onLoad: () => void;
     onClick: (info: { x: number; y: number }) => boolean;
+    getTooltip: (info: { object: unknown }) => { html: string } | null;
   },
   picks: [] as Array<{ object: unknown }>,
 }));
@@ -33,6 +34,7 @@ vi.mock('@deck.gl/react', async () => {
       };
       onLoad: () => void;
       onClick: (info: { x: number; y: number }) => boolean;
+      getTooltip: (info: { object: unknown }) => { html: string } | null;
     }
   >((props, ref) => {
     React.useEffect(() => {
@@ -54,6 +56,7 @@ import type {
   WorldCountryFeature,
 } from '../../utils/dashboard_geo/dashboard_geo_utils';
 import { computeCameraTarget } from '../../utils/dashboard_geo/dashboard_camera_utils';
+import { setAllCountriesForTesting } from '../../utils/country_metadata/country_metadata';
 
 const TestFilterProvider = ({ children }: PropsWithChildren) => (
   <FilterContext.Provider
@@ -96,12 +99,25 @@ describe('RegionalDashboardDeckMap', () => {
       'regional-dark-basemap',
       'regional-country-picker',
       'regional-fir-picker',
+      'regional-all-fir-hover',
+      'regional-all-fir-outlines',
       'regional-country-borders',
       'regional-selected-country',
       'regional-domestic-firs',
       'regional-international-firs',
       'regional-selected-fir',
     ]);
+    expect(
+      mockDeck.props?.layers.find(({ id }) => id === 'regional-all-fir-outlines')
+    ).toMatchObject({ props: { filled: false, pickable: false } });
+    expect(mockDeck.props?.layers.find(({ id }) => id === 'regional-all-fir-hover')).toMatchObject({
+      props: {
+        stroked: false,
+        pickable: true,
+        autoHighlight: true,
+        highlightColor: [203, 213, 225, 60],
+      },
+    });
     expect(
       mockDeck.props?.layers.find(({ id }) => id === 'regional-country-borders')
     ).toMatchObject({
@@ -122,6 +138,49 @@ describe('RegionalDashboardDeckMap', () => {
     expect(mockDeck.props?.controller).toEqual({ dragRotate: false, touchRotate: false });
     act(() => mockDeck.props?.onLoad());
     expect(onMapReady).toHaveBeenCalledOnce();
+  });
+
+  it('shows FIR metadata in a safe, styled tooltip', () => {
+    setAllCountriesForTesting([{ name: 'United States', isoA2: 'US' }]);
+    const fir: FirFeature = {
+      type: 'Feature',
+      properties: {
+        fir_id: 'KZNY_NEW_YORK',
+        fir_icao: 'KZNY',
+        firname: '<img src=x>',
+        firType: 'domestic',
+        fir_to_country_iso2s: 'US',
+      },
+      geometry: null,
+    };
+    render(
+      <TestFilterProvider>
+        <RegionalDashboardDeckMap
+          cameraLeftInset={0}
+          worldCountries={null}
+          selectedCountryFeatures={[]}
+          domesticFirs={{ type: 'FeatureCollection', features: [fir] }}
+          internationalFirs={{ type: 'FeatureCollection', features: [] }}
+          globalFirs={{ type: 'FeatureCollection', features: [fir] }}
+          selectedFir={{ type: 'FeatureCollection', features: [] }}
+          grid={null}
+          onMapReady={vi.fn()}
+          onZoomChange={vi.fn()}
+          onFeatureClick={vi.fn()}
+        />
+      </TestFilterProvider>
+    );
+
+    const tooltip = mockDeck.props?.getTooltip({ object: fir });
+
+    expect(tooltip?.html).toContain('FIR &lt;img src=x&gt;');
+    expect(tooltip?.html).toContain('Controlled by');
+    expect(tooltip?.html).toContain('United States');
+    expect(tooltip?.html).toContain('domestic');
+    expect(tooltip?.html).toContain('KZNY');
+    expect(tooltip?.html).toContain('contrail-metrics-panel__country-chip');
+    expect(tooltip?.html).not.toContain('contrail-metrics-panel__fir-metadata');
+    expect(mockDeck.props?.getTooltip({ object: { properties: { name: 'France' } } })).toBeNull();
   });
 
   it('resolves picked FIR and country candidates from a map click', () => {
@@ -279,6 +338,8 @@ describe('RegionalDashboardDeckMap', () => {
       'regional-dark-basemap',
       'regional-country-picker',
       'regional-fir-picker',
+      'regional-all-fir-hover',
+      'regional-all-fir-outlines',
       'regional-country-borders',
       'regional-selected-country',
       'regional-domestic-firs',

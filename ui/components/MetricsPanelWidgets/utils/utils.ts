@@ -214,3 +214,16 @@ export function resolveSettledLoadingState(raw: CountryData, fetchSettled: boole
     isLoading: false,
   };
 }
+
+/**
+ * Splits a formatted value into its number and unit, so the number can be drawn
+ * large and the unit small: `'10.3 Mt CO₂e'` gives `['10.3', 'Mt CO₂e']`. A
+ * percentage keeps its `%` with the number. A value that does not start with a
+ * number (`'N/A'`) is returned whole as the number.
+ * @visibleForTesting
+ */
+export function splitCalloutValue(value: string): readonly [string, string] {
+  const match = /^([+-]?[\d.,]+%?)\s*(.*)$/.exec(value.trim());
+  if (!match) return [value.trim(), ''];
+  return [match[1] ?? '', match[2] ?? ''];
+}

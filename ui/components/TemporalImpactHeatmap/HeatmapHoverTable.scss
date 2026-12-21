@@ -1,0 +1,103 @@
+// Styles for HeatmapHoverTable. Class names keep the `temporal-heatmap__`
+// prefix of the panel the table sits in.
+.temporal-heatmap {
+  &__hover-info {
+    align-items: center;
+    background-color: rgba(var(--color-bg-primary-rgb) / 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius-primary);
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-1) var(--spacing-2);
+    justify-content: flex-start;
+    line-height: 1.35;
+    min-height: 50px;
+    padding: 6px 14px;
+    width: 100%;
+  }
+
+  &__hover-table {
+    border-collapse: collapse;
+    color: var(--color-text-primary);
+    font-size: 12px;
+    line-height: 1.35;
+    table-layout: fixed;
+    width: 100%;
+
+    th,
+    td {
+      padding: 2px 10px 2px 0;
+      text-align: left;
+      vertical-align: baseline;
+    }
+
+    thead th {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--color-text-secondary);
+      font-size: 11px;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    tbody th {
+      font-weight: 500;
+      white-space: nowrap;
+    }
+  }
+
+  // Fixed column widths so the table doesn't reflow when hover values appear.
+  &__hover-col-chart {
+    width: 90px;
+  }
+
+  &__hover-col-score {
+    width: 85px;
+  }
+
+  &__hover-caption {
+    caption-side: top;
+    font-size: 12.5px;
+    min-height: 1.35em;
+    padding-bottom: 2px;
+    text-align: left;
+  }
+
+  &__hover-score {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  // Opportunity is computed from the rows above it, so it sits under a
+  // "total" rule like the result line of a sum.
+  &__hover-result-row {
+    th,
+    td {
+      border-top: 1px solid rgba(255, 255, 255, 0.35);
+      padding-top: 4px;
+    }
+  }
+
+  &__hover-operand {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  // Explanation line under each table row, indented under its label.
+  &__hover-note-row td {
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    padding: 0 0 4px 12px;
+  }
+
+  &__hover-value {
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__hover-hint {
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-style: italic;
+  }
+}

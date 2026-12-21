@@ -182,18 +182,18 @@ export function getImpactColor(normImpact: number): string {
  */
 export const CONGESTION_DIAGRAM_LABELS = {
   title: 'Airspace traffic',
-  unitLabel: 'Total Flight km / day',
+  unitLabel: 'Flight km per day',
 } as const;
 
 /**
- * Formats hover badge text for flight distance, appending `(Y% of maximum)`
+ * Formats hover badge text for flight distance, appending `(Y% of busiest hour)`
  * from the cell's `rawCongestion` ratio (`dailyTraffic / capacityProxy`) so the
  * percentage matches the denominator used by the traffic slider.
  */
 export function formatBadgeFlightText(distanceKm: number, rawCongestion?: number): string {
-  const mainText = Math.round(distanceKm).toLocaleString() + ' total flight kilometers';
+  const mainText = Math.round(distanceKm).toLocaleString() + ' flight km per day';
   if (rawCongestion !== undefined && Number.isFinite(rawCongestion)) {
-    return `${mainText} (${Math.round(rawCongestion * 100)}% of maximum)`;
+    return `${mainText} (${Math.round(rawCongestion * 100)}% of busiest hour)`;
   }
   return mainText;
 }
@@ -244,6 +244,13 @@ export const RD_YL_GN_PALETTE: readonly string[] = [
 export const CELL_STROKE_COLOR = '#ffffff';
 /** Stroke width paired with `CELL_STROKE_COLOR`. */
 export const CELL_STROKE_WIDTH = '0.5px';
+/**
+ * Diagonal hatching laid over cells outside the slider limits on the input
+ * grids. Shared by the cells and their legend swatch so the two always match.
+ */
+export const HATCH_PATTERN_SIZE = 8;
+/** Stroke colour of the hatch lines. */
+export const HATCH_STROKE_COLOR = 'rgba(0, 0, 0, 0.65)';
 /** Stroke colour of the threshold-region outline. */
 export const THRESHOLD_STROKE_COLOR = '#202124';
 /** Stroke width of the threshold-region outline. */

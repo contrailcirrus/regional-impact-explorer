@@ -2,6 +2,8 @@ import * as React from 'react';
 import {
   CELL_STROKE_COLOR,
   CELL_STROKE_WIDTH,
+  HATCH_PATTERN_SIZE,
+  HATCH_STROKE_COLOR,
 } from '../../utils/opportunity_scale/opportunity_scale';
 import {
   getHeatmapCellClassName,
@@ -28,8 +30,18 @@ export const HeatmapCellRects: React.FC<HeatmapCellRectsProps> = ({
   return (
     <>
       <defs>
-        <pattern id={hatchPatternId} width="8" height="8" patternUnits="userSpaceOnUse">
-          <path d="M0 8L8 0" fill="none" stroke="rgba(0, 0, 0, 0.65)" strokeWidth="1" />
+        <pattern
+          id={hatchPatternId}
+          width={HATCH_PATTERN_SIZE}
+          height={HATCH_PATTERN_SIZE}
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            d={`M0 ${HATCH_PATTERN_SIZE}L${HATCH_PATTERN_SIZE} 0`}
+            fill="none"
+            stroke={HATCH_STROKE_COLOR}
+            strokeWidth="1"
+          />
         </pattern>
       </defs>
       {cells.map((cell) => {

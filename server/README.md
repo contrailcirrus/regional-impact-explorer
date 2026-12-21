@@ -182,7 +182,10 @@ ties, and remaining ties (as well as `null`-value entries) are ordered by
 `RankingsResponse` objects are memoized in `_rankings_response_cache` per
 `(run_dir, year, dataset, metric, gwp)`.
 
-Some territories without an ISO code share `iso_a2 = "-99"`. `/countries` and
+Some territories without an ISO code (N. Cyprus, Somaliland) share
+`iso_a2 = "-99"`. Runs published before the pipeline replaced Natural Earth's
+placeholder codes also carry France, Norway and Kosovo as `-99` (and Taiwan as
+`CN-TW`), split from their `FR` / `NO` / `XK` / `TW` rows. `/countries` and
 `/rankings` list them separately, but `/country`, `/series` and `/temporal`
 cannot address them individually: `/country` and `/series` use the first such
 row, and `/temporal` sums all of them.

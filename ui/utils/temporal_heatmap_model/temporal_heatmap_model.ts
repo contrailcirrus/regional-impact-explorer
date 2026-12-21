@@ -777,6 +777,19 @@ export function shouldHighlightCell(
 }
 
 /**
+ * Legend text for the hatching drawn over cells that `shouldHighlightCell`
+ * leaves out, naming the slider limit they fall outside and its current value.
+ * @visibleForTesting
+ */
+export function formatHatchLegendText(rule: CellHighlightRule): string {
+  const percent = Math.round(rule.threshold * 100);
+  if (rule.source === 'impactPercentile') {
+    return `Hatched: below your minimum warming (${formatOrdinal(percent)} percentile)`;
+  }
+  return `Hatched: above your traffic limit (${percent}% of busiest hour)`;
+}
+
+/**
  * One side of one cell, in grid index space. `top` is the side facing
  * `hourIdx - 1`; the hour scale runs downward, so `top` is the smaller y.
  */
@@ -989,11 +1002,17 @@ export const HEATMAP_MARGIN = {
   top: 40,
   right: 78,
   bottom: 68,
-  left: 60,
+  left: 48,
 } as const;
 
 /** Width in SVG user units of the 12-month cell grid area. */
 export const HEATMAP_GRID_WIDTH = 250;
+
+/**
+ * Left and bottom margins in SVG user units around a grid drawn with compact
+ * axes (`HeatmapCompactAxes`): room for the hour ticks and titles.
+ */
+export const COMPACT_AXES_MARGIN = { left: 30, bottom: 30 } as const;
 
 /**
  * Height in SVG user units of the 24-hour cell grid area (12px per hourly row).
@@ -1006,6 +1025,14 @@ export const HEATMAP_TOTAL_WIDTH = HEATMAP_GRID_WIDTH + HEATMAP_MARGIN.left + HE
 /** Formats a normalized [0, 1] midpoint as an integer percentage string. */
 export function formatMidpointPercent(value: number): string {
   return `${Math.round(value * 100)}%`;
+}
+
+/** Formats a non-negative integer as an English ordinal (1st, 2nd, 50th). */
+export function formatOrdinal(value: number): string {
+  const mod100 = value % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${value}th`;
+  const suffix = ['th', 'st', 'nd', 'rd'][value % 10] ?? 'th';
+  return `${value}${suffix}`;
 }
 
 /**
@@ -1040,26 +1067,24 @@ export function getOpportunityFootnoteText(
 ): string {
   const congestion = clampSigmoidMidpoint(congestionMidpoint);
   const impact = clampSigmoidMidpoint(impactMidpoint);
-  const congestionCalibration = formatSigmoidCalibration(congestion, CONGESTION_SIGMOID_BAND);
-  const impactCalibration = formatSigmoidCalibration(impact, IMPACT_SIGMOID_BAND);
+  const impactBandPoints = Math.round(IMPACT_SIGMOID_BAND * 100);
+  const congestionBandPoints = Math.round(CONGESTION_SIGMOID_BAND * 100);
   return (
-    '* Contrail Avoidance Opportunity Index highlights hours with high ' +
-    'contrail warming potential occurring during low-congestion traffic ' +
-    'windows (Score = [1 - Congestion] × Normalized Impact). Both factors ' +
-    'are logistic transforms of a normalized input, and the slider under ' +
-    'each grid sets that transform\u2019s inflection point. Congestion is ' +
-    'daily traffic as a share of a peak-capacity proxy, currently centred ' +
-    `at ${formatMidpointPercent(congestion)} (${congestionCalibration}); ` +
-    'contrail impact is the percentile rank of a cell\u2019s daily impact, ' +
-    `currently centred at ${formatMidpointPercent(impact)} ` +
-    `(${impactCalibration}). The impact transform is the shallower of the ` +
-    'two, so it grades across a wider span rather than acting as a ' +
-    'near-hard threshold. Cells on the favourable side of a midpoint - ' +
-    'below it for congestion, above it for impact - are outlined in the ' +
-    'grid above that slider. In the hover status badge, component scores ' +
-    'are color-coded: Congestion is green when low (favorable airspace ' +
-    'capacity) and red when high (airspace saturated); Contrail Impact is ' +
-    'green when high (large warming mitigation potential) and red when low.'
+    'How the score is calculated: each hour gets two scores from 0 to 1. ' +
+    'The warming score ranks the hour’s daily contrail warming against ' +
+    'every other hour of the year in this airspace. It is 0.5 at the ' +
+    `${formatOrdinal(Math.round(impact * 100))} percentile you set and ` +
+    `changes gradually, reaching about 0 and 1 roughly ${impactBandPoints} ` +
+    'percentile points either side. The traffic score compares the ' +
+    'hour’s flight distance with the busiest hour of the year here. It ' +
+    `is 0.5 at the ${formatMidpointPercent(congestion)} limit you set and ` +
+    `changes sharply, from about 0 to about 1 within ${congestionBandPoints} ` +
+    'points either side. Opportunity = warming score × (1 − traffic ' +
+    'score). Both scores are relative to this airspace, so use them to ' +
+    'compare hours within one FIR, not score values between FIRs. The ' +
+    'busiest hour stands in for capacity; it is not a measured air traffic ' +
+    'control limit. Changing the GWP time horizon changes the tonnes shown ' +
+    'but not the opportunity scores.'
   );
 }
 
@@ -1169,4 +1194,81 @@ export function resolveHeatmapCellFill(
   return !Number.isFinite(cell.val) || cell.val <= 0
     ? HEATMAP_ZERO_IMPACT_FILL
     : colorScale(cell.val);
+}
+
+/**
+ * Selector for the invisible rect that `HeatmapSvgGrid` draws over its cell
+ * grid; `HeatmapFlowConnector` measures these to place its lines.
+ */
+export const FLOW_CONNECTOR_GRID_SELECTOR = '.temporal-heatmap__grid-bounds';
+
+/** Gap in pixels between a chart's edge and the connector line. */
+const FLOW_CONNECTOR_INSET = 4;
+
+/** Corner radius in pixels where a branch turns toward the junction. */
+const FLOW_CONNECTOR_CORNER_RADIUS = 6;
+
+/** The page-space box of an element, as `getBoundingClientRect` gives it. */
+export interface FlowConnectorRect {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+/** SVG paths, in the container's coordinates, of the input-to-result connector. */
+export interface FlowConnectorGeometry {
+  /** One path per input chart, from its right edge to the junction. */
+  readonly branchPaths: readonly string[];
+  /** From the junction to the opportunity chart; carries the arrowhead. */
+  readonly trunkPath: string;
+  readonly junction: { readonly x: number; readonly y: number };
+}
+
+/**
+ * Lays out the connector from the two input charts to the opportunity chart.
+ * Each branch leaves its input grid at mid-height, turns at the middle of the
+ * gap between the columns, and meets the others level with the middle of the
+ * opportunity grid, where the trunk carries on to the chart. Returns null when
+ * the opportunity chart is not to the right of the inputs, so there is no gap
+ * to draw in.
+ * @visibleForTesting
+ */
+export function computeFlowConnectorGeometry(options: {
+  readonly container: FlowConnectorRect;
+  readonly inputGrids: readonly FlowConnectorRect[];
+  readonly targetGrid: FlowConnectorRect;
+  /** The opportunity chart's panel, whose left edge the arrow stops at. */
+  readonly targetBox: FlowConnectorRect;
+}): FlowConnectorGeometry | null {
+  const { container, inputGrids, targetGrid, targetBox } = options;
+  if (inputGrids.length === 0) return null;
+  const startX =
+    Math.max(...inputGrids.map((r) => r.right)) - container.left + FLOW_CONNECTOR_INSET;
+  const endX = targetBox.left - container.left - FLOW_CONNECTOR_INSET;
+  if (endX - startX < 4 * FLOW_CONNECTOR_INSET) return null;
+  const junctionX = (startX + endX) / 2;
+  const junctionY = (targetGrid.top + targetGrid.bottom) / 2 - container.top;
+  const round = (n: number) => Math.round(n * 10) / 10;
+
+  const branchPaths = inputGrids.map((grid) => {
+    const y = (grid.top + grid.bottom) / 2 - container.top;
+    const dy = junctionY - y;
+    const r = Math.min(FLOW_CONNECTOR_CORNER_RADIUS, Math.abs(dy), junctionX - startX);
+    if (r < 0.5) {
+      return `M${round(startX)},${round(y)} H${round(junctionX)}`;
+    }
+    const dir = Math.sign(dy);
+    return (
+      `M${round(startX)},${round(y)} H${round(junctionX - r)} ` +
+      `Q${round(junctionX)},${round(y)} ${round(junctionX)},${round(y + dir * r)} ` +
+      `V${round(junctionY)}`
+    );
+  });
+
+  return {
+    branchPaths,
+    trunkPath: `M${round(junctionX)},${round(junctionY)} H${round(endX)}`,
+    junction: { x: round(junctionX), y: round(junctionY) },
+  };
 }

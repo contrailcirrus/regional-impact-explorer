@@ -103,7 +103,7 @@ class MetadataLoaderTest(parameterized.TestCase):
         "ne_countries.geojson",
         [
             {"NAME": "Belgium", "ISO_A2": "be", "ISO_A3": "bel"},
-            {"NAME": "France", "ISO_A2": "-99", "ISO_A3": "-99"},
+            {"NAME": "Somaliland", "ISO_A2": "-99", "ISO_A3": "-99"},
         ],
     )
     features = metadata_loader.load_country_geojson(ne_geojson)
@@ -114,8 +114,71 @@ class MetadataLoaderTest(parameterized.TestCase):
     )
     self.assertEqual(
         features[1]["properties"],
-        {"name": "France", "iso_a2": "-99", "iso_a3": "-99"},
+        {"name": "Somaliland", "iso_a2": "-99", "iso_a3": "-99"},
     )
+
+  def test_load_country_geojson_replaces_natural_earth_placeholder_codes(self):
+    ne_geojson = self._write_firs(
+        "ne_countries.geojson",
+        [
+            # Raw Natural Earth: the `_EH` keys carry the real codes.
+            {
+                "NAME": "France",
+                "ISO_A2": "-99",
+                "ISO_A2_EH": "FR",
+                "ISO_A3": "-99",
+                "ISO_A3_EH": "FRA",
+            },
+            {
+                "NAME": "Taiwan",
+                "ISO_A2": "CN-TW",
+                "ISO_A2_EH": "TW",
+                "ISO_A3": "TWN",
+                "ISO_A3_EH": "TWN",
+            },
+        ],
+    )
+    features = metadata_loader.load_country_geojson(ne_geojson)
+    codes = [
+        (
+            f["properties"]["name"],
+            f["properties"]["iso_a2"],
+            f["properties"]["iso_a3"],
+        )
+        for f in features
+    ]
+    self.assertEqual(
+        codes,
+        [
+            ("France", "FR", "FRA"),
+            ("Taiwan", "TW", "TWN"),
+        ],
+    )
+
+  def test_load_country_geojson_applies_country_name_overrides(self):
+    geojson = self._write_firs(
+        "named_countries.geojson",
+        [
+            {"NAME": "eSwatini", "ISO_A2": "SZ", "ISO_A3": "SWZ"},
+            {"name": " Dem. Rep. Congo ", "iso_a2": "CD", "iso_a3": "COD"},
+        ],
+    )
+    names = [
+        f["properties"]["name"]
+        for f in metadata_loader.load_country_geojson(geojson)
+    ]
+    self.assertEqual(names, ["Eswatini", "Dem. Rep. Congo"])
+
+  def test_load_country_geojson_rejects_country_without_iso_code(self):
+    # Older fetch_reference_data output: `_EH` keys dropped, France at `-99`.
+    stale_geojson = self._write_firs(
+        "stale_countries.geojson",
+        [{"name": "France", "iso_a2": "-99", "iso_a3": "-99"}],
+    )
+    with self.assertRaisesRegex(
+        RuntimeError, "'France' has no valid ISO alpha-2 code"
+    ):
+      metadata_loader.load_country_geojson(stale_geojson)
 
   def test_load_country_geojson_raises_on_missing_file(self):
     with self.assertRaisesRegex(
@@ -465,6 +528,65 @@ class MetadataLoaderTest(parameterized.TestCase):
   )
   def test_make_fir_id(self, icao, raw_name, expected):
     self.assertEqual(constants.make_fir_id(icao, raw_name), expected)
+
+  @parameterized.named_parameters(
+      dict(
+          testcase_name="valid_codes_unchanged",
+          args=("Belgium", "be", "bel", None, None),
+          expected=("BE", "BEL"),
+      ),
+      dict(
+          testcase_name="eh_codes_replace_placeholder",
+          args=("France", "-99", "-99", "FR", "FRA"),
+          expected=("FR", "FRA"),
+      ),
+      dict(
+          testcase_name="eh_code_replaces_non_iso_code",
+          args=("Taiwan", "CN-TW", "TWN", "TW", "TWN"),
+          expected=("TW", "TWN"),
+      ),
+      dict(
+          testcase_name="kosovo_has_no_iso3",
+          args=("Kosovo", "-99", "-99", "XK", "-99"),
+          expected=("XK", "-99"),
+      ),
+      dict(
+          testcase_name="no_code_anywhere_keeps_placeholder",
+          args=("Somaliland", "-99", "-99", "-99", "-99"),
+          expected=("-99", "-99"),
+      ),
+      dict(
+          testcase_name="missing_iso3_stays_empty",
+          args=("France", "-99", None, "FR", None),
+          expected=("FR", ""),
+      ),
+  )
+  def test_resolve_country_iso_codes(self, args, expected):
+    self.assertEqual(constants.resolve_country_iso_codes(*args), expected)
+
+  @parameterized.named_parameters(
+      dict(
+          testcase_name="placeholder_without_eh",
+          args=("Norway", "-99", "-99", None, None),
+      ),
+      dict(
+          testcase_name="placeholder_eh",
+          args=("Norway", "-99", "-99", "-99", "-99"),
+      ),
+      dict(
+          testcase_name="non_iso_code_without_eh",
+          args=("Taiwan", "CN-TW", "TWN", None, None),
+      ),
+      dict(
+          testcase_name="empty_code",
+          args=("Atlantis", "", "", "", ""),
+      ),
+  )
+  def test_resolve_country_iso_codes_rejects_missing_alpha2(self, args):
+    with self.assertRaisesRegex(
+        ValueError, f"{args[0]!r} has no valid ISO alpha-2 code"
+    ):
+      constants.resolve_country_iso_codes(*args)
 
   def test_load_firs_geojson_has_no_pipeline_output_fallback(self):
     # load_firs_geojson must never fall back to a pipeline output
