@@ -2532,16 +2532,19 @@ class ShardProcessorTest(parameterized.TestCase):
         "dep_icao": [" ebbr ", "ebbr", " ebbr ", "EDDF", None, ""] * 20,
     })
     counting_map = _CountingAirportsMap(self.airports_map)
+    # Fail only the dictionary-encoding path. Patching a pyarrow function
+    # instead would also break pandas, which calls into pyarrow when it
+    # converts the time column.
     with mock.patch.object(
-        shard_processor.pa.types,
-        "is_dictionary",
+        shard_processor,
+        "_map_airports_via_dictionary",
         side_effect=pa.ArrowInvalid("forced fallback"),
         autospec=True,
-        spec_set=True,
-    ):
+    ) as dictionary_path:
       flight_data = shard_processor.extract_flight_arrays(
           _with_ef(table), airports_map=counting_map
       )
+    dictionary_path.assert_called_once()
     self.assertIsNotNone(flight_data)
     self.assertEqual(flight_data.count, num_rows)
     # Only 3 non-empty unique strings (" ebbr ", "ebbr", "EDDF") -> 3 lookups.

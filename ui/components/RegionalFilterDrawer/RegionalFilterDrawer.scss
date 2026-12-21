@@ -1,0 +1,58 @@
+@use './regional-filter-select' as filter-select;
+
+.regional-filter-controls {
+  gap: var(--spacing-2);
+
+  &__select {
+    min-width: 120px;
+
+    &.ant-select {
+      @include filter-select.regional-filter-select;
+    }
+  }
+
+  &__view-mode.ant-segmented {
+    background-color: transparent;
+    border: 1px solid #fff;
+    border-radius: 0;
+    color: var(--color-text-primary);
+
+    .ant-segmented-item,
+    .ant-segmented-item:hover,
+    .ant-segmented-item-selected {
+      border-radius: 0;
+      color: var(--color-text-primary);
+    }
+
+    .ant-segmented-item-selected,
+    .ant-segmented-thumb {
+      background-color: var(--color-emphasis);
+    }
+
+    .ant-segmented-thumb {
+      border-radius: 0;
+    }
+  }
+
+  &__dropdown {
+    background-color: white;
+
+    .ant-select-item,
+    .ant-select-item-option-content,
+    .ant-select-item-option-state,
+    .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+      color: var(--color-text-primary-inverse);
+    }
+
+    .ant-select-item-option-active:not(.ant-select-item-option-disabled) {
+      background-color: var(--color-emphasis-subtle) !important;
+    }
+
+    .ant-select-item-option-selected:not(.ant-select-item-option-disabled),
+    .ant-select-item-option-selected.ant-select-item-option-active:not(
+        .ant-select-item-option-disabled
+      ) {
+      background-color: var(--color-emphasis) !important;
+    }
+  }
+}

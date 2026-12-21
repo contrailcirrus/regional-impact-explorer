@@ -1,0 +1,9 @@
+.ant-notification-topRight.app-notification-list {
+  padding: 0;
+  right: var(--dynamic-margin);
+  top: var(--spacing-4);
+
+  .ant-notification-notice-close {
+    cursor: pointer;
+  }
+}

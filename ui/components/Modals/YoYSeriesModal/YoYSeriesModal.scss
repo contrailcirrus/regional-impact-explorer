@@ -1,0 +1,77 @@
+.yoy-series-popup {
+  &__header-badges {
+    gap: 6px;
+    margin-bottom: 4px;
+
+    &.ant-flex {
+      margin-bottom: 4px;
+    }
+  }
+
+  &__category {
+    background-color: var(--color-emphasis-subtle);
+    border-radius: 4px;
+    color: var(--color-emphasis);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    padding: 2px 6px;
+    text-transform: uppercase;
+  }
+
+  &__active-point {
+    background-color: var(--color-bg-secondary);
+    border-radius: 4px;
+    color: var(--color-text-primary);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 6px;
+  }
+
+  &__title {
+    color: var(--color-text-primary);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  &__body {
+    background-color: var(--color-bg-primary);
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--spacing-3) var(--spacing-4);
+    position: relative;
+  }
+
+  &__status {
+    gap: var(--spacing-3);
+    height: 180px;
+  }
+
+  &__status-label {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+  }
+
+  &__empty-label {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+  }
+
+  &__chart-container {
+    position: relative;
+    width: 100%;
+  }
+
+  &__chart {
+    height: 175px;
+    overflow: visible;
+    width: 100%;
+  }
+
+  &__point {
+    cursor: pointer;
+  }
+}

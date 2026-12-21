@@ -1,0 +1,49 @@
+.map-controls {
+  &__status-region {
+    bottom: 0;
+    left: var(--metrics-column-width);
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+
+  &__status-banner {
+    left: 50%;
+    position: absolute;
+    text-align: center;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+
+    &--initializing {
+      background-color: var(--color-map-overlay-background);
+      border-radius: var(--radius-primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      color: var(--color-text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      padding: var(--spacing-3) var(--spacing-6);
+    }
+
+    &--no-data {
+      background-color: rgba(var(--color-bg-primary-rgb) / 0.94);
+      border: 1px solid var(--color-border-primary);
+      border-radius: var(--radius-primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      padding: var(--spacing-4) var(--spacing-6);
+    }
+  }
+
+  &__status-title {
+    color: var(--color-text-primary);
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  &__status-message {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+  }
+}
