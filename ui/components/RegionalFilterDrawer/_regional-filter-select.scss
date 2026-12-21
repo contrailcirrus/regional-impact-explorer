@@ -1,0 +1,16 @@
+@mixin regional-filter-select {
+  background-color: transparent;
+  border: 1px solid #fff;
+  border-radius: 0;
+  box-sizing: border-box;
+  color: var(--color-text-primary);
+  transition: all 0.3s ease;
+
+  &:hover {
+    background-color: var(--color-bg-secondary);
+
+    .ant-select-suffix {
+      color: var(--color-text-primary);
+    }
+  }
+}

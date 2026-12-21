@@ -19,7 +19,13 @@ venv/
 node_modules/
 ui/node_modules/
 ui/dist/
+.wrangler/
 
 # Local environment and IDE files
 .env
+.env.local
+.env.*.local
 .DS_Store
+
+# Editor directories and files
+.vscode/*

@@ -1,0 +1,19 @@
+.logo-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+
+  .logo-image {
+    display: block;
+    height: 30px;
+    max-width: 100%;
+  }
+
+  .header-title {
+    flex: 1;
+    font-size: 32px;
+    font-weight: 600;
+    margin: 0 !important;
+    padding-left: var(--spacing-2);
+  }
+}

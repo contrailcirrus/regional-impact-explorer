@@ -1,0 +1,36 @@
+.map-controls {
+  &__colorbar-ticks {
+    color: var(--color-text-primary);
+    font-family: Roboto, monospace;
+    font-size: 9.5px;
+    font-weight: 500;
+    position: relative;
+  }
+
+  &__colorbar-ticks-sizer {
+    display: flex;
+    flex-direction: column;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    white-space: nowrap;
+  }
+
+  &__colorbar-tick {
+    left: 0;
+    line-height: 1;
+    position: absolute;
+    transform: translateY(-50%);
+    white-space: nowrap;
+  }
+
+  &__colorbar-zero {
+    color: var(--color-text-primary);
+    font-weight: 700;
+
+    &--density {
+      color: var(--color-text-secondary);
+      font-weight: inherit;
+    }
+  }
+}

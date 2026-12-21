@@ -1,0 +1,1 @@
+npm --prefix ui run check-all

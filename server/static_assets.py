@@ -2,9 +2,8 @@
 
 Serves the single-page application HTML (`ui/dist/index.html` when built with
 Vite, falling back to the unbuilt `ui/index.html`, which needs a bundler to
-run), Vite bundle assets under
-`/assets/{asset_path:path}`, favicons, and the country and FIR boundary GeoJSON
-published with the active dataset.
+run), Vite bundle assets under `/assets/{asset_path:path}`, and the country
+and FIR boundary GeoJSON published with the active dataset.
 """
 
 from collections import abc
@@ -52,8 +51,6 @@ _UI_DIR = "ui"
 _DIST_SUBDIR = "dist"
 _ASSETS_SUBDIR = "assets"
 _INDEX_HTML_FILENAME = "index.html"
-_FAVICON_ICO_FILENAME = "favicon.ico"
-_FAVICON_SVG_FILENAME = "favicon.svg"
 _ASSET_NOT_FOUND_DETAIL = "Asset not found."
 UI_DIST_DIR_ENV_VAR = "CONTRAILS_UI_DIST_DIR"
 UI_DIST_DIR: str = os.environ.get(
@@ -259,7 +256,7 @@ def resolve_static_file(relative_path: str) -> str | None:
 
   Args:
     relative_path: Relative file path (e.g., `ui/index.html` or
-      `ui/favicon.svg`).
+      `ui/assets/app.js`).
 
   Returns:
     Resolved absolute file path if existing, otherwise None.
@@ -306,32 +303,6 @@ def serve_index() -> fastapi.responses.FileResponse:
         status_code=404, detail=f"{_INDEX_HTML_FILENAME} not found."
     )
   return fastapi.responses.FileResponse(path, media_type=MEDIA_TYPE_HTML)
-
-
-def serve_favicon() -> fastapi.responses.FileResponse:
-  """Serves favicon.ico icon file, falling back to SVG if unavailable."""
-  relative_path = f"{_UI_DIR}/{_FAVICON_ICO_FILENAME}"
-  path = resolve_static_file(relative_path)
-  if not path:
-    svg_relative_path = f"{_UI_DIR}/{_FAVICON_SVG_FILENAME}"
-    svg_path = resolve_static_file(svg_relative_path)
-    if svg_path:
-      return fastapi.responses.FileResponse(svg_path, media_type=MEDIA_TYPE_SVG)
-    raise fastapi.HTTPException(
-        status_code=404, detail=f"{_FAVICON_ICO_FILENAME} not found."
-    )
-  return fastapi.responses.FileResponse(path, media_type=MEDIA_TYPE_ICO)
-
-
-def serve_favicon_svg() -> fastapi.responses.FileResponse:
-  """Serves vector favicon.svg icon file."""
-  relative_path = f"{_UI_DIR}/{_FAVICON_SVG_FILENAME}"
-  path = resolve_static_file(relative_path)
-  if not path:
-    raise fastapi.HTTPException(
-        status_code=404, detail=f"{_FAVICON_SVG_FILENAME} not found."
-    )
-  return fastapi.responses.FileResponse(path, media_type=MEDIA_TYPE_SVG)
 
 
 def serve_vite_asset(

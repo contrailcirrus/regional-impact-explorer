@@ -1,0 +1,6 @@
+{
+  "cooldown": 7,
+  "format": ["time", "cooldown"],
+  "doctor": true,
+  "doctorTest": "npm run check-all"
+}
