@@ -22,7 +22,6 @@ import {
 import {
   DEFAULT_VIEW_BOUNDS,
   DEFAULT_VIEW_PADDING_RATIO,
-  isDefaultSelectionCameraKey,
 } from '../../utils/dashboard_geo/dashboard_defaults';
 import { useFilters } from '../../hooks/useFilters';
 import { FirMapTooltip } from './FirMapTooltip';
@@ -133,9 +132,8 @@ export const RegionalDashboardDeckMap = ({
   );
   const lastCameraTargetKeyRef = useRef('');
   const lastReportedZoomRef = useRef(INITIAL_ZOOM);
-  // True while the map still shows the default Europe frame: until the user
-  // moves the map or selects something other than the default country / FIR.
-  // Meanwhile the default selection does not pull the camera in to its FIR.
+  // True while the map still shows the default Europe frame, i.e. until the
+  // user moves the map or the camera flies to a selection.
   const holdingDefaultViewRef = useRef(true);
 
   const reportZoom = useCallback(
@@ -205,19 +203,13 @@ export const RegionalDashboardDeckMap = ({
         : 'COUNTRY';
     const targetKey = `${country}:${boundsKind}`;
     if (lastCameraTargetKeyRef.current === targetKey) return;
-    if (holdingDefaultViewRef.current) {
-      if (isDefaultSelectionCameraKey(targetKey)) {
-        lastCameraTargetKeyRef.current = targetKey;
-        return;
-      }
-      holdingDefaultViewRef.current = false;
-    }
 
     const cameraTarget = getCameraTarget(targetFeatures);
     if (!cameraTarget) return;
 
     const frame = window.requestAnimationFrame(() => {
       lastCameraTargetKeyRef.current = targetKey;
+      holdingDefaultViewRef.current = false;
       transitionToCameraTarget(cameraTarget);
     });
     return () => window.cancelAnimationFrame(frame);

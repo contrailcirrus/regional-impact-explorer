@@ -87,7 +87,6 @@ import { useAppNotification } from '../Notification';
 import { RegionalDashboardDeckMap } from './RegionalDashboardDeckMap';
 import { HAS_MAPBOX_BASEMAP_CONFIG } from './RegionalDashboardMapConfig';
 import { INITIAL_ZOOM } from '../../utils/dashboard_geo/dashboard_camera_utils';
-import { DEFAULT_COUNTRY, DEFAULT_FIR_ID } from '../../utils/dashboard_geo/dashboard_defaults';
 import { useFilters } from '../../hooks/useFilters';
 import { usePlausible } from '../../hooks/usePlausible/usePlausible';
 
@@ -135,13 +134,12 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     };
   }, [isMetricsCollapsed]);
 
-  // The initial country still awaiting the backend's country list:
-  // `DEFAULT_COUNTRY` (France). Once the list arrives it is kept if listed, and
-  // otherwise replaced by the country with the best over-country CO2e
-  // rank in the latest published year's country list (see
-  // `takeInitialCountryResolution`). Null once resolved or after the user
-  // picked a country, so the fallback never re-runs on year or GWP changes.
-  const pendingCountryRef = useRef<string | null>(filters.country);
+  // An initial country still awaiting the backend's country list, resolved by
+  // `takeInitialCountryResolution` (kept if listed, otherwise the top CO2e
+  // country). Null when there is none to resolve: the dashboard opens with
+  // nothing selected (see `dashboard_defaults`), so it starts null and the
+  // top-country fallback does not pick one.
+  const pendingCountryRef = useRef<string | null>(filters.country || null);
   const gwpRef = useRef<GwpHorizon>(filters.gwp);
   useEffect(() => {
     gwpRef.current = filters.gwp;
@@ -157,13 +155,8 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     });
   }, [setFilters]);
 
-  // FIR Paris on load (see `dashboard_defaults`); otherwise the country's first
-  // FIR. The sync effect below keeps it once the country's FIRs load, and
-  // replaces it if the initial country resolves to another country.
-  const [selectedFirId, setSelectedFirId] = useState<string | null>(() =>
-    filters.country === DEFAULT_COUNTRY
-      ? DEFAULT_FIR_ID
-      : (getFirRecordsForCountry(filters.country, filters.year, filters.gwp)[0]?.firId ?? null)
+  const [selectedFirId, setSelectedFirId] = useState<string | null>(
+    () => getFirRecordsForCountry(filters.country, filters.year, filters.gwp)[0]?.firId ?? null
   );
 
   const selectedFirIdRef = useRef<string | null>(selectedFirId);

@@ -60,8 +60,6 @@ import {
   computeCameraTarget,
 } from '../../utils/dashboard_geo/dashboard_camera_utils';
 import {
-  DEFAULT_COUNTRY,
-  DEFAULT_FIR_ID,
   DEFAULT_VIEW_BOUNDS,
   DEFAULT_VIEW_PADDING_RATIO,
 } from '../../utils/dashboard_geo/dashboard_defaults';
@@ -366,17 +364,6 @@ describe('RegionalDashboardDeckMap', () => {
 });
 
 describe('RegionalDashboardDeckMap default view', () => {
-  const FranceFilterProvider = ({ children }: PropsWithChildren) => (
-    <FilterContext.Provider
-      value={{
-        filters: { country: DEFAULT_COUNTRY, year: 2025, gwp: 'GWP100' },
-        setFilters: () => {},
-      }}
-    >
-      {children}
-    </FilterContext.Provider>
-  );
-
   const makeFir = (firId: string, lon: number, lat: number): FirFeature => ({
     type: 'Feature',
     properties: { fir_id: firId },
@@ -393,25 +380,25 @@ describe('RegionalDashboardDeckMap default view', () => {
       ],
     },
   });
-  const paris = makeFir(DEFAULT_FIR_ID, 2.5, 48.7);
-  const marseille = makeFir('LFMM_MARSEILLE', 5.9, 42.8);
+  const paris = makeFir('LFFF_PARIS', 2.5, 48.7);
+  const empty = { type: 'FeatureCollection' as const, features: [] };
 
   const renderMap = (selected: FirFeature[], onZoomChange = vi.fn()) => (
-    <FranceFilterProvider>
+    <TestFilterProvider>
       <RegionalDashboardDeckMap
         cameraLeftInset={0}
         worldCountries={null}
         selectedCountryFeatures={[]}
-        domesticFirs={{ type: 'FeatureCollection', features: [paris, marseille] }}
-        internationalFirs={{ type: 'FeatureCollection', features: [] }}
-        globalFirs={{ type: 'FeatureCollection', features: [paris, marseille] }}
+        domesticFirs={empty}
+        internationalFirs={empty}
+        globalFirs={{ type: 'FeatureCollection', features: [paris] }}
         selectedFir={{ type: 'FeatureCollection', features: selected }}
         grid={null}
         onMapReady={vi.fn()}
         onZoomChange={onZoomChange}
         onFeatureClick={vi.fn()}
       />
-    </FranceFilterProvider>
+    </TestFilterProvider>
   );
 
   const europeTarget = () => {
@@ -423,14 +410,15 @@ describe('RegionalDashboardDeckMap default view', () => {
       Math.min(width, height) * DEFAULT_VIEW_PADDING_RATIO
     );
   };
-
-  it('frames Europe and does not fly in to the default FIR', async () => {
-    const onZoomChange = vi.fn();
-    const { rerender } = render(renderMap([], onZoomChange));
-    rerender(renderMap([paris], onZoomChange));
-    await act(async () => {
+  const nextFrame = () =>
+    act(async () => {
       await new Promise((resolve) => requestAnimationFrame(resolve));
     });
+
+  it('frames Europe with nothing selected and reports that zoom', async () => {
+    const onZoomChange = vi.fn();
+    render(renderMap([], onZoomChange));
+    await nextFrame();
 
     const expected = europeTarget();
     expect(expected).not.toBeNull();
@@ -443,12 +431,11 @@ describe('RegionalDashboardDeckMap default view', () => {
     expect(onZoomChange).toHaveBeenCalledWith(expected!.zoom);
   });
 
-  it('flies to a FIR other than the default once one is selected', async () => {
-    const { rerender } = render(renderMap([paris]));
-    rerender(renderMap([marseille]));
-    await act(async () => {
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-    });
+  it('flies to a FIR once one is selected', async () => {
+    const { rerender } = render(renderMap([]));
+    await nextFrame();
+    rerender(renderMap([paris]));
+    await nextFrame();
 
     expect(mockDeck.props?.viewState.transitionDuration).toBe(1200);
     expect(mockDeck.props?.viewState.latitude).not.toBeCloseTo(europeTarget()!.latitude, 1);
