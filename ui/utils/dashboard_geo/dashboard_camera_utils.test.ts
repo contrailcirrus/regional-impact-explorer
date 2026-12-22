@@ -1,6 +1,11 @@
 import { WebMercatorViewport } from '@deck.gl/core';
 import { describe, expect, it } from 'vitest';
-import { computeCameraTarget, INITIAL_ZOOM } from './dashboard_camera_utils';
+import {
+  computeBoundsCameraTarget,
+  computeCameraTarget,
+  INITIAL_ZOOM,
+} from './dashboard_camera_utils';
+import { DEFAULT_VIEW_BOUNDS } from './dashboard_defaults';
 
 describe('computeCameraTarget', () => {
   it('fits a counter-clockwise polygon using its vertex bounds', () => {
@@ -151,5 +156,30 @@ describe('computeCameraTarget', () => {
 
     expect(computeCameraTarget([polygon], { width: 320, height: 320 }, 160)).toBeNull();
     expect(computeCameraTarget([polygon], { width: 400, height: 200 }, 100)).toBeNull();
+  });
+});
+
+describe('computeBoundsCameraTarget', () => {
+  it('frames all of the default Europe bounds inside the viewport', () => {
+    const viewportSize = { width: 1400, height: 760 };
+    const target = computeBoundsCameraTarget(DEFAULT_VIEW_BOUNDS, viewportSize, 20);
+
+    expect(target).not.toBeNull();
+    const viewport = new WebMercatorViewport({ ...viewportSize, ...target! });
+    const [[west, south], [east, north]] = DEFAULT_VIEW_BOUNDS;
+    for (const corner of [
+      [west, south],
+      [west, north],
+      [east, north],
+      [east, south],
+    ]) {
+      const [x, y] = viewport.project(corner);
+      expect(x).toBeGreaterThanOrEqual(-1e-6);
+      expect(x).toBeLessThanOrEqual(viewportSize.width + 1e-6);
+      expect(y).toBeGreaterThanOrEqual(-1e-6);
+      expect(y).toBeLessThanOrEqual(viewportSize.height + 1e-6);
+    }
+    // Zoomed in to Europe, not left at the whole-world minimum.
+    expect(target!.zoom).toBeGreaterThan(INITIAL_ZOOM);
   });
 });
