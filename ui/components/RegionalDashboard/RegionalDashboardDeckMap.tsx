@@ -13,10 +13,17 @@ import type {
   WorldCountryFeature,
 } from '../../utils/dashboard_geo/dashboard_geo_utils';
 import {
+  computeBoundsCameraTarget,
   computeCameraTarget,
   INITIAL_ZOOM,
   type CameraTarget,
+  type CameraViewportSize,
 } from '../../utils/dashboard_geo/dashboard_camera_utils';
+import {
+  DEFAULT_VIEW_BOUNDS,
+  DEFAULT_VIEW_PADDING_RATIO,
+  isDefaultSelectionCameraKey,
+} from '../../utils/dashboard_geo/dashboard_defaults';
 import { useFilters } from '../../hooks/useFilters';
 import { FirMapTooltip } from './FirMapTooltip';
 import { MAPBOX_TILES_URL } from './RegionalDashboardMapConfig';
@@ -65,13 +72,41 @@ const getSelectedFirFillColor = (
   return feature.properties?.firType === 'international' ? [171, 71, 188, 80] : [128, 222, 234, 80];
 };
 
-const INITIAL_VIEW_STATE: MapViewState = {
-  longitude: -125,
-  latitude: 35,
+/** Fallback when the default Europe frame cannot be fitted to the viewport. */
+const FALLBACK_VIEW_STATE: MapViewState = {
+  longitude: 10,
+  latitude: 50,
   zoom: INITIAL_ZOOM,
   bearing: 0,
   pitch: 0,
 };
+
+/** The area of the window the camera frames, as `computeCameraTarget` expects. */
+function getCameraViewportSize(): CameraViewportSize {
+  return {
+    width: Math.max(
+      MIN_CAMERA_VIEWPORT_DIMENSION,
+      typeof window === 'undefined' ? FALLBACK_CAMERA_VIEWPORT_WIDTH : window.innerWidth
+    ),
+    height: Math.max(
+      MIN_CAMERA_VIEWPORT_DIMENSION,
+      (typeof window === 'undefined' ? FALLBACK_CAMERA_VIEWPORT_HEIGHT : window.innerHeight) *
+        CAMERA_VIEWPORT_HEIGHT_RATIO
+    ),
+  };
+}
+
+/** The view shown on load: `DEFAULT_VIEW_BOUNDS` (Europe) fitted to the window. */
+function getDefaultViewState(cameraLeftInset: number): MapViewState {
+  const viewportSize = getCameraViewportSize();
+  const target = computeBoundsCameraTarget(
+    DEFAULT_VIEW_BOUNDS,
+    viewportSize,
+    Math.min(viewportSize.width, viewportSize.height) * DEFAULT_VIEW_PADDING_RATIO,
+    cameraLeftInset
+  );
+  return target ? { ...target, bearing: 0, pitch: 0 } : FALLBACK_VIEW_STATE;
+}
 
 const toDeckGeoJson = (data: WorldCountriesGeoJson | FirFeatureCollection): GeoJSON =>
   data as unknown as GeoJSON;
@@ -93,9 +128,33 @@ export const RegionalDashboardDeckMap = ({
     filters: { country, year },
   } = useFilters();
   const deckRef = useRef<DeckGLRef>(null);
-  const [viewState, setViewState] = useState<MapViewState>(INITIAL_VIEW_STATE);
+  const [viewState, setViewState] = useState<MapViewState>(() =>
+    getDefaultViewState(cameraLeftInset)
+  );
   const lastCameraTargetKeyRef = useRef('');
   const lastReportedZoomRef = useRef(INITIAL_ZOOM);
+  // True while the map still shows the default Europe frame: until the user
+  // moves the map or selects something other than the default country / FIR.
+  // Meanwhile the default selection does not pull the camera in to its FIR.
+  const holdingDefaultViewRef = useRef(true);
+
+  const reportZoom = useCallback(
+    (zoom: number) => {
+      if (zoom === lastReportedZoomRef.current) return;
+      lastReportedZoomRef.current = zoom;
+      onZoomChange(zoom);
+    },
+    [onZoomChange]
+  );
+
+  // Refit the default frame as the metrics column's inset settles, and report
+  // its zoom so the grid loads at the matching resolution.
+  useEffect(() => {
+    if (!holdingDefaultViewRef.current) return;
+    const defaultViewState = getDefaultViewState(cameraLeftInset);
+    setViewState(defaultViewState);
+    reportZoom(defaultViewState.zoom);
+  }, [cameraLeftInset, reportZoom]);
   const selectedCountryGeoJson = useMemo<WorldCountriesGeoJson>(
     () => ({ type: 'FeatureCollection', features: selectedCountryFeatures }),
     [selectedCountryFeatures]
@@ -103,19 +162,11 @@ export const RegionalDashboardDeckMap = ({
 
   const getCameraTarget = useCallback(
     (features: readonly unknown[]) => {
-      const viewportWidth = Math.max(
-        MIN_CAMERA_VIEWPORT_DIMENSION,
-        typeof window === 'undefined' ? FALLBACK_CAMERA_VIEWPORT_WIDTH : window.innerWidth
-      );
-      const viewportHeight = Math.max(
-        MIN_CAMERA_VIEWPORT_DIMENSION,
-        (typeof window === 'undefined' ? FALLBACK_CAMERA_VIEWPORT_HEIGHT : window.innerHeight) *
-          CAMERA_VIEWPORT_HEIGHT_RATIO
-      );
+      const viewportSize = getCameraViewportSize();
       return computeCameraTarget(
         features,
-        { width: viewportWidth, height: viewportHeight },
-        Math.min(viewportWidth, viewportHeight) * CAMERA_PADDING_RATIO,
+        viewportSize,
+        Math.min(viewportSize.width, viewportSize.height) * CAMERA_PADDING_RATIO,
         cameraLeftInset
       );
     },
@@ -154,6 +205,13 @@ export const RegionalDashboardDeckMap = ({
         : 'COUNTRY';
     const targetKey = `${country}:${boundsKind}`;
     if (lastCameraTargetKeyRef.current === targetKey) return;
+    if (holdingDefaultViewRef.current) {
+      if (isDefaultSelectionCameraKey(targetKey)) {
+        lastCameraTargetKeyRef.current = targetKey;
+        return;
+      }
+      holdingDefaultViewRef.current = false;
+    }
 
     const cameraTarget = getCameraTarget(targetFeatures);
     if (!cameraTarget) return;
@@ -204,7 +262,10 @@ export const RegionalDashboardDeckMap = ({
       const selectedFirFeature = onFeatureClick(firCandidates, countryCandidates);
       if (selectedFirFeature) {
         const cameraTarget = getCameraTarget([selectedFirFeature]);
-        if (cameraTarget) transitionToCameraTarget(cameraTarget);
+        if (cameraTarget) {
+          holdingDefaultViewRef.current = false;
+          transitionToCameraTarget(cameraTarget);
+        }
       }
       return true;
     },
@@ -391,11 +452,9 @@ export const RegionalDashboardDeckMap = ({
         getCursor={getCursor}
         onViewStateChange={({ viewState: nextViewState }) => {
           const nextState = nextViewState as MapViewState;
+          holdingDefaultViewRef.current = false;
           setViewState(nextState);
-          if (nextState.zoom !== lastReportedZoomRef.current) {
-            lastReportedZoomRef.current = nextState.zoom;
-            onZoomChange(nextState.zoom);
-          }
+          reportZoom(nextState.zoom);
         }}
         views={MAP_VIEW}
         layers={layers}
