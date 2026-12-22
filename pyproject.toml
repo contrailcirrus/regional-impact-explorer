@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "regional-contrails-dashboard"
-version = "0.1.0"
+version = "0.1.1"
 description = "Regional and FIR aviation contrail climate impact extraction pipeline, API server, and dashboard."
 readme = "README.md"
 requires-python = ">=3.11"

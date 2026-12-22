@@ -67,6 +67,7 @@ python -m data_extraction.fetch_reference_data --output_dir=/tmp/ref
 gcloud storage cp /tmp/ref/* gs://contrails-301217-regional-impact-results/reference/
 
 REF=gs://contrails-301217-regional-impact-results/reference
+SHA={git SHA of main commit used to create the run image}
 python -m data_extraction.extract_pipeline_main \
   --input_year=2024 \
   --dataset=my_dataset \
@@ -94,3 +95,34 @@ python -m data_extraction.extract_pipeline_main \
 
 Pin `--sdk_container_image` to a commit SHA rather than `latest` so a run is
 reproducible and uses the same pipeline code as the checkout that launched it.
+
+
+REF=gs://contrails-301217-regional-impact-results/reference/2026-10-28
+SHA=ffd3d5445bbe3e1e1aca7effb480ec350c28fa36
+
+python -m data_extraction.extract_pipeline_main \
+  --input_year=2025 \
+  --dataset=2025_run_20261029 \
+  --output_prefix=gs://contrails-301217-regional-impact-results \
+  --intermediate_prefix=gs://contrails-301217-regional-impact-intermediate \
+  --segments_path='gs://contrails-301217-sandbox-internal/flights-pipeline/regional-impact/segments/2025/*.parquet' \
+  --airports_path=$REF/airports.csv \
+  --firs_path=$REF/icao_firs.geojson \
+  --country_geojson_path=$REF/countries.geojson \
+  --population_path=$REF/population.csv \
+  --ghg_emissions_path=$REF/ghg_emissions.json \
+  --grid_width=3600 --grid_height=1800 \
+  --min_lon=-180 --max_lon=180 --min_lat=-90 --max_lat=90 \
+  --step_size_meters=10000 \
+  -- --runner=DataflowRunner \
+     --project=contrails-301217 \
+     --region=us-east1 \
+     --job_name=regional-impact-2025-run-20261028 \
+     --service_account_email=regional-impact-dataflow@contrails-301217.iam.gserviceaccount.com \
+     --temp_location=gs://contrails-301217-regional-impact-dataflow-tmp/temp \
+     --staging_location=gs://contrails-301217-regional-impact-dataflow-tmp/staging \
+     --sdk_container_image=us-east1-docker.pkg.dev/contrails-301217/regional-impact-explorer/data-extraction-worker:$SHA \
+     --sdk_location=container \
+     --worker_machine_type=n2-standard-4 \
+     --max_num_workers=4 \
+     --labels=app=regional-impact-explorer
