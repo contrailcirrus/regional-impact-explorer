@@ -514,12 +514,18 @@ interface PaletteStop {
   readonly blue: number;
 }
 
+/**
+ * Impact ramp: blue (strongest cooling) through grey (zero) to red, then
+ * "white hot" through yellow to near-white for the highest warming. The centre
+ * is grey rather than white so zero cannot be mistaken for the maximum.
+ */
 const IMPACT_PALETTE_STOPS: readonly PaletteStop[] = [
   { node: 0.0, red: 15, green: 82, blue: 186 },
-  { node: 0.5, red: 255, green: 255, blue: 255 },
-  { node: 0.65, red: 252, green: 187, blue: 161 },
-  { node: 0.82, red: 239, green: 59, blue: 44 },
-  { node: 1.0, red: 153, green: 0, blue: 13 },
+  { node: 0.5, red: 150, green: 150, blue: 150 },
+  { node: 0.65, red: 252, green: 146, blue: 114 },
+  { node: 0.78, red: 215, green: 25, blue: 28 },
+  { node: 0.9, red: 255, green: 200, blue: 40 },
+  { node: 1.0, red: 255, green: 255, blue: 235 },
 ];
 
 const DENSITY_PALETTE_STOPS: readonly PaletteStop[] = [

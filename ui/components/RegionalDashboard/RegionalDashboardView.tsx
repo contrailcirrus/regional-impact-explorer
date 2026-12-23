@@ -134,14 +134,12 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     };
   }, [isMetricsCollapsed]);
 
-  // The initial country still awaiting the backend's country list: the
-  // locale-based guess (e.g. `de-CH` -> CH), or '' (no country known yet) when
-  // the locale has no region. Once the list arrives, a listed guess is kept and
-  // anything else is replaced by the country with the best over-country CO2e
-  // rank in the latest published year's country list (see
-  // `takeInitialCountryResolution`). Null once resolved or after the user
-  // picked a country, so the fallback never re-runs on year or GWP changes.
-  const pendingCountryRef = useRef<string | null>(filters.country);
+  // An initial country still awaiting the backend's country list, resolved by
+  // `takeInitialCountryResolution` (kept if listed, otherwise the top CO2e
+  // country). Null when there is none to resolve: the dashboard opens with
+  // nothing selected (see `dashboard_defaults`), so it starts null and the
+  // top-country fallback does not pick one.
+  const pendingCountryRef = useRef<string | null>(filters.country || null);
   const gwpRef = useRef<GwpHorizon>(filters.gwp);
   useEffect(() => {
     gwpRef.current = filters.gwp;

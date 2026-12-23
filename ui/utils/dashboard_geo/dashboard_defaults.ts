@@ -1,0 +1,24 @@
+/**
+ * What the dashboard shows before the user picks anything: no country or FIR
+ * selected, with the map framed on all of Europe.
+ */
+
+/**
+ * `[[west, south], [east, north]]` framed on load: Europe from Iceland to
+ * Turkey, down through North Africa.
+ */
+export const DEFAULT_VIEW_BOUNDS: readonly [readonly [number, number], readonly [number, number]] =
+  [
+    [-25, 27],
+    [45, 71],
+  ];
+
+/**
+ * Padding around `DEFAULT_VIEW_BOUNDS`, as a fraction of the smaller viewport
+ * side. Smaller than the padding around a selected FIR, since the bounds are
+ * already the frame we want.
+ */
+export const DEFAULT_VIEW_PADDING_RATIO = 0.03;
+
+/** Picker label and metrics-panel prompt shown while nothing is selected. */
+export const NO_SELECTION_TEXT = 'Select a country or FIR';

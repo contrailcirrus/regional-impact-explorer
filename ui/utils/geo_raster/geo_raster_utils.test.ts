@@ -108,8 +108,8 @@ describe('geo_raster_utils', () => {
 
     it('derives CSS colorbar gradients from the raster palette stops', () => {
       expect(IMPACT_COLORBAR_GRADIENT).toBe(
-        'linear-gradient(to bottom, #99000d 0%, #ef3b2c 18%, #fcbba1 35%, #ffffff 50%, ' +
-          '#0f52ba 100%)'
+        'linear-gradient(to bottom, #ffffeb 0%, #ffc828 10%, #d7191c 22%, #fc9272 35%, ' +
+          '#969696 50%, #0f52ba 100%)'
       );
       expect(DENSITY_COLORBAR_GRADIENT).toBe(
         'linear-gradient(to bottom, #ffffff 0%, #ffff00 10%, #ff0000 20%, ' +
@@ -338,7 +338,7 @@ describe('geo_raster_utils', () => {
       expect(res).toBeNull();
     });
 
-    it('colours impact on a log ramp spanning the top IMPACT_LOG_DECADES, ending in deep red', async () => {
+    it('colours impact on a log ramp spanning the top IMPACT_LOG_DECADES, ending white hot', async () => {
       let lastImageData: { data: Uint8ClampedArray } | null = null;
       vi.stubGlobal('document', {
         createElement: () => ({
@@ -366,18 +366,20 @@ describe('geo_raster_utils', () => {
         latRange: 170.10225756,
       });
       const rgba = Array.from(lastImageData!.data);
-      // At valueMax: the deep red end of the ramp.
-      expect(rgba.slice(0, 3)).toEqual([153, 0, 13]);
-      // Below the floor: the white colour at zero.
-      expect(rgba.slice(4, 7)).toEqual([255, 255, 255]);
+      // At valueMax: the near-white ("white hot") end of the ramp.
+      expect(rgba.slice(0, 3)).toEqual([255, 255, 235]);
+      // Below the floor: the grey colour at zero.
+      expect(rgba.slice(4, 7)).toEqual([150, 150, 150]);
       // At -valueMax: the blue end of the ramp.
       expect(rgba.slice(8, 11)).toEqual([15, 82, 186]);
-      // Halfway up the decade window: between the light and strong reds.
+      // Halfway up the decade window: between salmon and strong red.
       const [red, green, blue] = rgba.slice(12, 15);
-      expect(red).toBeGreaterThan(239);
-      expect(green).toBeGreaterThan(59);
-      expect(green).toBeLessThan(187);
-      expect(blue).toBeLessThan(161);
+      expect(red).toBeGreaterThan(215);
+      expect(red).toBeLessThan(252);
+      expect(green).toBeGreaterThan(25);
+      expect(green).toBeLessThan(146);
+      expect(blue).toBeGreaterThan(28);
+      expect(blue).toBeLessThan(114);
     });
 
     it('rasterizes impact and density grids with LUT colors and masks NaN/Infinity/zero pixels', async () => {
@@ -460,30 +462,30 @@ describe('geo_raster_utils', () => {
       });
       expect(lastImageData).not.toBeNull();
       const px = lastImageData!.data;
-      // Pixel 0 (norm = 0.64): pale salmon.
-      expect(px[0]).toBeCloseTo(252, -1);
-      expect(px[1]).toBeCloseTo(191, -1);
-      expect(px[2]).toBeCloseTo(167, -1);
+      // Pixel 0 (norm = 0.64): grey turning salmon.
+      expect(px[0]).toBeCloseTo(245, -1);
+      expect(px[1]).toBeCloseTo(146, -1);
+      expect(px[2]).toBeCloseTo(116, -1);
       expect(px[3]).toBeCloseTo(113, -1);
-      // Pixel 1 (norm = 0.78): toward strong red.
-      expect(px[4]).toBeCloseTo(242, -1);
-      expect(px[5]).toBeCloseTo(89, -1);
-      expect(px[6]).toBeCloseTo(71, -1);
+      // Pixel 1 (norm = 0.78): strong red.
+      expect(px[4]).toBeCloseTo(215, -1);
+      expect(px[5]).toBeCloseTo(25, -1);
+      expect(px[6]).toBeCloseTo(28, -1);
       expect(px[7]).toBeCloseTo(161, -1);
-      // Pixel 2 (norm = 0.82): strong red.
-      expect(px[8]).toBeCloseTo(239, -1);
-      expect(px[9]).toBeCloseTo(59, -1);
-      expect(px[10]).toBeCloseTo(44, -1);
+      // Pixel 2 (norm = 0.82): strong red turning orange.
+      expect(px[8]).toBeCloseTo(228, -1);
+      expect(px[9]).toBeCloseTo(83, -1);
+      expect(px[10]).toBeCloseTo(32, -1);
       expect(px[11]).toBeCloseTo(175, -1);
-      // Pixel 3 (norm = 0.91): between strong and deep red.
-      expect(px[12]).toBeCloseTo(196, -1);
-      expect(px[13]).toBeCloseTo(29, -1);
-      expect(px[14]).toBeCloseTo(28, -1);
+      // Pixel 3 (norm = 0.91): yellow turning white.
+      expect(px[12]).toBe(255);
+      expect(px[13]).toBeCloseTo(206, -1);
+      expect(px[14]).toBeCloseTo(60, -1);
       expect(px[15]).toBe(250);
-      // Pixel 4 (norm = 1.00): deep red.
-      expect(px[16]).toBe(153);
-      expect(px[17]).toBe(0);
-      expect(px[18]).toBe(13);
+      // Pixel 4 (norm = 1.00): near-white.
+      expect(px[16]).toBe(255);
+      expect(px[17]).toBe(255);
+      expect(px[18]).toBe(235);
     });
   });
 

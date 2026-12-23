@@ -55,7 +55,14 @@ import type {
   WorldCountriesGeoJson,
   WorldCountryFeature,
 } from '../../utils/dashboard_geo/dashboard_geo_utils';
-import { computeCameraTarget } from '../../utils/dashboard_geo/dashboard_camera_utils';
+import {
+  computeBoundsCameraTarget,
+  computeCameraTarget,
+} from '../../utils/dashboard_geo/dashboard_camera_utils';
+import {
+  DEFAULT_VIEW_BOUNDS,
+  DEFAULT_VIEW_PADDING_RATIO,
+} from '../../utils/dashboard_geo/dashboard_defaults';
 import { setAllCountriesForTesting } from '../../utils/country_metadata/country_metadata';
 
 const TestFilterProvider = ({ children }: PropsWithChildren) => (
@@ -353,5 +360,84 @@ describe('RegionalDashboardDeckMap', () => {
     expect(nextLayers.find((layer) => layer.id === 'regional-impact-grid')).not.toBe(
       previousLayers.find((layer) => layer.id === 'regional-impact-grid')
     );
+  });
+});
+
+describe('RegionalDashboardDeckMap default view', () => {
+  const makeFir = (firId: string, lon: number, lat: number): FirFeature => ({
+    type: 'Feature',
+    properties: { fir_id: firId },
+    geometry: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [lon - 2, lat - 2],
+          [lon - 2, lat + 2],
+          [lon + 2, lat + 2],
+          [lon + 2, lat - 2],
+          [lon - 2, lat - 2],
+        ],
+      ],
+    },
+  });
+  const paris = makeFir('LFFF_PARIS', 2.5, 48.7);
+  const empty = { type: 'FeatureCollection' as const, features: [] };
+
+  const renderMap = (selected: FirFeature[], onZoomChange = vi.fn()) => (
+    <TestFilterProvider>
+      <RegionalDashboardDeckMap
+        cameraLeftInset={0}
+        worldCountries={null}
+        selectedCountryFeatures={[]}
+        domesticFirs={empty}
+        internationalFirs={empty}
+        globalFirs={{ type: 'FeatureCollection', features: [paris] }}
+        selectedFir={{ type: 'FeatureCollection', features: selected }}
+        grid={null}
+        onMapReady={vi.fn()}
+        onZoomChange={onZoomChange}
+        onFeatureClick={vi.fn()}
+      />
+    </TestFilterProvider>
+  );
+
+  const europeTarget = () => {
+    const width = Math.max(320, window.innerWidth);
+    const height = Math.max(320, window.innerHeight * 0.85);
+    return computeBoundsCameraTarget(
+      DEFAULT_VIEW_BOUNDS,
+      { width, height },
+      Math.min(width, height) * DEFAULT_VIEW_PADDING_RATIO
+    );
+  };
+  const nextFrame = () =>
+    act(async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
+
+  it('frames Europe with nothing selected and reports that zoom', async () => {
+    const onZoomChange = vi.fn();
+    render(renderMap([], onZoomChange));
+    await nextFrame();
+
+    const expected = europeTarget();
+    expect(expected).not.toBeNull();
+    expect(mockDeck.props?.viewState).toMatchObject({
+      longitude: expected!.longitude,
+      latitude: expected!.latitude,
+      zoom: expected!.zoom,
+    });
+    expect(mockDeck.props?.viewState.transitionDuration).toBeUndefined();
+    expect(onZoomChange).toHaveBeenCalledWith(expected!.zoom);
+  });
+
+  it('flies to a FIR once one is selected', async () => {
+    const { rerender } = render(renderMap([]));
+    await nextFrame();
+    rerender(renderMap([paris]));
+    await nextFrame();
+
+    expect(mockDeck.props?.viewState.transitionDuration).toBe(1200);
+    expect(mockDeck.props?.viewState.latitude).not.toBeCloseTo(europeTarget()!.latitude, 1);
   });
 });

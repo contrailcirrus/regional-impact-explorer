@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { guessUserCountry } from '../../utils/country_metadata';
 import type { FilterState } from '../../components/RegionalFilterDrawer/RegionalFilterDrawer.types';
 import { FilterContext } from './FilterContext';
 
@@ -13,7 +12,8 @@ export const FilterProvider = ({
   readonly children: ReactNode;
 }) => {
   const [filters, setFilters] = useState<FilterState>(() => ({
-    country: guessUserCountry() ?? '',
+    // Nothing selected on load; see utils/dashboard_geo/dashboard_defaults.
+    country: '',
     year: initialYear,
     gwp: 'GWP100',
   }));

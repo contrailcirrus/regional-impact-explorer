@@ -4,6 +4,7 @@ import {
   isValidYear,
   resolveCountryIdentifier,
 } from '../../../utils/country_metadata';
+import { NO_SELECTION_TEXT } from '../../../utils/dashboard_geo/dashboard_defaults';
 import type { CountryListStatus, CountryOption } from '../../../utils/country_metadata';
 
 /**
@@ -69,7 +70,8 @@ export function resolveSelectedCountryName(
       c.name.trim().toUpperCase() === selUpper
   );
   if (found) return found.name;
-  if (!selUpper) return emptyCountryListMessage(listStatus);
+  if (!selUpper)
+    return listStatus === 'ready' ? NO_SELECTION_TEXT : emptyCountryListMessage(listStatus);
   if (listStatus === 'loading') {
     return COUNTRY_LIST_LOADING_TEXT;
   }

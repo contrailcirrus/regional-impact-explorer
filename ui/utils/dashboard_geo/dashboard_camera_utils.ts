@@ -74,3 +74,35 @@ export function computeCameraTarget(
     zoom: Math.max(MIN_CAMERA_ZOOM, Math.min(MAX_CAMERA_ZOOM, viewport.zoom)),
   };
 }
+
+/**
+ * Camera target framing `[[west, south], [east, north]]`, with the same
+ * viewport, padding and inset rules as `computeCameraTarget`.
+ */
+export function computeBoundsCameraTarget(
+  bounds: readonly [readonly [number, number], readonly [number, number]],
+  viewportSize: CameraViewportSize,
+  padding: number,
+  leftInset = 0
+): CameraTarget | null {
+  const [[west, south], [east, north]] = bounds;
+  const boundsFeature = {
+    type: 'Feature',
+    properties: {},
+    geometry: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          // Clockwise, as d3's spherical geometry expects for an exterior
+          // ring; counter-clockwise would mean the rest of the globe.
+          [west, south],
+          [west, north],
+          [east, north],
+          [east, south],
+          [west, south],
+        ],
+      ],
+    },
+  };
+  return computeCameraTarget([boundsFeature], viewportSize, padding, leftInset);
+}

@@ -130,6 +130,10 @@
     font-weight: 500;
   }
 
+  &__no-selection p {
+    margin: var(--spacing-2) 0 0;
+  }
+
   &__empty-firs {
     color: var(--color-text-secondary);
     font-size: 14px;
