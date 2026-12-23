@@ -38,7 +38,6 @@ import {
   normalizeRasterMetadata,
   parseGridMetaHeader,
   revokeBlobUrlIfSafe,
-  selectClickedFirFeature,
   takeInitialCountryResolution,
   WorldCountriesGeoJson,
   WorldCountryFeature,
@@ -76,8 +75,8 @@ import { AppErrorBoundary } from './AppErrorBoundary';
 import { CollapsibleMetricsColumn } from './CollapsibleMetricsColumn';
 import {
   decodeResponseBuffer,
-  findNewCountrySelection,
   reconcileFiltersWithCountryCache,
+  resolveMapClickSelection,
   getMetricsColumnCameraInset,
 } from './utils/utils';
 import type { RegionalDashboardViewProps } from './RegionalDashboard.types';
@@ -87,6 +86,7 @@ import { RegionalDashboardDeckMap } from './RegionalDashboardDeckMap';
 import { HAS_MAPBOX_BASEMAP_CONFIG } from './RegionalDashboardMapConfig';
 import { INITIAL_ZOOM } from '../../utils/dashboard_geo/dashboard_camera_utils';
 import { useFilters } from '../../hooks/useFilters';
+import { useViewMode } from '../../hooks/useViewMode';
 import { usePlausible } from '../../hooks/usePlausible/usePlausible';
 
 export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ initialYear }) => {
@@ -99,6 +99,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   );
   const notify = useAppNotification();
   const { filters, setFilters } = useFilters();
+  const { viewMode } = useViewMode();
   const emitEvent = usePlausible();
 
   useEffect(() => {
@@ -260,15 +261,21 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
 
   const handleMapFeatureClick = useCallback(
     (firCandidates: readonly FirFeature[], countryCandidates: readonly WorldCountryFeature[]) => {
-      const clickedCountry = findNewCountrySelection(countryCandidates, currentCountryRef.current);
-      if (clickedCountry) {
-        handleSelectCountry(clickedCountry);
-        emitEvent('country-filter-select', { country: clickedCountry, source: 'map' });
+      const selection = resolveMapClickSelection(
+        viewMode,
+        firCandidates,
+        countryCandidates,
+        currentCountryRef.current,
+        selectedFirIdRef.current
+      );
+      if (selection.kind === 'country') {
+        handleSelectCountry(selection.country);
+        emitEvent('country-filter-select', { country: selection.country, source: 'map' });
         return null;
       }
 
-      const clickedFir = selectClickedFirFeature(firCandidates, selectedFirIdRef.current);
-      if (clickedFir) {
+      if (selection.kind === 'fir') {
+        const clickedFir = selection.fir;
         const managingCountry = extractFirManagingCountryIso2s(clickedFir.feature)[0];
         if (managingCountry && managingCountry !== currentCountryRef.current.trim().toUpperCase()) {
           handleSelectCountry(managingCountry);
@@ -283,7 +290,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
       }
       return null;
     },
-    [emitEvent, handleSelectCountry]
+    [emitEvent, handleSelectCountry, viewMode]
   );
 
   const [globalFirData, setGlobalFirData] = useState<FirFeatureCollection | null>(
