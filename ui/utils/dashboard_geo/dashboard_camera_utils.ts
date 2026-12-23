@@ -18,11 +18,31 @@ export type CameraViewportSize = {
 
 export type CameraTarget = Pick<MapViewState, 'longitude' | 'latitude' | 'zoom'>;
 
+/** Optional limits on the area `computeCameraTarget` frames. */
+export interface CameraFitOptions {
+  /** Bounds beyond this latitude, north or south, are cut off. */
+  readonly maxAbsLatitude?: number;
+  /**
+   * Smallest area to frame, in degrees: narrower or shorter bounds are widened
+   * around their centre to this size. This caps how far small features zoom
+   * in.
+   */
+  readonly minSpanDegrees?: { readonly lon: number; readonly lat: number };
+}
+
+/** Widens `[min, max]` around its centre to at least `minSpan`. */
+function widenToSpan(min: number, max: number, minSpan: number): [number, number] {
+  if (!(max - min < minSpan)) return [min, max];
+  const centre = (min + max) / 2;
+  return [centre - minSpan / 2, centre + minSpan / 2];
+}
+
 export function computeCameraTarget(
   features: readonly unknown[],
   viewportSize: CameraViewportSize,
   padding: number,
-  leftInset = 0
+  leftInset = 0,
+  { maxAbsLatitude = 90, minSpanDegrees }: CameraFitOptions = {}
 ): CameraTarget | null {
   if (
     features.length === 0 ||
@@ -45,8 +65,16 @@ export function computeCameraTarget(
   const centroid = computeAntimeridianSafeCentroid(featureCollection, d3.geoCentroid);
   if (!bounds || !centroid) return null;
 
-  const [[west, south], [rawEast, north]] = bounds;
-  const east = west > rawEast ? rawEast + 360 : rawEast;
+  const [[rawWest, rawSouth], [rawEast, rawNorth]] = bounds;
+  const [west, east] = widenToSpan(
+    rawWest,
+    rawWest > rawEast ? rawEast + 360 : rawEast,
+    minSpanDegrees?.lon ?? 0
+  );
+  const [wideSouth, wideNorth] = widenToSpan(rawSouth, rawNorth, minSpanDegrees?.lat ?? 0);
+  const south = Math.max(-maxAbsLatitude, Math.min(maxAbsLatitude, wideSouth));
+  const north = Math.max(-maxAbsLatitude, Math.min(maxAbsLatitude, wideNorth));
+  if (north <= south) return null;
   const viewport = new WebMercatorViewport({
     width: viewportSize.width,
     height: viewportSize.height,
@@ -68,11 +96,31 @@ export function computeCameraTarget(
     }
   );
 
-  return {
-    longitude: normalizeLongitude(viewport.longitude),
+  // `fitBounds` centres the bounds in the padded area at its own zoom. When
+  // that zoom is clamped (small FIRs hit MAX_CAMERA_ZOOM), the centre offset it
+  // applied for the left inset no longer matches, and the bounds drift toward
+  // the metrics column. Re-centre at the clamped zoom: put the bounds' centre
+  // at the centre of the padded area.
+  const zoom = Math.max(MIN_CAMERA_ZOOM, Math.min(MAX_CAMERA_ZOOM, viewport.zoom));
+  const { width, height } = viewportSize;
+  const padLeft = padding + leftInset;
+  const targetX = padLeft + (width - padLeft - padding) / 2;
+  const targetY = height / 2;
+  const atZoom = new WebMercatorViewport({
+    width,
+    height,
+    longitude: viewport.longitude,
     latitude: viewport.latitude,
-    zoom: Math.max(MIN_CAMERA_ZOOM, Math.min(MAX_CAMERA_ZOOM, viewport.zoom)),
-  };
+    zoom,
+  });
+  const [x1, y1] = atZoom.project([west, north]);
+  const [x2, y2] = atZoom.project([east, south]);
+  const [longitude, latitude] = atZoom.unproject([
+    width / 2 + ((x1 + x2) / 2 - targetX),
+    height / 2 + ((y1 + y2) / 2 - targetY),
+  ]);
+
+  return { longitude: normalizeLongitude(longitude), latitude, zoom };
 }
 
 /**

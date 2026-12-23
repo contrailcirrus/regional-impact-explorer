@@ -3,7 +3,7 @@ import { TileLayer } from '@deck.gl/geo-layers';
 import { BitmapLayer, GeoJsonLayer, type BitmapBoundingBox } from '@deck.gl/layers';
 import { DeckGL, type DeckGLRef } from '@deck.gl/react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Feature, GeoJSON, GeoJsonProperties, Geometry } from 'geojson';
 import type {
   CachedGridItem,
@@ -16,14 +16,18 @@ import {
   computeBoundsCameraTarget,
   computeCameraTarget,
   INITIAL_ZOOM,
+  type CameraFitOptions,
   type CameraTarget,
   type CameraViewportSize,
 } from '../../utils/dashboard_geo/dashboard_camera_utils';
 import {
   DEFAULT_VIEW_BOUNDS,
   DEFAULT_VIEW_PADDING_RATIO,
+  INITIAL_FRAMING_MAX_LATITUDE,
+  INITIAL_FRAMING_MIN_SPAN_DEGREES,
 } from '../../utils/dashboard_geo/dashboard_defaults';
 import { useFilters } from '../../hooks/useFilters';
+import { ViewModeContext } from '../../context/ViewModeContext';
 import { FirMapTooltip } from './FirMapTooltip';
 import { MAPBOX_TILES_URL } from './RegionalDashboardMapConfig';
 import './RegionalDashboardDeckMap.scss';
@@ -36,6 +40,12 @@ interface RegionalDashboardDeckMapProps {
   internationalFirs: FirFeatureCollection;
   globalFirs: FirFeatureCollection;
   selectedFir: FirFeatureCollection;
+  /**
+   * True until the user picks a country or FIR. The camera then frames the
+   * initial country's FIRs (or stays on Europe when there is no country)
+   * rather than flying to the automatically selected FIR.
+   */
+  holdInitialFraming: boolean;
   grid: CachedGridItem | null;
   onMapReady: () => void;
   onZoomChange: (zoom: number) => void;
@@ -80,8 +90,15 @@ const FALLBACK_VIEW_STATE: MapViewState = {
   pitch: 0,
 };
 
-/** The area of the window the camera frames, as `computeCameraTarget` expects. */
-function getCameraViewportSize(): CameraViewportSize {
+/**
+ * The size of the map the camera frames: the map element's own size once it
+ * is laid out, otherwise an estimate from the window (the map sits below the
+ * header, so most but not all of the window's height).
+ */
+function getCameraViewportSize(mapElement?: HTMLElement | null): CameraViewportSize {
+  if (mapElement && mapElement.clientWidth > 0 && mapElement.clientHeight > 0) {
+    return { width: mapElement.clientWidth, height: mapElement.clientHeight };
+  }
   return {
     width: Math.max(
       MIN_CAMERA_VIEWPORT_DIMENSION,
@@ -96,8 +113,11 @@ function getCameraViewportSize(): CameraViewportSize {
 }
 
 /** The view shown on load: `DEFAULT_VIEW_BOUNDS` (Europe) fitted to the window. */
-function getDefaultViewState(cameraLeftInset: number): MapViewState {
-  const viewportSize = getCameraViewportSize();
+function getDefaultViewState(
+  cameraLeftInset: number,
+  mapElement?: HTMLElement | null
+): MapViewState {
+  const viewportSize = getCameraViewportSize(mapElement);
   const target = computeBoundsCameraTarget(
     DEFAULT_VIEW_BOUNDS,
     viewportSize,
@@ -118,6 +138,7 @@ export const RegionalDashboardDeckMap = ({
   internationalFirs,
   globalFirs,
   selectedFir,
+  holdInitialFraming,
   grid,
   onMapReady,
   onZoomChange,
@@ -127,14 +148,16 @@ export const RegionalDashboardDeckMap = ({
     filters: { country, year },
   } = useFilters();
   const deckRef = useRef<DeckGLRef>(null);
+  const mapElementRef = useRef<HTMLDivElement>(null);
+  const viewMode = useContext(ViewModeContext)?.viewMode ?? 'fir';
   const [viewState, setViewState] = useState<MapViewState>(() =>
     getDefaultViewState(cameraLeftInset)
   );
   const lastCameraTargetKeyRef = useRef('');
   const lastReportedZoomRef = useRef(INITIAL_ZOOM);
-  // True while the map still shows the default Europe frame, i.e. until the
-  // user moves the map or the camera flies to a selection.
-  const holdingDefaultViewRef = useRef(true);
+  // Set once the user pans or zooms the map; the initial framing then stops
+  // moving the camera.
+  const userMovedMapRef = useRef(false);
 
   const reportZoom = useCallback(
     (zoom: number) => {
@@ -145,27 +168,29 @@ export const RegionalDashboardDeckMap = ({
     [onZoomChange]
   );
 
-  // Refit the default frame as the metrics column's inset settles, and report
-  // its zoom so the grid loads at the matching resolution.
+  // Refit the default Europe frame as the metrics column's inset settles, and
+  // report its zoom so the grid loads at the matching resolution. Only until
+  // the camera has framed something else or the user moved the map.
   useEffect(() => {
-    if (!holdingDefaultViewRef.current) return;
-    const defaultViewState = getDefaultViewState(cameraLeftInset);
+    if (!holdInitialFraming || userMovedMapRef.current || lastCameraTargetKeyRef.current) return;
+    const defaultViewState = getDefaultViewState(cameraLeftInset, mapElementRef.current);
     setViewState(defaultViewState);
     reportZoom(defaultViewState.zoom);
-  }, [cameraLeftInset, reportZoom]);
+  }, [cameraLeftInset, holdInitialFraming, reportZoom]);
   const selectedCountryGeoJson = useMemo<WorldCountriesGeoJson>(
     () => ({ type: 'FeatureCollection', features: selectedCountryFeatures }),
     [selectedCountryFeatures]
   );
 
   const getCameraTarget = useCallback(
-    (features: readonly unknown[]) => {
-      const viewportSize = getCameraViewportSize();
+    (features: readonly unknown[], fitOptions?: CameraFitOptions) => {
+      const viewportSize = getCameraViewportSize(mapElementRef.current);
       return computeCameraTarget(
         features,
         viewportSize,
         Math.min(viewportSize.width, viewportSize.height) * CAMERA_PADDING_RATIO,
-        cameraLeftInset
+        cameraLeftInset,
+        fitOptions
       );
     },
     [cameraLeftInset]
@@ -185,38 +210,59 @@ export const RegionalDashboardDeckMap = ({
     const allFirFeatures = [...domesticFirs.features, ...internationalFirs.features];
     const preferredFirFeatures =
       domesticFirs.features.length > 0 ? domesticFirs.features : allFirFeatures;
-    const hasSelectedFir = selectedFir.features.length > 0;
-    const targetFeatures = hasSelectedFir
-      ? selectedFir.features
-      : preferredFirFeatures.length > 0
-        ? preferredFirFeatures
-        : selectedCountryFeatures;
-    if (targetFeatures.length === 0) return;
 
-    const selectedFirKey = selectedFir.features
-      .map((feature) => String(feature.properties?.fir_id ?? feature.id ?? ''))
-      .join(',');
-    const boundsKind = hasSelectedFir
-      ? `FIR:${selectedFirKey}`
-      : preferredFirFeatures.length > 0
-        ? 'FIR'
-        : 'COUNTRY';
-    const targetKey = `${country}:${boundsKind}`;
+    let targetFeatures: readonly unknown[];
+    let targetKey: string;
+    let fitOptions: CameraFitOptions | undefined;
+    if (holdInitialFraming) {
+      // Initial framing: all of the initial country's domestic FIRs (oceanic
+      // ones would zoom the US, UK or Portugal out over open ocean), capped in
+      // latitude and never smaller than France's FIRs, so small countries are
+      // not zoomed in close. With no country the default Europe frame stays.
+      if (userMovedMapRef.current) return;
+      targetFeatures =
+        preferredFirFeatures.length > 0 ? preferredFirFeatures : selectedCountryFeatures;
+      // The feature count and inset refit the frame as FIRs load and the
+      // metrics column settles.
+      targetKey = `INITIAL:${country}:${targetFeatures.length}:${cameraLeftInset}`;
+      fitOptions = {
+        maxAbsLatitude: INITIAL_FRAMING_MAX_LATITUDE,
+        minSpanDegrees: INITIAL_FRAMING_MIN_SPAN_DEGREES,
+      };
+    } else {
+      const hasSelectedFir = selectedFir.features.length > 0;
+      targetFeatures = hasSelectedFir
+        ? selectedFir.features
+        : preferredFirFeatures.length > 0
+          ? preferredFirFeatures
+          : selectedCountryFeatures;
+      const selectedFirKey = selectedFir.features
+        .map((feature) => String(feature.properties?.fir_id ?? feature.id ?? ''))
+        .join(',');
+      const boundsKind = hasSelectedFir
+        ? `FIR:${selectedFirKey}`
+        : preferredFirFeatures.length > 0
+          ? 'FIR'
+          : 'COUNTRY';
+      targetKey = `${country}:${boundsKind}`;
+    }
+    if (targetFeatures.length === 0) return;
     if (lastCameraTargetKeyRef.current === targetKey) return;
 
-    const cameraTarget = getCameraTarget(targetFeatures);
+    const cameraTarget = getCameraTarget(targetFeatures, fitOptions);
     if (!cameraTarget) return;
 
     const frame = window.requestAnimationFrame(() => {
       lastCameraTargetKeyRef.current = targetKey;
-      holdingDefaultViewRef.current = false;
       transitionToCameraTarget(cameraTarget);
     });
     return () => window.cancelAnimationFrame(frame);
   }, [
+    cameraLeftInset,
     country,
     domesticFirs,
     getCameraTarget,
+    holdInitialFraming,
     internationalFirs,
     selectedCountryFeatures,
     selectedFir,
@@ -254,10 +300,7 @@ export const RegionalDashboardDeckMap = ({
       const selectedFirFeature = onFeatureClick(firCandidates, countryCandidates);
       if (selectedFirFeature) {
         const cameraTarget = getCameraTarget([selectedFirFeature]);
-        if (cameraTarget) {
-          holdingDefaultViewRef.current = false;
-          transitionToCameraTarget(cameraTarget);
-        }
+        if (cameraTarget) transitionToCameraTarget(cameraTarget);
       }
       return true;
     },
@@ -323,16 +366,19 @@ export const RegionalDashboardDeckMap = ({
           highlightColor: [203, 213, 225, 60],
           pickable: true,
         }),
-        // Faint outlines of every FIR for context; the selected country's FIRs are drawn above.
+        // Outlines of every FIR; the selected country's FIRs are drawn above. In
+        // FIR view they are what the user clicks, so they are drawn brighter;
+        // in country view they are faint context.
         new GeoJsonLayer<GeoJsonProperties>({
           id: 'regional-all-fir-outlines',
           data: toDeckGeoJson(globalFirs),
           filled: false,
           stroked: true,
-          getLineColor: [148, 163, 184, 150],
+          getLineColor: viewMode === 'fir' ? [203, 213, 225, 210] : [148, 163, 184, 150],
           getLineWidth: 1,
-          lineWidthMinPixels: 0.75,
+          lineWidthMinPixels: viewMode === 'fir' ? 1 : 0.75,
           pickable: false,
+          updateTriggers: { getLineColor: viewMode },
         }),
         new GeoJsonLayer<GeoJsonProperties>({
           id: 'regional-country-borders',
@@ -394,6 +440,7 @@ export const RegionalDashboardDeckMap = ({
       ],
     };
   }, [
+    viewMode,
     worldCountries,
     selectedCountryGeoJson,
     domesticFirs,
@@ -433,7 +480,11 @@ export const RegionalDashboardDeckMap = ({
   );
 
   return (
-    <div className="regional-deck-map" aria-label="Regional contrail impact map">
+    <div
+      ref={mapElementRef}
+      className="regional-deck-map"
+      aria-label="Regional contrail impact map"
+    >
       <DeckGL
         ref={deckRef}
         viewState={viewState}
@@ -442,9 +493,18 @@ export const RegionalDashboardDeckMap = ({
         onClick={handleClick}
         onLoad={onMapReady}
         getCursor={getCursor}
-        onViewStateChange={({ viewState: nextViewState }) => {
+        onViewStateChange={({ viewState: nextViewState, interactionState }) => {
           const nextState = nextViewState as MapViewState;
-          holdingDefaultViewRef.current = false;
+          // Camera transitions also report view changes; only user gestures
+          // count as moving the map.
+          if (
+            interactionState.isDragging ||
+            interactionState.isPanning ||
+            interactionState.isZooming ||
+            interactionState.isRotating
+          ) {
+            userMovedMapRef.current = true;
+          }
           setViewState(nextState);
           reportZoom(nextState.zoom);
         }}

@@ -4,10 +4,14 @@ import {
 } from '../../../utils/country_metadata';
 import {
   decodeGzipBufferIfNeeded,
+  selectClickedFirFeature,
   type FirFeature,
   type InitialCountryResolution,
 } from '../../../utils/dashboard_geo/dashboard_geo_utils';
-import type { FilterState } from '../../RegionalFilterDrawer/RegionalFilterDrawer.types';
+import type {
+  FilterState,
+  RegionalMetricsViewMode,
+} from '../../RegionalFilterDrawer/RegionalFilterDrawer.types';
 import { reconcileSelectedYear } from '../../RegionalFilterDrawer/utils/utils';
 
 /**
@@ -50,6 +54,33 @@ export function findNewCountrySelection(
     }
   }
   return null;
+}
+
+/** What a map click selects: a country, a FIR, or nothing. */
+export type MapClickSelection =
+  | { readonly kind: 'country'; readonly country: string }
+  | { readonly kind: 'fir'; readonly fir: NonNullable<ReturnType<typeof selectClickedFirFeature>> }
+  | { readonly kind: 'none' };
+
+/**
+ * Decides what a map click selects. A click on land usually hits both a
+ * country and a FIR. In FIR view the FIR wins, wherever it is; selecting it
+ * also selects its managing country. In country view a click on another
+ * country selects that country (and so its highest-impact FIR), and a FIR
+ * is only selected by clicking one in the current country.
+ */
+export function resolveMapClickSelection(
+  viewMode: RegionalMetricsViewMode,
+  firCandidates: readonly FirFeature[],
+  countryCandidates: readonly FirFeature[],
+  currentCountry: string,
+  selectedFirId: string | null
+): MapClickSelection {
+  const clickedFir = selectClickedFirFeature(firCandidates, selectedFirId);
+  if (viewMode === 'fir' && clickedFir) return { kind: 'fir', fir: clickedFir };
+  const clickedCountry = findNewCountrySelection(countryCandidates, currentCountry);
+  if (clickedCountry) return { kind: 'country', country: clickedCountry };
+  return clickedFir ? { kind: 'fir', fir: clickedFir } : { kind: 'none' };
 }
 
 /**
