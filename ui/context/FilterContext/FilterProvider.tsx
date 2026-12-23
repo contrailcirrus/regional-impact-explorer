@@ -8,15 +8,19 @@ import { FilterContext } from './FilterContext';
 
 export const FilterProvider = ({
   initialYear,
+  visitorCountry,
   children,
 }: {
   readonly initialYear: number;
+  /** The visitor's country from Cloudflare (`/geo`), if known. */
+  readonly visitorCountry?: string | null;
   readonly children: ReactNode;
 }) => {
   const [filters, setFilters] = useState<FilterState>(() => ({
-    // The browser locale's country, if any. RegionalDashboardView drops it
-    // (Europe view, nothing selected) if the backend does not list it.
-    country: guessUserCountry() ?? '',
+    // The visitor's country from Cloudflare, else the browser locale's, if
+    // any. RegionalDashboardView drops it (Europe view, nothing selected) if
+    // the backend does not list it.
+    country: visitorCountry || guessUserCountry() || '',
     year: initialYear,
     gwp: 'GWP100',
   }));
