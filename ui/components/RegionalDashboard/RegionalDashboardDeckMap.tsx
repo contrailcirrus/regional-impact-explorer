@@ -22,6 +22,7 @@ import {
 import {
   DEFAULT_VIEW_BOUNDS,
   DEFAULT_VIEW_PADDING_RATIO,
+  INITIAL_FRAMING_MAX_LATITUDE,
 } from '../../utils/dashboard_geo/dashboard_defaults';
 import { useFilters } from '../../hooks/useFilters';
 import { FirMapTooltip } from './FirMapTooltip';
@@ -36,6 +37,12 @@ interface RegionalDashboardDeckMapProps {
   internationalFirs: FirFeatureCollection;
   globalFirs: FirFeatureCollection;
   selectedFir: FirFeatureCollection;
+  /**
+   * True until the user picks a country or FIR. The camera then frames the
+   * initial country's FIRs (or stays on Europe when there is no country)
+   * rather than flying to the automatically selected FIR.
+   */
+  holdInitialFraming: boolean;
   grid: CachedGridItem | null;
   onMapReady: () => void;
   onZoomChange: (zoom: number) => void;
@@ -118,6 +125,7 @@ export const RegionalDashboardDeckMap = ({
   internationalFirs,
   globalFirs,
   selectedFir,
+  holdInitialFraming,
   grid,
   onMapReady,
   onZoomChange,
@@ -132,9 +140,9 @@ export const RegionalDashboardDeckMap = ({
   );
   const lastCameraTargetKeyRef = useRef('');
   const lastReportedZoomRef = useRef(INITIAL_ZOOM);
-  // True while the map still shows the default Europe frame, i.e. until the
-  // user moves the map or the camera flies to a selection.
-  const holdingDefaultViewRef = useRef(true);
+  // Set once the user pans or zooms the map; the initial framing then stops
+  // moving the camera.
+  const userMovedMapRef = useRef(false);
 
   const reportZoom = useCallback(
     (zoom: number) => {
@@ -145,27 +153,29 @@ export const RegionalDashboardDeckMap = ({
     [onZoomChange]
   );
 
-  // Refit the default frame as the metrics column's inset settles, and report
-  // its zoom so the grid loads at the matching resolution.
+  // Refit the default Europe frame as the metrics column's inset settles, and
+  // report its zoom so the grid loads at the matching resolution. Only until
+  // the camera has framed something else or the user moved the map.
   useEffect(() => {
-    if (!holdingDefaultViewRef.current) return;
+    if (!holdInitialFraming || userMovedMapRef.current || lastCameraTargetKeyRef.current) return;
     const defaultViewState = getDefaultViewState(cameraLeftInset);
     setViewState(defaultViewState);
     reportZoom(defaultViewState.zoom);
-  }, [cameraLeftInset, reportZoom]);
+  }, [cameraLeftInset, holdInitialFraming, reportZoom]);
   const selectedCountryGeoJson = useMemo<WorldCountriesGeoJson>(
     () => ({ type: 'FeatureCollection', features: selectedCountryFeatures }),
     [selectedCountryFeatures]
   );
 
   const getCameraTarget = useCallback(
-    (features: readonly unknown[]) => {
+    (features: readonly unknown[], maxAbsLatitude?: number) => {
       const viewportSize = getCameraViewportSize();
       return computeCameraTarget(
         features,
         viewportSize,
         Math.min(viewportSize.width, viewportSize.height) * CAMERA_PADDING_RATIO,
-        cameraLeftInset
+        cameraLeftInset,
+        maxAbsLatitude
       );
     },
     [cameraLeftInset]
@@ -185,38 +195,55 @@ export const RegionalDashboardDeckMap = ({
     const allFirFeatures = [...domesticFirs.features, ...internationalFirs.features];
     const preferredFirFeatures =
       domesticFirs.features.length > 0 ? domesticFirs.features : allFirFeatures;
-    const hasSelectedFir = selectedFir.features.length > 0;
-    const targetFeatures = hasSelectedFir
-      ? selectedFir.features
-      : preferredFirFeatures.length > 0
-        ? preferredFirFeatures
-        : selectedCountryFeatures;
-    if (targetFeatures.length === 0) return;
 
-    const selectedFirKey = selectedFir.features
-      .map((feature) => String(feature.properties?.fir_id ?? feature.id ?? ''))
-      .join(',');
-    const boundsKind = hasSelectedFir
-      ? `FIR:${selectedFirKey}`
-      : preferredFirFeatures.length > 0
-        ? 'FIR'
-        : 'COUNTRY';
-    const targetKey = `${country}:${boundsKind}`;
+    let targetFeatures: readonly unknown[];
+    let targetKey: string;
+    let maxAbsLatitude: number | undefined;
+    if (holdInitialFraming) {
+      // Initial framing: all of the initial country's domestic FIRs (oceanic
+      // ones would zoom the US, UK or Portugal out over open ocean), capped in
+      // latitude. With no country the default Europe frame stays.
+      if (userMovedMapRef.current) return;
+      targetFeatures =
+        preferredFirFeatures.length > 0 ? preferredFirFeatures : selectedCountryFeatures;
+      // The feature count and inset refit the frame as FIRs load and the
+      // metrics column settles.
+      targetKey = `INITIAL:${country}:${targetFeatures.length}:${cameraLeftInset}`;
+      maxAbsLatitude = INITIAL_FRAMING_MAX_LATITUDE;
+    } else {
+      const hasSelectedFir = selectedFir.features.length > 0;
+      targetFeatures = hasSelectedFir
+        ? selectedFir.features
+        : preferredFirFeatures.length > 0
+          ? preferredFirFeatures
+          : selectedCountryFeatures;
+      const selectedFirKey = selectedFir.features
+        .map((feature) => String(feature.properties?.fir_id ?? feature.id ?? ''))
+        .join(',');
+      const boundsKind = hasSelectedFir
+        ? `FIR:${selectedFirKey}`
+        : preferredFirFeatures.length > 0
+          ? 'FIR'
+          : 'COUNTRY';
+      targetKey = `${country}:${boundsKind}`;
+    }
+    if (targetFeatures.length === 0) return;
     if (lastCameraTargetKeyRef.current === targetKey) return;
 
-    const cameraTarget = getCameraTarget(targetFeatures);
+    const cameraTarget = getCameraTarget(targetFeatures, maxAbsLatitude);
     if (!cameraTarget) return;
 
     const frame = window.requestAnimationFrame(() => {
       lastCameraTargetKeyRef.current = targetKey;
-      holdingDefaultViewRef.current = false;
       transitionToCameraTarget(cameraTarget);
     });
     return () => window.cancelAnimationFrame(frame);
   }, [
+    cameraLeftInset,
     country,
     domesticFirs,
     getCameraTarget,
+    holdInitialFraming,
     internationalFirs,
     selectedCountryFeatures,
     selectedFir,
@@ -254,10 +281,7 @@ export const RegionalDashboardDeckMap = ({
       const selectedFirFeature = onFeatureClick(firCandidates, countryCandidates);
       if (selectedFirFeature) {
         const cameraTarget = getCameraTarget([selectedFirFeature]);
-        if (cameraTarget) {
-          holdingDefaultViewRef.current = false;
-          transitionToCameraTarget(cameraTarget);
-        }
+        if (cameraTarget) transitionToCameraTarget(cameraTarget);
       }
       return true;
     },
@@ -442,9 +466,18 @@ export const RegionalDashboardDeckMap = ({
         onClick={handleClick}
         onLoad={onMapReady}
         getCursor={getCursor}
-        onViewStateChange={({ viewState: nextViewState }) => {
+        onViewStateChange={({ viewState: nextViewState, interactionState }) => {
           const nextState = nextViewState as MapViewState;
-          holdingDefaultViewRef.current = false;
+          // Camera transitions also report view changes; only user gestures
+          // count as moving the map.
+          if (
+            interactionState.isDragging ||
+            interactionState.isPanning ||
+            interactionState.isZooming ||
+            interactionState.isRotating
+          ) {
+            userMovedMapRef.current = true;
+          }
           setViewState(nextState);
           reportZoom(nextState.zoom);
         }}

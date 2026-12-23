@@ -22,7 +22,8 @@ export function computeCameraTarget(
   features: readonly unknown[],
   viewportSize: CameraViewportSize,
   padding: number,
-  leftInset = 0
+  leftInset = 0,
+  maxAbsLatitude = 90
 ): CameraTarget | null {
   if (
     features.length === 0 ||
@@ -45,8 +46,11 @@ export function computeCameraTarget(
   const centroid = computeAntimeridianSafeCentroid(featureCollection, d3.geoCentroid);
   if (!bounds || !centroid) return null;
 
-  const [[west, south], [rawEast, north]] = bounds;
+  const [[west, rawSouth], [rawEast, rawNorth]] = bounds;
   const east = west > rawEast ? rawEast + 360 : rawEast;
+  const south = Math.max(-maxAbsLatitude, Math.min(maxAbsLatitude, rawSouth));
+  const north = Math.max(-maxAbsLatitude, Math.min(maxAbsLatitude, rawNorth));
+  if (north <= south) return null;
   const viewport = new WebMercatorViewport({
     width: viewportSize.width,
     height: viewportSize.height,

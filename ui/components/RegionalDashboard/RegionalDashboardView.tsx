@@ -6,7 +6,6 @@ import {
   getBoundedCacheEntry,
   getCountryFirBoundaryInfo,
   getFirRecordsForCountry,
-  GwpHorizon,
   setBoundedCacheEntry,
   subscribeToCountryCache,
 } from '../../utils/country_metadata';
@@ -134,23 +133,22 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
     };
   }, [isMetricsCollapsed]);
 
-  // An initial country still awaiting the backend's country list, resolved by
-  // `takeInitialCountryResolution` (kept if listed, otherwise the top CO2e
-  // country). Null when there is none to resolve: the dashboard opens with
-  // nothing selected (see `dashboard_defaults`), so it starts null and the
-  // top-country fallback does not pick one.
+  // The initial country guess (browser locale) still awaiting the backend's
+  // country list: kept if listed, otherwise dropped for the default Europe view
+  // with nothing selected (see `takeInitialCountryResolution`). Null once
+  // resolved or after the user picked a country.
   const pendingCountryRef = useRef<string | null>(filters.country || null);
-  const gwpRef = useRef<GwpHorizon>(filters.gwp);
-  useEffect(() => {
-    gwpRef.current = filters.gwp;
-  }, [filters.gwp]);
+
+  // True until the user picks a country or FIR: the map then frames the
+  // initial country's FIRs (or Europe) instead of flying to the selected FIR.
+  const [isInitialFraming, setIsInitialFraming] = useState<boolean>(true);
 
   const [countryCacheTick, setCountryCacheTick] = useState<number>(0);
   useEffect(() => {
     return subscribeToCountryCache(() => {
       setCountryCacheTick((prev) => prev + 1);
       const pendingCountry = pendingCountryRef.current;
-      const resolution = takeInitialCountryResolution(pendingCountryRef, gwpRef.current);
+      const resolution = takeInitialCountryResolution(pendingCountryRef);
       setFilters((prev) => reconcileFiltersWithCountryCache(prev, pendingCountry, resolution));
     });
   }, [setFilters]);
@@ -219,7 +217,8 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   const [gridStatus, setGridStatus] = useState<GridStatus>('loading');
   const [displayedGrid, setDisplayedGrid] = useState<CachedGridItem | null>(null);
 
-  const handleSelectFir = useCallback((firId: string | null) => {
+  const handleSelectFir = useCallback((firId: string | null, userInitiated = false) => {
+    if (userInitiated) setIsInitialFraming(false);
     setSelectedFirId(firId);
   }, []);
 
@@ -231,6 +230,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
       if (currentCountryRef.current.toUpperCase() !== newFilters.country.toUpperCase()) {
         currentCountryRef.current = newFilters.country;
         setSelectedFirId(null);
+        setIsInitialFraming(false);
       }
       setFilters(newFilters);
     },
@@ -240,6 +240,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
   const handleSelectCountry = useCallback(
     (countryName: string) => {
       pendingCountryRef.current = null;
+      setIsInitialFraming(false);
       if (currentCountryRef.current.toUpperCase() !== countryName.toUpperCase()) {
         currentCountryRef.current = countryName;
         setSelectedFirId(null);
@@ -273,6 +274,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
           handleSelectCountry(managingCountry);
           emitEvent('country-filter-select', { country: managingCountry, source: 'map' });
         }
+        setIsInitialFraming(false);
         setSelectedFirId(clickedFir.firId);
         if (clickedFir.firId !== selectedFirIdRef.current) {
           emitEvent('fir-select', { 'fir-id': clickedFir.firId, source: 'map' });
@@ -1136,6 +1138,7 @@ export const RegionalDashboardView: React.FC<RegionalDashboardViewProps> = ({ in
           internationalFirs={selectedFirGeoJsons.international}
           globalFirs={globalFirData ?? { type: 'FeatureCollection', features: [] }}
           selectedFir={selectedFirHighlight}
+          holdInitialFraming={isInitialFraming}
           grid={displayedGrid}
           onZoomChange={handleDeckZoomChange}
           onMapReady={handleDeckLoad}

@@ -1115,45 +1115,23 @@ describe('dashboard_geo_utils', () => {
       });
     });
 
-    it('picks the top over-country CO2e country when there is no guess', () => {
-      expect(resolveInitialCountry('', rankedCountries, 'ready')).toEqual({
-        kind: 'resolved',
-        country: 'US',
-      });
-    });
-
-    it('replaces a guess the backend does not list with the top country', () => {
-      expect(resolveInitialCountry('ZZ', rankedCountries, 'ready')).toEqual({
-        kind: 'resolved',
-        country: 'US',
-      });
-    });
-
     it('keeps a guess the backend lists', () => {
       expect(resolveInitialCountry('FR', rankedCountries, 'ready')).toEqual({
         kind: 'resolved',
         country: 'FR',
       });
-    });
-
-    it('uses the active GWP horizon and name identifiers for territories', () => {
-      expect(resolveInitialCountry('', rankedCountries, 'ready', 'GWP20')).toEqual({
+      expect(resolveInitialCountry(' fr ', rankedCountries, 'ready')).toEqual({
         kind: 'resolved',
-        country: 'Kosovo',
+        country: 'FR',
       });
     });
 
-    it('reports no country when the list failed, is empty, or is unranked', () => {
-      const unranked: CountryOption[] = [{ name: 'France', isoA2: 'FR' }];
-      expect(resolveInitialCountry('', [], 'error')).toEqual({
+    it('reports no country without a guess or for a guess the backend does not list', () => {
+      expect(resolveInitialCountry('', rankedCountries, 'ready')).toEqual({ kind: 'unavailable' });
+      expect(resolveInitialCountry('ZZ', rankedCountries, 'ready')).toEqual({
         kind: 'unavailable',
       });
-      expect(resolveInitialCountry('ZZ', [], 'ready')).toEqual({
-        kind: 'unavailable',
-      });
-      expect(resolveInitialCountry('', unranked, 'ready')).toEqual({
-        kind: 'unavailable',
-      });
+      expect(resolveInitialCountry('FR', [], 'error')).toEqual({ kind: 'unavailable' });
     });
   });
 
@@ -1185,25 +1163,23 @@ describe('dashboard_geo_utils', () => {
       expect(pendingRef.current).toBe('ZZ');
     });
 
-    it('resolves an unknown guess to the top country and clears the ref', () => {
+    it('keeps a listed guess and clears the ref', () => {
       setAllCountriesForTesting(rankedCountries);
-      const pendingRef: { current: string | null } = { current: 'ZZ' };
+      const pendingRef: { current: string | null } = { current: 'CH' };
 
       expect(takeInitialCountryResolution(pendingRef)).toEqual({
         kind: 'resolved',
-        country: 'US',
+        country: 'CH',
       });
       expect(pendingRef.current).toBeNull();
     });
 
-    it('empties the ref when no listed country is ranked', () => {
-      setAllCountriesForTesting([{ name: 'Switzerland', isoA2: 'CH' }]);
+    it('drops an unknown guess and clears the ref', () => {
+      setAllCountriesForTesting(rankedCountries);
       const pendingRef: { current: string | null } = { current: 'ZZ' };
 
-      expect(takeInitialCountryResolution(pendingRef)).toEqual({
-        kind: 'unavailable',
-      });
-      expect(pendingRef.current).toBe('');
+      expect(takeInitialCountryResolution(pendingRef)).toEqual({ kind: 'unavailable' });
+      expect(pendingRef.current).toBeNull();
     });
 
     it('returns null once the user picked a country', () => {

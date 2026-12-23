@@ -20,5 +20,13 @@ export const DEFAULT_VIEW_BOUNDS: readonly [readonly [number, number], readonly 
  */
 export const DEFAULT_VIEW_PADDING_RATIO = 0.03;
 
+/**
+ * Latitude limit, in degrees north or south, of the initial frame around a
+ * country's FIRs. Some FIRs reach the poles (Canada's, Australia's), which a
+ * web-Mercator map cannot frame; beyond about 75 degrees the map would zoom
+ * out to the whole world.
+ */
+export const INITIAL_FRAMING_MAX_LATITUDE = 75;
+
 /** Picker label and metrics-panel prompt shown while nothing is selected. */
 export const NO_SELECTION_TEXT = 'Select a country or FIR';
