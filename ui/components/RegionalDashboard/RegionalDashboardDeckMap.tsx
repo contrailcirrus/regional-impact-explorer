@@ -3,7 +3,7 @@ import { TileLayer } from '@deck.gl/geo-layers';
 import { BitmapLayer, GeoJsonLayer, type BitmapBoundingBox } from '@deck.gl/layers';
 import { DeckGL, type DeckGLRef } from '@deck.gl/react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Feature, GeoJSON, GeoJsonProperties, Geometry } from 'geojson';
 import type {
   CachedGridItem,
@@ -27,6 +27,7 @@ import {
   INITIAL_FRAMING_MIN_SPAN_DEGREES,
 } from '../../utils/dashboard_geo/dashboard_defaults';
 import { useFilters } from '../../hooks/useFilters';
+import { ViewModeContext } from '../../context/ViewModeContext';
 import { FirMapTooltip } from './FirMapTooltip';
 import { MAPBOX_TILES_URL } from './RegionalDashboardMapConfig';
 import './RegionalDashboardDeckMap.scss';
@@ -89,8 +90,15 @@ const FALLBACK_VIEW_STATE: MapViewState = {
   pitch: 0,
 };
 
-/** The area of the window the camera frames, as `computeCameraTarget` expects. */
-function getCameraViewportSize(): CameraViewportSize {
+/**
+ * The size of the map the camera frames: the map element's own size once it
+ * is laid out, otherwise an estimate from the window (the map sits below the
+ * header, so most but not all of the window's height).
+ */
+function getCameraViewportSize(mapElement?: HTMLElement | null): CameraViewportSize {
+  if (mapElement && mapElement.clientWidth > 0 && mapElement.clientHeight > 0) {
+    return { width: mapElement.clientWidth, height: mapElement.clientHeight };
+  }
   return {
     width: Math.max(
       MIN_CAMERA_VIEWPORT_DIMENSION,
@@ -105,8 +113,11 @@ function getCameraViewportSize(): CameraViewportSize {
 }
 
 /** The view shown on load: `DEFAULT_VIEW_BOUNDS` (Europe) fitted to the window. */
-function getDefaultViewState(cameraLeftInset: number): MapViewState {
-  const viewportSize = getCameraViewportSize();
+function getDefaultViewState(
+  cameraLeftInset: number,
+  mapElement?: HTMLElement | null
+): MapViewState {
+  const viewportSize = getCameraViewportSize(mapElement);
   const target = computeBoundsCameraTarget(
     DEFAULT_VIEW_BOUNDS,
     viewportSize,
@@ -137,6 +148,8 @@ export const RegionalDashboardDeckMap = ({
     filters: { country, year },
   } = useFilters();
   const deckRef = useRef<DeckGLRef>(null);
+  const mapElementRef = useRef<HTMLDivElement>(null);
+  const viewMode = useContext(ViewModeContext)?.viewMode ?? 'fir';
   const [viewState, setViewState] = useState<MapViewState>(() =>
     getDefaultViewState(cameraLeftInset)
   );
@@ -160,7 +173,7 @@ export const RegionalDashboardDeckMap = ({
   // the camera has framed something else or the user moved the map.
   useEffect(() => {
     if (!holdInitialFraming || userMovedMapRef.current || lastCameraTargetKeyRef.current) return;
-    const defaultViewState = getDefaultViewState(cameraLeftInset);
+    const defaultViewState = getDefaultViewState(cameraLeftInset, mapElementRef.current);
     setViewState(defaultViewState);
     reportZoom(defaultViewState.zoom);
   }, [cameraLeftInset, holdInitialFraming, reportZoom]);
@@ -171,7 +184,7 @@ export const RegionalDashboardDeckMap = ({
 
   const getCameraTarget = useCallback(
     (features: readonly unknown[], fitOptions?: CameraFitOptions) => {
-      const viewportSize = getCameraViewportSize();
+      const viewportSize = getCameraViewportSize(mapElementRef.current);
       return computeCameraTarget(
         features,
         viewportSize,
@@ -353,16 +366,19 @@ export const RegionalDashboardDeckMap = ({
           highlightColor: [203, 213, 225, 60],
           pickable: true,
         }),
-        // Faint outlines of every FIR for context; the selected country's FIRs are drawn above.
+        // Outlines of every FIR; the selected country's FIRs are drawn above. In
+        // FIR view they are what the user clicks, so they are drawn brighter;
+        // in country view they are faint context.
         new GeoJsonLayer<GeoJsonProperties>({
           id: 'regional-all-fir-outlines',
           data: toDeckGeoJson(globalFirs),
           filled: false,
           stroked: true,
-          getLineColor: [148, 163, 184, 150],
+          getLineColor: viewMode === 'fir' ? [203, 213, 225, 210] : [148, 163, 184, 150],
           getLineWidth: 1,
-          lineWidthMinPixels: 0.75,
+          lineWidthMinPixels: viewMode === 'fir' ? 1 : 0.75,
           pickable: false,
+          updateTriggers: { getLineColor: viewMode },
         }),
         new GeoJsonLayer<GeoJsonProperties>({
           id: 'regional-country-borders',
@@ -424,6 +440,7 @@ export const RegionalDashboardDeckMap = ({
       ],
     };
   }, [
+    viewMode,
     worldCountries,
     selectedCountryGeoJson,
     domesticFirs,
@@ -463,7 +480,11 @@ export const RegionalDashboardDeckMap = ({
   );
 
   return (
-    <div className="regional-deck-map" aria-label="Regional contrail impact map">
+    <div
+      ref={mapElementRef}
+      className="regional-deck-map"
+      aria-label="Regional contrail impact map"
+    >
       <DeckGL
         ref={deckRef}
         viewState={viewState}

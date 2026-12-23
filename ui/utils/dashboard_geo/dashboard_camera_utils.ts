@@ -96,11 +96,31 @@ export function computeCameraTarget(
     }
   );
 
-  return {
-    longitude: normalizeLongitude(viewport.longitude),
+  // `fitBounds` centres the bounds in the padded area at its own zoom. When
+  // that zoom is clamped (small FIRs hit MAX_CAMERA_ZOOM), the centre offset it
+  // applied for the left inset no longer matches, and the bounds drift toward
+  // the metrics column. Re-centre at the clamped zoom: put the bounds' centre
+  // at the centre of the padded area.
+  const zoom = Math.max(MIN_CAMERA_ZOOM, Math.min(MAX_CAMERA_ZOOM, viewport.zoom));
+  const { width, height } = viewportSize;
+  const padLeft = padding + leftInset;
+  const targetX = padLeft + (width - padLeft - padding) / 2;
+  const targetY = height / 2;
+  const atZoom = new WebMercatorViewport({
+    width,
+    height,
+    longitude: viewport.longitude,
     latitude: viewport.latitude,
-    zoom: Math.max(MIN_CAMERA_ZOOM, Math.min(MAX_CAMERA_ZOOM, viewport.zoom)),
-  };
+    zoom,
+  });
+  const [x1, y1] = atZoom.project([west, north]);
+  const [x2, y2] = atZoom.project([east, south]);
+  const [longitude, latitude] = atZoom.unproject([
+    width / 2 + ((x1 + x2) / 2 - targetX),
+    height / 2 + ((y1 + y2) / 2 - targetY),
+  ]);
+
+  return { longitude: normalizeLongitude(longitude), latitude, zoom };
 }
 
 /**
