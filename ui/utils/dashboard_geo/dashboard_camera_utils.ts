@@ -18,12 +18,31 @@ export type CameraViewportSize = {
 
 export type CameraTarget = Pick<MapViewState, 'longitude' | 'latitude' | 'zoom'>;
 
+/** Optional limits on the area `computeCameraTarget` frames. */
+export interface CameraFitOptions {
+  /** Bounds beyond this latitude, north or south, are cut off. */
+  readonly maxAbsLatitude?: number;
+  /**
+   * Smallest area to frame, in degrees: narrower or shorter bounds are widened
+   * around their centre to this size. This caps how far small features zoom
+   * in.
+   */
+  readonly minSpanDegrees?: { readonly lon: number; readonly lat: number };
+}
+
+/** Widens `[min, max]` around its centre to at least `minSpan`. */
+function widenToSpan(min: number, max: number, minSpan: number): [number, number] {
+  if (!(max - min < minSpan)) return [min, max];
+  const centre = (min + max) / 2;
+  return [centre - minSpan / 2, centre + minSpan / 2];
+}
+
 export function computeCameraTarget(
   features: readonly unknown[],
   viewportSize: CameraViewportSize,
   padding: number,
   leftInset = 0,
-  maxAbsLatitude = 90
+  { maxAbsLatitude = 90, minSpanDegrees }: CameraFitOptions = {}
 ): CameraTarget | null {
   if (
     features.length === 0 ||
@@ -46,10 +65,15 @@ export function computeCameraTarget(
   const centroid = computeAntimeridianSafeCentroid(featureCollection, d3.geoCentroid);
   if (!bounds || !centroid) return null;
 
-  const [[west, rawSouth], [rawEast, rawNorth]] = bounds;
-  const east = west > rawEast ? rawEast + 360 : rawEast;
-  const south = Math.max(-maxAbsLatitude, Math.min(maxAbsLatitude, rawSouth));
-  const north = Math.max(-maxAbsLatitude, Math.min(maxAbsLatitude, rawNorth));
+  const [[rawWest, rawSouth], [rawEast, rawNorth]] = bounds;
+  const [west, east] = widenToSpan(
+    rawWest,
+    rawWest > rawEast ? rawEast + 360 : rawEast,
+    minSpanDegrees?.lon ?? 0
+  );
+  const [wideSouth, wideNorth] = widenToSpan(rawSouth, rawNorth, minSpanDegrees?.lat ?? 0);
+  const south = Math.max(-maxAbsLatitude, Math.min(maxAbsLatitude, wideSouth));
+  const north = Math.max(-maxAbsLatitude, Math.min(maxAbsLatitude, wideNorth));
   if (north <= south) return null;
   const viewport = new WebMercatorViewport({
     width: viewportSize.width,

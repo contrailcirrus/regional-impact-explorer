@@ -16,6 +16,7 @@ import {
   computeBoundsCameraTarget,
   computeCameraTarget,
   INITIAL_ZOOM,
+  type CameraFitOptions,
   type CameraTarget,
   type CameraViewportSize,
 } from '../../utils/dashboard_geo/dashboard_camera_utils';
@@ -23,6 +24,7 @@ import {
   DEFAULT_VIEW_BOUNDS,
   DEFAULT_VIEW_PADDING_RATIO,
   INITIAL_FRAMING_MAX_LATITUDE,
+  INITIAL_FRAMING_MIN_SPAN_DEGREES,
 } from '../../utils/dashboard_geo/dashboard_defaults';
 import { useFilters } from '../../hooks/useFilters';
 import { FirMapTooltip } from './FirMapTooltip';
@@ -168,14 +170,14 @@ export const RegionalDashboardDeckMap = ({
   );
 
   const getCameraTarget = useCallback(
-    (features: readonly unknown[], maxAbsLatitude?: number) => {
+    (features: readonly unknown[], fitOptions?: CameraFitOptions) => {
       const viewportSize = getCameraViewportSize();
       return computeCameraTarget(
         features,
         viewportSize,
         Math.min(viewportSize.width, viewportSize.height) * CAMERA_PADDING_RATIO,
         cameraLeftInset,
-        maxAbsLatitude
+        fitOptions
       );
     },
     [cameraLeftInset]
@@ -198,18 +200,22 @@ export const RegionalDashboardDeckMap = ({
 
     let targetFeatures: readonly unknown[];
     let targetKey: string;
-    let maxAbsLatitude: number | undefined;
+    let fitOptions: CameraFitOptions | undefined;
     if (holdInitialFraming) {
       // Initial framing: all of the initial country's domestic FIRs (oceanic
       // ones would zoom the US, UK or Portugal out over open ocean), capped in
-      // latitude. With no country the default Europe frame stays.
+      // latitude and never smaller than France's FIRs, so small countries are
+      // not zoomed in close. With no country the default Europe frame stays.
       if (userMovedMapRef.current) return;
       targetFeatures =
         preferredFirFeatures.length > 0 ? preferredFirFeatures : selectedCountryFeatures;
       // The feature count and inset refit the frame as FIRs load and the
       // metrics column settles.
       targetKey = `INITIAL:${country}:${targetFeatures.length}:${cameraLeftInset}`;
-      maxAbsLatitude = INITIAL_FRAMING_MAX_LATITUDE;
+      fitOptions = {
+        maxAbsLatitude: INITIAL_FRAMING_MAX_LATITUDE,
+        minSpanDegrees: INITIAL_FRAMING_MIN_SPAN_DEGREES,
+      };
     } else {
       const hasSelectedFir = selectedFir.features.length > 0;
       targetFeatures = hasSelectedFir
@@ -230,7 +236,7 @@ export const RegionalDashboardDeckMap = ({
     if (targetFeatures.length === 0) return;
     if (lastCameraTargetKeyRef.current === targetKey) return;
 
-    const cameraTarget = getCameraTarget(targetFeatures, maxAbsLatitude);
+    const cameraTarget = getCameraTarget(targetFeatures, fitOptions);
     if (!cameraTarget) return;
 
     const frame = window.requestAnimationFrame(() => {

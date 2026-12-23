@@ -183,3 +183,40 @@ describe('computeBoundsCameraTarget', () => {
     expect(target!.zoom).toBeGreaterThan(INITIAL_ZOOM);
   });
 });
+
+describe('computeCameraTarget minSpanDegrees', () => {
+  const box = (west: number, south: number, east: number, north: number) => ({
+    type: 'Feature',
+    geometry: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [west, south],
+          [west, north],
+          [east, north],
+          [east, south],
+          [west, south],
+        ],
+      ],
+    },
+  });
+  const size = { width: 1200, height: 700 };
+
+  it('widens small bounds around their centre to the minimum span', () => {
+    const small = computeCameraTarget([box(6, 46, 10, 48)], size, 30, 0, {
+      minSpanDegrees: { lon: 18, lat: 12 },
+    });
+    const spanSized = computeCameraTarget([box(-1, 41, 17, 53)], size, 30);
+
+    expect(small).not.toBeNull();
+    expect(small!.longitude).toBeCloseTo(8, 3);
+    expect(small!.zoom).toBeCloseTo(spanSized!.zoom, 6);
+  });
+
+  it('leaves bounds already larger than the minimum span alone', () => {
+    const large = box(-125, 25, -65, 49);
+    expect(
+      computeCameraTarget([large], size, 30, 0, { minSpanDegrees: { lon: 18, lat: 12 } })
+    ).toEqual(computeCameraTarget([large], size, 30));
+  });
+});

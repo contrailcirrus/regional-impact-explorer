@@ -58,11 +58,13 @@ import type {
 import {
   computeBoundsCameraTarget,
   computeCameraTarget,
+  type CameraFitOptions,
 } from '../../utils/dashboard_geo/dashboard_camera_utils';
 import {
   DEFAULT_VIEW_BOUNDS,
   DEFAULT_VIEW_PADDING_RATIO,
   INITIAL_FRAMING_MAX_LATITUDE,
+  INITIAL_FRAMING_MIN_SPAN_DEGREES,
 } from '../../utils/dashboard_geo/dashboard_defaults';
 import { setAllCountriesForTesting } from '../../utils/country_metadata/country_metadata';
 
@@ -446,15 +448,19 @@ describe('RegionalDashboardDeckMap initial framing', () => {
       Math.min(size.width, size.height) * DEFAULT_VIEW_PADDING_RATIO
     );
   };
-  const firTarget = (features: FirFeature[], maxAbsLatitude?: number) => {
+  const firTarget = (features: FirFeature[], fitOptions?: CameraFitOptions) => {
     const size = viewport();
     return computeCameraTarget(
       features,
       size,
       Math.min(size.width, size.height) * 0.15,
       0,
-      maxAbsLatitude
+      fitOptions
     );
+  };
+  const initialFit: CameraFitOptions = {
+    maxAbsLatitude: INITIAL_FRAMING_MAX_LATITUDE,
+    minSpanDegrees: INITIAL_FRAMING_MIN_SPAN_DEGREES,
   };
   const nextFrame = () =>
     act(async () => {
@@ -481,7 +487,7 @@ describe('RegionalDashboardDeckMap initial framing', () => {
     render(renderMap({ country: 'US', domestic: [westFir, eastFir], selected: [eastFir] }));
     await nextFrame();
 
-    const expected = firTarget([westFir, eastFir], INITIAL_FRAMING_MAX_LATITUDE);
+    const expected = firTarget([westFir, eastFir], initialFit);
     expect(expected).not.toBeNull();
     expect(mockDeck.props?.viewState).toMatchObject({
       longitude: expected!.longitude,
@@ -495,12 +501,25 @@ describe('RegionalDashboardDeckMap initial framing', () => {
     render(renderMap({ country: 'CA', domestic: [polarFir] }));
     await nextFrame();
 
-    const capped = firTarget([polarFir], INITIAL_FRAMING_MAX_LATITUDE);
+    const capped = firTarget([polarFir], initialFit);
     const uncapped = firTarget([polarFir]);
     expect(capped).not.toBeNull();
     expect(mockDeck.props?.viewState.latitude).toBeCloseTo(capped!.latitude, 6);
     // The cap keeps the view zoomed in on the country rather than the world.
     expect(capped!.zoom).toBeGreaterThan(uncapped?.zoom ?? 0);
+  });
+
+  it("frames a small country's FIR no closer than France's FIRs", async () => {
+    const swissFir = makeFir('LSAS', [6, 45.8], [10.5, 47.9]);
+    const franceFirs = [makeFir('LFXX', [-8, 39], [9.8, 51.1])];
+    render(renderMap({ country: 'CH', domestic: [swissFir] }));
+    await nextFrame();
+
+    const shown = mockDeck.props!.viewState;
+    // Centred on Switzerland, at about France's zoom rather than close in.
+    expect(shown.longitude).toBeCloseTo(8.25, 0);
+    expect(shown.zoom).toBeCloseTo(firTarget(franceFirs, initialFit)!.zoom, 0);
+    expect(shown.zoom).toBeLessThan(firTarget([swissFir])!.zoom - 1);
   });
 
   it('flies to the selected FIR once the user has picked one', async () => {

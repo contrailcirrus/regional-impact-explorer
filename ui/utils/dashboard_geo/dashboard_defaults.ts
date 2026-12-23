@@ -28,5 +28,13 @@ export const DEFAULT_VIEW_PADDING_RATIO = 0.03;
  */
 export const INITIAL_FRAMING_MAX_LATITUDE = 75;
 
+/**
+ * Smallest area, in degrees, the initial frame around a country's FIRs
+ * covers: about the extent of France's FIRs (18 x 12 degrees). Smaller
+ * countries (Switzerland's one FIR is about 5 x 2 degrees) open at about the
+ * zoom France does, with their neighbours in view, instead of zoomed in close.
+ */
+export const INITIAL_FRAMING_MIN_SPAN_DEGREES = { lon: 18, lat: 12 } as const;
+
 /** Picker label and metrics-panel prompt shown while nothing is selected. */
 export const NO_SELECTION_TEXT = 'Select a country or FIR';
