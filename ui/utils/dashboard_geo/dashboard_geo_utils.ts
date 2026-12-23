@@ -13,11 +13,8 @@ import {
   getAllCountries,
   getCountryListStatus,
   getLatestYear,
-  GwpHorizon,
   isRecordObject,
   requireYear,
-  resolveCountryIdentifier,
-  topCountryByCo2eRank,
   YearListStatus,
 } from '../country_metadata/country_metadata';
 import {
@@ -1002,57 +999,47 @@ export type InitialCountryResolution =
 
 /**
  * Resolves the initial country selection once the backend's country list is
- * known. A locale guess (an ISO alpha-2 code, or '' when there is none) is kept
- * if `countries` contains it; otherwise the country with the best over-country
- * CO2e rank for `gwp` in `countries` is chosen (`topCountryByCo2eRank`).
+ * known. A guess (an ISO alpha-2 code, e.g. from the browser locale, or ''
+ * when there is none) is kept if `countries` lists it. Otherwise there is no
+ * initial country, and the dashboard opens on the default Europe view with
+ * nothing selected (see `dashboard_defaults`).
  * @visibleForTesting
  */
 export function resolveInitialCountry(
   guess: string,
   countries: readonly CountryOption[],
-  listStatus: CountryListStatus,
-  gwp: GwpHorizon = 'GWP50'
+  listStatus: CountryListStatus
 ): InitialCountryResolution {
   if (listStatus === 'loading') return { kind: 'pending' };
   const guessUpper = guess.trim().toUpperCase();
   if (guessUpper && countries.some((c) => c.isoA2.trim().toUpperCase() === guessUpper)) {
     return { kind: 'resolved', country: guessUpper };
   }
-  const top = topCountryByCo2eRank(countries, gwp);
-  return top
-    ? { kind: 'resolved', country: resolveCountryIdentifier(top.isoA2, top.name) }
-    : { kind: 'unavailable' };
+  return { kind: 'unavailable' };
 }
 
 /**
  * Resolves the pending initial country (see `resolveInitialCountry`) against
- * `getAllCountries()`, the picker's country list. That list is the latest
- * published year's `/countries` response (it is only replaced by the latest
- * requested year), so the CO2e ranks come from the latest published year, not
- * necessarily the selected one. Updates `pendingCountryRef`: cleared once a
- * country is chosen, and emptied when none can be chosen yet so that a later
- * list can still choose the top-ranked country.
+ * `getAllCountries()`, the picker's country list. Updates
+ * `pendingCountryRef`: cleared once resolved either way, so the guess is only
+ * checked once.
  *
- * Returns null when no initial country is pending, i.e. it was already chosen
- * or the user picked a country.
+ * Returns null when no initial country is pending, i.e. it was already
+ * resolved or the user picked a country.
  * @visibleForTesting
  */
-export function takeInitialCountryResolution(
-  pendingCountryRef: { current: string | null },
-  gwp: GwpHorizon = 'GWP50'
-): InitialCountryResolution | null {
+export function takeInitialCountryResolution(pendingCountryRef: {
+  current: string | null;
+}): InitialCountryResolution | null {
   const pendingCountry = pendingCountryRef.current;
   if (pendingCountry === null) return null;
   const resolution = resolveInitialCountry(
     pendingCountry,
     getAllCountries(),
-    getCountryListStatus(),
-    gwp
+    getCountryListStatus()
   );
-  if (resolution.kind === 'resolved') {
+  if (resolution.kind !== 'pending') {
     pendingCountryRef.current = null;
-  } else if (resolution.kind === 'unavailable') {
-    pendingCountryRef.current = '';
   }
   return resolution;
 }

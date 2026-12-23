@@ -28,12 +28,14 @@ import { SelectedFirSection } from './SelectedFirSection';
 import { TemporalImpactHeatmap } from '../TemporalImpactHeatmap/TemporalImpactHeatmap';
 import type { MetricDetailsSection } from './MetricDetailsToggle.types';
 
+import { NO_SELECTION_TEXT } from '../../utils/dashboard_geo/dashboard_defaults';
 import './ContrailMetricsPanel.scss';
 
 /** Props for the ContrailMetricsPanel component. */
 export interface ContrailMetricsPanelProps {
   readonly onSelectCountry?: (countryName: string) => void;
-  readonly onSelectFir?: (firId: string | null) => void;
+  /** `userInitiated` is false when the panel picks the country's top FIR itself. */
+  readonly onSelectFir?: (firId: string | null, userInitiated?: boolean) => void;
   readonly selectedFirId?: string | null;
 }
 
@@ -62,11 +64,11 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
   const handleManualFirSelect = useCallback(
     (firId: string | null) => {
       if (firId && firId.trim().toUpperCase() !== (selectedFirId ?? '').trim().toUpperCase()) {
-        onSelectFir?.(firId);
+        onSelectFir?.(firId, true);
         emitEvent('fir-select', { 'fir-id': firId, source: 'metrics-panel' });
         return;
       }
-      onSelectFir?.(firId);
+      onSelectFir?.(firId, true);
     },
     [emitEvent, onSelectFir, selectedFirId]
   );
@@ -114,7 +116,7 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
         },
         onSelectFir: onSelectFir
           ? (firId) => {
-              onSelectFir(firId);
+              onSelectFir(firId, true);
               if (firId.trim().toUpperCase() !== (selectedFirId ?? '').trim().toUpperCase()) {
                 emitEvent('fir-select', { 'fir-id': firId, source: 'rankings' });
               }
@@ -312,6 +314,20 @@ const ContrailMetricsPanelInner: React.FC<ContrailMetricsPanelProps> = ({
 
   const countryDisplayName =
     getCountryNameFromIso2(filters.country, filters.year) || data.name || filters.country;
+
+  if (!filters.country) {
+    return (
+      <div className="contrail-metrics-panel">
+        <div className="contrail-metrics-panel__tile contrail-metrics-panel__no-selection">
+          <div className="contrail-metrics-panel__heading-title">{NO_SELECTION_TEXT}</div>
+          <p>
+            Click a country or FIR on the map, or search for one above, to see its contrail impact
+            and traffic.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="contrail-metrics-panel">

@@ -9,6 +9,7 @@ import {
   reconcileSelectedYear,
   resolveSelectedCountryName,
 } from './index';
+import { NO_SELECTION_TEXT } from '../../utils/dashboard_geo/dashboard_defaults';
 
 describe('RegionalFilterDrawer Unit Tests', () => {
   afterEach(() => {
@@ -85,6 +86,7 @@ describe('RegionalFilterDrawer Unit Tests', () => {
     it('shows the list status while no country is selected', () => {
       expect(resolveSelectedCountryName('', [], 'loading')).toBe(COUNTRY_LIST_LOADING_TEXT);
       expect(resolveSelectedCountryName('', [], 'error')).toBe(COUNTRY_LIST_ERROR_TEXT);
+      expect(resolveSelectedCountryName('', [], 'ready')).toBe(NO_SELECTION_TEXT);
     });
 
     it('picks the empty-picker message from the list status', () => {

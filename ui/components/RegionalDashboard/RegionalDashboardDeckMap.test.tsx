@@ -55,7 +55,17 @@ import type {
   WorldCountriesGeoJson,
   WorldCountryFeature,
 } from '../../utils/dashboard_geo/dashboard_geo_utils';
-import { computeCameraTarget } from '../../utils/dashboard_geo/dashboard_camera_utils';
+import {
+  computeBoundsCameraTarget,
+  computeCameraTarget,
+  type CameraFitOptions,
+} from '../../utils/dashboard_geo/dashboard_camera_utils';
+import {
+  DEFAULT_VIEW_BOUNDS,
+  DEFAULT_VIEW_PADDING_RATIO,
+  INITIAL_FRAMING_MAX_LATITUDE,
+  INITIAL_FRAMING_MIN_SPAN_DEGREES,
+} from '../../utils/dashboard_geo/dashboard_defaults';
 import { setAllCountriesForTesting } from '../../utils/country_metadata/country_metadata';
 
 const TestFilterProvider = ({ children }: PropsWithChildren) => (
@@ -86,6 +96,7 @@ describe('RegionalDashboardDeckMap', () => {
           domesticFirs={{ type: 'FeatureCollection', features: [] }}
           internationalFirs={{ type: 'FeatureCollection', features: [] }}
           globalFirs={{ type: 'FeatureCollection', features: [] }}
+          holdInitialFraming={false}
           selectedFir={{ type: 'FeatureCollection', features: [] }}
           grid={null}
           onMapReady={onMapReady}
@@ -162,6 +173,7 @@ describe('RegionalDashboardDeckMap', () => {
           domesticFirs={{ type: 'FeatureCollection', features: [fir] }}
           internationalFirs={{ type: 'FeatureCollection', features: [] }}
           globalFirs={{ type: 'FeatureCollection', features: [fir] }}
+          holdInitialFraming={false}
           selectedFir={{ type: 'FeatureCollection', features: [] }}
           grid={null}
           onMapReady={vi.fn()}
@@ -219,6 +231,7 @@ describe('RegionalDashboardDeckMap', () => {
           domesticFirs={domesticFirs}
           internationalFirs={{ type: 'FeatureCollection', features: [] }}
           globalFirs={{ type: 'FeatureCollection', features: [fir] }}
+          holdInitialFraming={false}
           selectedFir={{ type: 'FeatureCollection', features: [] }}
           grid={null}
           onMapReady={vi.fn()}
@@ -270,6 +283,7 @@ describe('RegionalDashboardDeckMap', () => {
           domesticFirs={{ type: 'FeatureCollection', features: [] }}
           internationalFirs={{ type: 'FeatureCollection', features: [] }}
           globalFirs={{ type: 'FeatureCollection', features: [fir] }}
+          holdInitialFraming={false}
           selectedFir={{ type: 'FeatureCollection', features: [] }}
           grid={null}
           onMapReady={vi.fn()}
@@ -305,6 +319,7 @@ describe('RegionalDashboardDeckMap', () => {
       internationalFirs: { type: 'FeatureCollection' as const, features: [] },
       globalFirs: { type: 'FeatureCollection' as const, features: [] },
       selectedFir: { type: 'FeatureCollection' as const, features: [] },
+      holdInitialFraming: false,
       onMapReady: vi.fn(),
       onZoomChange: vi.fn(),
       onFeatureClick: vi.fn(),
@@ -353,5 +368,175 @@ describe('RegionalDashboardDeckMap', () => {
     expect(nextLayers.find((layer) => layer.id === 'regional-impact-grid')).not.toBe(
       previousLayers.find((layer) => layer.id === 'regional-impact-grid')
     );
+  });
+});
+
+describe('RegionalDashboardDeckMap initial framing', () => {
+  const CountryFilterProvider = ({ country, children }: PropsWithChildren<{ country: string }>) => (
+    <FilterContext.Provider
+      value={{ filters: { country, year: 2025, gwp: 'GWP100' }, setFilters: () => {} }}
+    >
+      {children}
+    </FilterContext.Provider>
+  );
+
+  const makeFir = (
+    firId: string,
+    [west, south]: [number, number],
+    [east, north]: [number, number]
+  ): FirFeature => ({
+    type: 'Feature',
+    properties: { fir_id: firId, type: 'domestic' },
+    geometry: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [west, south],
+          [west, north],
+          [east, north],
+          [east, south],
+          [west, south],
+        ],
+      ],
+    },
+  });
+  // Two FIRs of one country, far enough apart that framing both differs
+  // clearly from framing either one.
+  const westFir = makeFir('KZLA', [-125, 30], [-110, 40]);
+  const eastFir = makeFir('KZNY', [-80, 35], [-65, 45]);
+  const polarFir = makeFir('CZEG', [-140, 60], [-100, 90]);
+  const collection = (features: FirFeature[]) => ({
+    type: 'FeatureCollection' as const,
+    features,
+  });
+
+  const renderMap = ({
+    country = '',
+    domestic = [] as FirFeature[],
+    selected = [] as FirFeature[],
+    hold = true,
+    onZoomChange = vi.fn(),
+  }) => (
+    <CountryFilterProvider country={country}>
+      <RegionalDashboardDeckMap
+        cameraLeftInset={0}
+        worldCountries={null}
+        selectedCountryFeatures={[]}
+        domesticFirs={collection(domestic)}
+        internationalFirs={collection([])}
+        globalFirs={collection(domestic)}
+        selectedFir={collection(selected)}
+        holdInitialFraming={hold}
+        grid={null}
+        onMapReady={vi.fn()}
+        onZoomChange={onZoomChange}
+        onFeatureClick={vi.fn()}
+      />
+    </CountryFilterProvider>
+  );
+
+  const viewport = () => {
+    const width = Math.max(320, window.innerWidth);
+    const height = Math.max(320, window.innerHeight * 0.85);
+    return { width, height };
+  };
+  const europeTarget = () => {
+    const size = viewport();
+    return computeBoundsCameraTarget(
+      DEFAULT_VIEW_BOUNDS,
+      size,
+      Math.min(size.width, size.height) * DEFAULT_VIEW_PADDING_RATIO
+    );
+  };
+  const firTarget = (features: FirFeature[], fitOptions?: CameraFitOptions) => {
+    const size = viewport();
+    return computeCameraTarget(
+      features,
+      size,
+      Math.min(size.width, size.height) * 0.15,
+      0,
+      fitOptions
+    );
+  };
+  const initialFit: CameraFitOptions = {
+    maxAbsLatitude: INITIAL_FRAMING_MAX_LATITUDE,
+    minSpanDegrees: INITIAL_FRAMING_MIN_SPAN_DEGREES,
+  };
+  const nextFrame = () =>
+    act(async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
+
+  it('stays on Europe and reports its zoom when no country is known', async () => {
+    const onZoomChange = vi.fn();
+    render(renderMap({ onZoomChange }));
+    await nextFrame();
+
+    const expected = europeTarget();
+    expect(expected).not.toBeNull();
+    expect(mockDeck.props?.viewState).toMatchObject({
+      longitude: expected!.longitude,
+      latitude: expected!.latitude,
+      zoom: expected!.zoom,
+    });
+    expect(mockDeck.props?.viewState.transitionDuration).toBeUndefined();
+    expect(onZoomChange).toHaveBeenCalledWith(expected!.zoom);
+  });
+
+  it("frames all the country's domestic FIRs, not the selected one", async () => {
+    render(renderMap({ country: 'US', domestic: [westFir, eastFir], selected: [eastFir] }));
+    await nextFrame();
+
+    const expected = firTarget([westFir, eastFir], initialFit);
+    expect(expected).not.toBeNull();
+    expect(mockDeck.props?.viewState).toMatchObject({
+      longitude: expected!.longitude,
+      latitude: expected!.latitude,
+      zoom: expected!.zoom,
+    });
+    expect(mockDeck.props?.viewState.longitude).not.toBeCloseTo(firTarget([eastFir])!.longitude, 0);
+  });
+
+  it('caps the frame in latitude for FIRs that reach a pole', async () => {
+    render(renderMap({ country: 'CA', domestic: [polarFir] }));
+    await nextFrame();
+
+    const capped = firTarget([polarFir], initialFit);
+    const uncapped = firTarget([polarFir]);
+    expect(capped).not.toBeNull();
+    expect(mockDeck.props?.viewState.latitude).toBeCloseTo(capped!.latitude, 6);
+    // The cap keeps the view zoomed in on the country rather than the world.
+    expect(capped!.zoom).toBeGreaterThan(uncapped?.zoom ?? 0);
+  });
+
+  it("frames a small country's FIR no closer than France's FIRs", async () => {
+    const swissFir = makeFir('LSAS', [6, 45.8], [10.5, 47.9]);
+    const franceFirs = [makeFir('LFXX', [-8, 39], [9.8, 51.1])];
+    render(renderMap({ country: 'CH', domestic: [swissFir] }));
+    await nextFrame();
+
+    const shown = mockDeck.props!.viewState;
+    // Centred on Switzerland, at about France's zoom rather than close in.
+    expect(shown.longitude).toBeCloseTo(8.25, 0);
+    expect(shown.zoom).toBeCloseTo(firTarget(franceFirs, initialFit)!.zoom, 0);
+    expect(shown.zoom).toBeLessThan(firTarget([swissFir])!.zoom - 1);
+  });
+
+  it('flies to the selected FIR once the user has picked one', async () => {
+    const { rerender } = render(
+      renderMap({ country: 'US', domestic: [westFir, eastFir], selected: [eastFir] })
+    );
+    await nextFrame();
+    rerender(
+      renderMap({ country: 'US', domestic: [westFir, eastFir], selected: [westFir], hold: false })
+    );
+    await nextFrame();
+
+    const expected = firTarget([westFir]);
+    expect(mockDeck.props?.viewState).toMatchObject({
+      longitude: expected!.longitude,
+      latitude: expected!.latitude,
+      transitionDuration: 1200,
+    });
   });
 });

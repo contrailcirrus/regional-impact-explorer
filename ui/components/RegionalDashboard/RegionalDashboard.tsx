@@ -10,6 +10,7 @@ import type { YearListStatus } from '../../utils/country_metadata';
 import { FilterProvider } from '../../context/FilterContext';
 import { ViewModeProvider } from '../../context/ViewModeContext';
 import { usePlausible } from '../../hooks/usePlausible/usePlausible';
+import { lookupVisitorCountry } from '../../utils/visitor_country/visitor_country';
 import {
   resolveYearGate,
   YEARS_EMPTY_TEXT,
@@ -23,7 +24,8 @@ import { RegionalDashboardView } from './RegionalDashboardView';
 /**
  * Fetches the available years from `/years` first and renders the dashboard
  * layout only once a year is known, or displays a loading/error status view,
- * so no downstream request is ever issued without a year.
+ * so no downstream request is ever issued without a year. The visitor's
+ * country (`/geo`) is looked up alongside, so the dashboard opens on it.
  */
 const RegionalDashboardInner: React.FC = () => {
   const emitEvent = usePlausible();
@@ -52,11 +54,29 @@ const RegionalDashboardInner: React.FC = () => {
     return unsubscribe;
   }, [loadYears]);
 
-  const gate = resolveYearGate(yearState.status, yearState.years);
+  // undefined while `/geo` is pending; null when it gave no country. The
+  // lookup never rejects and times out quickly, so it cannot block the
+  // dashboard for long.
+  const [visitorCountry, setVisitorCountry] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    let active = true;
+    void lookupVisitorCountry().then((country) => {
+      if (active) setVisitorCountry(country);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const yearGate = resolveYearGate(yearState.status, yearState.years);
+  const gate =
+    yearGate.kind === 'ready' && visitorCountry === undefined
+      ? ({ kind: 'loading' } as const)
+      : yearGate;
 
   if (gate.kind === 'ready') {
     return (
-      <FilterProvider initialYear={gate.initialYear}>
+      <FilterProvider initialYear={gate.initialYear} visitorCountry={visitorCountry}>
         <ViewModeProvider>
           <RegionalDashboardView initialYear={gate.initialYear} />
         </ViewModeProvider>
