@@ -1,7 +1,13 @@
-import { FlyToInterpolator, MapView, type MapViewState, type PickingInfo } from '@deck.gl/core';
+import {
+  type Deck,
+  FlyToInterpolator,
+  MapView,
+  type MapViewState,
+  type PickingInfo,
+} from '@deck.gl/core';
 import { TileLayer } from '@deck.gl/geo-layers';
 import { BitmapLayer, GeoJsonLayer, type BitmapBoundingBox } from '@deck.gl/layers';
-import { DeckGL, type DeckGLRef } from '@deck.gl/react';
+import { DeckGL } from '@deck.gl/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Feature, GeoJSON, GeoJsonProperties, Geometry } from 'geojson';
@@ -70,6 +76,9 @@ const CAMERA_PADDING_RATIO = 0.15;
 const CAMERA_TRANSITION_SPEED = 1.6;
 const CAMERA_TRANSITION_DURATION_MS = 1200;
 const MAPBOX_TILE_SIZE = 512;
+// Clicks use synchronous multi-depth picking, which deck.gl only supports on
+// WebGL2; without this it prefers WebGPU.
+const DEVICE_PROPS = { type: 'webgl' } as const;
 const MAP_VIEW = new MapView({ repeat: true });
 
 const getCursor = ({ isDragging, isHovering }: { isDragging: boolean; isHovering: boolean }) =>
@@ -147,7 +156,7 @@ export const RegionalDashboardDeckMap = ({
   const {
     filters: { country, year },
   } = useFilters();
-  const deckRef = useRef<DeckGLRef>(null);
+  const deckRef = useRef<Deck<MapView | null>>(null);
   const mapElementRef = useRef<HTMLDivElement>(null);
   const viewMode = useContext(ViewModeContext)?.viewMode ?? 'fir';
   const [viewState, setViewState] = useState<MapViewState>(() =>
@@ -487,6 +496,7 @@ export const RegionalDashboardDeckMap = ({
     >
       <DeckGL
         ref={deckRef}
+        deviceProps={DEVICE_PROPS}
         viewState={viewState}
         controller={{ dragRotate: false, touchRotate: false }}
         pickingRadius={3}
